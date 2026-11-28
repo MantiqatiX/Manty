@@ -48,7 +48,6 @@ assert.doesNotMatch(atomicMigration, /jsonb_object_length/, 'Migration must use 
 assert.match(backend, /auditLogged/, 'The Edge response must confirm successful atomic audit persistence.');
 assert.match(backend, /PLATFORM_SETTINGS_BACKEND_NOT_READY/, 'The Edge Function must fail safely while the atomic migration is not deployed.');
 assert.ok(backend.includes('saveError.code === "PGRST202"'), 'A missing PostgREST RPC must return a service-not-ready response.');
-assert.match(backend, /saveError\.code === \"PGRST202\"/, 'A missing PostgREST RPC must return a service-not-ready response.');
 assert.match(context, /result\?\.auditLogged === false/, 'The client must surface a persisted-but-unaudited result instead of claiming full success.');
 assert.match(publicDirectory, /sanitizeActivityModuleOverrides\(platformSettings\?\.settings\?\.activityModuleOverrides/, 'The public directory must sanitize the public activity settings projection.');
 assert.match(publicDirectory, /activityModuleOverridesAvailable/, 'The public endpoint must distinguish a valid empty settings object from an unavailable settings read.');
