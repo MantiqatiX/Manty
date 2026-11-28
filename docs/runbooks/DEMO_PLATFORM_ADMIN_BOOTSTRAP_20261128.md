@@ -47,6 +47,36 @@ supabase migration list --remote=lkijdgqanbqjudiducjt
 
 For either form, verify the target is **MantiqatiX-DEMO** and the version is missing before repair. Review and accept the CLI's hosted-database confirmation prompt only after checking the target and version. Keep the repair interactive; do not add `--yes` to a manual run. Verify the remote list shows all four admin migration versions in timestamp order. Never perform this operation against Production, and never edit `supabase_migrations.schema_migrations` manually.
 
+## Atomic activity-module settings — source ready, DEMO deployment pending
+
+The current development branch includes a new migration:
+
+- `20261128175538_activity_module_settings_atomic_audit.sql`
+
+It creates `public.mnty_platform_admin_save_bizcatalog_settings(jsonb)` as a SECURITY DEFINER RPC with an empty search_path. The RPC checks the authenticated non-anonymous actor against `private.platform_admins`, serializes concurrent settings writes, merges the latest settings row, and inserts the activity-module audit event in the same PostgreSQL transaction. A failed audit insert rolls back the settings update.
+
+The matching `catalog-platform-admin` branch source calls this RPC through a Supabase client carrying the requesting user's JWT. Missing RPC/dependency errors return `503 PLATFORM_SETTINGS_BACKEND_NOT_READY`. The frontend kill switch remains `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false`; the activity editor is read-only until the migration and Edge Function have both been deployed and live-verified.
+
+**This migration has not been applied to live DEMO.** The currently deployed DEMO `catalog-platform-admin` is still version 1 and does not include this new atomic RPC call. Do not deploy the Edge Function before the database migration exists.
+
+### Controlled DEMO deployment sequence
+
+After the missing `20261128112652` history entry has been repaired and the remote migration list has been re-read:
+
+1. Keep the CLI linked only to `lkijdgqanbqjudiducjt`. Re-run `supabase migration list` and inspect every local/remote difference.
+2. Preview the complete migration deployment:
+   - CLI v2: `supabase db push --dry-run --linked`
+   - CLI v3+: `supabase db push --dry-run --remote=lkijdgqanbqjudiducjt`
+3. Proceed only if the preview contains **exactly one pending migration**: `20261128175538_activity_module_settings_atomic_audit.sql`, with no other historical migrations, custom-role changes, seed operations, or Vault changes. If anything else is listed, stop; do not run `db push`, `migration up`, or `--include-all` until the additional drift has its own reviewed reconciliation plan.
+4. If and only if the preview is exact and the operator has approved applying this PR to DEMO, execute the same `db push` command interactively and review the CLI's target and change summary before confirming. Do not use `--yes`.
+5. Re-run `supabase migration list` and verify `20261128175538` is recorded as applied.
+6. Only then deploy this one Edge Function from the reviewed branch: `supabase functions deploy catalog-platform-admin --project-ref lkijdgqanbqjudiducjt`. Do not deploy all functions.
+7. Read back the function version/source and verify the SQL RPC has `prosecdef=true`, `search_path=""`, no EXECUTE for `anon`, and EXECUTE for `authenticated`.
+
+Official CLI references: [database migration deployment](https://supabase.com/docs/guides/deployment/database-migrations) and [CLI db push](https://supabase.com/docs/reference/cli/supabase-db-push).
+
+The activity editor must remain disabled until an explicitly approved, confirmed DEMO Auth identity has been added to the protected registry and the authenticated save path has passed a live test confirming both the setting row and audit row. Do not create or promote an identity merely to complete this test.
+
 ## Bootstrap
 
 Open the SQL Editor while connected to **MantiqatiX-DEMO** as an authorized database operator. Replace the all-zero UUID below with the exact UUID verified in the DEMO Auth Users view. Do not run the statement while the placeholder remains.
@@ -130,4 +160,4 @@ Do not disable RLS, widen grants, or add a tenant membership as a substitute for
 
 ## Current state
 
-The three administrative migrations (`112058`, `112119`, and `112653`) are applied to MantiqatiX-DEMO, and `catalog-platform-admin` is deployed there as ACTIVE version 1. The ACL effect of source migration `112652` is already present and its chronological replay passed; its single migration-history record still requires the explicit CLI repair above. The registry currently contains **zero** platform-admin identities; this runbook has not been executed and no user has been promoted. The direct DEMO HTTP smoke test passed for allowed-origin preflight, anonymous 401 rejection, and disallowed-origin 403 rejection; no authenticated admin action was attempted. Production and GitHub Pages production have not been changed.
+The three administrative migrations (`112058`, `112119`, and `112653`) are applied to MantiqatiX-DEMO, and `catalog-platform-admin` is deployed there as ACTIVE version 1. The new source migration `20261128175538_activity_module_settings_atomic_audit` is **not applied** to live DEMO; follow the controlled preview/deploy sequence above only after the migration-history repair and exact dry-run review. The ACL effect of source migration `112652` is already present and its chronological replay passed; its single migration-history record still requires the explicit CLI repair above. The registry currently contains **zero** platform-admin identities; this runbook has not been executed and no user has been promoted. The direct DEMO HTTP smoke test passed for allowed-origin preflight, anonymous 401 rejection, and disallowed-origin 403 rejection; no authenticated admin action was attempted. Production and GitHub Pages production have not been changed.

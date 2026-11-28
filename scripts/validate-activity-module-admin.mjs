@@ -19,7 +19,7 @@ assert.match(adminDashboard, /'activity_modules'/, 'The activity module editor m
 assert.match(adminDashboard, /<ActivityModulesAdmin \/>/, 'The admin navigation must render the activity module editor.');
 assert.match(adminUi, /updateAdminSettings\(\{ activityModuleOverrides: nextOverrides \}\)/, 'Activity overrides must use the existing server-authoritative settings action.');
 assert.match(adminUi, /ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false/, 'The activity editor must stay read-only until its atomic backend is deployed and live-verified.');
-assert.match(read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs'), /activity-module-admin-writes-disabled-until-atomic-audit-backend/, 'Browser E2E must exercise the enabled activity settings editor.');
+assert.match(read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs'), /activity-module-admin-writes-disabled-until-atomic-audit-backend/, 'Browser E2E must prove activity-module writes stay disabled until atomic-backend verification.');
 assert.match(adminUi, /ACTIVITY_SPECIFIC_OVERRIDES\[category\.id\]/, 'The admin editor must be limited to the 50 canonical activity IDs.');
 assert.doesNotMatch(adminUi, /\.from\(['"]bizcatalog_platform_settings['"]\)/, 'The browser must never write platform settings directly.');
 assert.match(adminUi, /draft\.capabilities\.length !== 3/, 'The editor must preserve exactly three reviewed capabilities per canonical activity.');

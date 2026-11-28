@@ -158,3 +158,19 @@ Latest read of the Supabase Security Advisor reports:
 - No new DEMO or Production database, Auth, Edge Function, Storage, or Pages production mutation was performed during this CI recheck.
 - DEMO closure items remain unchanged: migration-history version `20261128112652` still needs the documented interactive CLI repair against the verified DEMO project only; the platform-admin registry still contains zero identities; an authorized owner must approve the exact confirmed DEMO Auth account before the live authenticated Super Admin acceptance test.
 - Production remains `BLOCKED / NOT CERTIFIED`. Do not merge or deploy the full platform based on this isolated DEMO compatibility work.
+
+
+## 2026-11-28 18:17 UTC — Atomic activity-module settings implementation and isolated verification
+
+Checked application-code head: `a1db57b5ad83e4ba3dd581bf16602dc9650d75c4`.
+
+- All 21 GitHub Actions runs for the checked head completed successfully.
+- Forward Migration Chain Replay workflow run [46174648520](https://github.com/islamnagy2022-eng/MantiqaTiX/actions/runs/46174648520) completed successfully on isolated PostgreSQL 17. It applied 138 migrations in timestamp order, including `20261128175538_activity_module_settings_atomic_audit.sql`.
+- The same replay executed `supabase/tests/demo_admin_control_center_compatibility.sql`; the result marker `DEMO_ACTIVITY_SETTINGS_ATOMIC_AUDIT_AND_ROLLBACK=PASS` was present. The test verifies registry-root save, non-root denial, preservation of settings on a partial patch, presence of the audit event, and rollback of the settings upsert when the audit insert is deliberately rejected.
+- Primary Catalog Frontend Validation workflow run [46174648291](https://github.com/islamnagy2022-eng/MantiqaTiX/actions/runs/46174648291) passed, including the app build/type-check, PostgreSQL employee-RBAC test, and Professional Dashboard browser E2E. The activity-module editor remains read-only by design.
+- Pages validation workflow run [46174648432](https://github.com/islamnagy2022-eng/MantiqaTiX/actions/runs/46174648432) passed, including the existing deployed-origin redirect regression and scoped catalog checks. Its `deploy` job was skipped because PR #1216 is Draft; no Pages publication occurred.
+- Source changes: the branch Edge Function uses the authenticated caller JWT for `mnty_platform_admin_save_bizcatalog_settings(jsonb)`; the function checks the protected registry, serializes updates, and persists settings plus activity audit in one transaction. Missing database RPC/dependencies return 503, not a false success.
+- `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED` remains `false`. The matching migration and updated Edge Function are **not deployed** to live DEMO; its deployed `catalog-platform-admin` remains ACTIVE v1. The live platform-admin registry remains empty.
+- The runbook now requires interactive repair of missing history `20261128112652`, a full remote migration-list review, and a `db push --dry-run` showing exactly the single new migration before any DEMO application. It requires deploying only `catalog-platform-admin` after the database migration and keeping the UI disabled until an explicitly approved DEMO identity passes an authenticated save/audit acceptance test.
+
+No DEMO database, Auth, Edge Function, Storage, or GitHub Pages deployment was changed by this isolated CI work. PR #1216 remains Draft and unmerged. Production remains **BLOCKED / NOT CERTIFIED**.
