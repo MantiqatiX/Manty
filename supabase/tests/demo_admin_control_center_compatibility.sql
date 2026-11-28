@@ -520,6 +520,7 @@ BEGIN
 
   v_saved := public.mnty_platform_admin_save_bizcatalog_settings(
     pg_catalog.jsonb_build_object(
+      'platformName','Atomic test platform',
       'activityModuleOverrides',
       pg_catalog.jsonb_build_object(
         'cat_demo_valid',
@@ -534,6 +535,13 @@ BEGIN
       )
     )
   );
+
+  v_saved := public.mnty_platform_admin_save_bizcatalog_settings('{"currency":"EGP"}'::jsonb);
+  IF v_saved ->> 'platformName' IS DISTINCT FROM 'Atomic test platform'
+     OR v_saved ->> 'currency' IS DISTINCT FROM 'EGP'
+     OR v_saved -> 'activityModuleOverrides' -> 'cat_demo_valid' IS NULL THEN
+    RAISE EXCEPTION 'DEMO_ACTIVITY_SETTINGS_PARTIAL_PATCH_DID_NOT_MERGE';
+  END IF;
 
   IF v_saved -> 'activityModuleOverrides' -> 'cat_demo_valid' IS NULL THEN
     RAISE EXCEPTION 'DEMO_ACTIVITY_SETTINGS_ATOMIC_SAVE_DID_NOT_RETURN_OVERRIDE';

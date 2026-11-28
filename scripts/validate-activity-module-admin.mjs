@@ -35,18 +35,17 @@ assert.match(backend, /userClient\.rpc\("mnty_can_platform_admin"\)/, 'Platform 
 assert.match(backend, /registryResult !== true/, 'Registry false and malformed results must fail closed.');
 assert.doesNotMatch(backend, /platformMemberships =|activeMemberships\.some\(isPlatformAdmin\)/, 'Membership rows must not confer platform-root authority.');
 assert.match(backend, /PLATFORM_ADMIN_REQUIRED/, 'Non-platform users must be denied by the Edge Function.');
-assert.match(backend, /oldValues: Object\.fromEntries/, 'The audit record must capture previous activity field values.');
-assert.match(backend, /newValues: Object\.fromEntries/, 'The audit record must capture new activity field values.');
+assert.match(atomicMigration, /changedActivities/, 'The database RPC must capture activity-level before/after values in the audit row.');
 
 assert.match(backend, /_shared\/activity-module-overrides\.mjs/, 'The Edge Function must use the independently tested shared validator.');
 assert.match(sanitizer, /entries\.length > 50/, 'The shared validator must enforce the 50-activity limit.');
 assert.match(sanitizer, /120000/, 'The shared validator must enforce a bounded settings payload.');
 assert.match(backend, /"activityModuleOverrides"/, 'The existing settings allowlist must explicitly permit only the new settings key.');
-assert.match(backend, /ACTIVITY_MODULE_SETTINGS_WRITE_ENABLED = false/, 'Activity-module settings writes must remain disabled at the server boundary until atomic audit support exists.');
-assert.match(backend, /ACTIVITY_MODULE_SETTINGS_NOT_READY/, 'The Edge handler must reject direct activity-module settings writes before any database update.');
-assert.match(backend, /PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED/, 'Activity module settings changes must be audited server-side.');
-assert.match(backend, /auditLogged/, 'The server response must disclose audit logging status.');
-assert.match(backend, /productionTenantIds\[0\]/, 'The audit entry must use a verified production tenant from the authenticated platform-admin scope.');
+assert.match(backend, /userClient\.rpc\(\s*"mnty_platform_admin_save_bizcatalog_settings"/, 'The Edge Function must call the atomic settings RPC with the verified user JWT.');
+assert.doesNotMatch(backend, /ACTIVITY_MODULE_SETTINGS_NOT_READY/, 'The obsolete activity-settings write guard must be removed after the atomic backend is present.');
+assert.match(atomicMigration, /PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED/, 'Activity-module edits must be audited inside the database function.');
+assert.match(atomicMigration, /pg_catalog\.pg_advisory_xact_lock/, 'Concurrent settings patches must be serialized.');
+assert.match(backend, /auditLogged/, 'The Edge response must confirm successful atomic audit persistence.');
 assert.match(context, /result\?\.auditLogged === false/, 'The client must surface a persisted-but-unaudited result instead of claiming full success.');
 assert.match(publicDirectory, /sanitizeActivityModuleOverrides\(platformSettings\?\.settings\?\.activityModuleOverrides/, 'The public directory must sanitize the public activity settings projection.');
 assert.match(publicDirectory, /activityModuleOverridesAvailable/, 'The public endpoint must distinguish a valid empty settings object from an unavailable settings read.');
