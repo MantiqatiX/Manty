@@ -147,3 +147,14 @@ Latest read of the Supabase Security Advisor reports:
 - No GitHub Pages production publication occurred from this Draft PR.
 - No Auth identity or platform-admin registry row was created.
 - PR #1216 remains Draft. Remaining work: perform the documented DEMO-only migration-history repair, get explicit approval for an exact DEMO Auth identity and run a least-privilege authenticated Super Admin acceptance test, then separately close the Production release blockers before any full release.
+
+## 2026-11-28 17:48 UTC — exact-head CI completion
+
+- Checked application-code head: `bf8f6b2757e08dcdc147328be8e86ab5b253befa`. All 16 GitHub Actions workflow runs associated with this exact head completed with `success`; no workflow failures remain.
+- Primary Catalog Frontend Validation `46171983542`: build/type-check and static/source checks passed; the isolated PostgreSQL employee RBAC job passed; Professional Dashboard browser E2E passed.
+- Forward Migration Chain Replay `46171983603`: the PostgreSQL 17 chronological replay job and the medical appointment state-machine regression job both passed in the isolated CI database.
+- Pages validation `46171983678`: catalog/V6 validation and the deployed-origin redirect regression passed. The `validate_public_only` and `deploy` jobs were skipped by the PR workflow conditions. No GitHub Pages publication occurred from this Draft PR.
+- PR #1216 remains open and Draft. Its current head is the checked application-code commit; it has not been merged. A successful PR validation is not a Production deploy.
+- No new DEMO or Production database, Auth, Edge Function, Storage, or Pages production mutation was performed during this CI recheck.
+- DEMO closure items remain unchanged: migration-history version `20261128112652` still needs the documented interactive CLI repair against the verified DEMO project only; the platform-admin registry still contains zero identities; an authorized owner must approve the exact confirmed DEMO Auth account before the live authenticated Super Admin acceptance test.
+- Production remains `BLOCKED / NOT CERTIFIED`. Do not merge or deploy the full platform based on this isolated DEMO compatibility work.
