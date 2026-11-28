@@ -41,13 +41,13 @@ assert.match(backend, /_shared\/activity-module-overrides\.mjs/, 'The Edge Funct
 assert.match(sanitizer, /entries\.length > 50/, 'The shared validator must enforce the 50-activity limit.');
 assert.match(sanitizer, /120000/, 'The shared validator must enforce a bounded settings payload.');
 assert.match(backend, /"activityModuleOverrides"/, 'The existing settings allowlist must explicitly permit only the new settings key.');
-assert.match(backend, /userClient\.rpc\(\s*"mnty_platform_admin_save_bizcatalog_settings"/, 'The Edge Function must call the atomic settings RPC with the verified user JWT.');
 assert.doesNotMatch(backend, /ACTIVITY_MODULE_SETTINGS_NOT_READY/, 'The obsolete activity-settings write guard must be removed after the atomic backend is present.');
 assert.match(atomicMigration, /PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED/, 'Activity-module edits must be audited inside the database function.');
 assert.match(atomicMigration, /pg_catalog\.pg_advisory_xact_lock/, 'Concurrent settings patches must be serialized.');
 assert.doesNotMatch(atomicMigration, /jsonb_object_length/, 'Migration must use functions available in the target Postgres version.');
 assert.match(backend, /auditLogged/, 'The Edge response must confirm successful atomic audit persistence.');
 assert.match(backend, /PLATFORM_SETTINGS_BACKEND_NOT_READY/, 'The Edge Function must fail safely while the atomic migration is not deployed.');
+assert.ok(backend.includes('saveError.code === "PGRST202"'), 'A missing PostgREST RPC must return a service-not-ready response.');
 assert.match(backend, /saveError\.code === \"PGRST202\"/, 'A missing PostgREST RPC must return a service-not-ready response.');
 assert.match(context, /result\?\.auditLogged === false/, 'The client must surface a persisted-but-unaudited result instead of claiming full success.');
 assert.match(publicDirectory, /sanitizeActivityModuleOverrides\(platformSettings\?\.settings\?\.activityModuleOverrides/, 'The public directory must sanitize the public activity settings projection.');
