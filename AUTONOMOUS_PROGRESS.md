@@ -348,3 +348,21 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [ ] Reconcile the separate missing DEMO migration-history row `20261128112652` through the documented interactive Supabase CLI repair only. Its SQL effect is already present; do not use direct ledger SQL or a broad migration push.
 - [ ] Current exact PR head `be311096871e066fe1aaa8f43dac579f5e7fe0e8`: 9 of 18 workflow runs had succeeded at the last check, 9 remained queued/in progress, and none had failed. Recheck before declaring the head fully validated.
 - **Boundary:** PR #1216 is Draft and unmerged. No Production database/Auth/Edge/Storage or public Pages deployment was changed. Full Production release remains BLOCKED / NOT CERTIFIED.
+
+
+## 2026-11-28 20:40 UTC — exact-head continuation and live DEMO gate recheck
+
+- [x] Re-read PR #1216 metadata: head `3422147d79c6544f3df72fe05229f1e9d4f870d8`, open, mergeable, Draft, unmerged. No submitted reviews or inline review threads are present.
+- [x] Exact-head GitHub Actions inventory: 19/19 workflow runs completed successfully, with zero failures or pending runs.
+- [x] Primary Catalog Frontend Validation: build, employee RBAC PostgreSQL, and Playwright browser E2E jobs all passed. Browser markers include `activity-module-admin-writes-disabled-until-approved-demo-admin-acceptance` and `public-activity-settings-projection-renders-sanitized-overrides-after-reload-with-planned-capabilities`.
+- [x] Forward Migration Chain Replay: both chronological PostgreSQL 17 replay and medical appointment state-machine jobs passed.
+- [x] Pages validation and deployed-origin redirect regression passed. `validate_public_only` and `deploy` were skipped; no Pages publication occurred.
+- [x] Supabase connection recheck confirms project `MantiqatiX-DEMO` / `lkijdgqanbqjudiducjt` is `ACTIVE_HEALTHY`. Live ledger has 12 rows and includes `20261128191705`, but still omits `20261128112652`.
+- [x] Live DEMO Auth inventory contains one user, zero confirmed email accounts, and one unconfirmed account. `private.platform_admins` remains empty. No candidate was selected or promoted.
+- [x] `catalog-platform-admin` ACTIVE v2 and `public-catalog-directory` ACTIVE v1 are byte-for-byte aligned to the current source after normalizing only the directory deployment package's relative import prefix. All seven deployed shared modules checked match branch source byte-for-byte.
+- [x] Activity editor source retains `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false`; Playwright confirms no activity-module save/reset controls or SAVE_SETTINGS request are exposed by the read-only preview.
+- [x] Reviewed the Supabase Advisor anon-executable targeted-advertising RPC. Its function body filters to ACTIVE + APPROVED + in-window ads, supports location/placement matching, caps results to 1–50, and has an empty search_path. It appears to be the intended public ad-serving read path; this was recorded, not changed. Other authenticated SECURITY DEFINER notices remain a separate targeted audit and must not be addressed with blanket EXECUTE revokes.
+- [ ] Authorized operator must run the documented interactive migration-history repair for `20261128112652` against DEMO only, verify the remote list, and record the result. Do not use direct SQL history edits or broad migration push.
+- [ ] Project owner must approve the exact confirmed DEMO Auth account. Current DEMO Auth inventory has no confirmed email account; do not promote the unconfirmed account.
+- [ ] After the two operator gates, run live authenticated Super Admin UI save/read/reset and audit acceptance. Keep frontend writes disabled until it passes.
+- **Boundary:** this recheck was read-only apart from repository documentation updates. No DEMO database/Auth/Edge/Storage/Pages or Production resource changed. PR #1216 remains Draft and unmerged; Production remains `BLOCKED / NOT CERTIFIED`.
