@@ -59,6 +59,20 @@ The matching `catalog-platform-admin` branch source calls this RPC through a Sup
 
 **This migration has not been applied to live DEMO.** The currently deployed DEMO `catalog-platform-admin` is still version 1 and does not include this new atomic RPC call. Do not deploy the Edge Function before the database migration exists.
 
+### Source-to-ledger version comparison — 2026-11-28
+
+A read-only comparison of the checked branch's `supabase/migrations` directory against the live DEMO ledger found:
+
+- 264 migration SQL files, representing 258 distinct 14-digit version identifiers.
+- 11 versions recorded in the live DEMO ledger.
+- Only 3 exact version identifiers overlap between source and the remote ledger.
+- 255 source version identifiers are not recorded in DEMO: 120 are at or before the isolated Production-schema replay checkpoint `20261008222845`, and 135 are newer than that checkpoint.
+- The repository has five documented legacy duplicate-version groups. These are explicitly allowlisted by the repository's migration-version validator; new migration filenames must remain unique.
+
+The CI forward-replay count of 138 is specifically the number of repository migration files newer than the isolated checkpoint, replayed against the disposable PostgreSQL 17 baseline. It is **not** evidence that the live DEMO ledger is aligned with those 138 files, and it is not a DEMO migration count.
+
+A full dry-run may therefore expose a large historical migration set. The only safe action is to inspect and reconcile each difference; do not run a broad push, do not use `--include-all`, and do not manufacture migration-history rows for unverified physical effects. A broad push is not an acceptable way to "catch up" this DEMO database.
+
 ### Latest live ledger read — 2026-11-28
 
 A read-only Supabase migration listing returned 11 live DEMO ledger rows:

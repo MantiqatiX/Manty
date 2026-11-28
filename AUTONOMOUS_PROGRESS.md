@@ -298,3 +298,13 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [x] Confirmed the live `catalog-platform-admin` function remains ACTIVE v1 with the previous activity-write fail-closed guard; the new RPC-based source has not been deployed.
 - [ ] Do not run a broad `db push` or `migration up` on this live DEMO. The repository's isolated replay applies 138 migrations, while the current live ledger contains 11 entries. A dry-run must show exactly the single new migration and no other historical or unrelated changes before any operator-approved push; otherwise stop and reconcile migration drift separately.
 - **Boundary:** this was read-only inspection. No live migration, Edge Function, Auth identity, table data, or Production resource changed.
+
+
+## 2026-11-28 18:23 UTC — Exact source migration inventory versus live DEMO ledger
+
+- [x] Compared every `supabase/migrations/*.sql` filename on the checked branch with the live DEMO migration listing.
+- [x] Source has 264 migration SQL files / 258 distinct 14-digit versions. Live DEMO has 11 ledger entries. Only 3 version identifiers match exactly; 255 source version IDs are not present in the remote history.
+- [x] Of the 255 missing version IDs, 120 are at/before the isolated replay checkpoint `20261008222845`, and 135 are newer than that checkpoint. The CI figure `FORWARD_MIGRATIONS_APPLIED=138` counts the newer source migration files replayed from that disposable schema checkpoint; it does not represent live DEMO parity.
+- [x] The repository's five pre-existing duplicate-version groups are explicitly allowlisted as legacy by the migration uniqueness validator; no new duplicate version was introduced by `20261128175538`.
+- [ ] The migration-history discrepancy is broad and requires an explicit object/effect reconciliation. Do not run a broad `db push`, `migration up`, or `--include-all` merely to make the ledger appear current. Do not fabricate history rows for DDL effects that have not been physically verified.
+- **Boundary:** inventory comparison only. No live DEMO or Production mutation occurred.

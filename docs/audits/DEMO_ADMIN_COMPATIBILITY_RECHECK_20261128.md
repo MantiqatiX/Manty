@@ -183,3 +183,13 @@ No DEMO database, Auth, Edge Function, Storage, or GitHub Pages deployment was c
 - The live `catalog-platform-admin` is still ACTIVE v1 and contains the old `ACTIVITY_MODULE_SETTINGS_WRITE_ENABLED = false` guard. The RPC-based source version is not deployed.
 - The isolated branch replay applies 138 migration files. Therefore the remote history is not in one-to-one parity with the repository source. Do not use broad `db push` or `migration up` on DEMO based only on the new file. A non-mutating `db push --dry-run` must enumerate the entire change set; proceeding is allowed only if exactly `20261128175538_activity_module_settings_atomic_audit.sql` is pending and no unrelated migrations/roles/seed/Vault changes are proposed. Otherwise stop for a separate migration-history reconciliation.
 - This was read-only inspection. No live DEMO database, Edge Function, Auth, Storage, or Production resource changed.
+
+
+## 2026-11-28 18:23 UTC — Source-to-DEMO migration history drift quantified (read-only)
+
+- Checked the full branch tree and live Supabase migration listing. The source tree contains 264 migration SQL files representing 258 distinct 14-digit versions. Live DEMO reports 11 migration ledger entries.
+- Exact source/remote version intersection is 3. Therefore 255 source version IDs are absent from the live DEMO ledger: 120 at or before the disposable replay checkpoint `20261008222845`, and 135 after it.
+- The CI replay result `FORWARD_MIGRATIONS_APPLIED=138` means 138 source files newer than that isolated checkpoint were applied to disposable PostgreSQL 17. It is not evidence of 138 live DEMO migrations or live DEMO schema parity.
+- The source tree has five legacy duplicate-version groups; the repository uniqueness validator allowlists only those exact historical collisions and rejects new collisions. The atomic-settings migration uses a unique 14-digit version.
+- This discrepancy makes a broad live DEMO `db push` or `migration up` unsafe without a separate migration-history reconciliation. A dry-run must be reviewed in full; do not bypass duplicate-version or history controls, and do not insert fabricated history records.
+- No DEMO or Production resource was changed during this inventory.
