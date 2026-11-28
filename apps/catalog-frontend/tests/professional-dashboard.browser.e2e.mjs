@@ -1407,7 +1407,7 @@ try {
     } finally { await context.close(); }
   }
 
-    // Super Admin can preview activity-module settings, but writes stay disabled until the atomic backend is deployed and verified.
+    // Super Admin can inspect a read-only activity-module preview; writes stay disabled until an approved DEMO identity passes live acceptance.
   {
     const { context, page, platformAdminRequests } = await newScenario(
       browser,
