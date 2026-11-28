@@ -20,9 +20,9 @@ const toLines = (value: string) => value.split(/\r?\n/).map((item) => item.trim(
 const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500';
 const labelClass = 'mb-1.5 block text-xs font-black text-slate-700';
 
-// Emergency UI kill switch. The enabled path calls the registry-guarded atomic settings+audit RPC.
-// The migration and matching Edge Function must be deployed before publishing this frontend change.
-const ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = true;
+// Keep administrative writes disabled until the atomic settings+audit migration and matching Edge Function
+// have both been deployed and verified against the live DEMO project.
+const ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false;
 
 const toDraft = (category: ActivityCategory, overrides: ReturnType<typeof useApp>['adminSettings']['activityModuleOverrides']): EditorDraft => {
   const config = resolveActivityModuleConfig(category, overrides);

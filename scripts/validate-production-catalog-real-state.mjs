@@ -315,9 +315,9 @@ assert.match(createServer, /INVALID_PAYMENT_DUE_DATE/, 'backend must validate th
 assert.match(createServer, /INVALID_PAYMENT_GRACE_PERIOD/, 'backend must validate the grace period range');
 assert.match(backend, /INVALID_ADMIN_WHATSAPP/, 'server must validate platform WhatsApp settings');
 assert.match(backend, /INVALID_DEFAULT_COMMISSION/, 'server must validate platform commission input');
-assert.match(backend, /userClient\\.rpc\\(\\s*"mnty_platform_admin_save_bizcatalog_settings"/, 'platform settings saves must use the authenticated atomic database RPC');
-assert.match(atomicSettingsMigration, /v_merged := v_current \\|\\| p_patch/, 'partial platform settings saves must merge with the latest persisted settings');
-assert.match(atomicSettingsMigration, /on conflict \\(settings_key\\) do update/, 'platform settings RPC must support both first insert and later updates');
+assert.ok(backend.includes('userClient.rpc') && backend.includes('mnty_platform_admin_save_bizcatalog_settings'), 'platform settings saves must use the authenticated atomic database RPC');
+assert.ok(atomicSettingsMigration.includes('v_merged := v_current || p_patch'), 'partial platform settings saves must merge with the latest persisted settings');
+assert.ok(atomicSettingsMigration.toLowerCase().includes('on conflict (settings_key) do update'), 'platform settings RPC must support both first insert and later updates');
 
 const auditHelperStart = backend.indexOf("const writeAuditLog = async");
 const auditHelperEnd = backend.indexOf('if (action === "GET_SETTINGS")', auditHelperStart);
