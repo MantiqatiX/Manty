@@ -92,6 +92,82 @@ async function main() {
     "Function must not grant CORS access to a disallowed origin",
   );
   console.log("DEMO_PLATFORM_ADMIN_ORIGIN_REJECTED=PASS");
+
+  // Public visitors must receive the sanitized activity-module projection only.
+  const publicDirectory = await request(
+    baseUrl.replace(/\\/$/, "") + "/functions/v1/public-catalog-directory?limit=20",
+    {
+      method: "GET",
+      headers: {
+        Origin: allowedOrigin,
+        apikey: apiKey,
+        Accept: "application/json",
+      },
+    },
+    "public-activity-settings-projection",
+  );
+  assert(
+    publicDirectory.response.status === 200,
+    "Public directory projection must return HTTP 200; got " + publicDirectory.response.status,
+  );
+  assert(
+    publicDirectory.response.headers.get("access-control-allow-origin") === allowedOrigin,
+    "Public directory must allow only the configured Pages origin",
+  );
+  const publicDirectoryJson = parseJson(publicDirectory.body, publicDirectory.label);
+  assert(
+    publicDirectoryJson.accessMode === "PUBLIC_DIRECTORY_READ_ONLY",
+    "Public directory must retain its read-only contract",
+  );
+  assert(
+    publicDirectoryJson.activityModuleOverridesAvailable === true,
+    "Public activity settings projection must distinguish a successful settings read",
+  );
+  const overrides = publicDirectoryJson.activityModuleOverrides;
+  assert(
+    overrides && typeof overrides === "object" && !Array.isArray(overrides),
+    "Public activity settings projection must be a JSON object",
+  );
+  for (const privateField of [
+    "settings",
+    "platformSettings",
+    "adminWhatsApp",
+    "defaultCommissionPerOrder",
+    "defaultPaymobFeePercentage",
+    "defaultPaymobFeeFixed",
+    "platformEmail",
+  ]) {
+    assert(
+      !Object.prototype.hasOwnProperty.call(publicDirectoryJson, privateField),
+      "Public directory must not expose private platform field: " + privateField,
+    );
+  }
+  for (const [activityId, override] of Object.entries(overrides)) {
+    assert(/^cat_[a-z0-9_]{3,120}$/.test(activityId), "Public projection returned an invalid activity key");
+    assert(override && typeof override === "object" && !Array.isArray(override), "Activity override must be an object");
+    if (override.marketing !== undefined) {
+      const allowedMarketingFields = new Set([
+        "objective", "audience", "positioning", "contentPillars", "campaignIdeas", "requiredAssets",
+      ]);
+      assert(
+        Object.keys(override.marketing).every((field) => allowedMarketingFields.has(field)),
+        "Public marketing projection must contain only approved display fields",
+      );
+    }
+    if (override.capabilities !== undefined) {
+      assert(Array.isArray(override.capabilities) && override.capabilities.length === 3,
+        "Public capability projection must contain exactly three reviewed capabilities");
+      for (const capability of override.capabilities) {
+        assert(
+          capability && Object.keys(capability).every((field) => ["id", "title", "description"].includes(field)),
+          "Public capabilities must not expose or modify operational state",
+        );
+        assert(!Object.prototype.hasOwnProperty.call(capability, "state"),
+          "Public projection must not expose a writable capability state");
+      }
+    }
+  }
+  console.log("DEMO_PUBLIC_ACTIVITY_SETTINGS_PROJECTION=PASS sanitized=true private_settings_excluded=true");
 }
 
 main().catch((error) => {
