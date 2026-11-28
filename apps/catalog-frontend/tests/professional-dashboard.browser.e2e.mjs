@@ -322,6 +322,8 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
       return json({
         accessMode: 'PUBLIC_DIRECTORY_READ_ONLY',
         businesses,
+        activityModuleOverrides: options.publicActivityModuleOverrides || {},
+        activityModuleOverridesAvailable: options.publicActivityModuleOverridesAvailable === true,
         pagination: { pageSize: requestedLimit, hasMore, nextCursor },
       });
     }
@@ -2023,6 +2025,65 @@ try {
       await waitForDeniedDashboard(page);
       assert.equal(await page.getByRole('heading', { name: 'حسابي واشتراكاتي', exact: true }).count(), 0);
       results.push('account-portal-direct-route-fails-closed-for-guest');
+    } finally { await context.close(); }
+  }
+
+
+  // Public visitors must receive only the sanitized activity-module projection,
+  // hydrate it into the activity resolver, and still see every capability as planned.
+  {
+    const publicActivityModuleOverrides = {
+      cat_food_grocery_cafes: {
+        marketing: {
+          objective: 'PUBLIC_CAFE_OBJECTIVE_E2E',
+          audience: 'PUBLIC_CAFE_AUDIENCE_E2E',
+          positioning: 'PUBLIC_CAFE_POSITIONING_E2E',
+          contentPillars: ['PUBLIC_CAFE_CONTENT_PILLAR_E2E'],
+          campaignIdeas: ['PUBLIC_CAFE_CAMPAIGN_IDEA_E2E'],
+          requiredAssets: ['PUBLIC_CAFE_REQUIRED_ASSET_E2E'],
+        },
+        capabilities: [
+          { id: 'cafe-menu', title: 'PUBLIC_CAFE_CAPABILITY_MENU_E2E', description: 'PUBLIC_CAFE_CAPABILITY_MENU_DESCRIPTION_E2E' },
+          { id: 'cafe-orders', title: 'PUBLIC_CAFE_CAPABILITY_ORDERS_E2E', description: 'PUBLIC_CAFE_CAPABILITY_ORDERS_DESCRIPTION_E2E' },
+          { id: 'cafe-seating', title: 'PUBLIC_CAFE_CAPABILITY_SEATING_E2E', description: 'PUBLIC_CAFE_CAPABILITY_SEATING_DESCRIPTION_E2E' },
+        ],
+      },
+    };
+    const { context, page, directoryPageRequests } = await newScenario(browser, null, [], {
+      initialRoute: '?view=directory&activity=cat_food_grocery_cafes',
+      publicActivityModuleOverrides,
+      publicActivityModuleOverridesAvailable: true,
+    });
+    try {
+      await page.getByRole('button', { name: 'التسويق والإعلان', exact: true }).click();
+      await page.getByText('PUBLIC_CAFE_OBJECTIVE_E2E', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByText('PUBLIC_CAFE_AUDIENCE_E2E', { exact: true }).waitFor({ state: 'visible' });
+      await page.getByText('PUBLIC_CAFE_POSITIONING_E2E', { exact: true }).waitFor({ state: 'visible' });
+      await page.getByText('PUBLIC_CAFE_CONTENT_PILLAR_E2E', { exact: true }).waitFor({ state: 'visible' });
+      await page.getByText('PUBLIC_CAFE_CAMPAIGN_IDEA_E2E', { exact: true }).waitFor({ state: 'visible' });
+      await page.getByText('PUBLIC_CAFE_REQUIRED_ASSET_E2E', { exact: true }).waitFor({ state: 'visible' });
+
+      await page.getByRole('button', { name: 'إدارة المجال', exact: true }).click();
+      const capabilityTitles = [
+        'PUBLIC_CAFE_CAPABILITY_MENU_E2E',
+        'PUBLIC_CAFE_CAPABILITY_ORDERS_E2E',
+        'PUBLIC_CAFE_CAPABILITY_SEATING_E2E',
+      ];
+      for (const title of capabilityTitles) {
+        const capability = page.getByRole('heading', { name: title, exact: true });
+        await capability.waitFor({ state: 'visible', timeout: 10000 });
+        const card = capability.locator('xpath=ancestor::article[1]');
+        await card.getByText('قيد التجهيز', { exact: true }).waitFor({ state: 'visible' });
+      }
+      assert.equal(await page.locator('article[aria-label*="قيد التجهيز"]').count(), 3,
+        'public activity capabilities must remain planned even when metadata is customized');
+      assert.ok(directoryPageRequests.length >= 1,
+        'public activity module must hydrate overrides from the read-only public directory response');
+
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: 'التسويق والإعلان', exact: true }).click();
+      await page.getByText('PUBLIC_CAFE_OBJECTIVE_E2E', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      results.push('public-activity-settings-projection-renders-sanitized-overrides-after-reload-with-planned-capabilities');
     } finally { await context.close(); }
   }
 
