@@ -1431,11 +1431,16 @@ try {
         await assertNoHorizontalOverflow(page, 'V4 platform admin tabs at ' + viewport.width + 'px');
       }
       await page.getByRole('status').getByText(
-        'معاينة إعدادات الأنشطة متاحة، لكن الحفظ من الواجهة لا يزال مقفولًا لحين اعتماد حساب Super Admin مؤكد على بيئة DEMO وإتمام اختبار حفظ فعلي يسجل التعديل في سجل التدقيق. خدمة الحفظ الذري منشورة ومختبرة على مستوى قاعدة البيانات، ولا يتم إرسال أي طلب حفظ من هذه الواجهة حاليًا.',
+        'الحفظ من الواجهة لا يزال مقفولًا لحين اعتماد حساب Super Admin مؤكد على بيئة DEMO وإتمام اختبار حفظ فعلي يسجل التعديل في سجل التدقيق. خدمة الحفظ الذري منشورة ومختبرة على مستوى قاعدة البيانات، ولا يتم إرسال أي طلب حفظ من هذه الواجهة حاليًا.',
         { exact: true },
       ).waitFor({ state: 'visible', timeout: 10000 });
-      assert.equal(await page.getByLabel('اختر النشاط').count(), 0, 'the unverified editor must not expose editable activity settings');
-      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'no settings write may be sent before atomic audit support is deployed');
+      const readOnlyPreview = page.getByTestId('activity-module-readonly-preview');
+      await readOnlyPreview.waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(await page.getByLabel('معاينة النشاط').count(), 1, 'the read-only activity preview selector must remain available');
+      assert.equal(await readOnlyPreview.getByRole('textbox').count(), 0, 'the activity preview must not expose editable fields');
+      assert.equal(await readOnlyPreview.getByRole('button').count(), 0, 'the activity preview must not expose save or reset actions');
+      assert.equal(await readOnlyPreview.getByText('قيد التجهيز', { exact: true }).count(), 3, 'all three operational capabilities must remain explicitly planned');
+      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'no settings write may be sent before approved DEMO identity acceptance');
       results.push('activity-module-admin-writes-disabled-until-approved-demo-admin-acceptance');
     } finally { await context.close(); }
   }
