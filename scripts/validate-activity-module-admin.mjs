@@ -58,6 +58,9 @@ assert.match(publicDirectory, /activityModuleOverridesAvailable/, 'The public en
 assert.doesNotMatch(publicDirectory, /settings: platformSettings\?\.settings/, 'The public endpoint must not expose the complete private platform settings object.');
 assert.match(production, /activityModuleOverridesAvailable: data\?\.activityModuleOverridesAvailable === true/, 'The frontend must preserve whether the public settings read was authoritative.');
 assert.match(context, /if \(directory\.activityModuleOverridesAvailable\)/, 'Public pages must only replace settings after a verified public settings read.');
+assert.match(production, /if \(!user\)[\s\S]*?directory\?\.activityModuleOverridesAvailable === true[\s\S]*?adminSettings\.activityModuleOverrides = directory\.activityModuleOverrides/, 'Guest auth bootstrap must preserve the sanitized public activity projection when it replaces AdminSettings.');
+assert.match(production, /publicDirectorySettingsPromise = platform[\s\S]*?fetchPublicDirectory\(\)[\s\S]*?publicDirectorySettings\?\.activityModuleOverridesAvailable === true[\s\S]*?adminSettings\.activityModuleOverrides = publicDirectorySettings\.activityModuleOverrides/, 'Non-root authenticated bootstrap must preserve public activity settings without loading private platform settings.');
+
 const publicProjectionE2E = read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs');
 assert.match(publicProjectionE2E, /public-activity-settings-projection-renders-sanitized-overrides-after-reload-with-planned-capabilities/, 'A public visitor must see sanitized activity overrides after a page reload.');
 assert.match(publicProjectionE2E, /publicActivityModuleOverridesAvailable: true/, 'The public visitor E2E must use an authoritative sanitized settings response.');
