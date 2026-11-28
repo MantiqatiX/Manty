@@ -1431,12 +1431,12 @@ try {
         await assertNoHorizontalOverflow(page, 'V4 platform admin tabs at ' + viewport.width + 'px');
       }
       await page.getByRole('status').getByText(
-        'معاينة إعدادات الأنشطة متاحة، لكن الحفظ الإداري موقوف مؤقتًا حتى نشر واختبار خدمة الحفظ الذري مع سجل التدقيق على Supabase. لم يتم إرسال أي تعديل أو تغيير بيانات الإنتاج.',
+        'معاينة إعدادات الأنشطة متاحة، لكن الحفظ من الواجهة لا يزال مقفولًا لحين اعتماد حساب Super Admin مؤكد على بيئة DEMO وإتمام اختبار حفظ فعلي يسجل التعديل في سجل التدقيق. خدمة الحفظ الذري منشورة ومختبرة على مستوى قاعدة البيانات، ولا يتم إرسال أي طلب حفظ من هذه الواجهة حاليًا.',
         { exact: true },
       ).waitFor({ state: 'visible', timeout: 10000 });
       assert.equal(await page.getByLabel('اختر النشاط').count(), 0, 'the unverified editor must not expose editable activity settings');
       assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'no settings write may be sent before atomic audit support is deployed');
-      results.push('activity-module-admin-writes-disabled-until-atomic-audit-backend');
+      results.push('activity-module-admin-writes-disabled-until-approved-demo-admin-acceptance');
     } finally { await context.close(); }
   }
 
