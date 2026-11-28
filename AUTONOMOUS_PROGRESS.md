@@ -321,3 +321,17 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [ ] Repair the still-missing `20261128112652` history row with the documented interactive CLI flow against DEMO only. Do not use broad `db push`, `migration up`, or `--include-all` to address general source/ledger drift.
 - [ ] Run the new exact-head Actions checks after the migration filename and validator-reference alignment commit; prior head `36cd7243a732464761b5fe75ed603e887d36cd3d` had 18/18 workflow runs successful.
 - **Boundary:** PR #1216 remains Draft and unmerged. Production and published Pages were not changed. Full Production gate remains `BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-11-28 19:36 UTC — Exact-head CI closeout and activity preview acceptance
+
+- [x] Exact PR head `f8f3be776b52a46be147f82baf277745e79c5cef`: 18/18 GitHub Actions workflow groups passed with zero failures.
+- [x] Primary Catalog jobs passed: build/TypeScript and validators, employee RBAC PostgreSQL, and Professional Dashboard Playwright E2E. New E2E assertions verify the activity read-only preview, selector, zero textboxes/buttons, three `planned` capabilities, and no `SAVE_SETTINGS` write.
+- [x] Forward migration replay passed on isolated PostgreSQL 17 with the exact source migration filename aligned to live DEMO version `20261128191705`.
+- [x] Pages validation and deployed-origin redirect regression passed; the actual Pages `deploy` job was skipped by the Draft/main-only publish condition. No new public deployment occurred.
+- [x] Public directory Edge v1 source comparison matched branch source after normalizing only the package import prefix; all shared modules match byte-for-byte. Its public projection already sanitizes and emits only `activityModuleOverrides` plus availability, not all platform settings.
+- [x] Updated `docs/MASTER_PRODUCTION_TODO.md`, the DEMO audit, and PR #1216 to record exact deployment and CI evidence.
+- [ ] Repair missing DEMO migration-history row `20261128112652` only via documented interactive Supabase CLI against project ref `lkijdgqanbqjudiducjt`.
+- [ ] Obtain owner approval for an exact confirmed DEMO Auth identity; registry remains empty (zero users).
+- [ ] Keep frontend writes disabled until that real identity completes live authenticated Super Admin acceptance. Synthetic transaction tests do not replace owner approval or UI acceptance.
+- **Boundary:** PR #1216 is Draft and unmerged. No Production resources or published Pages changed. Full Production gate remains `BLOCKED / NOT CERTIFIED`.
