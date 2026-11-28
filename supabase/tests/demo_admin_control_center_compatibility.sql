@@ -51,7 +51,8 @@ DECLARE
     'public.mnty_platform_admin_list_audit(text)',
     'public.mnty_platform_admin_list_businesses(text)',
     'public.mnty_platform_admin_manage_business(uuid,text,jsonb,text)',
-    'public.mnty_platform_admin_manage_membership(uuid,text,text)'
+    'public.mnty_platform_admin_manage_membership(uuid,text,text)',
+    'public.mnty_platform_admin_save_bizcatalog_settings(jsonb)'
   ];
   v_internal_signatures text[] := ARRAY[
     'public.mnty_business_employee_permission_ceiling_allows(jsonb,varchar,uuid,varchar)',
@@ -488,3 +489,161 @@ END;
 $demo_mnty_permission_helpers_empty_path$;
 
 SELECT 'DEMO_MNTY_PERMISSION_HELPERS_EMPTY_PATH=PASS' AS result;
+
+
+-- Activity-module settings and their audit row are committed or rolled back together.
+BEGIN;
+INSERT INTO auth.users(id,email,email_confirmed_at,raw_user_meta_data)
+VALUES
+  ('00000000-0000-4000-8000-000000009981','demo-activity-atomic-root@example.test',pg_catalog.now(),'{}'::jsonb),
+  ('00000000-0000-4000-8000-000000009982','demo-activity-atomic-nonroot@example.test',pg_catalog.now(),'{}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO private.platform_admins(user_id)
+VALUES ('00000000-0000-4000-8000-000000009981')
+ON CONFLICT (user_id) DO NOTHING;
+
+DO $demo_activity_settings_atomic_behavior$
+DECLARE
+  v_root uuid := '00000000-0000-4000-8000-000000009981';
+  v_nonroot uuid := '00000000-0000-4000-8000-000000009982';
+  v_saved jsonb;
+  v_persisted jsonb;
+  v_audit_count integer;
+BEGIN
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_root::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_root::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+
+  v_saved := public.mnty_platform_admin_save_bizcatalog_settings(
+    pg_catalog.jsonb_build_object(
+      'activityModuleOverrides',
+      pg_catalog.jsonb_build_object(
+        'cat_demo_valid',
+        pg_catalog.jsonb_build_object(
+          'marketing',pg_catalog.jsonb_build_object('objective','Atomic objective'),
+          'capabilities',pg_catalog.jsonb_build_array(
+            pg_catalog.jsonb_build_object('id','demo_one','title','Capability one','description','First test capability'),
+            pg_catalog.jsonb_build_object('id','demo_two','title','Capability two','description','Second test capability'),
+            pg_catalog.jsonb_build_object('id','demo_three','title','Capability three','description','Third test capability')
+          )
+        )
+      )
+    )
+  );
+
+  IF v_saved -> 'activityModuleOverrides' -> 'cat_demo_valid' IS NULL THEN
+    RAISE EXCEPTION 'DEMO_ACTIVITY_SETTINGS_ATOMIC_SAVE_DID_NOT_RETURN_OVERRIDE';
+  END IF;
+  SELECT s.settings INTO v_persisted
+  FROM public.bizcatalog_platform_settings s
+  WHERE s.settings_key='bizcatalog';
+  IF v_persisted IS DISTINCT FROM v_saved THEN
+    RAISE EXCEPTION 'DEMO_ACTIVITY_SETTINGS_ATOMIC_PERSISTENCE_MISMATCH';
+  END IF;
+
+  SELECT pg_catalog.count(*) INTO v_audit_count
+  FROM public.audit_logs a
+  WHERE a.actor_user_id=v_root
+    AND a.action='PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED'
+    AND a.entity_type='activity_module_settings'
+    AND a.entity_id='bizcatalog'
+    AND a.new_values -> 'configuredActivityCount' = '1'::jsonb
+    AND a.new_values -> 'changedActivities' @> '[{"activityId":"cat_demo_valid","fields":["marketing","capabilities"]}]'::jsonb;
+  IF v_audit_count <> 1 THEN
+    RAISE EXCEPTION 'DEMO_ACTIVITY_SETTINGS_ATOMIC_AUDIT_MISSING_OR_INVALID';
+  END IF;
+
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_nonroot::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_nonroot::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  BEGIN
+    PERFORM public.mnty_platform_admin_save_bizcatalog_settings('{}'::jsonb);
+    RAISE EXCEPTION 'DEMO_ACTIVITY_SETTINGS_UNAUTHORIZED_ACTOR_ACCEPTED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'DEMO_ACTIVITY_SETTINGS_UNAUTHORIZED_ACTOR_ACCEPTED' THEN RAISE; END IF;
+    IF SQLERRM <> 'PLATFORM_ADMIN_REQUIRED' THEN RAISE; END IF;
+  END;
+END;
+$demo_activity_settings_atomic_behavior$;
+
+CREATE OR REPLACE FUNCTION public.demo_test_reject_activity_module_audit()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NEW.action = 'PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED' THEN
+    RAISE EXCEPTION 'DEMO_TEST_ACTIVITY_AUDIT_FAILURE';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER demo_test_reject_activity_module_audit
+BEFORE INSERT ON public.audit_logs
+FOR EACH ROW
+EXECUTE FUNCTION public.demo_test_reject_activity_module_audit();
+
+DO $demo_activity_settings_audit_failure$
+DECLARE
+  v_root uuid := '00000000-0000-4000-8000-000000009981';
+  v_before jsonb;
+  v_after jsonb;
+  v_audit_count integer;
+BEGIN
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_root::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_root::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  SELECT s.settings INTO v_before
+  FROM public.bizcatalog_platform_settings s
+  WHERE s.settings_key='bizcatalog';
+
+  BEGIN
+    PERFORM public.mnty_platform_admin_save_bizcatalog_settings(
+      pg_catalog.jsonb_build_object(
+        'activityModuleOverrides',
+        pg_catalog.jsonb_build_object(
+          'cat_demo_valid',
+          pg_catalog.jsonb_build_object('marketing',pg_catalog.jsonb_build_object('objective','must roll back'))
+        )
+      )
+    );
+    RAISE EXCEPTION 'DEMO_ACTIVITY_SETTINGS_AUDIT_FAILURE_NOT_PROPAGATED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'DEMO_ACTIVITY_SETTINGS_AUDIT_FAILURE_NOT_PROPAGATED' THEN RAISE; END IF;
+    IF SQLERRM <> 'DEMO_TEST_ACTIVITY_AUDIT_FAILURE' THEN RAISE; END IF;
+  END;
+
+  SELECT s.settings INTO v_after
+  FROM public.bizcatalog_platform_settings s
+  WHERE s.settings_key='bizcatalog';
+  IF v_after IS DISTINCT FROM v_before THEN
+    RAISE EXCEPTION 'DEMO_ACTIVITY_SETTINGS_WRITE_NOT_ROLLED_BACK_WITH_AUDIT_FAILURE';
+  END IF;
+
+  SELECT pg_catalog.count(*) INTO v_audit_count
+  FROM public.audit_logs a
+  WHERE a.actor_user_id=v_root
+    AND a.action='PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED'
+    AND a.entity_id='bizcatalog';
+  IF v_audit_count <> 1 THEN
+    RAISE EXCEPTION 'DEMO_ACTIVITY_SETTINGS_FAILED_AUDIT_WAS_NOT_ATOMIC';
+  END IF;
+END;
+$demo_activity_settings_audit_failure$;
+
+DROP TRIGGER demo_test_reject_activity_module_audit ON public.audit_logs;
+DROP FUNCTION public.demo_test_reject_activity_module_audit();
+ROLLBACK;
+
+SELECT 'DEMO_ACTIVITY_SETTINGS_ATOMIC_AUDIT_AND_ROLLBACK=PASS' AS result;

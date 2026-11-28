@@ -16,6 +16,11 @@ const platformAdminEdge = readFileSync(
   'utf8',
 ).toLowerCase();
 
+const atomicSettingsMigration = readFileSync(
+  'supabase/migrations/20261128175538_activity_module_settings_atomic_audit.sql',
+  'utf8',
+).toLowerCase();
+
 const permissionRepairSource = readFileSync(
   'supabase/migrations/20261128112119_demo_admin_control_center_compatibility.sql',
   'utf8',
@@ -192,15 +197,33 @@ assert.ok(
 
 assert.ok(migration.includes('create table if not exists public.bizcatalog_platform_settings'), 'BizCatalog settings dependency is missing.');
 const settingsSaveStart = platformAdminEdge.indexOf('if (action === "save_settings")');
-const activityWriteGuard = platformAdminEdge.indexOf('activity_module_settings_not_ready', settingsSaveStart);
-const settingsUpsert = platformAdminEdge.indexOf('service.from("bizcatalog_platform_settings").upsert', settingsSaveStart);
-assert.ok(settingsSaveStart >= 0 && activityWriteGuard > settingsSaveStart && settingsUpsert > activityWriteGuard,
-  'Platform Edge handler must reject activity-module settings before touching the settings table.');
-assert.ok(platformAdminEdge.includes('const activity_module_settings_write_enabled = false'),
-  'Activity-module platform settings must remain server-side disabled until atomic audit is proven.');
+const activitySettingsRpc = platformAdminEdge.indexOf('userclient.rpc("mnty_platform_admin_save_bizcatalog_settings"', settingsSaveStart);
+assert.ok(
+  settingsSaveStart >= 0 &&
+  activitySettingsRpc > settingsSaveStart &&
+  !platformAdminEdge.includes('service.from("bizcatalog_platform_settings").upsert'),
+  'Platform settings must be written through the authenticated atomic RPC, not a separate REST upsert.',
+);
+for (const marker of [
+  'create or replace function public.mnty_platform_admin_save_bizcatalog_settings(p_patch jsonb)',
+  'security definer',
+  'set search_path = \'\';',
+  'public.mnty_can_platform_admin()',
+  'pg_catalog.pg_advisory_xact_lock',
+  'insert into public.audit_logs',
+  'platform_activity_module_settings_updated',
+  'revoke all on function public.mnty_platform_admin_save_bizcatalog_settings(jsonb) from public, anon;',
+  'grant execute on function public.mnty_platform_admin_save_bizcatalog_settings(jsonb) to authenticated;',
+]) {
+  assert.ok(atomicSettingsMigration.includes(marker), 'Atomic BizCatalog settings migration is missing contract: ' + marker);
+}
+assert.ok(
+  atomicSettingsMigration.indexOf('on conflict (settings_key) do update') < atomicSettingsMigration.indexOf('insert into public.audit_logs'),
+  'Activity-module audit insert must follow the settings upsert in the same PostgreSQL function transaction.',
+);
 assert.ok(migration.includes('revoke all on table public.bizcatalog_platform_settings from public, anon, authenticated;'), 'BizCatalog settings must remain closed to browser roles.');
 assert.ok(migration.includes('revoke all on function public.' + serviceOnlyRpcSignature) && migration.includes('to service_role;'), 'Business delete RPC must be service-role-only.');
-for (const marker of ['demo_admin_bizcatalog_settings_client_privilege_granted','demo_admin_delete_rpc_must_be_invoker','demo_admin_delete_rpc_acl_failed','demo_admin_delete_rpc_history_or_audit_guard_missing','demo_admin_delete_rpc_service_select_missing','demo_admin_delete_rpc_service_delete_missing','demo_admin_delete_rpc_service_lock_or_audit_privilege_missing','demo_admin_bizcatalog_and_delete_behavior','demo_platform_root_authorization_behavior','demo_mnty_active_membership_search_path_not_empty','demo_mnty_can_search_path_not_empty','demo_permission_helper_execute_acl_changed']) {
+for (const marker of ['demo_admin_bizcatalog_settings_client_privilege_granted','demo_activity_settings_atomic_behavior','demo_activity_settings_audit_failure','demo_activity_settings_write_not_rolled_back_with_audit_failure','demo_admin_delete_rpc_must_be_invoker','demo_admin_delete_rpc_acl_failed','demo_admin_delete_rpc_history_or_audit_guard_missing','demo_admin_delete_rpc_service_select_missing','demo_admin_delete_rpc_service_delete_missing','demo_admin_delete_rpc_service_lock_or_audit_privilege_missing','demo_admin_bizcatalog_and_delete_behavior','demo_platform_root_authorization_behavior','demo_mnty_active_membership_search_path_not_empty','demo_mnty_can_search_path_not_empty','demo_permission_helper_execute_acl_changed']) {
   assert.ok(postgresTest.includes(marker), 'PostgreSQL integration contract missing assertion marker: ' + marker);
 }
 
@@ -227,6 +250,7 @@ for (const marker of [
   assert.ok(postgresTest.includes(marker), 'PostgreSQL integration contract missing assertion marker: ' + marker);
 }
 
+assert.ok(postgresTest.includes('demo_activity_settings_atomic_audit_and_rollback=pass'), 'Atomic settings+audit rollback result marker missing.');
 console.log('DEMO_ADMIN_COMPATIBILITY_STATIC_CONTRACT=PASS');
 console.log(
   'Verified ' + externalRpcSignatures.length +

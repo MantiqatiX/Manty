@@ -1430,13 +1430,24 @@ try {
         await page.setViewportSize(viewport);
         await assertNoHorizontalOverflow(page, 'V4 platform admin tabs at ' + viewport.width + 'px');
       }
+      assert.equal(await page.getByLabel('اختر النشاط').count(), 1, 'the registry-backed activity editor must be available');
+      const activityId = await page.getByLabel('اختر النشاط').inputValue();
+      const updatedObjective = 'هدف تسويقي تجريبي للحفظ الذري';
+      await page.getByLabel('الهدف التسويقي').fill(updatedObjective);
+      await page.getByRole('button', { name: 'حفظ إعدادات النشاط', exact: true }).click();
       await page.getByRole('status').getByText(
-        'معاينة إعدادات الأنشطة متاحة، لكن الحفظ الإداري موقوف مؤقتًا حتى نشر واختبار خدمة الحفظ الذري مع سجل التدقيق على Supabase. لم يتم إرسال أي تعديل أو تغيير بيانات الإنتاج.',
+        'تم حفظ إعدادات النشاط من خلال خدمة الإدارة المركزية.',
         { exact: true },
       ).waitFor({ state: 'visible', timeout: 10000 });
-      assert.equal(await page.getByLabel('اختر النشاط').count(), 0, 'the unverified editor must not expose editable activity settings');
-      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'no settings write may be sent before atomic audit support is deployed');
-      results.push('activity-module-admin-writes-disabled-until-atomic-audit-backend');
+      const saveRequest = [...platformAdminRequests].reverse().find((request) => request.action === 'SAVE_SETTINGS');
+      assert.ok(saveRequest, 'activity settings must go through the platform-admin Edge Function');
+      assert.ok(saveRequest.authorization.startsWith('Bearer '), 'activity settings must be submitted with the authenticated user JWT');
+      assert.equal(saveRequest.settings.activityModuleOverrides[activityId].marketing.objective, updatedObjective);
+      assert.equal(saveRequest.settings.activityModuleOverrides[activityId].capabilities.length, 3,
+        'the save must preserve the three planned capabilities');
+      assert.equal(platformSettingsState.settings.activityModuleOverrides[activityId].marketing.objective, updatedObjective,
+        'the server-confirmed settings response must be reflected in the admin settings state');
+      results.push('activity-module-admin-uses-atomic-settings-audit-rpc');
     } finally { await context.close(); }
   }
 

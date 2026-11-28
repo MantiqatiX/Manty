@@ -20,9 +20,9 @@ const toLines = (value: string) => value.split(/\r?\n/).map((item) => item.trim(
 const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500';
 const labelClass = 'mb-1.5 block text-xs font-black text-slate-700';
 
-// Keep administrative writes disabled until the atomic settings+audit backend
-// contract is deployed and verified on the live Supabase project.
-const ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false;
+// Emergency UI kill switch. The enabled path calls the registry-guarded atomic settings+audit RPC.
+// The migration and matching Edge Function must be deployed before publishing this frontend change.
+const ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = true;
 
 const toDraft = (category: ActivityCategory, overrides: ReturnType<typeof useApp>['adminSettings']['activityModuleOverrides']): EditorDraft => {
   const config = resolveActivityModuleConfig(category, overrides);
@@ -166,7 +166,7 @@ export const ActivityModulesAdmin: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 text-indigo-200"><ShieldCheck className="h-5 w-5" /><span className="text-xs font-black">Super Admin · Activity Modules</span></div>
             <h2 className="mt-2 text-2xl font-black">إعدادات وحدات الأنشطة</h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">تحرير المحتوى التسويقي والقدرات التعريفية لكل نشاط على حدة. الحفظ يمر عبر خدمة الإدارة المركزية ويُسجل محاولة التعديل في سجل العمليات.</p>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">تحرير المحتوى التسويقي والقدرات التعريفية لكل نشاط على حدة. الحفظ يتحقق من صلاحية Super Admin ويسجل التعديل مع الإعدادات في معاملة قاعدة بيانات واحدة.</p>
           </div>
           <div className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold">أنشطة مخصصة: {Object.keys(overrides).length} / {activityCategories.length}</div>
         </div>

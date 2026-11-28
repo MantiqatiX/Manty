@@ -10,6 +10,7 @@ const moduleView = read('apps/catalog-frontend/src/modules/activities/ActivityMo
 const context = read('apps/catalog-frontend/src/context/AppContext.tsx');
 const backend = read('supabase/functions/catalog-platform-admin/index.ts');
 const sanitizer = read('supabase/functions/_shared/activity-module-overrides.mjs');
+const atomicMigration = read('supabase/migrations/20261128175538_activity_module_settings_atomic_audit.sql');
 const publicDirectory = read('supabase/functions/public-catalog-directory/index.ts');
 const production = read('apps/catalog-frontend/src/lib/production.ts');
 const todo = read('docs/MASTER_PRODUCTION_TODO.md');
@@ -17,8 +18,8 @@ const todo = read('docs/MASTER_PRODUCTION_TODO.md');
 assert.match(adminDashboard, /'activity_modules'/, 'The activity module editor must be reachable from the existing admin navigation.');
 assert.match(adminDashboard, /<ActivityModulesAdmin \/>/, 'The admin navigation must render the activity module editor.');
 assert.match(adminUi, /updateAdminSettings\(\{ activityModuleOverrides: nextOverrides \}\)/, 'Activity overrides must use the existing server-authoritative settings action.');
-assert.match(adminUi, /ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false/, 'Activity settings writes must remain disabled until the atomic audit backend is deployed and verified.');
-assert.match(read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs'), /activity-module-admin-writes-disabled-until-atomic-audit-backend/, 'Browser E2E must prove the unverified activity settings editor is read-only.');
+assert.match(adminUi, /ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = true/, 'The activity editor may write only after its atomic audit RPC is present.');
+assert.match(read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs'), /activity-module-admin-uses-atomic-settings-audit-rpc/, 'Browser E2E must exercise the enabled activity settings editor.');
 assert.match(adminUi, /ACTIVITY_SPECIFIC_OVERRIDES\[category\.id\]/, 'The admin editor must be limited to the 50 canonical activity IDs.');
 assert.doesNotMatch(adminUi, /\.from\(['"]bizcatalog_platform_settings['"]\)/, 'The browser must never write platform settings directly.');
 assert.match(adminUi, /draft\.capabilities\.length !== 3/, 'The editor must preserve exactly three reviewed capabilities per canonical activity.');
