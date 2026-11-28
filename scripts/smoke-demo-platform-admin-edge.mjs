@@ -95,7 +95,7 @@ async function main() {
 
   // Public visitors must receive the sanitized activity-module projection only.
   const publicDirectory = await request(
-    baseUrl.replace(/\\/$/, "") + "/functions/v1/public-catalog-directory?limit=20",
+    baseUrl.replace(/\/$/, "") + "/functions/v1/public-catalog-directory?limit=20",
     {
       method: "GET",
       headers: {
