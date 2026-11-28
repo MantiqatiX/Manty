@@ -16,6 +16,11 @@ const platformAdminEdge = readFileSync(
   'utf8',
 ).toLowerCase();
 
+const demoEdgeSmoke = readFileSync(
+  'scripts/smoke-demo-platform-admin-edge.mjs',
+  'utf8',
+);
+
 const atomicSettingsMigration = readFileSync(
   'supabase/migrations/20261128191705_activity_module_settings_atomic_audit.sql',
   'utf8',
@@ -251,6 +256,11 @@ for (const marker of [
 }
 
 assert.ok(postgresTest.includes('demo_activity_settings_atomic_audit_and_rollback=pass'), 'Atomic settings+audit rollback result marker missing.');
+assert.ok(demoEdgeSmoke.includes('/functions/v1/public-catalog-directory?limit=20'), 'DEMO HTTP smoke must query the actual public activity settings projection.');
+assert.ok(demoEdgeSmoke.includes('activityModuleOverridesAvailable === true'), 'DEMO HTTP smoke must require an authoritative public settings read.');
+assert.ok(demoEdgeSmoke.includes('Object.prototype.hasOwnProperty.call(publicDirectoryJson, privateField)'), 'DEMO HTTP smoke must reject private platform settings in the public response.');
+assert.ok(demoEdgeSmoke.includes('DEMO_PUBLIC_ACTIVITY_SETTINGS_PROJECTION=PASS'), 'DEMO HTTP smoke must emit a public activity settings projection result marker.');
+
 console.log('DEMO_ADMIN_COMPATIBILITY_STATIC_CONTRACT=PASS');
 console.log(
   'Verified ' + externalRpcSignatures.length +
