@@ -146,15 +146,97 @@ export const ActivityModulesAdmin: React.FC = () => {
   };
 
   if (!ACTIVITY_MODULE_ADMIN_WRITE_ENABLED) {
+    const previewLines = (value: string) => value.split(/\\r?\\n/).map((item) => item.trim()).filter(Boolean);
+    const PreviewList: React.FC<{ title: string; value: string }> = ({ title, value }) => {
+      const items = previewLines(value);
+      return (
+        <div className="space-y-2">
+          <h4 className="text-xs font-black text-slate-500">{title}</h4>
+          {items.length ? (
+            <ul className="list-disc space-y-1 pe-5 text-sm leading-6 text-slate-700">
+              {items.map((item, index) => <li key={index}>{item}</li>)}
+            </ul>
+          ) : <p className="text-sm text-slate-400">لا توجد بيانات محفوظة</p>}
+        </div>
+      );
+    };
+
     return (
       <section dir="rtl" className="space-y-5">
-        <header className="rounded-3xl bg-gradient-to-l from-slate-950 to-indigo-950 p-5 text-white shadow-lg">
-          <span className="text-xs font-black text-indigo-200">Super Admin · Activity Modules</span>
-          <h2 className="mt-2 text-2xl font-black">إعدادات وحدات الأنشطة</h2>
+        <header className="rounded-3xl bg-gradient-to-l from-slate-950 to-indigo-950 p-5 text-white shadow-lg sm:p-7">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <span className="text-xs font-black text-indigo-200">Super Admin · Activity Modules</span>
+              <h2 className="mt-2 text-2xl font-black">معاينة إعدادات وحدات الأنشطة</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">استعرض المحتوى التسويقي والقدرات التعريفية الحالية لكل نشاط. هذه الصفحة للقراءة فقط ولا تغير أي إعداد.</p>
+            </div>
+            <div className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold">تخصيصات محفوظة: {Object.keys(overrides).length} / {activityCategories.length}</div>
+          </div>
         </header>
+
         <div role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm font-bold leading-7 text-amber-950">
-          معاينة إعدادات الأنشطة متاحة، لكن الحفظ من الواجهة لا يزال مقفولًا لحين اعتماد حساب Super Admin مؤكد على بيئة DEMO وإتمام اختبار حفظ فعلي يسجل التعديل في سجل التدقيق. خدمة الحفظ الذري منشورة ومختبرة على مستوى قاعدة البيانات، ولا يتم إرسال أي طلب حفظ من هذه الواجهة حاليًا.
+          الحفظ من الواجهة لا يزال مقفولًا لحين اعتماد حساب Super Admin مؤكد على بيئة DEMO وإتمام اختبار حفظ فعلي يسجل التعديل في سجل التدقيق. خدمة الحفظ الذري منشورة ومختبرة على مستوى قاعدة البيانات، ولا يتم إرسال أي طلب حفظ من هذه الواجهة حاليًا.
         </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <label className={labelClass} htmlFor="activity-module-preview-select">معاينة النشاط</label>
+          <select
+            id="activity-module-preview-select"
+            value={selectedActivityId}
+            onChange={(event) => setSelectedActivityId(event.target.value)}
+            className={inputClass}
+            disabled={!activityCategories.length}
+          >
+            {activityCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+          </select>
+          {selectedCategory && <p className="mt-2 break-all text-[11px] text-slate-400">المعرف الثابت: {selectedCategory.id}</p>}
+        </div>
+
+        {!selectedCategory || !draft ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">لا توجد أنشطة أساسية متاحة للمعاينة.</div>
+        ) : (
+          <div data-testid="activity-module-readonly-preview" className="grid gap-4 lg:grid-cols-2">
+            <article className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-lg font-black text-slate-900">الهوية والتسويق</h3>
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-black text-slate-600">قراءة فقط</span>
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xs font-black text-slate-500">الهدف التسويقي</h4>
+                <p className="text-sm leading-7 text-slate-800">{draft.objective || 'لا توجد بيانات محفوظة'}</p>
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xs font-black text-slate-500">الجمهور المستهدف</h4>
+                <p className="text-sm leading-7 text-slate-800">{draft.audience || 'لا توجد بيانات محفوظة'}</p>
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xs font-black text-slate-500">التموضع والرسالة</h4>
+                <p className="text-sm leading-7 text-slate-800">{draft.positioning || 'لا توجد بيانات محفوظة'}</p>
+              </div>
+              <PreviewList title="محاور المحتوى" value={draft.contentPillars} />
+              <PreviewList title="أفكار الحملات" value={draft.campaignIdeas} />
+              <PreviewList title="الأصول المطلوبة" value={draft.requiredAssets} />
+            </article>
+
+            <article className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-lg font-black text-slate-900">القدرات الخاصة بالنشاط</h3>
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-black text-slate-600">قراءة فقط</span>
+              </div>
+              <p className="text-xs leading-6 text-slate-500">الحالات التشغيلية لا تتغير من هذه الشاشة. تظل كل قدرة قيد التجهيز إلى أن يعتمد تكاملها الخلفي واختبارات الصلاحيات.</p>
+              {draft.capabilities.map((capability, index) => (
+                <div key={capability.id} className="space-y-2 rounded-2xl border border-slate-100 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-black text-slate-800">القدرة {index + 1}: {capability.title}</h4>
+                    <span className="shrink-0 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-black text-amber-800">قيد التجهيز</span>
+                  </div>
+                  <p className="text-sm leading-6 text-slate-600">{capability.description}</p>
+                  <p className="break-all font-mono text-[10px] text-slate-400">ID: {capability.id}</p>
+                </div>
+              ))}
+            </article>
+          </div>
+        )}
       </section>
     );
   }
