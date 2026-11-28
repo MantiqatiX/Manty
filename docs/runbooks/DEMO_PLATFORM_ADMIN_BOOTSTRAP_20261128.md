@@ -92,10 +92,10 @@ After the missing `20261128112652` history entry has been repaired and the remot
 3. Proceed only if the preview contains **exactly one pending migration**: `20261128175538_activity_module_settings_atomic_audit.sql`, with no other historical migrations, custom-role changes, seed operations, or Vault changes. If anything else is listed, stop; do not run `db push`, `migration up`, or `--include-all` until the additional drift has its own reviewed reconciliation plan.
 4. If and only if the preview is exact and the operator has approved applying this PR to DEMO, execute the same `db push` command interactively and review the CLI's target and change summary before confirming. Do not use `--yes`.
 5. Re-run `supabase migration list` and verify `20261128175538` is recorded as applied.
-6. Only then deploy this one Edge Function from the reviewed branch: `supabase functions deploy catalog-platform-admin --project-ref lkijdgqanbqjudiducjt`. Do not deploy all functions.
+6. Only then deploy this one Edge Function from the reviewed branch. Use CLI v2: `supabase functions deploy catalog-platform-admin --project-ref lkijdgqanbqjudiducjt`. Use CLI v3+: `supabase functions deploy catalog-platform-admin --remote=lkijdgqanbqjudiducjt`. Do not deploy all functions.
 7. Read back the function version/source and verify the SQL RPC has `prosecdef=true`, `search_path=""`, no EXECUTE for `anon`, and EXECUTE for `authenticated`.
 
-Official CLI references: [database migration deployment](https://supabase.com/docs/guides/deployment/database-migrations) and [CLI db push](https://supabase.com/docs/reference/cli/supabase-db-push).
+Official CLI references: [database migration deployment](https://supabase.com/docs/guides/deployment/database-migrations), [CLI db push](https://supabase.com/docs/reference/cli/supabase-db-push), and [Supabase CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3).
 
 The activity editor must remain disabled until an explicitly approved, confirmed DEMO Auth identity has been added to the protected registry and the authenticated save path has passed a live test confirming both the setting row and audit row. Do not create or promote an identity merely to complete this test.
 
