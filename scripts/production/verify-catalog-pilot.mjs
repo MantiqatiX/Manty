@@ -143,6 +143,11 @@ assert.ok(activityModuleAdmin.includes('ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = fa
 assert.ok(activityModuleE2E.includes('activity-module-admin-writes-disabled-until-approved-demo-admin-acceptance'), 'Browser E2E must prove activity-module admin writes remain disabled until DEMO admin acceptance');
 assert.ok(activityModuleAdmin.includes('data-testid="activity-module-readonly-preview"') && activityModuleAdmin.includes('معاينة النشاط'), 'The disabled activity editor must show a browsable, read-only activity preview');
 assert.ok(activityModuleE2E.includes("request.action === 'SAVE_SETTINGS'"), 'Browser E2E must assert no settings save request is sent before atomic audit support is deployed');
+assert.ok(activityModuleE2E.includes('public-activity-settings-projection-renders-sanitized-overrides-after-reload-with-planned-capabilities')
+  && activityModuleE2E.includes('activityModuleOverridesAvailable: true')
+  && activityModuleE2E.includes('PUBLIC_CAFE_OBJECTIVE_E2E'),
+  'Production catalog gate must include the visitor-facing settings projection round trip');
+
 assert.ok(!admin.includes('handleSavePaymobConfig') && !admin.includes('paymobMerchantApiKey') && !admin.includes('Integration ID'), 'Admin UI must not expose a fake Paymob credential-save path');
 assert.ok(!admin.includes("setActiveAdminTab('backup')"), 'Unverified backup/restore UI must not be exposed');
 assert.ok(!admin.includes("setActiveAdminTab('control_center')"), 'Unverified advanced control-center UI must not be exposed');
