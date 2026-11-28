@@ -335,3 +335,16 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [ ] Obtain owner approval for an exact confirmed DEMO Auth identity; registry remains empty (zero users).
 - [ ] Keep frontend writes disabled until that real identity completes live authenticated Super Admin acceptance. Synthetic transaction tests do not replace owner approval or UI acceptance.
 - **Boundary:** PR #1216 is Draft and unmerged. No Production resources or published Pages changed. Full Production gate remains `BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-11-28 — Atomic activity settings post-deploy verification
+
+- [x] Applied the branch migration `20261128191705_activity_module_settings_atomic_audit.sql` to MantiqatiX-DEMO only; Supabase migration ledger now records version `20261128191705`.
+- [x] Executed the branch's exact activity-settings transaction test on live DEMO. Result: `DEMO_ACTIVITY_SETTINGS_ATOMIC_AUDIT_AND_ROLLBACK=PASS`. It verified partial-patch merging, settings persistence with its audit row, rejection of a non-registry user, and rollback when an audit trigger deliberately failed. The fixture transaction ended with ROLLBACK.
+- [x] Post-test read-back confirmed zero synthetic Auth users, zero synthetic audit rows, zero synthetic settings, and zero identities in `private.platform_admins`.
+- [x] Confirmed the deployed `catalog-platform-admin` is ACTIVE v2, and its entrypoint plus both shared modules match the current branch source byte-for-byte. No duplicate deployment was needed.
+- [x] Re-ran Security Advisor: 6 RLS-enabled/no-policy tables remain in the fail-closed set, 1 intentionally public targeted-advertising RPC remains anon-executable, authenticated-executable SECURITY DEFINER count is 37 (including the new registry-guarded atomic settings RPC), and leaked-password protection remains disabled. No blanket grants or policies were changed.
+- [ ] Keep the activity editor read-only until the owner approves the exact confirmed DEMO Auth identity and a live authenticated UI save/read acceptance test succeeds. The synthetic SQL test is not an account-level acceptance test.
+- [ ] Reconcile the separate missing DEMO migration-history row `20261128112652` through the documented interactive Supabase CLI repair only. Its SQL effect is already present; do not use direct ledger SQL or a broad migration push.
+- [ ] Current exact PR head `be311096871e066fe1aaa8f43dac579f5e7fe0e8`: 9 of 18 workflow runs had succeeded at the last check, 9 remained queued/in progress, and none had failed. Recheck before declaring the head fully validated.
+- **Boundary:** PR #1216 is Draft and unmerged. No Production database/Auth/Edge/Storage or public Pages deployment was changed. Full Production release remains BLOCKED / NOT CERTIFIED.
