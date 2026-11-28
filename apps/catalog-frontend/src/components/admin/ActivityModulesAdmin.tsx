@@ -20,8 +20,8 @@ const toLines = (value: string) => value.split(/\r?\n/).map((item) => item.trim(
 const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500';
 const labelClass = 'mb-1.5 block text-xs font-black text-slate-700';
 
-// Keep administrative writes disabled until the atomic settings+audit migration and matching Edge Function
-// have both been deployed and verified against the live DEMO project.
+// Keep writes disabled until an explicitly approved, confirmed DEMO platform-root identity
+// completes a live authenticated save/audit acceptance test.
 const ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false;
 
 const toDraft = (category: ActivityCategory, overrides: ReturnType<typeof useApp>['adminSettings']['activityModuleOverrides']): EditorDraft => {
@@ -153,7 +153,7 @@ export const ActivityModulesAdmin: React.FC = () => {
           <h2 className="mt-2 text-2xl font-black">إعدادات وحدات الأنشطة</h2>
         </header>
         <div role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm font-bold leading-7 text-amber-950">
-          معاينة إعدادات الأنشطة متاحة، لكن الحفظ الإداري موقوف مؤقتًا حتى نشر واختبار خدمة الحفظ الذري مع سجل التدقيق على Supabase. لم يتم إرسال أي تعديل أو تغيير بيانات الإنتاج.
+          معاينة إعدادات الأنشطة متاحة، لكن الحفظ من الواجهة لا يزال مقفولًا لحين اعتماد حساب Super Admin مؤكد على بيئة DEMO وإتمام اختبار حفظ فعلي يسجل التعديل في سجل التدقيق. خدمة الحفظ الذري منشورة ومختبرة على مستوى قاعدة البيانات، ولا يتم إرسال أي طلب حفظ من هذه الواجهة حاليًا.
         </div>
       </section>
     );
