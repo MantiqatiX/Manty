@@ -144,7 +144,7 @@ assert.ok(activityModuleE2E.includes('activity-module-admin-writes-disabled-unti
 assert.ok(activityModuleAdmin.includes('data-testid="activity-module-readonly-preview"') && activityModuleAdmin.includes('معاينة النشاط'), 'The disabled activity editor must show a browsable, read-only activity preview');
 assert.ok(activityModuleE2E.includes("request.action === 'SAVE_SETTINGS'"), 'Browser E2E must assert no settings save request is sent before atomic audit support is deployed');
 assert.ok(activityModuleE2E.includes('public-activity-settings-projection-renders-sanitized-overrides-after-reload-with-planned-capabilities')
-  && activityModuleE2E.includes('activityModuleOverridesAvailable: true')
+  && activityModuleE2E.includes('publicActivityModuleOverridesAvailable: true')
   && activityModuleE2E.includes('PUBLIC_CAFE_OBJECTIVE_E2E'),
   'Production catalog gate must include the visitor-facing settings projection round trip');
 
