@@ -20,7 +20,10 @@ assert.match(adminDashboard, /<ActivityModulesAdmin \/>/, 'The admin navigation 
 assert.match(adminUi, /updateAdminSettings\(\{ activityModuleOverrides: nextOverrides \}\)/, 'Activity overrides must use the existing server-authoritative settings action.');
 assert.match(adminUi, /ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false/, 'The activity editor must stay read-only until explicit DEMO identity approval and authenticated acceptance.');
 assert.match(adminUi, /لحين اعتماد حساب Super Admin مؤكد على بيئة DEMO/, 'The read-only notice must state the remaining live DEMO identity acceptance gate.');
-assert.match(read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs'), /activity-module-admin-writes-disabled-until-approved-demo-admin-acceptance/, 'Browser E2E must prove activity-module writes stay disabled until approved DEMO admin acceptance.');
+assert.match(adminUi, /data-testid="activity-module-readonly-preview"/, 'The disabled editor must retain a real read-only activity preview.');
+assert.match(adminUi, /معاينة النشاط/, 'The disabled editor must let administrators switch between read-only activity previews.');
+assert.match(adminUi, /قراءة فقط/, 'The preview must visibly communicate its read-only state.');
+assert.match(read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs'), /activity-module-admin-writes-disabled-until-approved-demo-admin-acceptance/, 'Browser E2E must prove activity-module preview stays read-only until approved DEMO admin acceptance.');
 assert.match(adminUi, /ACTIVITY_SPECIFIC_OVERRIDES\[category\.id\]/, 'The admin editor must be limited to the 50 canonical activity IDs.');
 assert.doesNotMatch(adminUi, /\.from\(['"]bizcatalog_platform_settings['"]\)/, 'The browser must never write platform settings directly.');
 assert.match(adminUi, /draft\.capabilities\.length !== 3/, 'The editor must preserve exactly three reviewed capabilities per canonical activity.');
