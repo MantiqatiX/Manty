@@ -140,7 +140,7 @@ assert.ok(admin.includes('لن تُحفظ مفاتيح Paymob من هذه الو
 const activityModuleAdmin = read('apps/catalog-frontend/src/components/admin/ActivityModulesAdmin.tsx');
 const activityModuleE2E = read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs');
 assert.ok(activityModuleAdmin.includes('ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false'), 'Unverified activity-module settings writes must stay disabled');
-assert.ok(activityModuleE2E.includes('activity-module-admin-writes-disabled-until-atomic-audit-backend'), 'Browser E2E must prove activity-module admin writes remain disabled');
+assert.ok(activityModuleE2E.includes('activity-module-admin-writes-disabled-until-approved-demo-admin-acceptance'), 'Browser E2E must prove activity-module admin writes remain disabled until DEMO admin acceptance');
 assert.ok(activityModuleE2E.includes("request.action === 'SAVE_SETTINGS'"), 'Browser E2E must assert no settings save request is sent before atomic audit support is deployed');
 assert.ok(!admin.includes('handleSavePaymobConfig') && !admin.includes('paymobMerchantApiKey') && !admin.includes('Integration ID'), 'Admin UI must not expose a fake Paymob credential-save path');
 assert.ok(!admin.includes("setActiveAdminTab('backup')"), 'Unverified backup/restore UI must not be exposed');
