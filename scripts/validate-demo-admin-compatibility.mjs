@@ -17,7 +17,7 @@ const platformAdminEdge = readFileSync(
 ).toLowerCase();
 
 const atomicSettingsMigration = readFileSync(
-  'supabase/migrations/20261128175538_activity_module_settings_atomic_audit.sql',
+  'supabase/migrations/20261128191705_activity_module_settings_atomic_audit.sql',
   'utf8',
 ).toLowerCase();
 
