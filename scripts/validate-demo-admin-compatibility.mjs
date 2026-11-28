@@ -207,7 +207,7 @@ assert.ok(
 for (const marker of [
   'create or replace function public.mnty_platform_admin_save_bizcatalog_settings(p_patch jsonb)',
   'security definer',
-  'set search_path = \'\';',
+  'set search_path = \'\'',
   'public.mnty_can_platform_admin()',
   'pg_catalog.pg_advisory_xact_lock',
   'insert into public.audit_logs',
