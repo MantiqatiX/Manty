@@ -34,24 +34,24 @@ assert.match(types, /activityModuleOverrides\?: ActivityModuleOverrides/, 'Admin
 assert.match(registry, /persistedOverrides\?: ActivityModuleOverrides/, 'The activity resolver must accept persisted overrides.');
 
 const activityOverridesBlock = registry.match(
-  /export const ACTIVITY_SPECIFIC_OVERRIDES:\\s*Record<string,\\s*ActivitySpecificOverride>\\s*=\\s*\\{([\\s\\S]*?)^\\};/m,
+  /export const ACTIVITY_SPECIFIC_OVERRIDES:\s*Record<string,\s*ActivitySpecificOverride>\s*=\s*\{([\s\S]*?)^\};/m,
 );
 const capabilityOverridesBlock = registry.match(
-  /const ACTIVITY_CAPABILITY_OVERRIDES:\\s*Record<string,\\s*CapabilitySeed\\[\\]>\\s*=\\s*\\{([\\s\\S]*?)^\\};/m,
+  /const ACTIVITY_CAPABILITY_OVERRIDES:\s*Record<string,\s*CapabilitySeed\[\]>\s*=\s*\{([\s\S]*?)^\};/m,
 );
 assert.ok(activityOverridesBlock, 'The canonical activity registry must expose its reviewed activity IDs.');
 assert.ok(capabilityOverridesBlock, 'The registry must define explicit operational capabilities per canonical activity.');
 
 const activityIds = new Set(
-  [...activityOverridesBlock[1].matchAll(/^\\s*(cat_[a-z0-9_]+):\\s*\\{/gm)].map((match) => match[1]),
+  [...activityOverridesBlock[1].matchAll(/^\s*(cat_[a-z0-9_]+):\s*\{/gm)].map((match) => match[1]),
 );
 const capabilityEntries = [
-  ...capabilityOverridesBlock[1].matchAll(/^\\s*(cat_[a-z0-9_]+):\\s*\\[([^\\n]*)\\],?\\s*$/gm),
+  ...capabilityOverridesBlock[1].matchAll(/^\s*(cat_[a-z0-9_]+):\s*\[([^\n]*)\],?\s*$/gm),
 ];
 assert.equal(activityIds.size, 50, 'The reviewed activity registry must contain all 50 canonical activity IDs.');
 assert.equal(capabilityEntries.length, activityIds.size, 'Every canonical activity must have an explicit capability definition; generic domain fallbacks are not valid for canonical activities.');
 for (const [, activityId, capabilityList] of capabilityEntries) {
-  const capabilityCount = (capabilityList.match(/\\{\\s*id:/g) || []).length;
+  const capabilityCount = (capabilityList.match(/\{\s*id:/g) || []).length;
   assert.equal(capabilityCount, 3, activityId + ' must keep its three reviewed, activity-specific capabilities.');
 }
 assert.deepEqual(
