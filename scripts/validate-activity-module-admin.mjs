@@ -60,7 +60,7 @@ assert.match(production, /activityModuleOverridesAvailable: data\?\.activityModu
 assert.match(context, /if \(directory\.activityModuleOverridesAvailable\)/, 'Public pages must only replace settings after a verified public settings read.');
 const publicProjectionE2E = read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs');
 assert.match(publicProjectionE2E, /public-activity-settings-projection-renders-sanitized-overrides-after-reload-with-planned-capabilities/, 'A public visitor must see sanitized activity overrides after a page reload.');
-assert.match(publicProjectionE2E, /activityModuleOverridesAvailable: true/, 'The public visitor E2E must use an authoritative sanitized settings response.');
+assert.match(publicProjectionE2E, /publicActivityModuleOverridesAvailable: true/, 'The public visitor E2E must use an authoritative sanitized settings response.');
 assert.match(publicProjectionE2E, /PUBLIC_CAFE_OBJECTIVE_E2E/, 'The public visitor E2E must assert that saved marketing copy reaches the activity view.');
 assert.match(publicProjectionE2E, /PUBLIC_CAFE_CAPABILITY_SEATING_E2E/, 'The public visitor E2E must assert capability metadata is projected.');
 
