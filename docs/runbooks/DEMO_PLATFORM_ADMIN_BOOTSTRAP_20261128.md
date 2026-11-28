@@ -13,11 +13,7 @@ The root-convergence migration makes `private.platform_admins` the only source o
 ## Preconditions
 
 1. PR #1216 has been reviewed and intentionally applied to the DEMO project only.
-2. The DEMO migration ledger shows all four versions, in timestamp order:
-   - `20261128112058_demo_platform_root_authority_convergence`
-   - `20261128112119_demo_admin_control_center_compatibility`
-   - `20261128112652_demo_permission_helper_execute_acl`
-   - `20261128112653_demo_mnty_permission_helper_empty_search_path`
+2. The current DEMO ledger contains 12 entries, including `20261128112058`, `20261128112119`, `20261128112653`, and `20261128191705`. Version `20261128112652` is still missing from the ledger even though its ACL effect is already present. Complete the specific history repair in the next section before proceeding to bootstrap; do not assume all four administrative history entries are already recorded.
 3. An authorized project owner has approved the exact DEMO account that should receive platform-root authority.
 4. The chosen user is an Auth account in this DEMO project with a confirmed email.
 5. The operator has verified the Auth UUID from the DEMO Auth Users view. Do not identify a target from a display name alone.
@@ -75,11 +71,11 @@ A full dry-run may therefore expose a large historical migration set. The only s
 
 ### Latest live ledger read — 2026-11-28
 
-A read-only Supabase migration listing returned 11 live DEMO ledger rows:
+A read-only Supabase migration listing currently returns **12** live DEMO ledger rows:
 
 `20261026033808`, `20261026034100`, `20261026034449`, `20261026034707`, `20261026034833`, `20261026043029`, `20261026044701`, `20261026063616`, `20261128112058`, `20261128112119`, `20261128112653`, and `20261128191705`.
 
-The ledger still omits `20261128112652`. Its ACL effect is present in DEMO, but the history row still requires the separate interactive CLI repair described earlier. The atomic settings migration is now recorded as `20261128191705`. The isolated source replay count of 138 still describes disposable PostgreSQL 17 only; it does not make the remote ledger globally aligned. **Do not run a broad push or migration up to reconcile historical drift.**
+The ledger still omits `20261128112652`. Its ACL effect is present in DEMO, but the history row still requires the separate interactive CLI repair described earlier. The atomic settings migration is recorded as `20261128191705`. The isolated source replay count of 138 still describes disposable PostgreSQL 17 only; it does not make the remote ledger globally aligned. The branch contains 264 migration files / 258 distinct versions, with 12 live ledger rows and only 4 exact version intersections. **Do not run a broad push or migration up to reconcile historical drift.**
 
 ### Deployment and verification evidence
 
@@ -178,3 +174,11 @@ Do not disable RLS, widen grants, or add a tenant membership as a substitute for
 ## Current state
 
 The three administrative migrations (`112058`, `112119`, and `112653`) and the atomic activity-settings migration (`191705`) are applied to MantiqatiX-DEMO. `catalog-platform-admin` is ACTIVE version 2. The atomic save/audit path passed a live DEMO SQL transaction test, including a forced audit failure and rollback; no test rows remained afterward. The older ACL migration `112652` is still missing from the ledger even though its ACL effect is present and requires the separate interactive CLI history repair. The protected platform-admin registry still contains **zero** identities, so no real user has been promoted and the live authenticated UI acceptance test has not been performed. The activity editor remains read-only. Production and GitHub Pages production have not been changed.
+
+
+## Corrected live-state note — 2026-11-28
+
+- DEMO migration ledger count is **12**, not 11. The four version IDs relevant to the earlier admin compatibility chain have three rows present (`112058`, `112119`, `112653`) and one history row missing (`112652`); the atomic activity-settings migration is separately recorded as `191705`.
+- Do not proceed to user bootstrap until the version `112652` history-only repair has been completed and verified via the interactive CLI sequence above. The repair must target only `lkijdgqanbqjudiducjt`.
+- The current public Pages validation has passed its live DEMO HTTP smoke: CORS preflight passed, anonymous platform-admin POST was denied with 401, disallowed-origin POST was denied with 403, and the sanitized public activity-module projection passed with private settings excluded.
+- The editor remains read-only until an owner-approved, confirmed DEMO Auth user is explicitly selected and completes a live authenticated acceptance test.
