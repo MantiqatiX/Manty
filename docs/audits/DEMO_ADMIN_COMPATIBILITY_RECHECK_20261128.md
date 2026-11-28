@@ -221,3 +221,10 @@ No DEMO database, Auth, Edge Function, Storage, or GitHub Pages deployment was c
 - The frontend editor is intentionally read-only pending approval for a real confirmed DEMO Auth identity and successful authenticated UI acceptance. The registry has zero identities.
 - Migration history row `20261128112652` remains the sole DEMO admin compatibility history-reconciliation item; its ACL effect is already present and the authorized interactive CLI repair remains pending.
 - PR #1216 remains Draft/unmerged; no Production or published Pages resources were changed. Production remains `BLOCKED / NOT CERTIFIED`.
+
+## Follow-up verification — atomic settings persistence
+
+- Read-only inspection of DEMO confirms migration `20261128191705_activity_module_settings_atomic_audit` is recorded as applied.
+- The live function `mnty_platform_admin_save_bizcatalog_settings(jsonb)` exists with `SECURITY DEFINER`, an empty `search_path`, authenticated-JWT actor binding, the canonical `mnty_can_platform_admin()` guard, transaction-scoped advisory serialization, and the audit insert in the same function transaction.
+- Its execute ACL is limited to the database owner, `authenticated`, and `service_role`; no `anon` execute grant is present.
+- This verifies the atomic persistence backend's deployed definition and grants, not an authenticated end-to-end write. No settings or audit rows were written during this check. Live write acceptance still requires an explicitly approved, confirmed DEMO Super Admin identity.
