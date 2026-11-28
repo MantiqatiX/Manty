@@ -308,3 +308,16 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [x] The repository's five pre-existing duplicate-version groups are explicitly allowlisted as legacy by the migration uniqueness validator; no new duplicate version was introduced by `20261128175538`.
 - [ ] The migration-history discrepancy is broad and requires an explicit object/effect reconciliation. Do not run a broad `db push`, `migration up`, or `--include-all` merely to make the ledger appear current. Do not fabricate history rows for DDL effects that have not been physically verified.
 - **Boundary:** inventory comparison only. No live DEMO or Production mutation occurred.
+
+
+## 2026-11-28 19:20 UTC — Atomic activity settings deployed and tested on DEMO
+
+- [x] Applied the atomic settings migration to isolated DEMO as version `20261128191705`; the same source SQL is now stored in `supabase/migrations/20261128191705_activity_module_settings_atomic_audit.sql` so the source filename matches the live ledger.
+- [x] Deployed only `catalog-platform-admin` to DEMO as ACTIVE v2. The Edge Function uses the caller JWT for the registry-guarded atomic settings RPC; existing Bearer/Auth validation and platform-root registry checks remain in place.
+- [x] Verified live RPC metadata: SECURITY DEFINER, postgres owner, empty `search_path`, no anon EXECUTE, authenticated EXECUTE present.
+- [x] Live DEMO transaction test passed settings+audit persistence, rejected a non-root synthetic user, forced an audit insert failure and proved the settings change rolled back. Final read-back confirmed all synthetic Auth, registry, audit, and setting rows were removed by ROLLBACK.
+- [x] Rechecked Security Advisor. The 6 RLS/no-policy tables remain denied to browser roles; the intentionally public ad RPC remains the only anon-executable definer; authenticated-executable definer count is 37 after adding the registry-guarded settings RPC. No blanket privilege changes were made.
+- [ ] Keep the frontend editor disabled. A real live authenticated acceptance test still requires owner approval of the exact confirmed DEMO Auth identity; the synthetic transaction is not a substitute.
+- [ ] Repair the still-missing `20261128112652` history row with the documented interactive CLI flow against DEMO only. Do not use broad `db push`, `migration up`, or `--include-all` to address general source/ledger drift.
+- [ ] Run the new exact-head Actions checks after the migration filename and validator-reference alignment commit; prior head `36cd7243a732464761b5fe75ed603e887d36cd3d` had 18/18 workflow runs successful.
+- **Boundary:** PR #1216 remains Draft and unmerged. Production and published Pages were not changed. Full Production gate remains `BLOCKED / NOT CERTIFIED`.
