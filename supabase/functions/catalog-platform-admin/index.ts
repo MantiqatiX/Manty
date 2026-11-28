@@ -175,6 +175,14 @@ Deno.serve(async (req: Request) => {
       );
       if (saveError) {
         const message = String(saveError.message || "");
+        if (
+          saveError.code === "PGRST202" ||
+          saveError.code === "42883" ||
+          message.includes("ACTIVITY_SETTINGS_ATOMIC_DEPENDENCIES_MISSING")
+        ) {
+          console.error("atomic platform settings backend is not deployed", { code: saveError.code });
+          return response(origin, { error: "PLATFORM_SETTINGS_BACKEND_NOT_READY", message: "خدمة حفظ الإعدادات غير جاهزة بعد. حاول مرة أخرى بعد اكتمال تحديث الخدمة." }, 503);
+        }
         if (message.includes("AUTH_REQUIRED")) return response(origin, { error: "AUTH_REQUIRED" }, 401);
         if (message.includes("PLATFORM_ADMIN_REQUIRED")) return response(origin, { error: "PLATFORM_ADMIN_REQUIRED" }, 403);
         if (message.includes("INVALID_ACTIVITY_MODULE_OVERRIDES") || message.includes("PLATFORM_SETTINGS_KEY_NOT_ALLOWED")) {
