@@ -129,6 +129,15 @@ Latest read of the Supabase Security Advisor reports:
 - 36 authenticated-executable SECURITY DEFINER functions. These require continued targeted review of their own authorization checks; do not indiscriminately remove required user RPC grants.
 - Performance Advisor baseline findings remain outside this scoped change.
 
+### 2026-11-28 17:41 UTC read-only recheck
+
+- DEMO remains `ACTIVE_HEALTHY`. Its ledger contains `20261128112058`, `20261128112119`, and `20261128112653`; source migration `20261128112652` remains absent even though its ACL effect is present. Do not replay its SQL; use only the documented interactive CLI repair against the verified DEMO ref.
+- All six RLS/no-policy tables also deny direct `anon`/`authenticated` SELECT, INSERT, and UPDATE. This is fail-closed; no blanket policy/grant change is indicated.
+- Targeted function review found the anon-executable targeted-advertising RPC returns only active, approved, in-window ads with a bounded limit. The two apparently indirect user helpers delegate to scoped routines that bind access to `auth.uid()`. Admin RPC samples use the protected platform-admin registry and reject anonymous identities. This pass found no confirmed bypass, but does not replace full semantic review of all 36 Advisor-flagged authenticated SECURITY DEFINER functions.
+- Leaked-password protection remains disabled. No Auth settings were changed. The current connector session has no Auth settings write action.
+- Latest associated Actions validation completed successfully; the Pages validation job passed but the deploy job was skipped because the PR is Draft. No new publication occurred.
+- No DEMO or Production resources were changed by this recheck.
+
 ## Environment boundaries and remaining closure items
 
 - Only the three listed migrations and the `catalog-platform-admin` Edge Function changes were applied to MantiqatiX-DEMO; the fourth ACL migration's effect is already present but its migration-history row is missing. No Production schema/data/Auth/Edge Function was changed.
