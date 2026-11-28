@@ -207,3 +207,17 @@ No DEMO database, Auth, Edge Function, Storage, or GitHub Pages deployment was c
 - `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED` remains `false`; the browser editor is still read-only. The live authenticated UI acceptance test requires explicit owner approval of the exact confirmed DEMO Auth identity. The test-only transaction does not replace that acceptance.
 - The branch's prior exact-head CI had 18/18 workflow runs successful and replayed the migration on disposable PostgreSQL 17. The migration filename and validator reference have now been aligned with the live version; rerun the PR checks on the updated documentation/source head before treating that newer head as validated.
 - PR #1216 remains Draft and unmerged. No GitHub Pages publication occurred. Production database/Auth/Edge/Storage were not changed; full Production release remains `BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-11-28 19:36 UTC — exact-head CI and public projection closeout
+
+- Exact PR head `f8f3be776b52a46be147f82baf277745e79c5cef`: all 18 associated GitHub Actions workflows completed successfully (18 success, zero failures or pending runs).
+- `Primary Catalog Frontend Validation` passed its three jobs: TypeScript/catalog build and validators, isolated PostgreSQL employee RBAC, and Professional Dashboard Playwright browser E2E. The E2E confirms the activity-module page preserves the existing section heading, shows the read-only preview, provides the activity selector, exposes no textboxes or save/reset buttons, keeps exactly three capability labels at `قيد التجهيز`, and sends no `SAVE_SETTINGS` request.
+- `Forward Migration Chain Replay from Production Schema Checkpoint` passed both jobs, including PostgreSQL 17 chronological replay from the captured checkpoint. The separate medical appointment state-machine behavior suite passed.
+- Pages workflow `46181651858` passed validation and deployed-origin redirect regression. The `deploy` job was skipped because PR #1216 remains Draft/main-gated; there was no GitHub Pages publication.
+- Migration uniqueness/immutability/collision checks, module boundaries, directory consent/claim, public keyset pagination, approval audit atomicity, Paymob atomicity, MantiGO privacy, flexible commission, RC924 agreement read scope, SMM deferred contract, and Module Professionalization all passed.
+- Live DEMO `catalog-platform-admin` remains ACTIVE v2. Its settings RPC transaction test and forced audit-failure rollback passed as recorded above.
+- The live public directory Edge Function is ACTIVE v1 and its entrypoint matches branch source after normalizing only the packaged `../_shared/` → `./_shared/` import prefix; all five shared modules match byte-for-byte. The handler already returns only the validated activity override projection and an availability flag, never the complete platform settings object. No additional public-directory deploy was required.
+- The frontend editor is intentionally read-only pending approval for a real confirmed DEMO Auth identity and successful authenticated UI acceptance. The registry has zero identities.
+- Migration history row `20261128112652` remains the sole DEMO admin compatibility history-reconciliation item; its ACL effect is already present and the authorized interactive CLI repair remains pending.
+- PR #1216 remains Draft/unmerged; no Production or published Pages resources were changed. Production remains `BLOCKED / NOT CERTIFIED`.
