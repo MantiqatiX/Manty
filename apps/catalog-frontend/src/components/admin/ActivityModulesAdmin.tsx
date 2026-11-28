@@ -146,9 +146,8 @@ export const ActivityModulesAdmin: React.FC = () => {
   };
 
   if (!ACTIVITY_MODULE_ADMIN_WRITE_ENABLED) {
-    const previewLines = (value: string) => value.split(/\\r?\\n/).map((item) => item.trim()).filter(Boolean);
     const PreviewList: React.FC<{ title: string; value: string }> = ({ title, value }) => {
-      const items = previewLines(value);
+      const items = toLines(value);
       return (
         <div className="space-y-2">
           <h4 className="text-xs font-black text-slate-500">{title}</h4>
