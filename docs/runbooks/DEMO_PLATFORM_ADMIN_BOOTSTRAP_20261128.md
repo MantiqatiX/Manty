@@ -59,6 +59,14 @@ The matching `catalog-platform-admin` branch source calls this RPC through a Sup
 
 **This migration has not been applied to live DEMO.** The currently deployed DEMO `catalog-platform-admin` is still version 1 and does not include this new atomic RPC call. Do not deploy the Edge Function before the database migration exists.
 
+### Latest live ledger read — 2026-11-28
+
+A read-only Supabase migration listing returned 11 live DEMO ledger rows:
+
+`20261026033808`, `20261026034100`, `20261026034449`, `20261026034707`, `20261026034833`, `20261026043029`, `20261026044701`, `20261026063616`, `20261128112058`, `20261128112119`, and `20261128112653`.
+
+The ledger still omits both `20261128112652` and the new `20261128175538`. The isolated source replay applies 138 repository migrations, so the live ledger is not aligned with the full source migration history. Treat the dry-run as a mandatory inspection, not as an expected one-migration preview. **Do not run a broad push unless its full preview contains exactly the new migration and nothing else.** If the preview includes other source versions, stop; no migration has been applied to live DEMO from this follow-on.
+
 ### Controlled DEMO deployment sequence
 
 After the missing `20261128112652` history entry has been repaired and the remote migration list has been re-read:

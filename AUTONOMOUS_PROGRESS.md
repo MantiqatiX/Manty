@@ -289,3 +289,12 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [ ] Live DEMO still requires the interactive CLI-only repair for migration history `20261128112652`, followed by a complete migration-list/dry-run reconciliation before applying the new migration. Do not blindly run `db push` or `migration up`.
 - [ ] Live DEMO `catalog-platform-admin` remains ACTIVE version 1; the new RPC migration and updated Edge source have **not** been deployed. The platform-admin registry still contains zero identities. An authorized owner must approve the exact confirmed DEMO Auth account before registry bootstrap and authenticated acceptance testing.
 - **Boundary:** PR #1216 remains Draft and unmerged. Pages `deploy` job was skipped; no Pages publication, DEMO schema/Edge deployment, Auth change, or Production mutation occurred. Full platform Production gate remains **BLOCKED / NOT CERTIFIED**.
+
+
+## 2026-11-28 18:21 UTC — Fresh read-only DEMO migration inventory
+
+- [x] Supabase migration listing for `lkijdgqanbqjudiducjt` returned 11 recorded versions: eight older DEMO-specific entries plus `20261128112058`, `20261128112119`, and `20261128112653`.
+- [x] Confirmed `20261128112652` remains absent from the live history despite its ACL effect being present, and `20261128175538` (the new atomic settings migration) is also absent.
+- [x] Confirmed the live `catalog-platform-admin` function remains ACTIVE v1 with the previous activity-write fail-closed guard; the new RPC-based source has not been deployed.
+- [ ] Do not run a broad `db push` or `migration up` on this live DEMO. The repository's isolated replay applies 138 migrations, while the current live ledger contains 11 entries. A dry-run must show exactly the single new migration and no other historical or unrelated changes before any operator-approved push; otherwise stop and reconcile migration drift separately.
+- **Boundary:** this was read-only inspection. No live migration, Edge Function, Auth identity, table data, or Production resource changed.

@@ -174,3 +174,12 @@ Checked application-code head: `a1db57b5ad83e4ba3dd581bf16602dc9650d75c4`.
 - The runbook now requires interactive repair of missing history `20261128112652`, a full remote migration-list review, and a `db push --dry-run` showing exactly the single new migration before any DEMO application. It requires deploying only `catalog-platform-admin` after the database migration and keeping the UI disabled until an explicitly approved DEMO identity passes an authenticated save/audit acceptance test.
 
 No DEMO database, Auth, Edge Function, Storage, or GitHub Pages deployment was changed by this isolated CI work. PR #1216 remains Draft and unmerged. Production remains **BLOCKED / NOT CERTIFIED**.
+
+
+## 2026-11-28 18:21 UTC — Live DEMO migration inventory recheck (read-only)
+
+- Supabase's migration-list endpoint returned 11 recorded DEMO versions: `20261026033808`, `20261026034100`, `20261026034449`, `20261026034707`, `20261026034833`, `20261026043029`, `20261026044701`, `20261026063616`, `20261128112058`, `20261128112119`, and `20261128112653`.
+- The live history does not include `20261128112652` or the new branch-only `20261128175538`. Their status is distinct: the former's ACL effect was already verified in DEMO; the latter's SQL function exists only in the source branch and isolated CI replay.
+- The live `catalog-platform-admin` is still ACTIVE v1 and contains the old `ACTIVITY_MODULE_SETTINGS_WRITE_ENABLED = false` guard. The RPC-based source version is not deployed.
+- The isolated branch replay applies 138 migration files. Therefore the remote history is not in one-to-one parity with the repository source. Do not use broad `db push` or `migration up` on DEMO based only on the new file. A non-mutating `db push --dry-run` must enumerate the entire change set; proceeding is allowed only if exactly `20261128175538_activity_module_settings_atomic_audit.sql` is pending and no unrelated migrations/roles/seed/Vault changes are proposed. Otherwise stop for a separate migration-history reconciliation.
+- This was read-only inspection. No live DEMO database, Edge Function, Auth, Storage, or Production resource changed.
