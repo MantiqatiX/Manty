@@ -45,6 +45,7 @@ assert.match(backend, /userClient\.rpc\(\s*"mnty_platform_admin_save_bizcatalog_
 assert.doesNotMatch(backend, /ACTIVITY_MODULE_SETTINGS_NOT_READY/, 'The obsolete activity-settings write guard must be removed after the atomic backend is present.');
 assert.match(atomicMigration, /PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED/, 'Activity-module edits must be audited inside the database function.');
 assert.match(atomicMigration, /pg_catalog\.pg_advisory_xact_lock/, 'Concurrent settings patches must be serialized.');
+assert.doesNotMatch(atomicMigration, /jsonb_object_length/, 'Migration must use functions available in the target Postgres version.');
 assert.match(backend, /auditLogged/, 'The Edge response must confirm successful atomic audit persistence.');
 assert.match(context, /result\?\.auditLogged === false/, 'The client must surface a persisted-but-unaudited result instead of claiming full success.');
 assert.match(publicDirectory, /sanitizeActivityModuleOverrides\(platformSettings\?\.settings\?\.activityModuleOverrides/, 'The public directory must sanitize the public activity settings projection.');

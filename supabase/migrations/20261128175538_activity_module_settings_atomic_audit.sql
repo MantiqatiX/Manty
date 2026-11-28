@@ -166,7 +166,7 @@ BEGIN
       pg_catalog.jsonb_build_object('changedActivities', v_old_changes),
       pg_catalog.jsonb_build_object(
         'changedActivities', v_new_changes,
-        'configuredActivityCount', pg_catalog.jsonb_object_length(v_new_overrides)
+        'configuredActivityCount', (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_object_keys(v_new_overrides))
       ),
       'SUCCESS'
     );
