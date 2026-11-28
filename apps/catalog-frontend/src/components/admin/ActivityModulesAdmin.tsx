@@ -166,7 +166,7 @@ export const ActivityModulesAdmin: React.FC = () => {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <span className="text-xs font-black text-indigo-200">Super Admin · Activity Modules</span>
-              <h2 className="mt-2 text-2xl font-black">معاينة إعدادات وحدات الأنشطة</h2>
+              <h2 className="mt-2 text-2xl font-black">إعدادات وحدات الأنشطة</h2>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">استعرض المحتوى التسويقي والقدرات التعريفية الحالية لكل نشاط. هذه الصفحة للقراءة فقط ولا تغير أي إعداد.</p>
             </div>
             <div className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold">تخصيصات محفوظة: {Object.keys(overrides).length} / {activityCategories.length}</div>
