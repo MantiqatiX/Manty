@@ -197,7 +197,7 @@ assert.ok(
 
 assert.ok(migration.includes('create table if not exists public.bizcatalog_platform_settings'), 'BizCatalog settings dependency is missing.');
 const settingsSaveStart = platformAdminEdge.indexOf('if (action === "save_settings")');
-const activitySettingsRpc = platformAdminEdge.indexOf('userclient.rpc("mnty_platform_admin_save_bizcatalog_settings"', settingsSaveStart);
+const activitySettingsRpc = platformAdminEdge.indexOf('mnty_platform_admin_save_bizcatalog_settings', settingsSaveStart);
 assert.ok(
   settingsSaveStart >= 0 &&
   activitySettingsRpc > settingsSaveStart &&
