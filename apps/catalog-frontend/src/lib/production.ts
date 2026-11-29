@@ -433,10 +433,10 @@ export function mapBusiness(raw: any, provider: any): Business {
   const savedLogoSource = String(profile.logo_image_source || profile.logoImageSource || '').toLowerCase();
   const savedCoverSource = String(profile.cover_image_source || profile.coverImageSource || '').toLowerCase();
   const savedLogo = isOfficialMantiqatiX && !['owner', 'ai'].includes(savedLogoSource) && !ownerUploadedLogo
-    ? officialBrandLogo || storedLogoUrl
+    ? officialBrandLogo || String(profile.logoUrl || profile.logo_url || raw.logoUrl || '')
     : storedLogoUrl || officialBrandLogo;
   const savedCover = isOfficialMantiqatiX && !['owner', 'ai'].includes(savedCoverSource) && !ownerUploadedCover
-    ? officialBrandCover || storedCoverUrl
+    ? officialBrandCover || String(profile.coverUrl || profile.cover_url || raw.coverUrl || '')
     : storedCoverUrl || officialBrandCover;
   const externalLogoUrl = isOfficialMantiqatiX ? '' : String(profile.externalLogoUrl ?? profile.external_logo_url ?? profile.logo_url ?? raw.externalLogoUrl ?? '');
   const externalCoverUrl = isOfficialMantiqatiX ? '' : String(profile.externalCoverUrl ?? profile.external_cover_url ?? profile.cover_url ?? raw.externalCoverUrl ?? '');
