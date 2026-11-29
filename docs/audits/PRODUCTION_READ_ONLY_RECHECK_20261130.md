@@ -78,6 +78,34 @@ Treat these as a prioritized optimization and policy review backlog. Do not crea
 - Supabase Health advisor returned no lints in this snapshot. This is not a complete external uptime or application health certification.
 - The Production project inventory returned **43 active Edge Functions**. Function status alone does not establish source parity, webhook authenticity, idempotency or business-level authorization.
 
+
+## Platform-root policy dependency read-back
+
+A second catalog-only query counted the exact RLS policy expressions referencing the two live legacy helpers:
+
+| Helper | Policy references | Distinct tables |
+|---|---:|---:|
+| `public.is_platform_admin()` | 57 | 24 |
+| `public.mnty_can_platform_admin()` | 5 | 3 |
+
+The table sets overlap. The first helper appears in policy predicates for education, fashion, InDrive, jobs, MantiGO, matrimony, platform features, restaurants, schools, storage, teachers and used-item ads. The second appears in digital pages and MantiGO financial/rate-limit configuration. This is a broad authorization blast radius, not evidence that an unauthorized read or write has occurred.
+
+A separate aggregate-only query of ACTIVE membership roles and the private registry found:
+- Registered platform-admin rows: **1**.
+- Active non-registry OWNER/ADMIN memberships: **0**.
+- Active non-registry SUPER_ADMIN memberships: **0**.
+- Active non-registry `permissions.admin=true` overrides: **0**.
+
+The zero counts describe the observed current data only. They do not make the live predicate safe: the functions still permit a qualifying tenant membership to satisfy a global helper if such a membership is later created or changed.
+
+The forward-only correction already exists on canonical `main`; no new migration ID or ad hoc repair was created for this report:
+1. **RC464** — `20261113214500_rc464_platform_admin_live_registry_hardening.sql`.
+2. **RC471** — `20261117190000_rc471_mantigo_platform_admin_forward_hardening.sql`.
+3. **RC484** — `20261119040000_rc484_registry_backed_is_platform_admin.sql`.
+4. **RC485** — `20261120200000_rc485_catalog_rpc_registry_root.sql`.
+
+The ordered dependency slice also includes its RC464B / RC465–RC470 prerequisites, RC469 shared-caller empty-search-path hardening and the RC479 forward provider-profile repair where required. Keep the complete migration chain chronological. Do not cherry-pick any individual root helper migration or hot-patch Production. RC464/RC471/RC484/RC485 source and historical disposable CI evidence are not proof that the current Production database has been repaired.
+
 ## Release blockers retained
 
 1. Reconcile the 89 canonical migration identities to their exact source SQL and physical effects; review the eight alias cases under the documented controlled procedure.
