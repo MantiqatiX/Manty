@@ -167,6 +167,7 @@ function makeSession(scenario) {
       aud: 'authenticated',
       role: 'authenticated',
       email: scenario.email,
+      is_anonymous: scenario.isAnonymous === true,
       email_confirmed_at: '2026-01-01T00:00:00.000Z',
       app_metadata: { provider: 'google', providers: ['google'] },
       user_metadata: { full_name: 'Dashboard E2E' },
@@ -2185,6 +2186,38 @@ try {
       assert.equal(jobApplicationRequests[0].p_applicant_phone, '+201011112222');
       assert.match(jobApplicationRequests[0].p_cv_summary_text, /خبرة سنة/);
       results.push('public-storefront-job-listing-and-authenticated-application-rpc');
+    } finally { await context.close(); }
+  }
+
+  // Anonymous Supabase Auth sessions can view listings but cannot submit applications.
+  {
+    const anonymousApplicant = {
+      ...roles.employeeCatalogViewer,
+      id: '00000000-0000-0000-0000-000000000022',
+      email: 'e2e-anonymous-applicant@example.test',
+      isAnonymous: true,
+    };
+    const { context, page, jobApplicationRequests } = await newScenario(
+      browser,
+      anonymousApplicant,
+      [publicBusiness],
+      {
+        platformBusinesses: [publicBusiness],
+        publicJobs: [publicJob],
+        initialRoute: '?store=' + businessId,
+      },
+    );
+    try {
+      await page.getByRole('heading', { name: 'الوظائف المتاحة', exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByRole('button', { name: 'قدّم الآن', exact: true }).click();
+      await page.getByLabel('الاسم بالكامل').fill('متقدم مجهول');
+      await page.getByLabel('رقم الهاتف').fill('+201011113333');
+      await page.getByLabel('المؤهلات والخبرات').fill('مؤهل للاختبار');
+      await page.getByLabel('ملخص السيرة الذاتية').fill('ملخص اختبار جلسة مجهولة');
+      await page.getByRole('button', { name: 'إرسال طلب التقديم', exact: true }).click();
+      await page.getByText('التقديم يتطلب تسجيل الدخول بحساب فعلي؛ الجلسة المجهولة لا يمكنها إرسال طلبات.', { exact: true }).waitFor({ state: 'visible' });
+      assert.equal(jobApplicationRequests.length, 0, 'anonymous Auth sessions must be blocked before application RPC submission');
+      results.push('anonymous-auth-job-application-denied');
     } finally { await context.close(); }
   }
 
