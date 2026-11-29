@@ -228,6 +228,8 @@ for(const required of [
   'GRANT EXECUTE ON FUNCTION public.submit_job_application_backend',
   'GRANT UPDATE (id) ON public.jobs TO mantiqatix_job_applicant',
   'RC935_JOB_APPLICANT_ROLE_PROFILE_INVALID',
+  'ON CONFLICT (job_id, applicant_user_id) DO NOTHING',
+  'JOB_APPLICATION_CONFLICT_RETRY_REQUIRED',
   'FOR v_member_name IN',
   'FOR v_parent_role_name IN',
   'GRANTED BY %I',
@@ -243,6 +245,8 @@ if(!rc935Workflow.includes('supabase/tests/rc930_job_application_concurrency.sh'
   throw new Error('RC935 workflow must retain the application/deactivation concurrency regression.');
 if(!rc930Concurrency.includes("jsonb_build_object('sub', '$actor_id', 'is_anonymous', false)"))
   throw new Error('RC930 concurrency regression must exercise a confirmed Auth session.');
+if(!rc930Concurrency.includes('RC930_DUPLICATE_IDEMPOTENCY_PASS'))
+  throw new Error('RC930 concurrency regression must verify atomic duplicate idempotency.');
 
 const rc935Verifier=fs.readFileSync('scripts/verify-rc337-security-definer-hardening.sql','utf8');
 for(const required of [
