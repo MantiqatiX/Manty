@@ -150,8 +150,22 @@ BEGIN
 END;
 $function$;
 
-ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)
-  OWNER TO mantiqatix_job_creator;
+DO $owner$
+DECLARE
+  v_granted boolean := false;
+BEGIN
+  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_creator', 'MEMBER') THEN
+    EXECUTE pg_catalog.format('GRANT mantiqatix_job_creator TO %I', current_user);
+    v_granted := true;
+  END IF;
+
+  EXECUTE 'ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text) OWNER TO mantiqatix_job_creator';
+
+  IF v_granted THEN
+    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_creator FROM %I', current_user);
+  END IF;
+END
+$owner$;
 REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_creator;
 
 REVOKE EXECUTE ON FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)
@@ -395,12 +409,24 @@ BEGIN
 END;
 $function$;
 
-ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid)
-  OWNER TO mantiqatix_job_manager;
-ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean)
-  OWNER TO mantiqatix_job_manager;
-ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid)
-  OWNER TO mantiqatix_job_manager;
+DO $owner$
+DECLARE
+  v_granted boolean := false;
+BEGIN
+  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager', 'MEMBER') THEN
+    EXECUTE pg_catalog.format('GRANT mantiqatix_job_manager TO %I', current_user);
+    v_granted := true;
+  END IF;
+
+  EXECUTE 'ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid) OWNER TO mantiqatix_job_manager';
+  EXECUTE 'ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean) OWNER TO mantiqatix_job_manager';
+  EXECUTE 'ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid) OWNER TO mantiqatix_job_manager';
+
+  IF v_granted THEN
+    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_manager FROM %I', current_user);
+  END IF;
+END
+$owner$;
 
 REVOKE EXECUTE ON FUNCTION public.get_owned_business_jobs_backend(varchar,uuid)
   FROM PUBLIC, anon, authenticated;
