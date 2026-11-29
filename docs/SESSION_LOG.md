@@ -4647,3 +4647,10 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Re-fetched all five media migration source files from current main and compared each file to the target Production `schema_migrations.statements` array.
 - All five pairs passed exact SQL text equality; source and ledger character counts and MD5 values were identical. Together with the three contract aliases, eight source-to-ledger alias pairs have direct exact-SQL evidence.
 - The three canonical alias ledger-repair statuses remain pending; no migration history repair or Production write occurred. Full evidence: `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — Exact platform-root RLS policy inventory
+
+- Fresh `pg_policies` read-back confirmed 57 references to `is_platform_admin()` across 24 tables and 5 references to `mnty_can_platform_admin()` across 3 tables.
+- Recorded all 62 policy names in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`, including `storage.objects.mantiqatix_media_maintenance_provider_read`.
+- The inventory is a review set, not an instruction to replace every policy with platform-root authority. No Production RLS policy/helper/grant change was performed.
