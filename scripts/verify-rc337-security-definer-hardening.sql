@@ -4,6 +4,9 @@ with expected as (
   select * from (values
     ('public.admin_create_global_ad(character varying,text,text,timestamp with time zone,timestamp with time zone)', false, true),
     ('public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)', false, true),
+    ('public.get_owned_business_jobs_backend(character varying,uuid)', false, true),
+    ('public.set_owned_job_active_backend(character varying,uuid,uuid,boolean)', false, true),
+    ('public.get_owned_job_applications_backend(character varying,uuid,uuid)', false, true),
     ('public.submit_job_application_backend(uuid,uuid,text,text,text,text)', false, true),
     ('public.get_public_business_jobs(uuid)', true, true),
     ('public.create_medical_appointment_backend(uuid,text,uuid,text,bigint,text)', false, true),
@@ -54,6 +57,15 @@ select e.signature,
               and a.config in ('search_path=""','search_path=')
             )
             or (
+              e.signature in (
+                'public.get_owned_business_jobs_backend(character varying,uuid)',
+                'public.set_owned_job_active_backend(character varying,uuid,uuid,boolean)',
+                'public.get_owned_job_applications_backend(character varying,uuid,uuid)'
+              )
+              and a.owner_name = 'mantiqatix_job_manager'
+              and a.config in ('search_path=""','search_path=')
+            )
+            or (
               e.signature = 'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
               and a.config in ('search_path=""','search_path=')
             )
@@ -62,6 +74,9 @@ select e.signature,
                 'public.get_public_business_jobs(uuid)',
                 'public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)',
                 'public.submit_job_application_backend(uuid,uuid,text,text,text,text)',
+                'public.get_owned_business_jobs_backend(character varying,uuid)',
+                'public.set_owned_job_active_backend(character varying,uuid,uuid,boolean)',
+                'public.get_owned_job_applications_backend(character varying,uuid,uuid)',
                 'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
               )
               and a.config in ('search_path=public, pg_temp','search_path=public,pg_temp')
