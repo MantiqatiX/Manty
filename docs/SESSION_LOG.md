@@ -4640,3 +4640,10 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - The canonical release manifest still records the three exact SQL alias pairs as `SOURCE_ALIAS_CONFIRMED_LEDGER_REPAIR_PENDING`, with `source_effect_verified=true` and `ledger_repair_applied=false`.
 - Direct SQL equality/MD5 verification confirms the physical SQL statement exists in the target ledger row, but does not close the formal release gate or authorize a migration-history mutation.
 - Preserve the controlled history-only repair as pending until verified backup/restore, chronological rehearsal, review, rollback plan and explicit release approval. No repair or manifest status update was made.
+
+
+## 2026-11-29 — Independent exact-SQL recheck of five media aliases
+
+- Re-fetched all five media migration source files from current main and compared each file to the target Production `schema_migrations.statements` array.
+- All five pairs passed exact SQL text equality; source and ledger character counts and MD5 values were identical. Together with the three contract aliases, eight source-to-ledger alias pairs have direct exact-SQL evidence.
+- The three canonical alias ledger-repair statuses remain pending; no migration history repair or Production write occurred. Full evidence: `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
