@@ -109,6 +109,25 @@ for(const marker of [
   if(!rc424Sql.includes(marker)) throw new Error('RC424 payment processor security/idempotency contract missing: '+marker);
 }
 
+const rc934Path='supabase/migrations/20261129084000_rc934_business_wide_job_creator_scope.sql';
+if(!fs.existsSync(rc934Path)) throw new Error('RC934 business-wide job creator migration is missing.');
+const rc934Sql=fs.readFileSync(rc934Path,'utf8');
+for(const required of [
+  'SECURITY DEFINER',
+  'SET search_path = \'\'',
+  'public.user_memberships',
+  'public.jobs',
+  'auth.uid()',
+  'm.branch_id IS NULL',
+  'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED',
+  'REVOKE EXECUTE ON FUNCTION public.create_job_backend',
+  'GRANT EXECUTE ON FUNCTION public.create_job_backend'
+]){
+  if(!rc934Sql.includes(required)) throw new Error('RC934 hardened job-creation contract missing: '+required);
+}
+if(!rc934Sql.includes('p_user_id IS DISTINCT FROM auth.uid()'))
+  throw new Error('RC934 job creation must fail closed for missing or mismatched Auth identity.');
+
 const currentWorkflow=fs.readFileSync('.github/workflows/pages.yml','utf8');
 if(!currentWorkflow.includes('node scripts/validate-security-definer-contract.mjs')){
   throw new Error('SECURITY DEFINER validation is not wired into production CI.');
