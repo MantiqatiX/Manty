@@ -115,7 +115,9 @@ const rc933Sql=fs.readFileSync(rc933Path,'utf8');
 for(const required of [
   'mantiqatix_public_job_reader',
   'NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS',
-  'GRANT SELECT ON public.jobs, public.businesses, public.tenants, public.branches',
+  'GRANT SELECT (id, business_id, title, company_name, category, location, job_type',
+  'GRANT SELECT (id, tenant_id, status, settings)',
+  'GRANT SELECT (tenant_id, business_id, status)',
   'ALTER FUNCTION public.get_public_business_jobs(uuid) OWNER TO mantiqatix_public_job_reader',
   'REVOKE CREATE ON SCHEMA public FROM mantiqatix_public_job_reader',
   'SET search_path = \'\'',
@@ -133,8 +135,9 @@ const rc934Sql=fs.readFileSync(rc934Path,'utf8');
 for(const required of [
   'mantiqatix_job_creator',
   'NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS',
-  'GRANT SELECT ON public.user_memberships TO mantiqatix_job_creator',
-  'GRANT INSERT ON public.jobs TO mantiqatix_job_creator',
+  'GRANT SELECT (user_id, tenant_id, business_id, branch_id, role, status)',
+  'GRANT INSERT (',
+  'id, owner_user_id, tenant_id, business_id, title, company_name, category',
   'ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)',
   'OWNER TO mantiqatix_job_creator',
   'REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_creator',
