@@ -48,3 +48,4 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d mantiqatix_mantigo_paymob_test -v ON_ERROR_STOP=1 -f /tmp/rc425_fixture.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_mantigo_paymob_test -v ON_ERROR_STOP=1 -f /tmp/rc425_migration.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_mantigo_paymob_test -v ON_ERROR_STOP=1 -f /tmp/rc425_test.sql
+          bash scripts/test-rc425-concurrent-replay.sh "$pg_container" mantiqatix_mantigo_paymob_test
