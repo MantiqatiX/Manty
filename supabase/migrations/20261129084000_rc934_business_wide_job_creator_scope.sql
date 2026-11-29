@@ -471,23 +471,51 @@ $function$;
 
 DO $owner$
 DECLARE
-  v_granted boolean := false;
+  v_manager_role_oid oid;
+  v_role_member_name text;
+  v_parent_role_name text;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager_rc934', 'SET') THEN
     EXECUTE pg_catalog.format(
       'GRANT mantiqatix_job_manager_rc934 TO %I WITH SET TRUE',
       current_user
     );
-    v_granted := true;
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid) OWNER TO mantiqatix_job_manager_rc934';
 
-  IF v_granted THEN
-    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_manager_rc934 FROM %I', current_user);
-  END IF;
+  SELECT oid INTO v_manager_role_oid
+  FROM pg_catalog.pg_roles
+  WHERE rolname = 'mantiqatix_job_manager_rc934';
+
+  -- Revoke every membership granted to the dedicated role, not merely the
+  -- current_user membership. Supabase migration runners can have distinct
+  -- current_user/session_user identities and a different grantor for the
+  -- automatic creator membership.
+  FOR v_role_member_name IN
+    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.member)
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.roleid = v_manager_role_oid
+  LOOP
+    EXECUTE pg_catalog.format(
+      'REVOKE mantiqatix_job_manager_rc934 FROM %I',
+      v_role_member_name
+    );
+  END LOOP;
+
+  -- The dedicated role must not itself inherit any other role.
+  FOR v_parent_role_name IN
+    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.roleid)
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.member = v_manager_role_oid
+  LOOP
+    EXECUTE pg_catalog.format(
+      'REVOKE %I FROM mantiqatix_job_manager_rc934',
+      v_parent_role_name
+    );
+  END LOOP;
 END
 $owner$;
 
