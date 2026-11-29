@@ -57,11 +57,18 @@ const ALLOWED_CREATOR_ROLES = new Set([
   'STAFF',
 ]);
 
+const isMissingJobsRpc = (error: { code?: string; message?: string } | null, functionName: string): boolean => {
+  const code = String(error?.code || '').toUpperCase();
+  const message = String(error?.message || '').toLowerCase();
+  return (code === 'PGRST202' || code === '42883') && message.includes(functionName.toLowerCase());
+};
+
 export const BusinessJobsManager: React.FC = () => {
   const { currentBusiness, authSession } = useApp();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [backendAvailable, setBackendAvailable] = useState(true);
   const [form, setForm] = useState<JobForm>(() => ({
     ...EMPTY_FORM,
     location: [currentBusiness?.markaz, currentBusiness?.governorate].filter(Boolean).join('، '),
@@ -81,6 +88,8 @@ export const BusinessJobsManager: React.FC = () => {
   const userId = authSession.userId || '';
   const membershipRole = String(authSession.membershipRole || '').toUpperCase();
   const canCreate = Boolean(
+    backendAvailable &&
+    !loading &&
     authSession.isAuthenticated &&
     userId &&
     ALLOWED_CREATOR_ROLES.has(membershipRole) &&
@@ -103,6 +112,7 @@ export const BusinessJobsManager: React.FC = () => {
     setJobs([]);
     setLoading(true);
     setLoadError('');
+    setBackendAvailable(true);
     const { data, error: queryError } = await supabase.rpc('get_owned_business_jobs_backend', {
       p_tenant_id: currentBusiness.tenantId,
       p_business_id: currentBusiness.id,
@@ -111,7 +121,13 @@ export const BusinessJobsManager: React.FC = () => {
     if (requestId !== jobsRequestRef.current) return;
     if (queryError) {
       console.warn('[BusinessJobsManager] jobs read unavailable', queryError.code);
-      setLoadError('تعذر تحميل إعلانات الوظائف. تأكد من تسجيل الدخول وصلاحيات النشاط.');
+      if (isMissingJobsRpc(queryError, 'get_owned_business_jobs_backend')) {
+        setBackendAvailable(false);
+        setShowForm(false);
+        setLoadError('');
+      } else {
+        setLoadError('تعذر تحميل إعلانات الوظائف. تأكد من تسجيل الدخول وصلاحيات النشاط.');
+      }
       setJobs([]);
     } else {
       setJobs((data || []) as Job[]);
@@ -319,7 +335,12 @@ export const BusinessJobsManager: React.FC = () => {
         </div>
       </div>
 
-      {!canCreate && (
+      {!backendAvailable && !loading && (
+        <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-slate-700">
+          لم يتم تفعيل وحدة الوظائف في قاعدة البيانات لهذه البيئة بعد. لن يتاح النشر أو إدارة الطلبات قبل تطبيق ترحيلات الوظائف والتحقق منها.
+        </div>
+      )}
+      {backendAvailable && !canCreate && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-900">
           {String(authSession.membershipBranchId || '').trim()
             ? 'نشر الوظائف مرتبط بالنشاط بالكامل، لذلك لا تسمح العضوية المقيدة بفرع بإنشاء إعلان عام للنشاط.'
@@ -376,6 +397,12 @@ export const BusinessJobsManager: React.FC = () => {
 
       {loading ? (
         <p role="status" className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500">جارٍ تحميل الوظائف…</p>
+      ) : !backendAvailable ? (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <BriefcaseBusiness className="mx-auto h-8 w-8 text-slate-400" />
+          <h3 className="mt-2 font-black text-slate-800">إدارة الوظائف غير مفعّلة بعد</h3>
+          <p className="mt-1 text-sm text-slate-500">حدّث الصفحة بعد اكتمال ترحيلات قاعدة البيانات.</p>
+        </div>
       ) : loadError ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
           {loadError}
