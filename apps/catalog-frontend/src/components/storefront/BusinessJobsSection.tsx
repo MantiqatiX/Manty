@@ -5,7 +5,6 @@ import { useApp } from '../../context/AppContext';
 
 type Job = {
   id: string;
-  business_id: string;
   title: string;
   company_name: string;
   category: string | null;
