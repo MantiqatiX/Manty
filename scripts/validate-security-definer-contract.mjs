@@ -176,6 +176,7 @@ for (const required of [
   'FOR v_role_member_name IN',
   'REVOKE mantiqatix_job_creator FROM %I',
   'REVOKE mantiqatix_job_manager_rc934 FROM %I',
+  'GRANTED BY %I',
   'RC934_JOB_CREATOR_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF',
   'RC934_JOB_MANAGER_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF',
   'GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_manager_rc934',
@@ -225,7 +226,11 @@ for(const required of [
   'REVOKE EXECUTE ON FUNCTION public.submit_job_application_backend',
   'GRANT EXECUTE ON FUNCTION public.submit_job_application_backend',
   'GRANT UPDATE (id) ON public.jobs TO mantiqatix_job_applicant',
-  'RC935_JOB_APPLICANT_ROLE_PROFILE_INVALID'
+  'RC935_JOB_APPLICANT_ROLE_PROFILE_INVALID',
+  'FOR v_member_name IN',
+  'FOR v_parent_role_name IN',
+  'GRANTED BY %I',
+  'RC935_JOB_APPLICANT_ROLE_MEMBERSHIP_REMAINS'
 ]){
   if(!rc935Sql.includes(required)) throw new Error('RC935 confirmed Auth application hardening contract missing: '+required);
 }
