@@ -141,21 +141,18 @@ $function$;
 
 DO $owner$
 DECLARE
-  v_granted boolean := false;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_applicant', 'SET') THEN
     EXECUTE pg_catalog.format(
       'GRANT mantiqatix_job_applicant TO %I WITH SET TRUE',
       current_user
     );
-    v_granted := true;
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.submit_job_application_backend(uuid,uuid,text,text,text,text) OWNER TO mantiqatix_job_applicant';
 
-  IF v_granted THEN
-    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_applicant FROM %I', current_user);
-  END IF;
+  -- Always revoke the creator's automatic membership as well as any temporary SET grant.
+  EXECUTE pg_catalog.format('REVOKE mantiqatix_job_applicant FROM %I', current_user);
 END
 $owner$;
 REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_applicant;
