@@ -177,7 +177,7 @@ for (const required of [
   'GRANT mantiqatix_job_creator TO postgres WITH SET TRUE',
   'GRANT mantiqatix_job_manager_rc934 TO postgres WITH SET TRUE',
   'REVOKE mantiqatix_job_creator FROM postgres CASCADE',
-  'REVOKE mantiqatix_job_manager_rc934 FROM postgres CASCADE',
+  'REVOKE ADMIN OPTION FOR mantiqatix_job_manager_rc934 FROM postgres',
   'RC934_JOB_CREATOR_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF',
   'RC934_JOB_MANAGER_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF',
   'GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_manager_rc934',
