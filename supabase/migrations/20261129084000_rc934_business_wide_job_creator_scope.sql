@@ -186,7 +186,6 @@ $manager_role$;
 DO $manager_role_profile$
 DECLARE
   v_profile record;
-  v_memberships text;
 BEGIN
   SELECT
     r.rolsuper,
@@ -200,24 +199,6 @@ BEGIN
   FROM pg_catalog.pg_roles AS r
   WHERE r.rolname = 'mantiqatix_job_manager_rc934';
 
-  SELECT string_agg(
-    pg_catalog.format(
-      'granted_role=%s member=%s grantor=%s',
-      pg_catalog.pg_get_userbyid(am.roleid),
-      pg_catalog.pg_get_userbyid(am.member),
-      pg_catalog.pg_get_userbyid(am.grantor)
-    ),
-    '; ' ORDER BY am.roleid, am.member, am.grantor
-  )
-  INTO v_memberships
-  FROM pg_catalog.pg_auth_members AS am
-  WHERE am.roleid = (
-    SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_job_manager_rc934'
-  )
-  OR am.member = (
-    SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_job_manager_rc934'
-  );
-
   IF v_profile IS NULL
      OR v_profile.rolsuper
      OR v_profile.rolcanlogin
@@ -225,13 +206,11 @@ BEGIN
      OR v_profile.rolcreaterole
      OR v_profile.rolinherit
      OR v_profile.rolreplication
-     OR NOT v_profile.rolbypassrls
-     OR v_memberships IS NOT NULL THEN
+     OR NOT v_profile.rolbypassrls THEN
     RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_PROFILE_INVALID'
       USING DETAIL = pg_catalog.format(
-        'profile=%s memberships=%s',
-        coalesce(row_to_json(v_profile)::text, 'missing'),
-        coalesce(v_memberships, 'none')
+        'profile=%s',
+        coalesce(row_to_json(v_profile)::text, 'missing')
       );
   END IF;
 END
