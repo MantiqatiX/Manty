@@ -10,6 +10,7 @@ import { EGYPT_GEO_GOVERNORATES } from './data/egyptGeoDiscovery';
 const MarketplaceHome = lazy(() => import('./components/MarketplaceHome').then((module) => ({ default: module.MarketplaceHome })));
 const BusinessProfileHeader = lazy(() => import('./components/storefront/BusinessProfileHeader').then((module) => ({ default: module.BusinessProfileHeader })));
 const CatalogSection = lazy(() => import('./components/storefront/CatalogSection').then((module) => ({ default: module.CatalogSection })));
+const BusinessJobsSection = lazy(() => import('./components/storefront/BusinessJobsSection').then((module) => ({ default: module.BusinessJobsSection })));
 const MerchantDashboard = lazy(() => import('./components/merchant/MerchantDashboard').then((module) => ({ default: module.MerchantDashboard })));
 const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard').then((module) => ({ default: module.AdminDashboard })));
 const ProfessionalDashboard = lazy(() => import('./modules/dashboard/ProfessionalDashboard').then((module) => ({ default: module.ProfessionalDashboard })));
@@ -140,6 +141,7 @@ const MainContent: React.FC = () => {
           <Suspense fallback={<ScreenFallback />}>
             <div>
               <BusinessProfileHeader />
+              <BusinessJobsSection />
               <CatalogSection />
             </div>
           </Suspense>
