@@ -4595,3 +4595,11 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Clarified the 79-object inventory: 42 non-passing group entries represent 36 unique object/signature names; six payment signatures intentionally overlap Core and Payment groups.
 - Added source migration mapping for RC425–RC439, RC117 and RC472 in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`. RC436 `post_financial_journal_atomic_backend` remains distinct from the canonical RC449A → RC450 Production journal path.
 - No Production writes, migration, grant, RLS, Auth, Storage, Edge deployment or financial operation occurred.
+
+
+## 2026-11-29 — Platform-root RLS policy split
+
+- Read-only `pg_policies` query split the 62 helper references: 57 policies across 24 tables use `is_platform_admin()`; 5 policies across 3 tables use `mnty_can_platform_admin()`.
+- The 24-table legacy set includes `storage.objects`; the 3-table new-helper set is `digital_pages`, `mantigo_financial_config`, and `mantigo_rate_limit_config`.
+- These are the full read-back counts, not an instruction to replace the helper globally. Review each policy and preserve tenant/ownership clauses under coordinated RC464/RC471/RC484/RC485 sequencing.
+- No Production policy/function/grant was changed. Detailed table list is in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
