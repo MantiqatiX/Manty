@@ -192,7 +192,9 @@ export const BusinessJobsManager: React.FC = () => {
       await loadJobs();
     } catch (cause) {
       const message = cause instanceof Error ? cause.message.toUpperCase() : '';
-      if (message.includes('ACTIVE_BUSINESS_MEMBERSHIP_REQUIRED')) {
+      if (message.includes('ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED')) {
+        setError('نشر الوظائف يحتاج عضوية نشطة على مستوى النشاط بالكامل، وليس عضوية مقيدة بفرع.');
+      } else if (message.includes('ACTIVE_BUSINESS_MEMBERSHIP_REQUIRED')) {
         setError('الحساب لا يمتلك عضوية نشطة تسمح بنشر الوظائف لهذا النشاط.');
       } else if (message.includes('AUTH_USER_MISMATCH')) {
         setError('انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم حاول.');
@@ -309,7 +311,9 @@ export const BusinessJobsManager: React.FC = () => {
 
       {!canCreate && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-900">
-          حسابك يستطيع مراجعة الإعلانات التي تسمح بها صلاحياته، لكن نشر وظيفة جديدة يتطلب عضوية نشاط نشطة بدور OWNER أو BUSINESS_OWNER أو ADMIN أو MANAGER أو SERVICE_PROVIDER أو STAFF.
+          {authSession.membershipBranchId
+            ? 'نشر الوظائف مرتبط بالنشاط بالكامل، لذلك لا تسمح العضوية المقيدة بفرع بإنشاء إعلان عام للنشاط.'
+            : 'حسابك يستطيع مراجعة الإعلانات التي تسمح بها صلاحياته، لكن نشر وظيفة جديدة يتطلب عضوية نشاط نشطة بدور OWNER أو BUSINESS_OWNER أو ADMIN أو MANAGER أو SERVICE_PROVIDER أو STAFF.'}
         </p>
       )}
       {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
