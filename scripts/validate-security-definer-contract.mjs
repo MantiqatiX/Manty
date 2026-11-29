@@ -175,7 +175,8 @@ for(const required of [
   'OWNER TO mantiqatix_job_applicant',
   'REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_applicant',
   'REVOKE EXECUTE ON FUNCTION public.submit_job_application_backend',
-  'GRANT EXECUTE ON FUNCTION public.submit_job_application_backend'
+  'GRANT EXECUTE ON FUNCTION public.submit_job_application_backend',
+  'GRANT UPDATE (id) ON public.jobs TO mantiqatix_job_applicant'
 ]){
   if(!rc935Sql.includes(required)) throw new Error('RC935 confirmed Auth application hardening contract missing: '+required);
 }
