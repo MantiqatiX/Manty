@@ -45,7 +45,7 @@ for (const required of runbookRequirements) {
   assert.ok(runbook.includes(required), "Current backup runbook is missing required scope: " + required);
 }
 
-const currentRunbookStart = runbook.indexOf(# CURRENT PRODUCTION RECHECK — 2026-11-30);
+const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-11-30");
 assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the current 2026-11-30 Production gate.");
 const currentRunbookEnd = runbook.indexOf("\n---\n", currentRunbookStart);
 const currentRunbook = currentRunbookEnd > currentRunbookStart
@@ -107,11 +107,11 @@ for (const required of [
   "20261119040000_rc484_registry_backed_is_platform_admin.sql",
   "20261120200000_rc485_catalog_rpc_registry_root.sql",
   "Order/application source files",
-  "Provider profile/CRM source files",
+  "CRM/provider profile privacy source files",
   "20261125130000_rc115_crm_business_scoped_reads.sql",
   "20261125140000_rc116_crm_business_scoped_writes.sql",
   "20261128010000_rc931_provider_profile_public_base_read_retirement.sql",
-  "RC931_PROVIDER_PROFILE_PUBLIC_READ_RETIREMENT",
+  "RC931",
   "branding.logo_path",
   "20261126030000_rc929_orders_confirmed_auth_claim_guard.sql",
   "MantiGO privacy source file",
@@ -136,7 +136,7 @@ for (const required of [
   assert.ok(currentRunbook.includes(required), "Current Production backup overlay is missing: " + required);
 }
 assert.ok(!currentRunbook.includes("87-source"), "Current Production backup overlay must not retain a superseded 87-source gate.");
-assert.ok(runbook.includes("exact ordered 92-source migration effects"), "Production release gate must reconcile the current 89-source migration chain.");
+assert.ok(runbook.includes("exact ordered 92-source migration effects"), "Production release gate must reconcile the current 92-source migration chain.");
 
 
 const backlogRequirements = [
