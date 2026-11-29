@@ -28,15 +28,23 @@ BEGIN
     RAISE EXCEPTION 'RC933_DEFINER_OWNER_PROFILE_INVALID';
   END IF;
 
-  IF NOT has_table_privilege(v_owner, 'public.jobs', 'SELECT')
-     OR NOT has_table_privilege(v_owner, 'public.businesses', 'SELECT')
-     OR NOT has_table_privilege(v_owner, 'public.tenants', 'SELECT')
-     OR NOT has_table_privilege(v_owner, 'public.branches', 'SELECT')
+  IF has_table_privilege(v_owner, 'public.jobs', 'SELECT')
+     OR has_table_privilege(v_owner, 'public.businesses', 'SELECT')
+     OR has_table_privilege(v_owner, 'public.tenants', 'SELECT')
+     OR has_table_privilege(v_owner, 'public.branches', 'SELECT')
      OR has_table_privilege(v_owner, 'public.jobs', 'INSERT')
      OR has_table_privilege(v_owner, 'public.jobs', 'UPDATE')
      OR has_table_privilege(v_owner, 'public.jobs', 'DELETE')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'id', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'business_id', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'title', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'created_at', 'SELECT')
+     OR has_column_privilege(v_owner, 'public.jobs', 'owner_user_id', 'SELECT')
+     OR has_column_privilege(v_owner, 'public.jobs', 'tenant_id', 'SELECT')
+     OR has_column_privilege(v_owner, 'public.jobs', 'employer_name', 'SELECT')
+     OR has_column_privilege(v_owner, 'public.jobs', 'employer_phone', 'SELECT')
      OR has_schema_privilege(v_owner, 'public', 'CREATE') THEN
-    RAISE EXCEPTION 'RC933_DEFINER_TABLE_PRIVILEGE_PROFILE_INVALID';
+    RAISE EXCEPTION 'RC933_DEFINER_COLUMN_PRIVILEGE_PROFILE_INVALID';
   END IF;
 
   IF has_table_privilege('anon', 'public.jobs', 'SELECT')
