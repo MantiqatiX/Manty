@@ -112,18 +112,23 @@ assert.ok(profileUpdateStart >= 0 && profileUpdateEnd > profileUpdateStart && !p
 assert.ok(directorySmoke.includes('DIRECTORY_LISTINGS_DISABLED_FOR_V1') && directorySmoke.includes('assert.equal(getResponse.status, 200'), 'Pages smoke must verify the disabled GET/POST contract');
 assert.ok(directoryE2E.includes('unclaimed-directory-api-and-direct-listing-routes-disabled-for-v1'), 'Browser E2E must prove direct unclaimed listing routes remain closed');
 
-assert.ok(vite.includes("base: process.env.VITE_BASE_PATH || '/MantiqatiX/'"), 'Catalog frontend must support the retained legacy subpath without claiming the platform root');
-assert.equal(manifest.scope, '/MantiqatiX/', 'Catalog PWA scope must not claim the platform root');
-assert.equal(manifest.start_url, '/MantiqatiX/', 'Catalog PWA start URL must use its subpath');
+assert.ok(vite.includes("process.env.VERCEL === '1' ? '/'"), 'Vercel deployments must build for the deployment root');
+assert.ok(vite.includes("process.env.VITE_BASE_PATH || '/MantiqatiX/'"), 'GitHub Pages builds must retain the /MantiqatiX/ base path');
+assert.equal(manifest.id, './', 'Manifest ID must resolve relative to the deployment path');
+assert.equal(manifest.scope, './', 'Catalog PWA scope must resolve to the app path on each host');
+assert.equal(manifest.start_url, './', 'Catalog PWA start URL must resolve to the app path on each host');
+assert.ok(index.includes('<script src="%BASE_URL%config.js"></script>'), 'Public config script must follow the Vite base path');
 assert.match(serviceWorker, /const CACHE_NAME = 'mantiqatix-primary-catalog-shell-v\d+';/, 'Catalog service worker must use a versioned catalog-only cache namespace');
+assert.ok(serviceWorker.includes('new URL("./", self.registration.scope)'), 'Service worker must derive its shell path from its registered scope');
 for (const asset of [
-  '/MantiqatiX/icons/mantiqatix-approved.svg',
-  '/MantiqatiX/brand/mantiqatix-approved-logo.jpg',
-  '/MantiqatiX/icons/mantiqatix-192.png',
-  '/MantiqatiX/icons/mantiqatix-512.png',
-  '/MantiqatiX/icons/mantiqatix-red-gold-app-icon.jpg',
+  'manifest.webmanifest',
+  'icons/mantiqatix-approved.svg',
+  'brand/mantiqatix-approved-logo.jpg',
+  'icons/mantiqatix-192.png',
+  'icons/mantiqatix-512.png',
+  'icons/mantiqatix-red-gold-app-icon.jpg',
 ]) {
-  assert.ok(serviceWorker.includes(asset), `Catalog offline shell must cache approved brand asset: ${asset}`);
+  assert.ok(serviceWorker.includes(`new URL("${asset}", APP_BASE_URL).pathname`), `Catalog offline shell must cache approved brand asset: ${asset}`);
 }
 assert.ok(!serviceWorker.includes('/MantiqatiX/icons/mantiqatix.svg'), 'Retired generic icon must not replace the approved install brand');
 assert.ok(serviceWorker.includes("key.startsWith('mantiqatix-primary-catalog-shell-')"), 'Catalog service worker must not delete unrelated platform caches');
