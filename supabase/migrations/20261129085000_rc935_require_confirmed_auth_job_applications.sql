@@ -141,6 +141,9 @@ $function$;
 
 DO $owner$
 DECLARE
+  v_applicant_role_oid oid;
+  v_member_name text;
+  v_parent_role_name text;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_applicant', 'SET') THEN
     EXECUTE pg_catalog.format(
@@ -151,10 +154,55 @@ BEGIN
 
   EXECUTE 'ALTER FUNCTION public.submit_job_application_backend(uuid,uuid,text,text,text,text) OWNER TO mantiqatix_job_applicant';
 
-  -- Always revoke the creator's automatic membership as well as any temporary SET grant.
-  EXECUTE pg_catalog.format('REVOKE mantiqatix_job_applicant FROM %I', current_user);
+  SELECT oid INTO v_applicant_role_oid
+  FROM pg_catalog.pg_roles
+  WHERE rolname = 'mantiqatix_job_applicant';
+
+  FOR v_member_name IN
+    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.member)
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.roleid = v_applicant_role_oid
+  LOOP
+    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_applicant FROM %I', v_member_name);
+  END LOOP;
+
+  FOR v_parent_role_name IN
+    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.roleid)
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.member = v_applicant_role_oid
+  LOOP
+    EXECUTE pg_catalog.format('REVOKE %I FROM mantiqatix_job_applicant', v_parent_role_name);
+  END LOOP;
 END
 $owner$;
+
+DO $applicant_membership_profile$
+DECLARE
+  v_role_oid oid;
+  v_memberships text;
+BEGIN
+  SELECT oid INTO v_role_oid
+  FROM pg_catalog.pg_roles
+  WHERE rolname = 'mantiqatix_job_applicant';
+
+  SELECT string_agg(
+    pg_catalog.format(
+      'granted_role=%s member=%s',
+      pg_catalog.pg_get_userbyid(am.roleid),
+      pg_catalog.pg_get_userbyid(am.member)
+    ),
+    '; ' ORDER BY am.roleid, am.member, am.grantor
+  )
+  INTO v_memberships
+  FROM pg_catalog.pg_auth_members AS am
+  WHERE am.roleid = v_role_oid OR am.member = v_role_oid;
+
+  IF v_role_oid IS NULL OR v_memberships IS NOT NULL THEN
+    RAISE EXCEPTION 'RC935_JOB_APPLICANT_ROLE_MEMBERSHIP_REMAINS'
+      USING DETAIL = coalesce(v_memberships, 'role OID not found');
+  END IF;
+END
+$applicant_membership_profile$;
 REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_applicant;
 REVOKE EXECUTE ON FUNCTION public.submit_job_application_backend(uuid,uuid,text,text,text,text)
   FROM PUBLIC, anon, authenticated;
