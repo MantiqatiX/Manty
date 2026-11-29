@@ -60,7 +60,6 @@ DECLARE
   v_actor uuid := 'c0000000-0000-4000-8000-000000000003';
   v_payload jsonb;
   v_rejected boolean;
-  v_before integer;
 BEGIN
   PERFORM set_config('request.jwt.claim.sub', v_actor::text, false);
   PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_actor::text, 'is_anonymous', false)::text, false);
@@ -83,7 +82,6 @@ BEGIN
     RAISE EXCEPTION 'RC935_DUPLICATE_APPLICATION_NOT_IDEMPOTENT: %', v_payload;
   END IF;
 
-  SELECT count(*) INTO v_before FROM public.job_applications;
 
   -- Anonymous Auth sessions are explicitly denied.
   PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_actor::text, 'is_anonymous', true)::text, false);
@@ -154,12 +152,20 @@ BEGIN
   END;
   IF NOT v_rejected THEN RAISE EXCEPTION 'RC935_INACTIVE_JOB_WAS_ALLOWED'; END IF;
 
-  IF (SELECT count(*) FROM public.job_applications) <> v_before THEN
-    RAISE EXCEPTION 'RC935_REJECTED_APPLICATIONS_WERE_PERSISTED';
-  END IF;
 END
 $behavior$;
 RESET ROLE;
+
+DO $persisted$
+DECLARE
+  v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.job_applications;
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'RC935_REJECTED_APPLICATIONS_WERE_PERSISTED: count=%', v_count;
+  END IF;
+END
+$persisted$;
 
 -- A previous application remains idempotent after the employer closes the job.
 INSERT INTO public.job_applications (
