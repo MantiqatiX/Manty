@@ -109,10 +109,35 @@ for(const marker of [
   if(!rc424Sql.includes(marker)) throw new Error('RC424 payment processor security/idempotency contract missing: '+marker);
 }
 
+const rc933Path='supabase/migrations/20261129083000_rc933_public_business_jobs_read.sql';
+if(!fs.existsSync(rc933Path)) throw new Error('RC933 public business jobs read migration is missing.');
+const rc933Sql=fs.readFileSync(rc933Path,'utf8');
+for(const required of [
+  'mantiqatix_public_job_reader',
+  'NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS',
+  'GRANT SELECT ON public.jobs, public.businesses, public.tenants, public.branches',
+  'ALTER FUNCTION public.get_public_business_jobs(uuid) OWNER TO mantiqatix_public_job_reader',
+  'REVOKE CREATE ON SCHEMA public FROM mantiqatix_public_job_reader',
+  'SET search_path = \'\'',
+  'j.is_active IS TRUE',
+  'b.status = \'ACTIVE\'',
+  't.status = \'ACTIVE\'',
+  'catalog_public_enabled'
+]){
+  if(!rc933Sql.includes(required)) throw new Error('RC933 public job reader hardening contract missing: '+required);
+}
+
 const rc934Path='supabase/migrations/20261129084000_rc934_business_wide_job_creator_scope.sql';
 if(!fs.existsSync(rc934Path)) throw new Error('RC934 business-wide job creator migration is missing.');
 const rc934Sql=fs.readFileSync(rc934Path,'utf8');
 for(const required of [
+  'mantiqatix_job_creator',
+  'NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS',
+  'GRANT SELECT ON public.user_memberships TO mantiqatix_job_creator',
+  'GRANT INSERT ON public.jobs TO mantiqatix_job_creator',
+  'ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)',
+  'OWNER TO mantiqatix_job_creator',
+  'REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_creator',
   'SECURITY DEFINER',
   'SET search_path = \'\'',
   'public.user_memberships',
@@ -127,6 +152,10 @@ for(const required of [
 }
 if(!rc934Sql.includes('p_user_id IS DISTINCT FROM auth.uid()'))
   throw new Error('RC934 job creation must fail closed for missing or mismatched Auth identity.');
+
+const rc337Verifier=fs.readFileSync('scripts/verify-rc337-security-definer-hardening.sql','utf8');
+for(const required of ['mantiqatix_public_job_reader','mantiqatix_job_creator','owner_name'])
+  if(!rc337Verifier.includes(required)) throw new Error('RC337 verifier does not cover least-privilege job owners: '+required);
 
 const currentWorkflow=fs.readFileSync('.github/workflows/pages.yml','utf8');
 if(!currentWorkflow.includes('node scripts/validate-security-definer-contract.mjs')){
