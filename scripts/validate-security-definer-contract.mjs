@@ -171,6 +171,11 @@ for(const required of ['mantiqatix_public_job_reader','mantiqatix_job_creator','
 
 for (const required of [
   'mantiqatix_job_manager_rc934',
+  "member_role.rolname = 'postgres'",
+  'NOT am.admin_option',
+  'NOT am.inherit_option',
+  'am.set_option',
+  'IF v_granted THEN',
   'GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_manager_rc934',
   'REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_manager_rc934',
   'GRANT UPDATE (is_active) ON public.jobs TO mantiqatix_job_manager_rc934',
