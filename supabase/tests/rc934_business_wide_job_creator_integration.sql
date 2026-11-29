@@ -265,3 +265,164 @@ BEGIN
   END IF;
 END
 $persisted$;
+
+-- Seed one applicant row as the privileged disposable-test owner.
+INSERT INTO public.job_applications (
+  job_id, applicant_user_id, applicant_name, applicant_phone, qualifications, cv_summary_text
+)
+SELECT
+  j.id,
+  'c0000000-0000-4000-8000-000000000001',
+  'متقدم اختبار',
+  '+201011112222',
+  'بكالوريوس تجارة',
+  'ملخص سيرة ذاتية اختباري'
+FROM public.jobs AS j
+WHERE j.owner_user_id = 'b0000000-0000-4000-8000-000000000002'
+LIMIT 1;
+
+DO $manager_role_checks$
+DECLARE
+  v_owner text;
+  v_superuser boolean;
+  v_can_login boolean;
+  v_can_create_roles boolean;
+  v_can_create_db boolean;
+  v_inherits boolean;
+  v_bypasses_rls boolean;
+BEGIN
+  SELECT pg_get_userbyid(p.proowner), r.rolsuper, r.rolcanlogin,
+         r.rolcreaterole, r.rolcreatedb, r.rolinherit, r.rolbypassrls
+    INTO v_owner, v_superuser, v_can_login, v_can_create_roles,
+         v_can_create_db, v_inherits, v_bypasses_rls
+  FROM pg_proc AS p
+  JOIN pg_roles AS r ON r.oid = p.proowner
+  WHERE p.oid = 'public.get_owned_business_jobs_backend(character varying,uuid)'::regprocedure;
+
+  IF v_owner <> 'mantiqatix_job_manager'
+     OR v_superuser OR v_can_login OR v_can_create_roles OR v_can_create_db
+     OR v_inherits OR NOT v_bypasses_rls THEN
+    RAISE EXCEPTION 'RC934_JOB_MANAGER_DEFINER_OWNER_PROFILE_INVALID';
+  END IF;
+
+  IF has_table_privilege(v_owner, 'public.jobs', 'SELECT')
+     OR has_table_privilege(v_owner, 'public.jobs', 'UPDATE')
+     OR has_table_privilege(v_owner, 'public.job_applications', 'SELECT')
+     OR has_table_privilege(v_owner, 'public.user_memberships', 'SELECT')
+     OR has_column_privilege(v_owner, 'public.jobs', 'employer_name', 'SELECT')
+     OR has_column_privilege(v_owner, 'public.jobs', 'employer_phone', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'owner_user_id', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'is_active', 'UPDATE')
+     OR has_column_privilege(v_owner, 'public.jobs', 'title', 'UPDATE')
+     OR NOT has_column_privilege(v_owner, 'public.job_applications', 'applicant_phone', 'SELECT')
+     OR has_column_privilege(v_owner, 'public.job_applications', 'applicant_user_id', 'SELECT')
+     OR has_schema_privilege(v_owner, 'public', 'CREATE') THEN
+    RAISE EXCEPTION 'RC934_JOB_MANAGER_COLUMN_PRIVILEGE_PROFILE_INVALID';
+  END IF;
+
+  IF has_table_privilege('authenticated', 'public.jobs', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.jobs', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.job_applications', 'SELECT') THEN
+    RAISE EXCEPTION 'RC934_DIRECT_AUTHENTICATED_JOB_READ_OR_UPDATE_WAS_GRANTED';
+  END IF;
+
+  IF has_function_privilege('anon', 'public.get_owned_business_jobs_backend(varchar,uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.set_owned_job_active_backend(varchar,uuid,uuid,boolean)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.get_owned_job_applications_backend(varchar,uuid,uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'RC934_ANON_JOB_MANAGER_RPC_EXECUTE_WAS_GRANTED';
+  END IF;
+
+  IF NOT has_function_privilege('authenticated', 'public.get_owned_business_jobs_backend(varchar,uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.set_owned_job_active_backend(varchar,uuid,uuid,boolean)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.get_owned_job_applications_backend(varchar,uuid,uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'RC934_AUTHENTICATED_JOB_MANAGER_RPC_EXECUTE_MISSING';
+  END IF;
+END
+$manager_role_checks$;
+
+SET ROLE authenticated;
+DO $manager_behavior$
+DECLARE
+  v_actor uuid := 'b0000000-0000-4000-8000-000000000002';
+  v_branch_actor uuid := 'b0000000-0000-4000-8000-000000000001';
+  v_job_id uuid;
+  v_count integer;
+  v_payload jsonb;
+  v_applicant_phone text;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', v_actor::text, false);
+  PERFORM set_config(
+    'request.jwt.claims',
+    jsonb_build_object('sub', v_actor::text, 'is_anonymous', false)::text,
+    false
+  );
+
+  SELECT id INTO v_job_id
+  FROM public.get_owned_business_jobs_backend('tenant-a', 'd0000000-0000-4000-8000-000000000001');
+  IF v_job_id IS NULL THEN
+    RAISE EXCEPTION 'RC934_OWNER_DASHBOARD_JOB_LISTING_MISSING';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM public.get_owned_business_jobs_backend('tenant-a', 'd0000000-0000-4000-8000-000000000001');
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'RC934_OWNER_DASHBOARD_JOB_SCOPE_INVALID: %', v_count;
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM public.get_owned_business_jobs_backend('tenant-b', 'd0000000-0000-4000-8000-000000000001');
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'RC934_OWNER_DASHBOARD_CROSS_TENANT_READ_WAS_ALLOWED';
+  END IF;
+
+  v_payload := public.set_owned_job_active_backend(
+    'tenant-a', 'd0000000-0000-4000-8000-000000000001', v_job_id, false
+  );
+  IF v_payload->>'ok' <> 'true' OR v_payload->>'is_active' <> 'false' THEN
+    RAISE EXCEPTION 'RC934_OWNER_JOB_PAUSE_FAILED: %', v_payload;
+  END IF;
+
+  v_payload := public.set_owned_job_active_backend(
+    'tenant-a', 'd0000000-0000-4000-8000-000000000001', v_job_id, true
+  );
+  IF v_payload->>'ok' <> 'true' OR v_payload->>'is_active' <> 'true' THEN
+    RAISE EXCEPTION 'RC934_OWNER_JOB_REPUBLISH_FAILED: %', v_payload;
+  END IF;
+
+  SELECT count(*), max(applicant_phone)
+    INTO v_count, v_applicant_phone
+  FROM public.get_owned_job_applications_backend(
+    'tenant-a', 'd0000000-0000-4000-8000-000000000001', v_job_id
+  );
+  IF v_count <> 1 OR v_applicant_phone <> '+201011112222' THEN
+    RAISE EXCEPTION 'RC934_OWNER_APPLICATION_READ_SCOPE_FAILED: count=%, phone=%',
+      v_count, v_applicant_phone;
+  END IF;
+
+  -- A branch-scoped OWNER cannot list business-wide job records or read applicant PII.
+  PERFORM set_config('request.jwt.claim.sub', v_branch_actor::text, false);
+  PERFORM set_config(
+    'request.jwt.claims',
+    jsonb_build_object('sub', v_branch_actor::text, 'is_anonymous', false)::text,
+    false
+  );
+  SELECT count(*) INTO v_count
+  FROM public.get_owned_business_jobs_backend('tenant-a', 'd0000000-0000-4000-8000-000000000001');
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'RC934_BRANCH_OWNER_DASHBOARD_READ_WAS_ALLOWED';
+  END IF;
+
+  BEGIN
+    PERFORM 1
+    FROM public.get_owned_job_applications_backend(
+      'tenant-a', 'd0000000-0000-4000-8000-000000000001', v_job_id
+    );
+    RAISE EXCEPTION 'RC934_BRANCH_OWNER_APPLICANT_PII_READ_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED' THEN
+      RAISE;
+    END IF;
+  END;
+END
+$manager_behavior$;
+RESET ROLE;
