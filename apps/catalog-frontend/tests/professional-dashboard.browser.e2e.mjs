@@ -201,6 +201,7 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
   });
 
   const rpcObservation = { scopedBranchId: undefined };
+  const jobCreationRequests = [];
   const catalogReadRequests = [];
   const catalogAdminRequests = [];
   const catalogProfileState = {
@@ -481,6 +482,12 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
       }
       return json({ error: 'UNSUPPORTED_DIRECTORY_ACTION' }, 400);
     }
+    if (url.pathname.endsWith('/rest/v1/rpc/create_job_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      jobCreationRequests.push(body);
+      return json({ ok: true, job_id: body.p_job_id || 'job-e2e-created' });
+    }
     if (url.pathname.startsWith('/rest/v1/')) {
       return json([]);
     }
@@ -488,7 +495,7 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
   });
 
   await page.goto(baseUrl + (options.initialRoute || '?view=professional_dashboard'), { waitUntil: 'domcontentloaded' });
-  return { context, page, rpcObservation, catalogReadRequests, catalogAdminRequests, catalogProfileState, directoryAdminRequests, directoryListingsState, directoryListingPageRequests, directoryPageRequests, platformAdminRequests, platformSettingsState };
+  return { context, page, rpcObservation, jobCreationRequests, catalogReadRequests, catalogAdminRequests, catalogProfileState, directoryAdminRequests, directoryListingsState, directoryListingPageRequests, directoryPageRequests, platformAdminRequests, platformSettingsState };
 }
 
 async function waitForDashboard(page) {
@@ -916,7 +923,24 @@ try {
 
       await merchantTabs.getByRole('button', { name: 'إعلانات الوظائف', exact: true }).click();
       await page.getByRole('heading', { name: 'وظائف النشاط', exact: true }).waitFor({ state: 'visible' });
-      assert.equal(await page.getByRole('button', { name: 'إضافة وظيفة', exact: true }).count(), 1, 'business owner must see the jobs publishing action');
+      await page.getByRole('button', { name: 'إضافة وظيفة', exact: true }).click();
+      await page.getByLabel('المسمى الوظيفي *').fill('مطور واجهات');
+      await page.getByLabel('التخصص').fill('برمجة');
+      await page.getByLabel('مكان العمل').fill('طنطا');
+      await page.getByLabel('نوع العمل').selectOption({ label: 'دوام كامل' });
+      await page.getByLabel('الراتب أو النطاق').fill('8000 - 10000 جنيه');
+      await page.getByLabel('وصف الوظيفة').fill('تطوير واجهات منصة النشاط');
+      await page.getByLabel('المتطلبات والمؤهلات').fill('خبرة React وTypeScript');
+      await page.getByRole('button', { name: 'نشر الوظيفة', exact: true }).click();
+      await page.getByText('تم نشر الوظيفة وربطها بصفحة النشاط.', { exact: true }).waitFor({ state: 'visible' });
+      assert.equal(jobCreationRequests.length, 1, 'business owner must publish via the server-authorized job creation RPC');
+      assert.equal(jobCreationRequests[0].p_user_id, roles.businessOwner.id, 'job creation must bind the logged-in user');
+      assert.equal(jobCreationRequests[0].p_tenant_id, tenantId, 'job creation must carry the selected business tenant');
+      assert.equal(jobCreationRequests[0].p_business_id, businessId, 'job creation must target the selected business');
+      assert.equal(jobCreationRequests[0].p_title, 'مطور واجهات');
+      assert.equal(jobCreationRequests[0].p_company_name, fakeBusiness.name);
+      assert.equal(typeof jobCreationRequests[0].p_job_id, 'string');
+      assert.match(jobCreationRequests[0].p_job_id, /^[0-9a-f-]{36}$/i, 'new jobs must use a UUID id');
       await merchantTabs.getByRole('button', { name: 'QR كود النشاط الدائم', exact: true }).click();
       await page.getByRole('heading', { name: /QR كود نشاط: نشاط اختبار الداشبورد/ }).waitFor({ state: 'visible' });
       const activeQrTab = merchantTabs.getByRole('button', { name: 'QR كود النشاط الدائم', exact: true });
