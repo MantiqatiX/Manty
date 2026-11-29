@@ -27,18 +27,29 @@ BEGIN
     RAISE EXCEPTION 'RC934_DEFINER_OWNER_PROFILE_INVALID';
   END IF;
 
-  IF NOT has_table_privilege(v_owner, 'public.user_memberships', 'SELECT')
-     OR NOT has_table_privilege(v_owner, 'public.jobs', 'INSERT')
+  IF has_table_privilege(v_owner, 'public.user_memberships', 'SELECT')
+     OR has_table_privilege(v_owner, 'public.jobs', 'INSERT')
      OR has_table_privilege(v_owner, 'public.jobs', 'SELECT')
      OR has_table_privilege(v_owner, 'public.jobs', 'UPDATE')
      OR has_table_privilege(v_owner, 'public.jobs', 'DELETE')
      OR has_table_privilege(v_owner, 'public.user_memberships', 'INSERT')
      OR has_table_privilege(v_owner, 'public.user_memberships', 'UPDATE')
      OR has_table_privilege(v_owner, 'public.user_memberships', 'DELETE')
+     OR NOT has_column_privilege(v_owner, 'public.user_memberships', 'user_id', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.user_memberships', 'tenant_id', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.user_memberships', 'branch_id', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.user_memberships', 'role', 'SELECT')
+     OR has_column_privilege(v_owner, 'public.user_memberships', 'permissions', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'id', 'INSERT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'owner_user_id', 'INSERT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'business_id', 'INSERT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'is_active', 'INSERT')
+     OR has_column_privilege(v_owner, 'public.jobs', 'employer_name', 'INSERT')
+     OR has_column_privilege(v_owner, 'public.jobs', 'employer_phone', 'INSERT')
      OR has_schema_privilege(v_owner, 'public', 'CREATE')
      OR NOT has_schema_privilege(v_owner, 'auth', 'USAGE')
      OR NOT has_function_privilege(v_owner, 'auth.uid()', 'EXECUTE') THEN
-    RAISE EXCEPTION 'RC934_DEFINER_PRIVILEGE_PROFILE_INVALID';
+    RAISE EXCEPTION 'RC934_DEFINER_COLUMN_PRIVILEGE_PROFILE_INVALID';
   END IF;
 
   IF has_function_privilege('anon', 'public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)', 'EXECUTE') THEN
