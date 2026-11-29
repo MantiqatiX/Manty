@@ -191,12 +191,12 @@ The live `journal_entries`, `journal_entry_lines`, and `general_ledger` tables c
 
 - Live `public.post_financial_journal_backend(uuid,jsonb,jsonb)` exists, is SECURITY DEFINER, has `search_path=public`, and `service_role EXECUTE=false`. The RC450 source replaces it with the actor-bound implementation, `search_path=public, pg_temp`, verifies the supplied actor's financial membership, and grants EXECUTE to `service_role` only (revoking it from public/anon/authenticated).
 - Live `public.post_financial_journal(jsonb,jsonb)` is also SECURITY DEFINER / `search_path=public` with `service_role EXECUTE=false`; this is the legacy v3 caller contract and must not be made callable as a workaround.
-- The live trigger function `trg_post_journal_to_general_ledger()` exists, but the `journal_entries.trg_post_journal_to_gl` trigger itself is absent. RC450 creates the trigger to post journal lines and calculate serialized cumulative balances.
+- The `journal_entries.trg_post_journal_to_gl` trigger is **present and enabled** (`tgenabled='O'`). However, its live trigger function is the older implementation: it uses `search_path=public`, does not lock by tenant/account, reads the latest balance without a tenant predicate, and references `journal_entry_lines.line_number` and `journal_entries.posted_at`, both of which are currently absent. A journal transition to `POSTED` may therefore fail at runtime; no journal operation was invoked to test this. RC450 must replace the old function body with its serialized, tenant-scoped implementation and preserve/recreate the trigger idempotently.
 
 ### Correct release interpretation
 
 1. RC449A (`20261010175000`) must run before RC450 (`20261010180000`). It backfills and constrains existing journal header/line rows; its source preflight is met by the older base tables, but its schema effects are not yet present.
-2. RC450 must follow RC449A. It installs the journal posting trigger, actor-bound backend function, and service-role-only EXECUTE contract.
+2. RC450 must follow RC449A. It replaces the old trigger-function body with the tenant/account serialized implementation, preserves/recreates the trigger idempotently, replaces the actor-bound backend function, and installs its service-role-only EXECUTE contract.
 3. The 79-object probe's missing `post_financial_journal_atomic_backend` comes from RC436 (`20261009220000`). That is a distinct earlier candidate function and **not** a substitute for the documented RC449A → RC450 Production journal schema/service-role boundary path.
 4. Do not grant EXECUTE manually to either legacy journal function, do not deploy the financial-journal Edge function alone, and do not apply these migrations to Production as an isolated repair. The full required chronological database + Edge dependency sequence, backup/restore and sandbox journal acceptance tests remain mandatory.
 
@@ -311,3 +311,15 @@ The current source already contains a coordinated, forward-only repair chain; th
 The chronological database replay and isolated PostgreSQL behavioral tests in source CI are necessary but not sufficient for a Production rollout. The live preconditions, exact migration IDs/aliases, all dependent Edge callers, owner-controlled backup/restore and post-release negative/positive acceptance checks must pass as one coordinated release. In particular, require tenant-A OWNER/ADMIN identities to fail platform-wide digital-page, MantiGO config/rate-limit, cross-tenant business/catalog and storage-administration operations, while an explicitly registered platform root succeeds. Preserve tenant-A's ordinary tenant-local operations and deny tenant-B rows unless separately scoped. Do not replace the shared `mnty_can()` tenant permission resolver globally; RC464 changes only its platform-root wrapper, and RC485 retains explicit tenant/business/branch checks.
 
 No Production changes were made while documenting this chain.
+
+
+## Trigger existence correction — 2026-11-29
+
+A second direct `pg_trigger` read-back corrected the earlier statement that the posting trigger was absent:
+
+- `public.journal_entries.trg_post_journal_to_gl` exists and is enabled (`tgenabled='O'`).
+- Its current function `public.trg_post_journal_to_general_ledger()` is the older implementation, SECURITY INVOKER with `search_path=public`. The body orders lines by `line_number`, writes `NEW.posted_at`, reads the latest account balance without a tenant filter and has no tenant/account advisory lock.
+- The live tables are missing `journal_entry_lines.line_number` and `journal_entries.posted_at`. This creates a concrete schema/body mismatch; a journal status transition may fail at runtime. No journal operation was invoked to test this.
+- RC450's role here is not to create a previously absent trigger; it replaces the function body with the tenant-scoped, per-account serialized version and reasserts the trigger idempotently. The required RC449A columns must be applied first.
+
+This correction supersedes only the earlier trigger-absence sentence. The missing RC449A columns/index, outdated trigger-function body, backend RPC ACL mismatch and service-role EXECUTE=false results remain.
