@@ -13,9 +13,12 @@ const publicDirectory = readFileSync('supabase/functions/public-catalog-director
 
 assert.match(utility, /export function isMantiqatiXBrandName/);
 assert.ok(utility.includes('replace(/\\s+/g'), 'brand-name matching must normalize whitespace');
-assert.match(marketplace, /isMantiqatiXBrandName\(business\.name\)/);
-assert.match(marketplace, /const logo = business\.logoUrl \|\| defaultLogo/);
-assert.match(marketplace, /const cover = business\.coverUrl \|\| defaultCover/);
+assert.match(marketplace, /const displayLogo = business\.logoUrl \|\| defaultLogo/,
+  'homepage cards must show the owner-selected logo while the mapper supplies the official fallback when unset');
+assert.match(marketplace, /const displayCover = business\.coverUrl \|\| defaultCover/,
+  'homepage cards must show the owner-selected cover while the mapper supplies the official fallback when unset');
+assert.doesNotMatch(marketplace, /isPlatformBrandProfile \? default(?:Logo|Cover)/,
+  'homepage must not force the official default over owner-selected branding');
 assert.ok(activity.includes("business.coverUrl || resolveDefaultImage({ name: business.name, description: business.bio, category: business.category, kind: 'cover' })"),
   'activity cover defaults must use the business description and category for relevant artwork');
 assert.ok(activity.includes("business.logoUrl || resolveDefaultImage({ name: business.name, description: business.bio, category: business.category, kind: 'activity' })"),
