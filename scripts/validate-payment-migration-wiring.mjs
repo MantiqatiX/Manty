@@ -11,6 +11,7 @@ const rc425 = read("supabase/migrations/20261009120000_rc425_atomic_mantigo_paym
 const rc426 = read("supabase/migrations/20261009130000_rc426_digital_page_provider_order_binding.sql");
 const rc427 = read("supabase/migrations/20261009140000_rc427_one_active_payment_intent_per_order.sql");
 const rc427Integration = read("supabase/tests/rc426_427_payment_intent_integration.sql");
+const rc425Integration = read("supabase/tests/rc425_mantigo_paymob_integration.sql");
 const rc428 = read("supabase/migrations/20261009150000_rc428_atomic_provider_failure_webhook.sql");
 const rc429 = read("supabase/migrations/20261009160000_rc429_atomic_subscription_failure_webhook.sql");
 const rc430 = read("supabase/migrations/20261009170000_rc430_atomic_subscription_success_webhook.sql");
@@ -34,6 +35,13 @@ assert.ok(rc425Concurrency.includes('"idempotent"[[:space:]]*:[[:space:]]*false'
   "RC425 concurrent replay must prove one event, one notification and one paid ledger transition");
 assert.ok(rc425Workflow.includes('bash scripts/test-rc425-concurrent-replay.sh "$pg_container" mantiqatix_mantigo_paymob_test'),
   "RC425 workflow must execute the separate-session MantiGo concurrency regression");
+
+assert.ok(rc425Integration.includes("RC425_PAYLOAD_CURRENCY_MISMATCH_ACCEPTED") &&
+  rc425Integration.includes("MANTIGO_PAYMENT_PAYLOAD_BINDING_MISMATCH"),
+  "RC425 integration must reject a callback whose payload currency differs from the processor currency");
+assert.ok(rc425Integration.includes("RC425_LEDGER_CURRENCY_MISMATCH_ACCEPTED") &&
+  rc425Integration.includes("MANTIGO_AMOUNT_CURRENCY_MISMATCH"),
+  "RC425 integration must reject a processor currency that differs from the locked MantiGO ledger currency");
 
 const mStart = webhook.indexOf('const {data:mantigo}=await admin.from("mantigo_financial_ledger")');
 const mEnd = webhook.indexOf('const {data:intentByRef}=await admin.from("payment_intents")', mStart);
