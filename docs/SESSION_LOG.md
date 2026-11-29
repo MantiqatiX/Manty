@@ -4573,3 +4573,10 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Required Edge entrypoints: 4/11 exact source matches; six critical order/payment/journal entrypoints differ; directory-listings remains intentionally fail-closed. No Edge deployment was made.
 - No Production SQL/migration, Auth, RLS/GRANT, Storage, Edge, payment, settlement, or customer/business-data mutation was performed. Full platform remains BLOCKED / NOT CERTIFIED.
 - DEMO PR #1216 remains Draft; retain the DEMO-only interactive history repair, owner-approved confirmed identity, and live authenticated Super Admin acceptance test as separate gates.
+
+
+## 2026-11-29 — Finance/payment RPC caller mismatch addendum
+
+- Current-main `financial-journal` uses the service-role client to call `post_financial_journal_backend(uuid,jsonb,jsonb)`; the live function exists but `service_role EXECUTE=false`. The deployed `financial-journal` v3 calls legacy `post_financial_journal(jsonb,jsonb)`, which also has `service_role EXECUTE=false`.
+- Current-main subscription-claim and payment-webhook processor RPCs are absent from Production; the deployed Edge code still calls legacy RPC names. The digital-page finalizer live signature has four args vs the required five.
+- Evidence is read-only catalog metadata plus source inspection. No function invocation, grant, migration, database write or Edge deployment was performed. See `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
