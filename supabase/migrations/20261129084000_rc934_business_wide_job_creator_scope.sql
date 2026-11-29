@@ -207,7 +207,6 @@ BEGIN
       pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
     FROM pg_catalog.pg_auth_members AS am
     WHERE am.roleid = v_creator_role_oid
-      AND pg_catalog.pg_get_userbyid(am.member) <> 'postgres'
   LOOP
     EXECUTE pg_catalog.format(
       'REVOKE mantiqatix_job_creator FROM %I GRANTED BY %I',
@@ -251,11 +250,7 @@ BEGIN
   )
   INTO v_memberships
   FROM pg_catalog.pg_auth_members AS am
-  WHERE (am.roleid = v_role_oid OR am.member = v_role_oid)
-    AND NOT (
-      am.roleid = v_role_oid
-      AND pg_catalog.pg_get_userbyid(am.member) = 'postgres'
-    );
+  WHERE am.roleid = v_role_oid OR am.member = v_role_oid;
 
   IF v_role_oid IS NULL OR v_memberships IS NOT NULL THEN
     RAISE EXCEPTION 'RC934_JOB_CREATOR_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF'
