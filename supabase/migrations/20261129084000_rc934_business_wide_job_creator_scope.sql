@@ -154,8 +154,11 @@ DO $owner$
 DECLARE
   v_granted boolean := false;
 BEGIN
-  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_creator', 'MEMBER') THEN
-    EXECUTE pg_catalog.format('GRANT mantiqatix_job_creator TO %I', current_user);
+  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_creator', 'SET') THEN
+    EXECUTE pg_catalog.format(
+      'GRANT mantiqatix_job_creator TO %I WITH SET TRUE',
+      current_user
+    );
     v_granted := true;
   END IF;
 
@@ -413,8 +416,11 @@ DO $owner$
 DECLARE
   v_granted boolean := false;
 BEGIN
-  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager', 'MEMBER') THEN
-    EXECUTE pg_catalog.format('GRANT mantiqatix_job_manager TO %I', current_user);
+  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager', 'SET') THEN
+    EXECUTE pg_catalog.format(
+      'GRANT mantiqatix_job_manager TO %I WITH SET TRUE',
+      current_user
+    );
     v_granted := true;
   END IF;
 
