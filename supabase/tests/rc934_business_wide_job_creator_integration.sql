@@ -78,6 +78,7 @@ DECLARE
 BEGIN
   -- Branch-scoped OWNER cannot create a business-wide job.
   PERFORM set_config('request.jwt.claim.sub', v_branch_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_branch_actor::text, 'is_anonymous', false)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.create_job_backend(
@@ -98,6 +99,7 @@ BEGIN
 
   -- Inactive membership cannot create a job even when it is business-wide.
   PERFORM set_config('request.jwt.claim.sub', v_inactive_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_inactive_actor::text, 'is_anonymous', false)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.create_job_backend(
@@ -118,6 +120,7 @@ BEGIN
 
   -- A non-creator membership role cannot create a job.
   PERFORM set_config('request.jwt.claim.sub', v_customer_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_customer_actor::text, 'is_anonymous', false)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.create_job_backend(
@@ -138,6 +141,7 @@ BEGIN
 
   -- A valid business-wide membership succeeds and the database owns actor/status fields.
   PERFORM set_config('request.jwt.claim.sub', v_business_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_business_actor::text, 'is_anonymous', false)::text, false);
   v_result := public.create_job_backend(
     v_business_actor, 'a0000000-0000-4000-8000-000000000004', 'tenant-a',
     'd0000000-0000-4000-8000-000000000001', 'محاسب', 'شركة المثال', 'محاسبة',
@@ -148,8 +152,31 @@ BEGIN
     RAISE EXCEPTION 'RC934_BUSINESS_WIDE_JOB_CREATE_RESULT_INVALID: %', v_result;
   END IF;
 
+  -- Anonymous Auth sessions cannot create postings even if a membership row exists.
+  PERFORM set_config('request.jwt.claim.sub', v_business_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_business_actor::text, 'is_anonymous', true)::text, false);
+  v_rejected := false;
+  BEGIN
+    PERFORM public.create_job_backend(
+      v_business_actor, 'a0000000-0000-4000-8000-000000000009', 'tenant-a',
+      'd0000000-0000-4000-8000-000000000001', 'محاسب', 'شركة المثال', 'محاسبة',
+      'طنطا', 'دوام كامل', '8000 جنيه', 'وصف الوظيفة', 'المتطلبات'
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'AUTHENTICATED_USER_REQUIRED' THEN
+      v_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'RC934_ANONYMOUS_AUTH_JOB_CREATE_WAS_ALLOWED';
+  END IF;
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_business_actor::text, 'is_anonymous', false)::text, false);
+
   -- Malformed public job identifiers are rejected before UUID conversion or insertion.
   PERFORM set_config('request.jwt.claim.sub', v_business_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_business_actor::text, 'is_anonymous', false)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.create_job_backend(
@@ -170,6 +197,7 @@ BEGIN
 
   -- A business-wide membership must still match the exact tenant and business.
   PERFORM set_config('request.jwt.claim.sub', v_business_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_business_actor::text, 'is_anonymous', false)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.create_job_backend(
@@ -208,6 +236,7 @@ BEGIN
 
   -- Missing or mismatched Auth identity must fail closed.
   PERFORM set_config('request.jwt.claim.sub', '', false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', '', 'is_anonymous', false)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.create_job_backend(
@@ -227,6 +256,7 @@ BEGIN
   END IF;
 
   PERFORM set_config('request.jwt.claim.sub', v_branch_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_branch_actor::text, 'is_anonymous', false)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.create_job_backend(
@@ -351,6 +381,7 @@ DECLARE
   v_applicant_phone text;
 BEGIN
   PERFORM set_config('request.jwt.claim.sub', v_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_actor::text, 'is_anonymous', false)::text, false);
   PERFORM set_config(
     'request.jwt.claims',
     jsonb_build_object('sub', v_actor::text, 'is_anonymous', false)::text,
@@ -401,6 +432,7 @@ BEGIN
 
   -- A branch-scoped OWNER cannot list business-wide job records or read applicant PII.
   PERFORM set_config('request.jwt.claim.sub', v_branch_actor::text, false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_branch_actor::text, 'is_anonymous', false)::text, false);
   PERFORM set_config(
     'request.jwt.claims',
     jsonb_build_object('sub', v_branch_actor::text, 'is_anonymous', false)::text,
