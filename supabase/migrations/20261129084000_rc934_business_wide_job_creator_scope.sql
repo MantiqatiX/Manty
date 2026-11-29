@@ -22,7 +22,7 @@ AS $function$
 DECLARE
   v_authorized boolean;
 BEGIN
-  IF p_user_id IS NULL OR p_user_id <> auth.uid() THEN
+  IF p_user_id IS DISTINCT FROM auth.uid() THEN
     RAISE EXCEPTION 'AUTH_MISMATCH';
   END IF;
 
