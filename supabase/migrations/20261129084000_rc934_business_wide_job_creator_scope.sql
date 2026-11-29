@@ -17,8 +17,12 @@ ALTER ROLE mantiqatix_job_creator
 GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_creator;
 GRANT USAGE ON SCHEMA auth TO mantiqatix_job_creator;
 GRANT EXECUTE ON FUNCTION auth.uid() TO mantiqatix_job_creator;
-GRANT SELECT ON public.user_memberships TO mantiqatix_job_creator;
-GRANT INSERT ON public.jobs TO mantiqatix_job_creator;
+GRANT SELECT (user_id, tenant_id, business_id, branch_id, role, status)
+  ON public.user_memberships TO mantiqatix_job_creator;
+GRANT INSERT (
+  id, owner_user_id, tenant_id, business_id, title, company_name, category,
+  location, job_type, salary_range, description, requirements, is_active
+) ON public.jobs TO mantiqatix_job_creator;
 
 CREATE OR REPLACE FUNCTION public.create_job_backend(
   p_user_id uuid,
