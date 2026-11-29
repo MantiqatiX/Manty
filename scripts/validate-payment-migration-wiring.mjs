@@ -27,8 +27,9 @@ const rc439 = read("supabase/migrations/20261010010000_rc439_encrypted_checkout_
 
 assert.ok(rc425Concurrency.includes("rc425-concurrent-session-a") &&
   rc425Concurrency.includes("rc425-concurrent-session-b") &&
-  rc425Concurrency.includes("wait_event = 'PgSleep'"),
-  "RC425 must serialize two independent concurrent MantiGo callback sessions");
+  rc425Concurrency.includes("wait_event = 'PgSleep'") &&
+  rc425Concurrency.includes("wait_event_type = 'Lock'"),
+  "RC425 must prove the second independent MantiGo callback session waits on the first session's PostgreSQL row lock");
 assert.ok(rc425Concurrency.includes('"idempotent"[[:space:]]*:[[:space:]]*false') &&
   rc425Concurrency.includes('"idempotent"[[:space:]]*:[[:space:]]*true') &&
   rc425Concurrency.includes('event=1, notification=1, ledger=PAID'),
