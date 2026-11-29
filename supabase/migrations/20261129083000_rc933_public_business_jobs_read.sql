@@ -32,6 +32,7 @@ AS $function$
   WHERE p_business_id IS NOT NULL
     AND j.business_id = p_business_id
     AND j.is_active IS TRUE
+  ORDER BY j.created_at DESC
   LIMIT 30;
 $function$;
 
