@@ -119,21 +119,19 @@ $function$;
 
 DO $owner$
 DECLARE
-  v_granted boolean := false;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_public_job_reader', 'SET') THEN
     EXECUTE pg_catalog.format(
       'GRANT mantiqatix_public_job_reader TO %I WITH SET TRUE',
       current_user
     );
-    v_granted := true;
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.get_public_business_jobs(uuid) OWNER TO mantiqatix_public_job_reader';
 
-  IF v_granted THEN
-    EXECUTE pg_catalog.format('REVOKE mantiqatix_public_job_reader FROM %I', current_user);
-  END IF;
+  -- Roles are created in this migration; remove the automatic creator membership
+  -- as well as any temporary SET grant, even when a superuser can SET implicitly.
+  EXECUTE pg_catalog.format('REVOKE mantiqatix_public_job_reader FROM %I', current_user);
 END
 $owner$;
 REVOKE CREATE ON SCHEMA public FROM mantiqatix_public_job_reader;
