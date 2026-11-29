@@ -84,6 +84,7 @@ export const BusinessJobsManager: React.FC = () => {
     authSession.isAuthenticated &&
     userId &&
     ALLOWED_CREATOR_ROLES.has(membershipRole) &&
+    !authSession.membershipBranchId &&
     currentBusiness?.tenantId
   );
 
