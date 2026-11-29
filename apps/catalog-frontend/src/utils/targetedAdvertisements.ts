@@ -136,7 +136,8 @@ export const getTargetedAdvertisementAudienceLabel = (
     return hasCenter && centerName ? `موجه لمركز ${centerName}` : 'موجه لمركز محدد';
   }
   if (level === 'GOVERNORATE') return hasGovernorate ? `موجه لمحافظة ${selectedGovernorate}` : 'موجه لمحافظة محددة';
-  if (level === 'COUNTRY') return 'حملة عامة على مستوى مصر';
+  if (level === 'COUNTRY') return 'موجه على مستوى مصر بالكامل';
+  if (level === 'GLOBAL') return 'إعلان عام على مستوى مصر';
   if (level === 'NEAREST') return 'أقرب نطاق إعلاني متاح';
   return 'نطاق الاستهداف غير محدد';
 };
