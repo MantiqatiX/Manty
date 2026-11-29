@@ -47,9 +47,16 @@ const toApplicationError = (message: string): string => {
   if (code.includes('APPLICANT_PHONE_TOO_LONG')) return 'رقم الهاتف أطول من الحد المسموح.';
   if (code.includes('QUALIFICATIONS_TOO_LONG')) return 'المؤهلات والخبرات تجاوزت الحد المسموح.';
   if (code.includes('CV_SUMMARY_TOO_LONG')) return 'ملخص السيرة الذاتية تجاوز الحد المسموح.';
+  if (code.includes('SUBMIT_JOB_APPLICATION_BACKEND') && (code.includes('PGRST202') || code.includes('42883') || code.includes('COULD NOT FIND THE FUNCTION'))) return 'خدمة التقديم لم تُفعّل في قاعدة البيانات بعد. حاول مرة أخرى بعد اكتمال التحديث.';
   if (code.includes('AUTHENTICATED_USER_REQUIRED')) return 'التقديم يتطلب تسجيل الدخول بحساب فعلي؛ الجلسة المجهولة لا يمكنها إرسال طلبات.';
   if (code.includes('AUTH_USER_MISMATCH')) return 'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.';
   return 'تعذر إرسال طلب التقديم حاليًا. راجع البيانات وحاول مرة أخرى.';
+};
+
+const isMissingJobsRpc = (error: { code?: string; message?: string } | null, functionName: string): boolean => {
+  const code = String(error?.code || '').toUpperCase();
+  const message = String(error?.message || '').toLowerCase();
+  return (code === 'PGRST202' || code === '42883') && message.includes(functionName.toLowerCase());
 };
 
 export const BusinessJobsSection: React.FC = () => {
@@ -57,6 +64,7 @@ export const BusinessJobsSection: React.FC = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [backendUnavailable, setBackendUnavailable] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [form, setForm] = useState<ApplicationForm>(EMPTY_APPLICATION);
@@ -80,6 +88,7 @@ export const BusinessJobsSection: React.FC = () => {
 
       setLoading(true);
       setFailed(false);
+      setBackendUnavailable(false);
       const { data, error } = await supabase.rpc('get_public_business_jobs', {
         p_business_id: currentBusiness.id,
       });
@@ -87,7 +96,12 @@ export const BusinessJobsSection: React.FC = () => {
       if (!active) return;
       if (error) {
         console.warn('[BusinessJobsSection] public jobs unavailable', error.code);
-        setFailed(true);
+        if (isMissingJobsRpc(error, 'get_public_business_jobs')) {
+          setBackendUnavailable(true);
+          setFailed(false);
+        } else {
+          setFailed(true);
+        }
         setJobs([]);
       } else {
         setJobs((data || []) as Job[]);
@@ -183,7 +197,7 @@ export const BusinessJobsSection: React.FC = () => {
     }
   };
 
-  if (!currentBusiness) return null;
+  if (!currentBusiness || backendUnavailable) return null;
   if (!loading && !failed && jobs.length === 0) return null;
 
   return (
