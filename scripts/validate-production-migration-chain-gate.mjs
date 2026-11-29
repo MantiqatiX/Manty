@@ -20,11 +20,12 @@ const dependentReleaseCountValidators = [
   "scripts/validate-rc927-digital-page-authenticated-identity-scope.mjs",
   "scripts/validate-rc928-catalog-profile-promotional-gallery-atomic-write.mjs",
   "scripts/validate-rc929-orders-confirmed-auth-guard.mjs",
+  "scripts/validate-security-definer-contract.mjs",
 ];
 for (const validatorPath of dependentReleaseCountValidators) {
   const validatorSource = fs.readFileSync(validatorPath, "utf8");
   assert.ok(!validatorSource.includes("expected_migration_versions, 88"),
-    validatorPath + " must use the current 89-version migration manifest");
+    validatorPath + " must use the current 92-version migration manifest");
   assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=88"),
     validatorPath + " must not pin the superseded 88-version backup contract");
   assert.ok(!validatorSource.includes("88-version contract") && !validatorSource.includes("88 exact source migrations"),
@@ -129,9 +130,12 @@ const required = [
   "20261126020000_preserve_marketing_service_image_provenance.sql",
   "20261126030000_rc929_orders_confirmed_auth_claim_guard.sql",
   "20261127010000_rc930_serialize_job_deactivation_and_application.sql",
-  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql"
+  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql",
+  "20261129083000_rc933_public_business_jobs_read.sql",
+  "20261129084000_rc934_business_wide_job_creator_scope.sql",
+  "20261129085000_rc935_require_confirmed_auth_job_applications.sql"
 ];
-assert.equal(required.length, 89, "release gate must track all distinct required post-RC424 migration effects, including RC464B, both RC479 migrations, RC476–RC496, RC921–RC932 and the RC117 image-provenance forward repair");
+assert.equal(required.length, 92, "release gate must track all distinct required post-RC424 migration effects, including the RC933–RC935 business job listing and confirmed-Auth application boundaries");
 const requiredTimestamps = required.map(name => name.slice(0, 14));
 assert.deepEqual(requiredTimestamps, [...requiredTimestamps].sort(), "required migration list must be ordered by immutable timestamp, not RC number");
 assert.deepEqual(requiredTimestamps, REQUIRED_RELEASE_MIGRATION_VERSIONS, "live ledger contract must cover the exact migration versions enforced by the verifier");
