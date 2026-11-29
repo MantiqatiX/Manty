@@ -1333,10 +1333,11 @@ export const MerchantDashboard: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-black text-slate-800 mb-1.5">
+                <label htmlFor="business-cover-url" className="block text-xs font-black text-slate-800 mb-1.5">
                   رابط صورة الغلاف (Cover Banner URL)
                 </label>
                 <input
+                  id="business-cover-url"
                   type="url"
                   value={bizCoverUrl}
                   onChange={(e) => setBizCoverUrl(e.target.value)}
@@ -1360,10 +1361,11 @@ export const MerchantDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-black text-slate-800 mb-1.5">
+                <label htmlFor="business-logo-url" className="block text-xs font-black text-slate-800 mb-1.5">
                   رابط صورة الشعار (Logo URL)
                 </label>
                 <input
+                  id="business-logo-url"
                   type="url"
                   value={bizLogoUrl}
                   onChange={(e) => setBizLogoUrl(e.target.value)}
