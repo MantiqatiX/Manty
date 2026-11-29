@@ -165,7 +165,7 @@ export const BusinessProfileHeader: React.FC = () => {
           <img
             src={coverImage}
             alt={`غلاف ${currentBusiness.name}`}
-            className={`w-full h-full object-cover object-center transform transition-transform duration-700 ${
+            className={`w-full h-full object-contain object-center bg-slate-100 transform transition-transform duration-700 ${
               isFrozen ? 'grayscale contrast-125 opacity-75' : ''
             }`}
             onError={(e) => {
