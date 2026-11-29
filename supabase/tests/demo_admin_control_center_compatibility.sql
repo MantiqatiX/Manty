@@ -655,3 +655,238 @@ DROP FUNCTION public.demo_test_reject_activity_module_audit();
 ROLLBACK;
 
 SELECT 'DEMO_ACTIVITY_SETTINGS_ATOMIC_AUDIT_AND_ROLLBACK=PASS' AS result;
+
+-- Regression: PROVIDER custom roles are anchored to one business/provider.
+-- Every identity, business, branch, assignment and audit row below is synthetic
+-- and rolled back. A legacy PROVIDER assignment with no business scope must fail closed.
+BEGIN;
+
+INSERT INTO auth.users(id,email,email_confirmed_at,raw_user_meta_data)
+VALUES
+  ('00000000-0000-4000-8000-000000009983','demo-custom-scope-root@example.test',pg_catalog.now(),'{}'::jsonb),
+  ('00000000-0000-4000-8000-000000009984','demo-custom-scope-tenant@example.test',pg_catalog.now(),'{}'::jsonb),
+  ('00000000-0000-4000-8000-000000009985','demo-custom-scope-business@example.test',pg_catalog.now(),'{}'::jsonb),
+  ('00000000-0000-4000-8000-000000009986','demo-custom-scope-branch@example.test',pg_catalog.now(),'{}'::jsonb),
+  ('00000000-0000-4000-8000-000000009987','demo-custom-scope-provider@example.test',pg_catalog.now(),'{}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO private.platform_admins(user_id)
+VALUES ('00000000-0000-4000-8000-000000009983')
+ON CONFLICT (user_id) DO NOTHING;
+
+INSERT INTO public.businesses(id,tenant_id,name,code,status,settings)
+VALUES
+  ('00000000-0000-4000-8000-000000009902','MNTY-PLATFORM','DEMO Scope Business A','DEMO-SCOPE-A-20261129','ACTIVE','{}'::jsonb),
+  ('00000000-0000-4000-8000-000000009903','MNTY-PLATFORM','DEMO Scope Business B','DEMO-SCOPE-B-20261129','ACTIVE','{}'::jsonb);
+
+INSERT INTO public.branches(id,tenant_id,business_id,name,code,status)
+VALUES
+  ('demo-custom-scope-branch-a-902','MNTY-PLATFORM','00000000-0000-4000-8000-000000009902','DEMO Scope Branch A','DEMO-SCOPE-BRANCH-A-902','ACTIVE'),
+  ('demo-custom-scope-branch-b-903','MNTY-PLATFORM','00000000-0000-4000-8000-000000009903','DEMO Scope Branch B','DEMO-SCOPE-BRANCH-B-903','ACTIVE');
+
+SET LOCAL ROLE authenticated;
+
+DO $demo_custom_role_scope_behavior$
+DECLARE
+  v_root uuid := '00000000-0000-4000-8000-000000009983';
+  v_tenant_user uuid := '00000000-0000-4000-8000-000000009984';
+  v_business_user uuid := '00000000-0000-4000-8000-000000009985';
+  v_branch_user uuid := '00000000-0000-4000-8000-000000009986';
+  v_provider_user uuid := '00000000-0000-4000-8000-000000009987';
+  v_business_a uuid := '00000000-0000-4000-8000-000000009902';
+  v_business_b uuid := '00000000-0000-4000-8000-000000009903';
+  v_tenant_role_id uuid;
+  v_business_role_id uuid;
+  v_branch_role_id uuid;
+  v_provider_role_id uuid;
+  v_branch_assignment_id uuid;
+  v_provider_assignment_id uuid;
+  v_result jsonb;
+BEGIN
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_root::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_root::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+
+  v_result := public.mnty_platform_admin_upsert_custom_role(
+    'DEMO_20261129_SCOPE_TENANT','DEMO Tenant Scope','Tenant-wide test scope','TENANT',
+    '{"modules":{"CATALOG":["view"]}}'::jsonb,NULL,true
+  );
+  v_tenant_role_id := (v_result->>'id')::uuid;
+
+  v_result := public.mnty_platform_admin_upsert_custom_role(
+    'DEMO_20261129_SCOPE_BUSINESS','DEMO Business Scope','Business-only test scope','BUSINESS',
+    '{"modules":{"ORDERS":["manage"]}}'::jsonb,NULL,true
+  );
+  v_business_role_id := (v_result->>'id')::uuid;
+
+  v_result := public.mnty_platform_admin_upsert_custom_role(
+    'DEMO_20261129_SCOPE_BRANCH','DEMO Branch Scope','Branch-only test scope','BRANCH',
+    '{"modules":{"EMPLOYEES":["view"]}}'::jsonb,NULL,true
+  );
+  v_branch_role_id := (v_result->>'id')::uuid;
+
+  v_result := public.mnty_platform_admin_upsert_custom_role(
+    'DEMO_20261129_SCOPE_PROVIDER','DEMO Provider Scope','Provider business-only test scope','PROVIDER',
+    '{"modules":{"BUSINESSES":["view"]}}'::jsonb,NULL,true
+  );
+  v_provider_role_id := (v_result->>'id')::uuid;
+
+  IF v_tenant_role_id IS NULL OR v_business_role_id IS NULL
+     OR v_branch_role_id IS NULL OR v_provider_role_id IS NULL THEN
+    RAISE EXCEPTION 'DEMO_CUSTOM_ROLE_SCOPE_FIXTURE_CREATE_FAILED';
+  END IF;
+
+  v_result := public.mnty_platform_admin_assign_custom_role(
+    v_tenant_user,v_tenant_role_id,'MNTY-PLATFORM',NULL,NULL,true,NULL
+  );
+  v_result := public.mnty_platform_admin_assign_custom_role(
+    v_business_user,v_business_role_id,'MNTY-PLATFORM',v_business_a,NULL,true,NULL
+  );
+  v_result := public.mnty_platform_admin_assign_custom_role(
+    v_branch_user,v_branch_role_id,'MNTY-PLATFORM',v_business_a,'demo-custom-scope-branch-a-902',true,NULL
+  );
+  v_branch_assignment_id := (v_result->>'id')::uuid;
+
+  -- PROVIDER assignments without a business anchor or with a branch are rejected.
+  BEGIN
+    PERFORM public.mnty_platform_admin_assign_custom_role(
+      v_provider_user,v_provider_role_id,'MNTY-PLATFORM',NULL,NULL,true,NULL
+    );
+    RAISE EXCEPTION 'DEMO_PROVIDER_SCOPE_WITHOUT_BUSINESS_UNEXPECTEDLY_ACCEPTED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'DEMO_PROVIDER_SCOPE_WITHOUT_BUSINESS_UNEXPECTEDLY_ACCEPTED' THEN RAISE; END IF;
+    IF SQLERRM <> 'INVALID_PROVIDER_SCOPE' THEN RAISE; END IF;
+  END;
+
+  BEGIN
+    PERFORM public.mnty_platform_admin_assign_custom_role(
+      v_provider_user,v_provider_role_id,'MNTY-PLATFORM',v_business_a,'demo-custom-scope-branch-a-902',true,NULL
+    );
+    RAISE EXCEPTION 'DEMO_PROVIDER_SCOPE_WITH_BRANCH_UNEXPECTEDLY_ACCEPTED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'DEMO_PROVIDER_SCOPE_WITH_BRANCH_UNEXPECTEDLY_ACCEPTED' THEN RAISE; END IF;
+    IF SQLERRM <> 'INVALID_PROVIDER_SCOPE' THEN RAISE; END IF;
+  END;
+
+  v_result := public.mnty_platform_admin_assign_custom_role(
+    v_provider_user,v_provider_role_id,'MNTY-PLATFORM',v_business_a,NULL,true,NULL
+  );
+  v_provider_assignment_id := (v_result->>'id')::uuid;
+
+  -- TENANT applies only inside the assigned tenant; it is not a global platform role.
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_tenant_user::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_tenant_user::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  IF NOT public.mnty_platform_has_permission('CATALOG.view','MNTY-PLATFORM',v_business_a,NULL)
+     OR NOT public.mnty_platform_has_permission('CATALOG.view','MNTY-PLATFORM',v_business_b,NULL)
+     OR public.mnty_platform_has_permission('CATALOG.create','MNTY-PLATFORM',v_business_a,NULL)
+     OR public.mnty_platform_has_permission('CATALOG.view','OTHER-TENANT',v_business_a,NULL) THEN
+    RAISE EXCEPTION 'DEMO_TENANT_CUSTOM_ROLE_SCOPE_FAILED';
+  END IF;
+
+  -- BUSINESS applies to the selected business only, not its tenant or a sibling business.
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_business_user::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_business_user::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  IF NOT public.mnty_platform_has_permission('ORDERS.manage','MNTY-PLATFORM',v_business_a,NULL)
+     OR public.mnty_platform_has_permission('ORDERS.manage','MNTY-PLATFORM',v_business_b,NULL)
+     OR public.mnty_platform_has_permission('ORDERS.manage','MNTY-PLATFORM',NULL,NULL) THEN
+    RAISE EXCEPTION 'DEMO_BUSINESS_CUSTOM_ROLE_SCOPE_FAILED';
+  END IF;
+
+  -- BRANCH applies only to the explicitly assigned branch.
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_branch_user::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_branch_user::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  IF NOT public.mnty_platform_has_permission('EMPLOYEES.view','MNTY-PLATFORM',v_business_a,'demo-custom-scope-branch-a-902')
+     OR public.mnty_platform_has_permission('EMPLOYEES.view','MNTY-PLATFORM',v_business_a,NULL)
+     OR public.mnty_platform_has_permission('EMPLOYEES.view','MNTY-PLATFORM',v_business_a,'demo-custom-scope-branch-b-903') THEN
+    RAISE EXCEPTION 'DEMO_BRANCH_CUSTOM_ROLE_SCOPE_FAILED';
+  END IF;
+
+  -- PROVIDER must stay with the chosen business even when a branch context is supplied.
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_provider_user::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_provider_user::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  IF NOT public.mnty_platform_has_permission('BUSINESSES.view','MNTY-PLATFORM',v_business_a,NULL)
+     OR NOT public.mnty_platform_has_permission('BUSINESSES.view','MNTY-PLATFORM',v_business_a,'demo-custom-scope-branch-a-902')
+     OR public.mnty_platform_has_permission('BUSINESSES.view','MNTY-PLATFORM',v_business_b,NULL)
+     OR public.mnty_platform_has_permission('BUSINESSES.view','MNTY-PLATFORM',NULL,NULL) THEN
+    RAISE EXCEPTION 'DEMO_PROVIDER_CUSTOM_ROLE_SCOPE_FAILED';
+  END IF;
+
+  -- The selected business anchor can be revoked normally.
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_root::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_root::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  PERFORM public.mnty_platform_admin_assign_custom_role(
+    v_provider_user,v_provider_role_id,'MNTY-PLATFORM',v_business_a,NULL,false,v_provider_assignment_id
+  );
+
+  -- An inactive custom role never grants, even if its assignment row remains active.
+  v_result := public.mnty_platform_admin_upsert_custom_role(
+    'DEMO_20261129_SCOPE_BRANCH','DEMO Branch Scope','Branch-only test scope','BRANCH',
+    '{"modules":{"EMPLOYEES":["view"]}}'::jsonb,v_branch_role_id,false
+  );
+
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_provider_user::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_provider_user::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  IF public.mnty_platform_has_permission('BUSINESSES.view','MNTY-PLATFORM',v_business_a,NULL) THEN
+    RAISE EXCEPTION 'DEMO_REVOKED_PROVIDER_ROLE_STILL_GRANTS';
+  END IF;
+
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_branch_user::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_branch_user::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  IF public.mnty_platform_has_permission('EMPLOYEES.view','MNTY-PLATFORM',v_business_a,'demo-custom-scope-branch-a-902') THEN
+    RAISE EXCEPTION 'DEMO_INACTIVE_CUSTOM_ROLE_STILL_GRANTS';
+  END IF;
+
+  -- Root bypass remains limited to the protected registry identity.
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_root::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_root::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  IF NOT public.mnty_platform_has_permission('FINANCE.manage',NULL,NULL,NULL) THEN
+    RAISE EXCEPTION 'DEMO_PLATFORM_ROOT_PERMISSION_BYPASS_FAILED';
+  END IF;
+
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub','',true);
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"role":"anon","is_anonymous":true}',true);
+  IF public.mnty_platform_has_permission('FINANCE.manage','MNTY-PLATFORM',v_business_a,NULL) THEN
+    RAISE EXCEPTION 'DEMO_ANONYMOUS_PERMISSION_RESOLUTION_UNEXPECTEDLY_SUCCEEDED';
+  END IF;
+END;
+$demo_custom_role_scope_behavior$;
+
+RESET ROLE;
+ROLLBACK;
+
+SELECT 'DEMO_CUSTOM_ROLE_TENANT_BUSINESS_BRANCH_PROVIDER_SCOPE=PASS' AS result;
