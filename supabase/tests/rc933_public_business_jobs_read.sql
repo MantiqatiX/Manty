@@ -28,6 +28,15 @@ BEGIN
     RAISE EXCEPTION 'RC933_DEFINER_OWNER_PROFILE_INVALID';
   END IF;
 
+  IF EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.roleid = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_public_job_reader')
+       OR am.member = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_public_job_reader')
+  ) THEN
+    RAISE EXCEPTION 'RC933_PUBLIC_JOB_READER_ROLE_MEMBERSHIP_REMAINS';
+  END IF;
+
   IF has_table_privilege(v_owner, 'public.jobs', 'SELECT')
      OR has_table_privilege(v_owner, 'public.businesses', 'SELECT')
      OR has_table_privilege(v_owner, 'public.tenants', 'SELECT')
