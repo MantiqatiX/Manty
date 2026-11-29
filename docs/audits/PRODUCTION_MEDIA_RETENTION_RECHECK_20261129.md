@@ -36,15 +36,15 @@ The five newest live ledger rows have names corresponding to five source migrati
 
 | Source file version | Live ledger version | Live ledger name |
 |---|---|---|
-| `20261128070000` | `20261128070726` | `mnty_catalog_media_library_retention` |
-| `20261128071000` | `20261128070924` | `optimize_catalog_media_reference_scan` |
-| `20261128072000` | `20261128071208` | `include_all_text_catalog_media_references` |
-| `20261128080000` | `20261128075601` | `start_media_retention_on_unreferenced_date` |
-| `20261128081000` | `20261128075604` | `resume_catalog_media_cleanup_after_safe_retention` |
+| `20261128070000` | `20261128070726` | `mnty_catalog_media_library_retention` | `96da65e05a21806738a55d01c434c6ed` |
+| `20261128071000` | `20261128070924` | `optimize_catalog_media_reference_scan` | `3d781636c79bf0429bdc013e5b399733` |
+| `20261128072000` | `20261128071208` | `include_all_text_catalog_media_references` | `bca8cbd39e975abbc15e533b2b63f91f` |
+| `20261128080000` | `20261128075601` | `start_media_retention_on_unreferenced_date` | `f788dcc89859286c2344f02ba8986782` |
+| `20261128081000` | `20261128075604` | `resume_catalog_media_cleanup_after_safe_retention` | `04ab08cb8ae5104cc7a874663bcae2df` |
 
-The live runtime effects were read back (functions, ACLs, retention table, cron schedule, Edge versions, exact deployed source, and HTTP responses). However, this recheck did **not** compare the stored `supabase_migrations.schema_migrations` SQL statements byte-for-byte against each source migration. Therefore these five pairs are **not** recorded as confirmed exact aliases. Do not fabricate ledger rows, run `migration repair`, or replay these migrations until the stored statements and physical effects have been reconciled.
+The first comparison identified the version-name mismatch. A follow-up **read-only, byte-for-byte statement comparison** was completed against `supabase_migrations.schema_migrations`. Each of the five source files has exactly one stored statement at its corresponding live ledger version. For all five pairs, the source and stored statement have identical character counts and identical MD5 digests; the SQL text equality predicate returned `true` for every pair. These are therefore **five confirmed source-to-ledger aliases**, not missing SQL effects. No migration replay, `migration repair`, duplicate ledger row, or Production write is required or authorized for these pairs.
 
-The current canonical Production release contract still has 89 required source-version identifiers; a fresh exact-ID comparison returned **0/89**. The five media rows above are additional ledger records and do not resolve that separate required-release identity gap. The reconciliation manifest's old 310-row inventory needs a separately reviewed refresh.
+This verification resolves only the five media migration identities. The canonical Production release contract still contains 89 required source-version identifiers; a fresh exact-ID comparison returned **0/89**. The separate known three source aliases remain governed by their existing release procedure. The reconciliation manifest still contains the older 310-row inventory and must be refreshed through a separately reviewed, evidence-backed update; it has not been edited by this audit.
 
 ## Separate DEMO admin gate
 
