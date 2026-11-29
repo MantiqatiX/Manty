@@ -33,7 +33,7 @@ $role_profile$;
 
 GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_public_job_reader;
 GRANT SELECT (
-  id, business_id, title, company_name, category, location, job_type,
+  id, business_id, tenant_id, title, company_name, category, location, job_type,
   salary_range, description, requirements, is_active, created_at
 ) ON public.jobs TO mantiqatix_public_job_reader;
 GRANT SELECT (id, tenant_id, status, settings)
@@ -77,6 +77,7 @@ AS $function$
     ON t.id::text = b.tenant_id::text
   WHERE p_business_id IS NOT NULL
     AND j.business_id = p_business_id
+    AND j.tenant_id::text = b.tenant_id::text
     AND j.is_active IS TRUE
     AND b.status = 'ACTIVE'
     AND t.status = 'ACTIVE'
