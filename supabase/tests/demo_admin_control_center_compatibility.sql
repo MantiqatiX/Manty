@@ -674,15 +674,17 @@ INSERT INTO private.platform_admins(user_id)
 VALUES ('00000000-0000-4000-8000-000000009983')
 ON CONFLICT (user_id) DO NOTHING;
 
+-- These scope fixtures stay DRAFT: the legal activation gate correctly requires
+-- a real, active business owner, while this test exercises only RBAC scope matching.
 INSERT INTO public.businesses(id,tenant_id,name,code,status,settings)
 VALUES
-  ('00000000-0000-4000-8000-000000009902','MNTY-PLATFORM','DEMO Scope Business A','DEMO-SCOPE-A-20261129','ACTIVE','{}'::jsonb),
-  ('00000000-0000-4000-8000-000000009903','MNTY-PLATFORM','DEMO Scope Business B','DEMO-SCOPE-B-20261129','ACTIVE','{}'::jsonb);
+  ('00000000-0000-4000-8000-000000009902','MNTY-PLATFORM','DEMO Scope Business A','DEMO-SCOPE-A-20261129','DRAFT','{}'::jsonb),
+  ('00000000-0000-4000-8000-000000009903','MNTY-PLATFORM','DEMO Scope Business B','DEMO-SCOPE-B-20261129','DRAFT','{}'::jsonb);
 
 INSERT INTO public.branches(id,tenant_id,business_id,name,code,status)
 VALUES
-  ('demo-custom-scope-branch-a-902','MNTY-PLATFORM','00000000-0000-4000-8000-000000009902','DEMO Scope Branch A','DEMO-SCOPE-BRANCH-A-902','ACTIVE'),
-  ('demo-custom-scope-branch-b-903','MNTY-PLATFORM','00000000-0000-4000-8000-000000009903','DEMO Scope Branch B','DEMO-SCOPE-BRANCH-B-903','ACTIVE');
+  ('demo-custom-scope-branch-a-902','MNTY-PLATFORM','00000000-0000-4000-8000-000000009902','DEMO Scope Branch A','DEMO-SCOPE-BRANCH-A-902','DRAFT'),
+  ('demo-custom-scope-branch-b-903','MNTY-PLATFORM','00000000-0000-4000-8000-000000009903','DEMO Scope Branch B','DEMO-SCOPE-BRANCH-B-903','DRAFT');
 
 SET LOCAL ROLE authenticated;
 
