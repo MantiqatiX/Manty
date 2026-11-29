@@ -1,5 +1,5 @@
--- RC933: expose only the public-facing fields of active jobs for a single business.
--- The jobs table remains protected by its authenticated-only RLS policies.
+-- RC933: expose only active job postings for an actually public, operational business.
+-- The jobs/businesses/tenants/branches tables remain protected by their own RLS policies.
 -- This narrow SECURITY DEFINER reader is the only anonymous listing boundary.
 CREATE OR REPLACE FUNCTION public.get_public_business_jobs(p_business_id uuid)
 RETURNS TABLE (
@@ -29,9 +29,47 @@ AS $function$
     j.description::text,
     j.requirements::text
   FROM public.jobs AS j
+  JOIN public.businesses AS b
+    ON b.id = j.business_id
+  JOIN public.tenants AS t
+    ON t.id::text = b.tenant_id::text
   WHERE p_business_id IS NOT NULL
     AND j.business_id = p_business_id
     AND j.is_active IS TRUE
+    AND b.status = 'ACTIVE'
+    AND t.status = 'ACTIVE'
+    AND (
+      b.settings -> 'catalog_public_enabled' = 'true'::jsonb
+      OR b.settings ->> 'source' = 'OFFICIAL_PLATFORM_SHOWCASE'
+      OR b.settings ->> 'managed_by' = 'SUPER_ADMIN'
+    )
+    AND upper(coalesce(
+      nullif(b.settings #>> '{bizcatalog,operationalStatus}', ''),
+      CASE
+        WHEN b.settings #> '{bizcatalog,isFrozen}' = 'true'::jsonb THEN 'FROZEN'
+        ELSE 'ACTIVE'
+      END
+    )) = 'ACTIVE'
+    AND b.settings #> '{bizcatalog,isFrozen}' IS DISTINCT FROM 'true'::jsonb
+    AND lower(coalesce(b.settings #>> '{bizcatalog,paymentStatus}', '')) <> 'frozen'
+    AND (
+      b.settings -> 'catalog_public_enabled' IS DISTINCT FROM 'true'::jsonb
+      OR EXISTS (
+        SELECT 1
+        FROM public.branches AS br
+        WHERE br.tenant_id::text = b.tenant_id::text
+          AND br.business_id = b.id
+          AND br.status = 'ACTIVE'
+      )
+    )
+    AND NOT (
+      upper(t.id::text) ~ '(^|[-_])TEST([-_]|$)|ISOLATION'
+      OR upper(coalesce(t.code, '')) ~ '(^|[-_])TEST([-_]|$)|ISOLATION'
+      OR lower(coalesce(t.settings ->> 'purpose', '')) LIKE '%test%'
+      OR lower(coalesce(t.settings ->> 'purpose', '')) LIKE '%isolation%'
+      OR lower(coalesce(t.name, '')) LIKE '%isolation test%'
+      OR lower(coalesce(t.name, '')) LIKE '%اختبار العزل%'
+    )
   ORDER BY j.created_at DESC
   LIMIT 30;
 $function$;
