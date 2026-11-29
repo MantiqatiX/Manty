@@ -43,6 +43,10 @@ const toApplicationError = (message: string): string => {
   if (code.includes('APPLICANT_PHONE_REQUIRED')) return 'اكتب رقم هاتف للتواصل.';
   if (code.includes('QUALIFICATIONS_REQUIRED')) return 'اكتب مؤهلاتك أو خبراتك.';
   if (code.includes('CV_SUMMARY_REQUIRED')) return 'اكتب ملخص سيرتك الذاتية.';
+  if (code.includes('APPLICANT_NAME_TOO_LONG')) return 'الاسم أطول من الحد المسموح.';
+  if (code.includes('APPLICANT_PHONE_TOO_LONG')) return 'رقم الهاتف أطول من الحد المسموح.';
+  if (code.includes('QUALIFICATIONS_TOO_LONG')) return 'المؤهلات والخبرات تجاوزت الحد المسموح.';
+  if (code.includes('CV_SUMMARY_TOO_LONG')) return 'ملخص السيرة الذاتية تجاوز الحد المسموح.';
   if (code.includes('AUTHENTICATED_USER_REQUIRED')) return 'التقديم يتطلب تسجيل الدخول بحساب فعلي؛ الجلسة المجهولة لا يمكنها إرسال طلبات.';
   if (code.includes('AUTH_USER_MISMATCH')) return 'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.';
   return 'تعذر إرسال طلب التقديم حاليًا. راجع البيانات وحاول مرة أخرى.';
