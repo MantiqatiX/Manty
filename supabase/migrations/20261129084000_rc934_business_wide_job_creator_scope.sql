@@ -181,8 +181,8 @@ $function$;
 DO $owner$
 DECLARE
   v_creator_role_oid oid;
-  v_member_name text;
-  v_parent_role_name text;
+  v_member_name record;
+  v_parent_role_name record;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_creator', 'SET') THEN
     EXECUTE pg_catalog.format(
@@ -198,19 +198,31 @@ BEGIN
   WHERE rolname = 'mantiqatix_job_creator';
 
   FOR v_member_name IN
-    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.member)
+    SELECT
+      pg_catalog.pg_get_userbyid(am.member) AS member_name,
+      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
     FROM pg_catalog.pg_auth_members AS am
     WHERE am.roleid = v_creator_role_oid
   LOOP
-    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_creator FROM %I', v_member_name);
+    EXECUTE pg_catalog.format(
+      'REVOKE mantiqatix_job_creator FROM %I GRANTED BY %I',
+      v_member_name.member_name,
+      v_member_name.grantor_name
+    );
   END LOOP;
 
   FOR v_parent_role_name IN
-    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.roleid)
+    SELECT
+      pg_catalog.pg_get_userbyid(am.roleid) AS parent_role_name,
+      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
     FROM pg_catalog.pg_auth_members AS am
     WHERE am.member = v_creator_role_oid
   LOOP
-    EXECUTE pg_catalog.format('REVOKE %I FROM mantiqatix_job_creator', v_parent_role_name);
+    EXECUTE pg_catalog.format(
+      'REVOKE %I FROM mantiqatix_job_creator GRANTED BY %I',
+      v_parent_role_name.parent_role_name,
+      v_parent_role_name.grantor_name
+    );
   END LOOP;
 END
 $owner$;
@@ -516,8 +528,8 @@ $function$;
 DO $owner$
 DECLARE
   v_manager_role_oid oid;
-  v_role_member_name text;
-  v_parent_role_name text;
+  v_role_member_name record;
+  v_parent_role_name record;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager_rc934', 'SET') THEN
     EXECUTE pg_catalog.format(
@@ -534,30 +546,31 @@ BEGIN
   FROM pg_catalog.pg_roles
   WHERE rolname = 'mantiqatix_job_manager_rc934';
 
-  -- Revoke every membership granted to the dedicated role, not merely the
-  -- current_user membership. Supabase migration runners can have distinct
-  -- current_user/session_user identities and a different grantor for the
-  -- automatic creator membership.
   FOR v_role_member_name IN
-    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.member)
+    SELECT
+      pg_catalog.pg_get_userbyid(am.member) AS member_name,
+      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
     FROM pg_catalog.pg_auth_members AS am
     WHERE am.roleid = v_manager_role_oid
   LOOP
     EXECUTE pg_catalog.format(
-      'REVOKE mantiqatix_job_manager_rc934 FROM %I',
-      v_role_member_name
+      'REVOKE mantiqatix_job_manager_rc934 FROM %I GRANTED BY %I',
+      v_role_member_name.member_name,
+      v_role_member_name.grantor_name
     );
   END LOOP;
 
-  -- The dedicated role must not itself inherit any other role.
   FOR v_parent_role_name IN
-    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.roleid)
+    SELECT
+      pg_catalog.pg_get_userbyid(am.roleid) AS parent_role_name,
+      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
     FROM pg_catalog.pg_auth_members AS am
     WHERE am.member = v_manager_role_oid
   LOOP
     EXECUTE pg_catalog.format(
-      'REVOKE %I FROM mantiqatix_job_manager_rc934',
-      v_parent_role_name
+      'REVOKE %I FROM mantiqatix_job_manager_rc934 GRANTED BY %I',
+      v_parent_role_name.parent_role_name,
+      v_parent_role_name.grantor_name
     );
   END LOOP;
 END
