@@ -947,9 +947,9 @@ BEGIN
   v_rows := public.mnty_platform_admin_list_role_assignments();
   IF NOT EXISTS (
     SELECT 1
-    FROM jsonb_array_elements(coalesce(v_rows,'[]'::jsonb)) AS assignment_row
-    WHERE assignment_row->>'id'='00000000-0000-4000-8000-000000009988'
-      AND coalesce((assignment_row->>'is_active')::boolean,true)=false
+    FROM jsonb_array_elements(coalesce(v_rows,'[]'::jsonb)) AS assignment_rows(item)
+    WHERE item->>'id'='00000000-0000-4000-8000-000000009988'
+      AND coalesce((item->>'is_active')::boolean,true)=false
   ) THEN
     RAISE EXCEPTION 'DEMO_LEGACY_PROVIDER_REVOCATION_NOT_VISIBLE_IN_CONTROL_CENTER';
   END IF;
