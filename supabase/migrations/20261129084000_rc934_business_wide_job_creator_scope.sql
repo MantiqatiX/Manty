@@ -189,9 +189,9 @@ BEGIN
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text) OWNER TO mantiqatix_job_creator';
-  -- PostgreSQL grants the new function owner ADMIN OPTION on its owner role.
-  -- Keep only SET ROLE membership; remove the privilege to re-grant the role.
-  REVOKE ADMIN OPTION FOR mantiqatix_job_creator FROM postgres;
+  -- PostgreSQL grants the migration role membership when handing off ownership.
+  -- Remove that temporary membership after the ownership change.
+  REVOKE mantiqatix_job_creator FROM postgres CASCADE;
 END
 $owner$;
 
