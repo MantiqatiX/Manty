@@ -84,7 +84,7 @@ export const BusinessJobsManager: React.FC = () => {
     authSession.isAuthenticated &&
     userId &&
     ALLOWED_CREATOR_ROLES.has(membershipRole) &&
-    !authSession.membershipBranchId &&
+    !String(authSession.membershipBranchId || '').trim() &&
     currentBusiness?.tenantId
   );
 
@@ -311,7 +311,7 @@ export const BusinessJobsManager: React.FC = () => {
 
       {!canCreate && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-900">
-          {authSession.membershipBranchId
+          {String(authSession.membershipBranchId || '').trim()
             ? 'نشر الوظائف مرتبط بالنشاط بالكامل، لذلك لا تسمح العضوية المقيدة بفرع بإنشاء إعلان عام للنشاط.'
             : 'حسابك يستطيع مراجعة الإعلانات التي تسمح بها صلاحياته، لكن نشر وظيفة جديدة يتطلب عضوية نشاط نشطة بدور OWNER أو BUSINESS_OWNER أو ADMIN أو MANAGER أو SERVICE_PROVIDER أو STAFF.'}
         </p>
