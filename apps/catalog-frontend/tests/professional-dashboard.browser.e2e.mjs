@@ -1003,7 +1003,7 @@ try {
       await page.getByRole('button', { name: 'إعادة النشر', exact: true }).click();
       assert.equal(ownedJobStatusRequests.length, 2);
       assert.equal(ownedJobStatusRequests[1].p_is_active, true);
-      await page.getByRole('button', { name: 'إغلاق', exact: true }).click();
+      assert.equal(await page.getByRole('button', { name: 'إغلاق', exact: true }).count(), 0, 'pausing the job must close the selected applicants panel to avoid stale applicant state');
       await page.getByRole('button', { name: 'إضافة وظيفة', exact: true }).click();
       await page.getByLabel('المسمى الوظيفي *').fill('مطور واجهات');
       await page.getByLabel('التخصص').fill('برمجة');
