@@ -260,13 +260,18 @@ BEGIN
       AND NOT r.rolinherit
       AND NOT r.rolreplication
       AND r.rolbypassrls
+      AND NOT EXISTS (
+        SELECT 1
+        FROM pg_catalog.pg_auth_members AS am
+        WHERE am.roleid = r.oid OR am.member = r.oid
+      )
   ) THEN
     RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_PROFILE_INVALID';
   END IF;
 END
 $manager_role_profile$;
 
-GRANT USAGE ON SCHEMA auth TO mantiqatix_job_manager;
+GRANT USAGE ON SCHEMA public, auth TO mantiqatix_job_manager;
 GRANT EXECUTE ON FUNCTION auth.uid(), auth.jwt() TO mantiqatix_job_manager;
 GRANT SELECT (user_id, tenant_id, business_id, branch_id, role, status)
   ON public.user_memberships TO mantiqatix_job_manager;
