@@ -2191,6 +2191,24 @@ try {
 
   // Anonymous Supabase Auth sessions can view listings but cannot submit applications.
   {
+    const anonymousPublicBusiness = {
+      ...fakeBusiness,
+      publicEnabled: true,
+      catalogPublished: true,
+      isFrozen: false,
+      operationalStatus: 'ACTIVE',
+    };
+    const anonymousPublicJob = {
+      id: '40000000-0000-4000-8000-000000000002',
+      title: 'محاسب',
+      company_name: anonymousPublicBusiness.name,
+      category: 'محاسبة',
+      location: 'طنطا',
+      job_type: 'دوام كامل',
+      salary_range: 'حسب الخبرة',
+      description: 'إعداد التقارير ومتابعة الحسابات',
+      requirements: 'خبرة سنة على الأقل',
+    };
     const anonymousApplicant = {
       ...roles.employeeCatalogViewer,
       id: '00000000-0000-0000-0000-000000000022',
@@ -2200,10 +2218,10 @@ try {
     const { context, page, jobApplicationRequests } = await newScenario(
       browser,
       anonymousApplicant,
-      [publicBusiness],
+      [anonymousPublicBusiness],
       {
-        platformBusinesses: [publicBusiness],
-        publicJobs: [publicJob],
+        platformBusinesses: [anonymousPublicBusiness],
+        publicJobs: [anonymousPublicJob],
         initialRoute: '?store=' + businessId,
       },
     );
