@@ -3,28 +3,48 @@ DECLARE
   v_result text;
   v_owner text;
   v_owner_is_superuser boolean;
+  v_owner_can_login boolean;
+  v_owner_can_create_roles boolean;
+  v_owner_can_create_db boolean;
+  v_owner_inherits boolean;
   v_owner_bypasses_rls boolean;
 BEGIN
-  ALTER FUNCTION public.get_public_business_jobs(uuid) OWNER TO job_public_reader;
-
-  SELECT pg_get_userbyid(p.proowner), r.rolsuper, r.rolbypassrls
-    INTO v_owner, v_owner_is_superuser, v_owner_bypasses_rls
-  FROM pg_proc p
-  JOIN pg_roles r ON r.oid = p.proowner
+  SELECT pg_get_userbyid(p.proowner), r.rolsuper, r.rolcanlogin,
+         r.rolcreaterole, r.rolcreatedb, r.rolinherit, r.rolbypassrls
+    INTO v_owner, v_owner_is_superuser, v_owner_can_login,
+         v_owner_can_create_roles, v_owner_can_create_db, v_owner_inherits,
+         v_owner_bypasses_rls
+  FROM pg_proc AS p
+  JOIN pg_roles AS r ON r.oid = p.proowner
   WHERE p.oid = 'public.get_public_business_jobs(uuid)'::regprocedure;
-  IF v_owner <> 'job_public_reader'
+
+  IF v_owner <> 'mantiqatix_public_job_reader'
      OR v_owner_is_superuser
+     OR v_owner_can_login
+     OR v_owner_can_create_roles
+     OR v_owner_can_create_db
+     OR v_owner_inherits
      OR NOT v_owner_bypasses_rls THEN
-    RAISE EXCEPTION 'RC933_DEFINER_OWNER_PRIVILEGE_PROFILE_INVALID: owner=%, superuser=%, bypassrls=%',
-      v_owner, v_owner_is_superuser, v_owner_bypasses_rls;
+    RAISE EXCEPTION 'RC933_DEFINER_OWNER_PROFILE_INVALID';
   END IF;
+
+  IF NOT has_table_privilege(v_owner, 'public.jobs', 'SELECT')
+     OR NOT has_table_privilege(v_owner, 'public.businesses', 'SELECT')
+     OR NOT has_table_privilege(v_owner, 'public.tenants', 'SELECT')
+     OR NOT has_table_privilege(v_owner, 'public.branches', 'SELECT')
+     OR has_table_privilege(v_owner, 'public.jobs', 'INSERT')
+     OR has_table_privilege(v_owner, 'public.jobs', 'UPDATE')
+     OR has_table_privilege(v_owner, 'public.jobs', 'DELETE')
+     OR has_schema_privilege(v_owner, 'public', 'CREATE') THEN
+    RAISE EXCEPTION 'RC933_DEFINER_TABLE_PRIVILEGE_PROFILE_INVALID';
+  END IF;
+
   IF has_table_privilege('anon', 'public.jobs', 'SELECT')
      OR has_table_privilege('anon', 'public.businesses', 'SELECT')
      OR has_table_privilege('anon', 'public.tenants', 'SELECT')
      OR has_table_privilege('anon', 'public.branches', 'SELECT') THEN
     RAISE EXCEPTION 'RC933_ANON_DIRECT_PRIVATE_TABLE_READ_WAS_GRANTED';
   END IF;
-
   IF NOT has_function_privilege('anon', 'public.get_public_business_jobs(uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'RC933_ANON_RPC_EXECUTE_MISSING';
   END IF;
