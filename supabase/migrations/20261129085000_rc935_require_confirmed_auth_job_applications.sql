@@ -18,6 +18,7 @@ GRANT USAGE ON SCHEMA auth TO mantiqatix_job_applicant;
 GRANT EXECUTE ON FUNCTION auth.uid() TO mantiqatix_job_applicant;
 GRANT EXECUTE ON FUNCTION auth.jwt() TO mantiqatix_job_applicant;
 GRANT SELECT (id, is_active) ON public.jobs TO mantiqatix_job_applicant;
+GRANT UPDATE (id) ON public.jobs TO mantiqatix_job_applicant;
 GRANT SELECT (id, job_id, applicant_user_id)
   ON public.job_applications TO mantiqatix_job_applicant;
 GRANT INSERT (
