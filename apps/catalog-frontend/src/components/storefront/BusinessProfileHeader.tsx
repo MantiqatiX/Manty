@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { QRCodeModal } from '../common/QRCodeModal';
 import { normalizeDialPhone, normalizeSocialUrl, normalizeWhatsAppPhone } from '../../utils/socialLinks';
-import { isMantiqatiXBrandName, resolveDefaultImage } from '../../utils/defaultImages';
+import { resolveDefaultImage } from '../../utils/defaultImages';
 import {
   MessageCircle,
   MapPin,
@@ -23,9 +23,6 @@ import {
   X,
 } from 'lucide-react';
 
-const isMantiqatiXBrandProfile = (name?: string | null): boolean =>
-  /^mantiqatix$/i.test(String(name || '').replace(/\s+/g, '').trim());
-
 const BUSINESS_PLACEHOLDER = `${import.meta.env.BASE_URL || '/'}business-placeholder.svg`;
 
 export const BusinessProfileHeader: React.FC = () => {
@@ -33,7 +30,6 @@ export const BusinessProfileHeader: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [shareFailed, setShareFailed] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
-  const isPlatformBrandProfile = isMantiqatiXBrandName(currentBusiness?.name);
   const defaultLogo = currentBusiness ? resolveDefaultImage({
     name: currentBusiness.name, description: currentBusiness.bio, category: currentBusiness.category, kind: 'activity',
   }) : BUSINESS_PLACEHOLDER;
@@ -41,7 +37,7 @@ export const BusinessProfileHeader: React.FC = () => {
     name: currentBusiness.name, description: currentBusiness.bio, category: currentBusiness.category, kind: 'cover',
   }) : BUSINESS_PLACEHOLDER;
   // Each storefront has one fixed cover; promotional images are displayed separately.
-  const coverImage = isPlatformBrandProfile ? defaultCover : currentBusiness?.coverUrl || defaultCover;
+  const coverImage = currentBusiness?.coverUrl || defaultCover;
   const promotionalImages = Array.isArray(currentBusiness?.promotionalImages)
     ? currentBusiness.promotionalImages.filter((url) => typeof url === 'string' && url.startsWith('https://')).slice(0, 10)
     : [];

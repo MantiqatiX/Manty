@@ -214,6 +214,7 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
     coverUrl: 'https://cdn.example.test/business-cover.webp',
     promotionalImages: [],
   };
+  Object.assign(catalogProfileState, options.catalogProfile || {});
   const directoryAdminRequests = [];
   const directoryPageRequests = [];
   const platformAdminRequests = [];
@@ -351,7 +352,7 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
         };
       });
       return json({
-        business: { id: fixture.id, name: fixture.name, code: fixture.id, operationalStatus: 'ACTIVE', isOperationallyAvailable: true },
+        business: { id: fixture.id, name: fixture.name, code: fixture.code || fixture.id, operationalStatus: 'ACTIVE', isOperationallyAvailable: true },
         provider: { name: fixture.name, kind: fixture.category, description: fixture.profile?.bio || '', slug: fixture.slug || fixture.id, verified: Boolean(fixture.provider?.verified) },
         profile: { ...fixture.profile, category: fixture.category },
         branches, selectedBranchId, items, prices: fixture.prices || [], options: [],
@@ -1012,6 +1013,40 @@ try {
   }
 
 
+  // 8. Owner branding images can be saved independently without unrelated profile fields.
+  {
+    const { context, page, catalogProfileState } = await newScenario(
+      browser,
+      roles.businessOwner,
+      [],
+      {
+        initialRoute: '?view=merchant_admin',
+        catalogProfile: { phone: '', governorate: '', markaz: '' },
+      },
+    );
+    try {
+      const merchantTabs = page.getByTestId('merchant-dashboard-tabs');
+      await merchantTabs.waitFor({ state: 'visible', timeout: 15000 });
+      await merchantTabs.getByRole('button', { name: 'الهوية البصرية', exact: true }).click();
+
+      const originalCover = catalogProfileState.coverUrl;
+      await page.getByLabel('رابط صورة الشعار (Logo URL)').fill('https://cdn.example.test/mantiqatix-owner-logo.webp');
+      await page.getByRole('button', { name: 'حفظ اللوجو فقط', exact: true }).click();
+      await page.getByRole('status').filter({ hasText: 'تم حفظ الشعار فقط بنجاح' }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp');
+      assert.equal(catalogProfileState.coverUrl, originalCover,
+        'saving only the logo must leave the saved cover unchanged');
+
+      await page.getByLabel('رابط صورة الغلاف (Cover Banner URL)').fill('https://cdn.example.test/mantiqatix-owner-cover.webp');
+      await page.getByRole('button', { name: 'حفظ الغلاف فقط', exact: true }).click();
+      await page.getByRole('status').filter({ hasText: 'تم حفظ الغلاف فقط بنجاح' }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(catalogProfileState.coverUrl, 'https://cdn.example.test/mantiqatix-owner-cover.webp');
+      assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp',
+        'saving only the cover must leave the saved logo unchanged');
+      results.push('merchant-logo-and-cover-save-independently-without-contact-location-validation');
+    } finally { await context.close(); }
+  }
+
   // 8. Merchant owners can manage a separate ten-image gallery; save payload is normalized and reloadable.
   {
     const { context, page, catalogAdminRequests, catalogProfileState } = await newScenario(
@@ -1072,11 +1107,29 @@ try {
       { id: '40000000-0000-0000-0000-000000000003', name: 'نشاط رابط غلاف فقط', category: 'أنشطة تجارية', status: 'ACTIVE', publicEnabled: true, profile: { logoUrl: displayLogo, coverUrl: displayCover, externalLogoUrl: '', externalCoverUrl: 'https://cdn.example.test/cover-only.svg' }, provider: { verified: true } },
       { id: '40000000-0000-0000-0000-000000000004', name: 'نشاط بلا روابط خارجية', category: 'أنشطة تجارية', status: 'ACTIVE', publicEnabled: true, profile: { logoUrl: displayLogo, coverUrl: displayCover, externalLogoUrl: '', externalCoverUrl: '' }, provider: { verified: true } },
       { id: '40000000-0000-0000-0000-000000000005', name: 'نشاط غير موثق بروابط', category: 'أنشطة تجارية', status: 'ACTIVE', publicEnabled: true, profile: { logoUrl: displayLogo, coverUrl: displayCover, externalLogoUrl: 'https://cdn.example.test/unverified-logo.svg', externalCoverUrl: 'https://cdn.example.test/unverified-cover.svg' }, provider: { verified: false } },
+      {
+        id: '40000000-0000-0000-0000-000000000006',
+        code: 'MNTY-MARKETING',
+        name: 'MantiqatiX',
+        category: 'خدمات المنصة والتسويق',
+        status: 'ACTIVE',
+        publicEnabled: true,
+        profile: {
+          logoUrl: `${supabaseOrigin}/storage/v1/object/public/catalog-images/businesses/40000000-0000-0000-0000-000000000006/owner-uploads/activity/owner-logo.webp`,
+          coverUrl: `${supabaseOrigin}/storage/v1/object/public/catalog-images/businesses/40000000-0000-0000-0000-000000000006/owner-uploads/cover/owner-cover.webp`,
+        },
+        provider: { verified: true },
+      },
     ];
     const { context, page } = await newScenario(browser, null, fixtures);
     try {
       // The fixture uses reserved example.test URLs. Serve a valid image so the
       // storefront's real image-error fallback does not replace the URL under test.
+      await page.route(supabaseOrigin + '/storage/v1/object/public/**', async (route) => route.fulfill({
+        status: 200,
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>',
+      }));
       await page.route('https://assets.example.test/**', async (route) => route.fulfill({
         status: 200,
         contentType: 'image/svg+xml',
@@ -1108,6 +1161,20 @@ try {
         assert.match(await link.getAttribute('rel') || '', /noopener/);
         assert.match(await link.getAttribute('rel') || '', /noreferrer/);
       }
+
+      // The official MantiqatiX activity must honor real owner-uploaded Storage
+      // images even if the legacy source marker is unavailable in public profile data.
+      await page.goto(baseUrl + '?store=40000000-0000-0000-0000-000000000006', { waitUntil: 'domcontentloaded' });
+      await page.getByRole('heading', { name: 'MantiqatiX', exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      const officialBrandCoverUrl = `${supabaseOrigin}/storage/v1/object/public/catalog-images/businesses/40000000-0000-0000-0000-000000000006/owner-uploads/cover/owner-cover.webp`;
+      const officialBrandLogoUrl = `${supabaseOrigin}/storage/v1/object/public/catalog-images/businesses/40000000-0000-0000-0000-000000000006/owner-uploads/activity/owner-logo.webp`;
+      const officialCoverHero = page.getByTestId('storefront-cover-hero');
+      await officialCoverHero.waitFor({ state: 'visible' });
+      assert.equal(await officialCoverHero.locator('img').getAttribute('src'), officialBrandCoverUrl,
+        'official MantiqatiX storefront must render its owner-uploaded cover instead of the hard-coded brand cover');
+      assert.equal(await page.locator('img[alt="شعار MantiqatiX"]').getAttribute('src'), officialBrandLogoUrl,
+        'official MantiqatiX storefront must render its owner-uploaded logo instead of the default brand logo');
+
       await page.goto(baseUrl + '?store=40000000-0000-0000-0000-000000000001', { waitUntil: 'domcontentloaded' });
       await page.getByRole('heading', { name: 'نشاط رابطين خارجيين', exact: true }).waitFor({ state: 'visible', timeout: 15000 });
       assert.equal(await page.locator('a[href="https://cdn.example.test/both-logo.svg"]').count(), 1, 'direct storefront load must preserve the external logo URL');
