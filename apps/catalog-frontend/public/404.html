@@ -26,7 +26,8 @@
       }
 
       // Unknown paths fall back to the app root while preserving activity/store query routes and hashes.
-      const fallbackPath = "/MantiqatiX/";
+      const isPagesSubpath = url.pathname === "/MantiqatiX" || url.pathname.startsWith("/MantiqatiX/");
+      const fallbackPath = isPagesSubpath ? "/MantiqatiX/" : "/";
       if (url.pathname !== fallbackPath) {
         url.pathname = fallbackPath;
         window.location.replace(url.href);
