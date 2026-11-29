@@ -124,10 +124,13 @@ for(const required of [
   'j.is_active IS TRUE',
   'b.status = \'ACTIVE\'',
   't.status = \'ACTIVE\'',
-  'catalog_public_enabled'
+  'catalog_public_enabled',
+  'RC933_PUBLIC_JOB_READER_ROLE_PROFILE_INVALID'
 ]){
   if(!rc933Sql.includes(required)) throw new Error('RC933 public job reader hardening contract missing: '+required);
 }
+if(rc933Sql.includes('ALTER ROLE mantiqatix_public_job_reader'))
+  throw new Error('RC933 must validate the existing reader role, not mutate cluster role attributes.');
 
 const rc934Path='supabase/migrations/20261129084000_rc934_business_wide_job_creator_scope.sql';
 if(!fs.existsSync(rc934Path)) throw new Error('RC934 business-wide job creator migration is missing.');
@@ -149,10 +152,15 @@ for(const required of [
   'm.branch_id IS NULL',
   'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED',
   'REVOKE EXECUTE ON FUNCTION public.create_job_backend',
-  'GRANT EXECUTE ON FUNCTION public.create_job_backend'
+  'GRANT EXECUTE ON FUNCTION public.create_job_backend',
+  'p_job_id::uuid',
+  'INVALID_JOB_ID',
+  'RC934_JOB_CREATOR_ROLE_PROFILE_INVALID'
 ]){
   if(!rc934Sql.includes(required)) throw new Error('RC934 hardened job-creation contract missing: '+required);
 }
+if(rc934Sql.includes('ALTER ROLE mantiqatix_job_creator'))
+  throw new Error('RC934 must validate the existing creator role, not mutate cluster role attributes.');
 if(!rc934Sql.includes('p_user_id IS DISTINCT FROM auth.uid()'))
   throw new Error('RC934 job creation must fail closed for missing or mismatched Auth identity.');
 
@@ -176,10 +184,13 @@ for(const required of [
   'REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_applicant',
   'REVOKE EXECUTE ON FUNCTION public.submit_job_application_backend',
   'GRANT EXECUTE ON FUNCTION public.submit_job_application_backend',
-  'GRANT UPDATE (id) ON public.jobs TO mantiqatix_job_applicant'
+  'GRANT UPDATE (id) ON public.jobs TO mantiqatix_job_applicant',
+  'RC935_JOB_APPLICANT_ROLE_PROFILE_INVALID'
 ]){
   if(!rc935Sql.includes(required)) throw new Error('RC935 confirmed Auth application hardening contract missing: '+required);
 }
+if(rc935Sql.includes('ALTER ROLE mantiqatix_job_applicant'))
+  throw new Error('RC935 must validate the existing applicant role, not mutate cluster role attributes.');
 const rc935Workflow=fs.readFileSync('.github/workflows/rc935-job-applicant-auth.yml','utf8');
 const rc930Concurrency=fs.readFileSync('supabase/tests/rc930_job_application_concurrency.sh','utf8');
 if(!rc935Workflow.includes('supabase/tests/rc930_job_application_concurrency.sh'))
