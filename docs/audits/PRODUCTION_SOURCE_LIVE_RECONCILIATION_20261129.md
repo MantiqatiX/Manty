@@ -323,3 +323,16 @@ A second direct `pg_trigger` read-back corrected the earlier statement that the 
 - RC450's role here is not to create a previously absent trigger; it replaces the function body with the tenant-scoped, per-account serialized version and reasserts the trigger idempotently. The required RC449A columns must be applied first.
 
 This correction supersedes only the earlier trigger-absence sentence. The missing RC449A columns/index, outdated trigger-function body, backend RPC ACL mismatch and service-role EXECUTE=false results remain.
+
+
+## Additional migration alias statement verification — 2026-11-29
+
+The three alias pairs already declared by `scripts/production/live-reconciliation-contract.mjs` were independently rechecked against the live Production `supabase_migrations.schema_migrations.statements` array. For each pair, the array contained one statement; reconstructed statement text matched the exact current-main source file, with identical character count and MD5, and SQL equality returned true:
+
+| Source version | Live ledger version | Source file | Characters | MD5 | Exact SQL |
+|---|---|---|---:|---|---|
+| `20261009010000` | `20261008222845` | `20261009010000_rc424_atomic_digital_page_payment_webhook.sql` | 7,208 | `d84100b6787fe9c2ced610e4c48d6afd` | PASS |
+| `20261027100000` | `20261027041411` | `20261027100000_mantiqatix_marketing_contact_details.sql` | 1,114 | `d09b822bea5dfc5e3e4103dcfa02601c` | PASS |
+| `20261101150000` | `20261101140105` | `20261101150000_directory_source_permission_evidence.sql` | 3,558 | `fcec9835b6ad954de4ffb59abfc9f79a` | PASS |
+
+Together with the five independently matched media aliases in `PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`, this gives **eight confirmed source-to-ledger aliases** with exact SQL evidence. No `migration repair`, duplicate ledger row, SQL write, or replay was performed. This does not reconcile other required migration effects or authorize a Production release.
