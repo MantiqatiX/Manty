@@ -85,6 +85,21 @@ BEGIN
     RAISE EXCEPTION 'CV_SUMMARY_REQUIRED';
   END IF;
 
+  -- Enforce the same payload limits at the database boundary; browser limits
+  -- are UX only and can be bypassed by direct RPC calls.
+  IF length(trim(p_applicant_name)) > 120 THEN
+    RAISE EXCEPTION 'APPLICANT_NAME_TOO_LONG';
+  END IF;
+  IF length(trim(p_applicant_phone)) > 30 THEN
+    RAISE EXCEPTION 'APPLICANT_PHONE_TOO_LONG';
+  END IF;
+  IF length(trim(p_qualifications)) > 2000 THEN
+    RAISE EXCEPTION 'QUALIFICATIONS_TOO_LONG';
+  END IF;
+  IF length(trim(p_cv_summary_text)) > 4000 THEN
+    RAISE EXCEPTION 'CV_SUMMARY_TOO_LONG';
+  END IF;
+
   -- Serialize application submission against concurrent job deactivation.
   SELECT j.is_active
     INTO v_job_is_active
