@@ -113,6 +113,44 @@ BEGIN
     RAISE EXCEPTION 'RC934_BUSINESS_WIDE_JOB_CREATE_RESULT_INVALID: %', v_result;
   END IF;
 
+  -- A business-wide membership must still match the exact tenant and business.
+  PERFORM set_config('request.jwt.claim.sub', v_business_actor::text, false);
+  v_rejected := false;
+  BEGIN
+    PERFORM public.create_job_backend(
+      v_business_actor, 'a0000000-0000-4000-8000-000000000005', 'tenant-b',
+      'd0000000-0000-4000-8000-000000000001', 'محاسب', 'شركة المثال', 'محاسبة',
+      'طنطا', 'دوام كامل', '8000 جنيه', 'وصف الوظيفة', 'المتطلبات'
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED' THEN
+      v_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'RC934_CROSS_TENANT_JOB_CREATE_WAS_ALLOWED';
+  END IF;
+
+  v_rejected := false;
+  BEGIN
+    PERFORM public.create_job_backend(
+      v_business_actor, 'a0000000-0000-4000-8000-000000000006', 'tenant-a',
+      'd0000000-0000-4000-8000-000000000002', 'محاسب', 'شركة أخرى', 'محاسبة',
+      'طنطا', 'دوام كامل', '8000 جنيه', 'وصف الوظيفة', 'المتطلبات'
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED' THEN
+      v_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'RC934_CROSS_BUSINESS_JOB_CREATE_WAS_ALLOWED';
+  END IF;
+
   -- The supplied actor must still match the verified Auth identity.
   PERFORM set_config('request.jwt.claim.sub', v_branch_actor::text, false);
   v_rejected := false;
