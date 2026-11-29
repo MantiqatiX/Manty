@@ -4580,3 +4580,11 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Current-main `financial-journal` uses the service-role client to call `post_financial_journal_backend(uuid,jsonb,jsonb)`; the live function exists but `service_role EXECUTE=false`. The deployed `financial-journal` v3 calls legacy `post_financial_journal(jsonb,jsonb)`, which also has `service_role EXECUTE=false`.
 - Current-main subscription-claim and payment-webhook processor RPCs are absent from Production; the deployed Edge code still calls legacy RPC names. The digital-page finalizer live signature has four args vs the required five.
 - Evidence is read-only catalog metadata plus source inspection. No function invocation, grant, migration, database write or Edge deployment was performed. See `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — RC449A/RC450 journal schema and ACL preflight
+
+- Live Production has the RC449A base journal tables and base columns, but misses the seven RC449A-added journal columns (`entry_number`, `total_debit`, `total_credit`, `posted_at`, `updated_at`, `reversed_by_entry_id`, `line_number`).
+- The RC450 `journal_entries.trg_post_journal_to_gl` trigger is absent. `post_financial_journal_backend(uuid,jsonb,jsonb)` exists with legacy `search_path=public` and no service_role EXECUTE; the legacy `post_financial_journal(jsonb,jsonb)` also has no service_role EXECUTE.
+- The approved source sequence is RC449A `20261010175000` then RC450 `20261010180000`. RC436's `post_financial_journal_atomic_backend` is a separate candidate, not a replacement for RC449A/RC450.
+- Read-only metadata only. No journal/business/payment rows were read or changed; no grants, trigger, function, migration or Edge deployment was performed. Evidence is appended to `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
