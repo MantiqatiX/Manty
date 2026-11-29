@@ -366,3 +366,17 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [ ] Project owner must approve the exact confirmed DEMO Auth account. Current DEMO Auth inventory has no confirmed email account; do not promote the unconfirmed account.
 - [ ] After the two operator gates, run live authenticated Super Admin UI save/read/reset and audit acceptance. Keep frontend writes disabled until it passes.
 - **Boundary:** this recheck was read-only apart from repository documentation updates. No DEMO database/Auth/Edge/Storage/Pages or Production resource changed. PR #1216 remains Draft and unmerged; Production remains `BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-11-29 — PROVIDER custom-role exact-business scope hardening (PR #1216)
+
+- Intake recorded in master issue #599, comment 7249275887, before the source repair.
+- Source audit identified a scope-widening defect: a custom role with scope `PROVIDER` could be assigned with a null `business_id`; the permission resolver treated that null as a tenant-wide wildcard. The Super Admin UI also omitted the selected business when sending PROVIDER assignments.
+- Added forward-only migration `20261129060000_guard_provider_custom_role_scope.sql` on `dev/demo-admin-compat-20261128`: active PROVIDER assignments must carry one concrete business id and no branch id; the resolver requires an exact business match and never grants from legacy null-business assignments. An owner can still explicitly revoke a legacy unscoped assignment.
+- Updated `SuperAdminControlCenter.tsx` to send the selected business for PROVIDER scope and explain that the role stays within that activity/provider.
+- Added disposable PostgreSQL behavior coverage to `supabase/tests/demo_admin_control_center_compatibility.sql`: TENANT, BUSINESS, BRANCH and PROVIDER scope boundaries; invalid PROVIDER assignment attempts; revoke/deactivated-role behavior; registry-only platform-root bypass; anonymous denial; and legacy null-business assignment fail-closed + revocable. Fixture rows are enclosed in a transaction ending in ROLLBACK.
+- Extended `scripts/validate-demo-admin-compatibility.mjs` to assert the new resolver/assignment contract and test markers.
+- Updated the forward migration replay workflow in this branch to run on pushes to branches when migration/test/validator/workflow paths change, and to run the compatibility static validator before restoring a disposable schema checkpoint. Full chain replay also executes the new behavior test. The current `main` workflow does not yet contain this branch update; the push trigger is intended to validate this branch head without a merge.
+- Current implementation is source-only in PR #1216 (Draft). No migration was applied to live DEMO or Production; no Auth identity, permission, Storage, Edge, payment, customer, or business state was changed.
+- Exact-head validation is still required. Do not call this fix accepted until the full forward replay and all branch CI checks complete successfully. DEMO operator gates remain outstanding: migration history repair for `20261128112652` through interactive CLI only, explicit approval of the exact confirmed DEMO Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep activity-module UI writes disabled until acceptance.
+- Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
