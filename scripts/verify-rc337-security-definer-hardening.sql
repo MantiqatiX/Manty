@@ -34,9 +34,15 @@ select e.signature,
           and a.anon_execute=e.expected_anon
           and a.authenticated_execute=e.expected_authenticated
           and (
-            (e.signature = 'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
+            (e.signature in (
+              'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)',
+              'public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)'
+            )
               and a.config in ('search_path=""','search_path='))
-            or (e.signature <> 'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
+            or (e.signature not in (
+              'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)',
+              'public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)'
+            )
               and a.config in ('search_path=public, pg_temp','search_path=public,pg_temp'))
           )
          then 'PASS'
