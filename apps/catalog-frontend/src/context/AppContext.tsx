@@ -779,23 +779,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
-    const defaultCover = !updated.coverUrl?.trim() ||
-      /(?:business-cover-placeholder\.svg|business-placeholder\.svg|catalog-item-placeholder\.svg|\/legacy\/activity\/|\/legacy\/mnty-cover-ad-)/i.test(updated.coverUrl);
-    let coverUrl = updated.coverUrl?.trim() || '';
-    if (defaultCover) {
-      const generated = await generateCatalogAiImage({
-        businessId: updated.id,
-        branchId: updated.branchId,
-        kind: 'cover',
-        name: updated.name,
-        category: updated.category,
-        description: updated.bio,
-      });
-      coverUrl = generated || resolveDefaultImage({
-        name: updated.name, description: updated.bio, category: updated.category, kind: 'cover',
-      });
-    }
-
+    // An edit must persist the selected image URLs exactly as supplied. Generating a
+    // replacement cover during an unrelated logo/profile save caused race conditions
+    // and made single-image updates appear to revert.
+    const coverUrl = updated.coverUrl?.trim() || resolveDefaultImage({
+      name: updated.name, description: updated.bio, category: updated.category, kind: 'cover',
+    });
     const logoUrl = updated.logoUrl?.trim() || resolveDefaultImage({
       name: updated.name, description: updated.bio, category: updated.category, kind: 'activity',
     });
