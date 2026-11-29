@@ -69,11 +69,11 @@ BEGIN
     FROM pg_catalog.pg_auth_members AS am
     WHERE am.roleid IN (
       SELECT oid FROM pg_catalog.pg_roles
-      WHERE rolname IN ('mantiqatix_job_creator', 'mantiqatix_job_manager')
+      WHERE rolname IN ('mantiqatix_job_creator', 'mantiqatix_job_manager_rc934')
     )
     OR am.member IN (
       SELECT oid FROM pg_catalog.pg_roles
-      WHERE rolname IN ('mantiqatix_job_creator', 'mantiqatix_job_manager')
+      WHERE rolname IN ('mantiqatix_job_creator', 'mantiqatix_job_manager_rc934')
     )
   ) THEN
     RAISE EXCEPTION 'RC934_JOB_CREATOR_OR_MANAGER_ROLE_MEMBERSHIP_REMAINS';
@@ -344,7 +344,7 @@ BEGIN
   JOIN pg_roles AS r ON r.oid = p.proowner
   WHERE p.oid = 'public.get_owned_business_jobs_backend(character varying,uuid)'::regprocedure;
 
-  IF v_owner <> 'mantiqatix_job_manager'
+  IF v_owner <> 'mantiqatix_job_manager_rc934'
      OR v_superuser OR v_can_login OR v_can_create_roles OR v_can_create_db
      OR v_inherits OR NOT v_bypasses_rls THEN
     RAISE EXCEPTION 'RC934_JOB_MANAGER_DEFINER_OWNER_PROFILE_INVALID';
