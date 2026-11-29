@@ -13,6 +13,7 @@ const admin = read('apps/catalog-frontend/src/components/admin/AdminDashboard.ts
 const types = read('apps/catalog-frontend/src/types/index.ts');
 const backend = read('supabase/functions/catalog-platform-admin/index.ts');
 const vite = read('apps/catalog-frontend/vite.config.ts');
+const index = read('apps/catalog-frontend/index.html');
 const manifest = JSON.parse(read('apps/catalog-frontend/public/manifest.webmanifest'));
 const serviceWorker = read('apps/catalog-frontend/public/sw.js');
 const platformHome = read('web/home.js');
