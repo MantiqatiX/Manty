@@ -40,7 +40,7 @@ BEGIN
      OR NOT has_column_privilege(v_owner, 'public.jobs', 'title', 'SELECT')
      OR NOT has_column_privilege(v_owner, 'public.jobs', 'created_at', 'SELECT')
      OR has_column_privilege(v_owner, 'public.jobs', 'owner_user_id', 'SELECT')
-     OR has_column_privilege(v_owner, 'public.jobs', 'tenant_id', 'SELECT')
+     OR NOT has_column_privilege(v_owner, 'public.jobs', 'tenant_id', 'SELECT')
      OR has_column_privilege(v_owner, 'public.jobs', 'employer_name', 'SELECT')
      OR has_column_privilege(v_owner, 'public.jobs', 'employer_phone', 'SELECT')
      OR has_schema_privilege(v_owner, 'public', 'CREATE') THEN
