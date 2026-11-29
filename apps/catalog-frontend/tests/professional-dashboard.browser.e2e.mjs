@@ -1156,6 +1156,12 @@ try {
       assert.equal(await page.locator('a[href="https://cdn.example.test/cover-only.svg"]').count(), 1);
       assert.equal(await page.locator('a[href*="fallback-"]').count(), 0, 'display fallback images must never be exposed as external links');
       assert.equal(await page.locator('a[href*="unverified-"]').count(), 0, 'unverified activities must not expose external brand links');
+      for (const link of await [...await logoLinks.all(), ...await coverLinks.all()]) {
+        assert.equal(await link.getAttribute('target'), '_blank', 'external links must open in a new tab');
+        assert.match(await link.getAttribute('rel') || '', /noopener/);
+        assert.match(await link.getAttribute('rel') || '', /noreferrer/);
+      }
+
       // The official MantiqatiX activity must honor real owner-uploaded Storage
       // images even if the legacy source marker is unavailable in public profile data.
       await page.goto(baseUrl + '?store=40000000-0000-0000-0000-000000000006', { waitUntil: 'domcontentloaded' });
@@ -1168,12 +1174,6 @@ try {
         'official MantiqatiX storefront must render its owner-uploaded cover instead of the hard-coded brand cover');
       assert.equal(await page.locator('img[alt="شعار MantiqatiX"]').getAttribute('src'), officialBrandLogoUrl,
         'official MantiqatiX storefront must render its owner-uploaded logo instead of the default brand logo');
-
-      for (const link of await [...await logoLinks.all(), ...await coverLinks.all()]) {
-        assert.equal(await link.getAttribute('target'), '_blank', 'external links must open in a new tab');
-        assert.match(await link.getAttribute('rel') || '', /noopener/);
-        assert.match(await link.getAttribute('rel') || '', /noreferrer/);
-      }
 
       await page.goto(baseUrl + '?store=40000000-0000-0000-0000-000000000001', { waitUntil: 'domcontentloaded' });
       await page.getByRole('heading', { name: 'نشاط رابطين خارجيين', exact: true }).waitFor({ state: 'visible', timeout: 15000 });
