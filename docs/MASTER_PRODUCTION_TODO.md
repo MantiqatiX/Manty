@@ -1,3 +1,31 @@
+# Current verified checkpoint — 2026-11-29 — Production source/live reconciliation
+
+- Current `main`: `28a039da55a88b605b3762132a279bab36f6b01e`.
+- Production `MANTIQATIX FINAL`: `moyhiluyhjsujhwlyeuu`, ACTIVE_HEALTHY, PostgreSQL 17.6.1.155. Fresh read-only migration inventory: 315 rows through `20261128075604`.
+- Canonical release chain: 89 required source version identifiers; 0/89 exact ID matches. This is an identity gap, not proof all physical effects are absent. Five media migration aliases have independent exact-statement evidence in `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`; three additional contract aliases are independently exact-statement matched in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md` (eight confirmed alias pairs total).
+- Required live-object probe: 37/79 present; 42 absent or not matching exact object/signature contract. One confirmed example: live `finalize_digital_page_payment_intent_backend` has four arguments where the required contract expects five.
+- The 42 not-passing entries represent **36 unique object/signature names** because six payment signatures appear in both Core and Payment contract groups. The source migration crosswalk is in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md` and the prior `docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261128.md`.
+- Platform-root authorization: `is_platform_admin()` remains membership-derived; `mnty_can_platform_admin()` remains SECURITY DEFINER and delegates to the unscoped membership helper; registry RLS ON / FORCE RLS OFF; 62 policy references across 27 tables.
+- P0 detail: `mnty_can_platform_admin()` calls `mnty_can('admin',NULL,NULL,NULL)`; with NULL scope, `mnty_active_membership` scans all active memberships, and the role allowlist returns true for tenant `ADMIN`/`OWNER`. Five policies therefore expose unscoped digital-page and MantiGO financial/rate-limit administration. A policy on `storage.objects` also includes the legacy `is_platform_admin()` bypass. See the audit for exact policies and test requirements.
+- Policy split: 57 references to `is_platform_admin()` across 24 tables (including `storage.objects`) and 5 references to `mnty_can_platform_admin()` across `digital_pages`, `mantigo_financial_config`, and `mantigo_rate_limit_config`. Review all 62 policies and tenant/ownership clauses before changing either helper.
+- Canonical source repair is RC464 → RC471 → RC484 → RC485: RC464 registry-backs `mnty_can_platform_admin()` and hardens MantiGO callers; RC471 continues the MantiGO caller hardening; RC484 registry-backs `is_platform_admin()` for the 57-policy surface; RC485 rewrites seven catalog RPCs while retaining explicit tenant/business/branch checks. Keep the complete chronological dependency set and negative tenant-A→tenant-B tests.
+- Required Edge entrypoints: 4/11 exact current-main matches. Six critical order/payment/journal entrypoints differ; `directory-listings` remains intentionally fail-closed. Do not deploy individual Edge functions.
+- **Additional finance RPC blocker:** current-main `financial-journal` calls `post_financial_journal_backend(uuid,jsonb,jsonb)` through the service-role client, but Production reports `service_role EXECUTE=false`; the currently deployed v3 calls legacy `post_financial_journal(jsonb,jsonb)`, which also reports `service_role EXECUTE=false`. The new subscription-claim/payment processor RPCs required by current-main are missing, and the digital-page finalizer has a four-argument live overload vs the five-argument required contract. These are catalog/caller findings only; no RPC was invoked and no grants changed.
+- **RC449A → RC450 physical finance preflight:** Production has the older base journal tables/columns, but lacks `journal_entries.entry_number`, `total_debit`, `total_credit`, `posted_at`, `updated_at`, `reversed_by_entry_id`, and `journal_entry_lines.line_number`. The journal posting trigger is absent. The current `post_financial_journal_backend` exists with legacy `search_path=public` and no service_role EXECUTE; legacy `post_financial_journal` also has no service_role EXECUTE. Correct release order is RC449A `20261010175000` then RC450 `20261010180000`; do not use RC436 `post_financial_journal_atomic_backend` as a substitute and do not patch grants manually. See the audit for the exact preflight. 
+- DEMO PR #1216 remains Draft. Keep activity-module writes disabled until DEMO-only interactive history repair and owner approval of an exact confirmed DEMO Auth identity.
+- **No Production mutation.** The detailed evidence and all non-passing object names are in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## Next actions
+
+1. Reconcile each of the 42 non-passing objects against source migrations, physical effects, exact signatures, ACL/RLS and known aliases.
+2. Continue the 89-version physical-effect/alias reconciliation. Do not alter the canonical list or manifest status without independent evidence.
+3. Complete the coordinated platform-root/policy/caller security review and exact Edge dependency matrix.
+4. Keep Production backup/restore, Auth/Vault recovery, measured RPO/RTO and payment/finance sandbox tests as separate release blockers.
+5. Complete the isolated DEMO operator actions before Super Admin write acceptance testing.
+
+---
+
 # Current verified checkpoint — 2026-11-29
 
 This dated overlay supersedes older "latest" snapshots below. Historical audit entries are retained as evidence and are not current instructions.
@@ -5592,3 +5620,10 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 - No Production migration, SQL write, permission, Auth/RLS, Edge, Storage, payment, wallet, settlement, or business/customer-data mutation was made during this checkpoint.
 
 
+
+
+### Journal trigger inventory correction — 2026-11-29
+
+- Corrected the journal preflight: `journal_entries.trg_post_journal_to_gl` exists and is enabled. The attached trigger function is stale, still uses `search_path=public`, references missing `journal_entry_lines.line_number` and `journal_entries.posted_at`, and lacks tenant/account advisory locking and tenant-scoped balance lookup.
+- The risk of failure during a journal transition is inferred from the schema/function mismatch; no live journal operation was executed.
+- Release dependency remains RC449A schema/backfill first, then RC450 trigger-body + backend RPC/ACL correction. Do not patch grants or deploy the Edge function alone.

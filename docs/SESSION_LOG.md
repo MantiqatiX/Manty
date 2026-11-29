@@ -4562,3 +4562,95 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Current `main` already contains the center-aware HOME_HERO placement, global-identity fail-closed filter, area-aware platform-services dialog, and browser/source-contract coverage; the older PR #1209 branch is behind current main and is not required to reintroduce those changes.
 - Created `fix/global-home-cover-audience-label-20261129` from current `main` to correct the remaining presentation gap: true `GLOBAL-` platform-wide ads now display `إعلان عام على مستوى مصر`, while regular `COUNTRY` campaigns display `موجه على مستوى مصر بالكامل`.
 - Added regression assertions for both `GLOBAL` and `COUNTRY` audience labels. Exact-head CI and preview checks remain pending; no Production data, migrations, Auth/RLS, Storage, Edge, or paid campaign state was changed.
+
+
+## 2026-11-29 — Production source-to-live reconciliation checkpoint
+
+- Read-only current-main + Production recheck recorded in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+- Production ledger: 315 rows through `20261128075604`; current 89 required source version IDs have 0 exact ID matches. This is an identity mismatch, not proof all source effects are absent. Five media source/ledger aliases have separate exact SQL statement matches.
+- Exact required object inventory: 37/79 present, 42 absent or not matching the required signature/object contract. Live digital-page finalize RPC has four arguments while current required contract expects five.
+- Platform-root read-back: membership-derived `is_platform_admin()`, SECURITY DEFINER `mnty_can_platform_admin()` delegating to the unscoped membership helper, registry RLS ON / FORCE RLS OFF, 62 global-admin policy references across 27 tables.
+- Required Edge entrypoints: 4/11 exact source matches; six critical order/payment/journal entrypoints differ; directory-listings remains intentionally fail-closed. No Edge deployment was made.
+- No Production SQL/migration, Auth, RLS/GRANT, Storage, Edge, payment, settlement, or customer/business-data mutation was performed. Full platform remains BLOCKED / NOT CERTIFIED.
+- DEMO PR #1216 remains Draft; retain the DEMO-only interactive history repair, owner-approved confirmed identity, and live authenticated Super Admin acceptance test as separate gates.
+
+
+## 2026-11-29 — Finance/payment RPC caller mismatch addendum
+
+- Current-main `financial-journal` uses the service-role client to call `post_financial_journal_backend(uuid,jsonb,jsonb)`; the live function exists but `service_role EXECUTE=false`. The deployed `financial-journal` v3 calls legacy `post_financial_journal(jsonb,jsonb)`, which also has `service_role EXECUTE=false`.
+- Current-main subscription-claim and payment-webhook processor RPCs are absent from Production; the deployed Edge code still calls legacy RPC names. The digital-page finalizer live signature has four args vs the required five.
+- Evidence is read-only catalog metadata plus source inspection. No function invocation, grant, migration, database write or Edge deployment was performed. See `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — RC449A/RC450 journal schema and ACL preflight
+
+- Live Production has the RC449A base journal tables and base columns, but misses the seven RC449A-added journal columns (`entry_number`, `total_debit`, `total_credit`, `posted_at`, `updated_at`, `reversed_by_entry_id`, `line_number`).
+- The RC450 `journal_entries.trg_post_journal_to_gl` trigger is absent. `post_financial_journal_backend(uuid,jsonb,jsonb)` exists with legacy `search_path=public` and no service_role EXECUTE; the legacy `post_financial_journal(jsonb,jsonb)` also has no service_role EXECUTE.
+- The approved source sequence is RC449A `20261010175000` then RC450 `20261010180000`. RC436's `post_financial_journal_atomic_backend` is a separate candidate, not a replacement for RC449A/RC450.
+- Read-only metadata only. No journal/business/payment rows were read or changed; no grants, trigger, function, migration or Edge deployment was performed. Evidence is appended to `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — Required object crosswalk clarification
+
+- Clarified the 79-object inventory: 42 non-passing group entries represent 36 unique object/signature names; six payment signatures intentionally overlap Core and Payment groups.
+- Added source migration mapping for RC425–RC439, RC117 and RC472 in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`. RC436 `post_financial_journal_atomic_backend` remains distinct from the canonical RC449A → RC450 Production journal path.
+- No Production writes, migration, grant, RLS, Auth, Storage, Edge deployment or financial operation occurred.
+
+
+## 2026-11-29 — Platform-root RLS policy split
+
+- Read-only `pg_policies` query split the 62 helper references: 57 policies across 24 tables use `is_platform_admin()`; 5 policies across 3 tables use `mnty_can_platform_admin()`.
+- The 24-table legacy set includes `storage.objects`; the 3-table new-helper set is `digital_pages`, `mantigo_financial_config`, and `mantigo_rate_limit_config`.
+- These are the full read-back counts, not an instruction to replace the helper globally. Review each policy and preserve tenant/ownership clauses under coordinated RC464/RC471/RC484/RC485 sequencing.
+- No Production policy/function/grant was changed. Detailed table list is in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — P0 unscoped platform-admin helper confirmation
+
+- Read-only function-definition review confirmed `mnty_can_platform_admin()` delegates to `mnty_can('admin',NULL,NULL,NULL)`; NULL scope causes `mnty_active_membership` to consider any active membership, and the live `mnty_can` role allowlist grants `admin` to tenant OWNER and ADMIN roles.
+- The five affected policies are `digital_pages_admin_manage`, `mantigo_financial_config_admin_select/update`, and `mantigo_rate_limit_config_admin_select/update`. A separate Storage policy `mantiqatix_media_maintenance_provider_read` includes the membership-derived `is_platform_admin()` bypass.
+- This is a P0 cross-tenant/platform authorization release blocker. Preserve row-owner/tenant/business predicates while migrating to the protected registry; add adversarial tenant-A→tenant-B denial coverage alongside platform-root positive coverage.
+- Read-only catalog/function/policy evidence only. No production policy/helper/grant/Auth/Edge mutation.
+
+
+## 2026-11-29 — Canonical platform-root source remediation mapping
+
+- Source migration sequence verified: RC464 `20261113214500` makes `mnty_can_platform_admin()` registry-only and enforces registry FORCE RLS; RC471 `20261117190000` hardens MantiGO helper callers; RC484 `20261119040000` replaces membership-derived `is_platform_admin()` for the 57-policy surface; RC485 `20261120200000` updates seven catalog RPCs while preserving tenant/business/branch authorization.
+- These migrations are source candidates and CI coverage only; Production still has both legacy helper definitions, so they remain unapplied there. No Production schema/policy/grant/Edge mutation was performed.
+- Require tenant-A ADMIN/OWNER denied cross-tenant/platform operations and ordinary tenant-local access preserved, alongside registry-root positive controls, before approving the release.
+
+
+## 2026-11-29 — Journal trigger presence correction
+
+- Follow-up read-only `pg_trigger` and `pg_get_functiondef` confirmed `public.journal_entries.trg_post_journal_to_gl` exists and is enabled (`tgenabled='O'`). The earlier audit sentence calling it absent was incorrect and has been corrected in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+- The attached `trg_post_journal_to_general_ledger()` is still the older SECURITY INVOKER / `search_path=public` implementation. It uses `line_number` and `NEW.posted_at`, both absent in the live journal tables; it lacks tenant/account advisory locks and tenant-scoped balance lookup. This is a concrete schema/function mismatch; possible posting failure is inferred, not reproduced.
+- Correct release order: RC449A first to add/backfill journal columns and index, then RC450 to replace the trigger function body and reassert the enabled trigger plus actor-bound backend RPC/service-role ACL. No journal transaction, SQL write or function execution occurred.
+
+
+## 2026-11-29 — Three additional migration alias SQL matches
+
+- Compared the three alias pairs declared by `REQUIRED_MIGRATION_ALIASES` with the live Production `supabase_migrations.schema_migrations.statements` arrays.
+- All three source files match their target ledger statement exactly: source/ledger MD5 and character counts identical, SQL equality true. Pairs: `20261009010000 → 20261008222845`, `20261027100000 → 20261027041411`, and `20261101150000 → 20261101140105`.
+- Together with the five verified media aliases, eight source-to-ledger alias pairs now have exact statement evidence. No migration history repair, duplicate row, SQL write or replay occurred.
+- Full evidence: `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — Migration alias release-gate clarification
+
+- The canonical release manifest still records the three exact SQL alias pairs as `SOURCE_ALIAS_CONFIRMED_LEDGER_REPAIR_PENDING`, with `source_effect_verified=true` and `ledger_repair_applied=false`.
+- Direct SQL equality/MD5 verification confirms the physical SQL statement exists in the target ledger row, but does not close the formal release gate or authorize a migration-history mutation.
+- Preserve the controlled history-only repair as pending until verified backup/restore, chronological rehearsal, review, rollback plan and explicit release approval. No repair or manifest status update was made.
+
+
+## 2026-11-29 — Independent exact-SQL recheck of five media aliases
+
+- Re-fetched all five media migration source files from current main and compared each file to the target Production `schema_migrations.statements` array.
+- All five pairs passed exact SQL text equality; source and ledger character counts and MD5 values were identical. Together with the three contract aliases, eight source-to-ledger alias pairs have direct exact-SQL evidence.
+- The three canonical alias ledger-repair statuses remain pending; no migration history repair or Production write occurred. Full evidence: `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — Exact platform-root RLS policy inventory
+
+- Fresh `pg_policies` read-back confirmed 57 references to `is_platform_admin()` across 24 tables and 5 references to `mnty_can_platform_admin()` across 3 tables.
+- Recorded all 62 policy names in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`, including `storage.objects.mantiqatix_media_maintenance_provider_read`.
+- The inventory is a review set, not an instruction to replace every policy with platform-root authority. No Production RLS policy/helper/grant change was performed.
