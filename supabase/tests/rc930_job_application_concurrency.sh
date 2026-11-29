@@ -131,6 +131,20 @@ select public.submit_job_application_backend(
 SQL
 duplicate_pid_b=$!
 
+# Confirm both RPC calls overlap inside the function before allowing the trigger
+# delay to expire; this makes the unique-key race deterministic in CI.
+both_active=0
+for _ in $(seq 1 200); do
+  count="$(psql "$DATABASE_URL" -Atq -c "select count(*) from pg_stat_activity where state='active' and query like '%submit_job_application_backend%' and pid <> pg_backend_pid();")"
+  if [[ "$count" -ge 2 ]]; then both_active=1; break; fi
+  sleep 0.05
+done
+if [[ "$both_active" -ne 1 ]]; then
+  cat "$duplicate_log_a" "$duplicate_log_b" >&2
+  echo "RC930_CONCURRENCY_FAIL: duplicate RPC calls did not overlap" >&2
+  exit 1
+fi
+
 set +e
 wait "$duplicate_pid_a"
 duplicate_status_a=$?
