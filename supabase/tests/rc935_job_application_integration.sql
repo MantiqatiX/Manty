@@ -63,7 +63,7 @@ DECLARE
   v_before integer;
 BEGIN
   PERFORM set_config('request.jwt.claim.sub', v_actor::text, false);
-  PERFORM set_config('request.jwt.claim.is_anonymous', 'false', false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_actor::text, 'is_anonymous', false)::text, false);
 
   -- A confirmed Auth user can apply to an active job.
   v_payload := public.submit_job_application_backend(
@@ -86,7 +86,7 @@ BEGIN
   SELECT count(*) INTO v_before FROM public.job_applications;
 
   -- Anonymous Auth sessions are explicitly denied.
-  PERFORM set_config('request.jwt.claim.is_anonymous', 'true', false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_actor::text, 'is_anonymous', true)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.submit_job_application_backend(
@@ -101,7 +101,7 @@ BEGIN
   END IF;
 
   -- Missing is_anonymous claim fails closed.
-  PERFORM set_config('request.jwt.claim.is_anonymous', '', false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_actor::text)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.submit_job_application_backend(
@@ -116,7 +116,7 @@ BEGIN
   END IF;
 
   -- Confirmed Auth still cannot spoof another applicant identity.
-  PERFORM set_config('request.jwt.claim.is_anonymous', 'false', false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_actor::text, 'is_anonymous', false)::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.submit_job_application_backend(
@@ -177,7 +177,7 @@ DECLARE
   v_payload jsonb;
 BEGIN
   PERFORM set_config('request.jwt.claim.sub', v_actor::text, false);
-  PERFORM set_config('request.jwt.claim.is_anonymous', 'false', false);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_actor::text, 'is_anonymous', false)::text, false);
   v_payload := public.submit_job_application_backend(
     v_actor, 'a0000000-0000-4000-8000-000000000002',
     'Applicant', '+201000000000', 'Experience', 'CV'
