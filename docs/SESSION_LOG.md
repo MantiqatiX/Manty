@@ -4633,3 +4633,10 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - All three source files match their target ledger statement exactly: source/ledger MD5 and character counts identical, SQL equality true. Pairs: `20261009010000 → 20261008222845`, `20261027100000 → 20261027041411`, and `20261101150000 → 20261101140105`.
 - Together with the five verified media aliases, eight source-to-ledger alias pairs now have exact statement evidence. No migration history repair, duplicate row, SQL write or replay occurred.
 - Full evidence: `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — Migration alias release-gate clarification
+
+- The canonical release manifest still records the three exact SQL alias pairs as `SOURCE_ALIAS_CONFIRMED_LEDGER_REPAIR_PENDING`, with `source_effect_verified=true` and `ledger_repair_applied=false`.
+- Direct SQL equality/MD5 verification confirms the physical SQL statement exists in the target ledger row, but does not close the formal release gate or authorize a migration-history mutation.
+- Preserve the controlled history-only repair as pending until verified backup/restore, chronological rehearsal, review, rollback plan and explicit release approval. No repair or manifest status update was made.
