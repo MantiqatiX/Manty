@@ -154,7 +154,7 @@ if(!rc934Sql.includes('p_user_id IS DISTINCT FROM auth.uid()'))
   throw new Error('RC934 job creation must fail closed for missing or mismatched Auth identity.');
 
 const rc337Verifier=fs.readFileSync('scripts/verify-rc337-security-definer-hardening.sql','utf8');
-for(const required of ['mantiqatix_public_job_reader','mantiqatix_job_creator','owner_name'])
+for(const required of ['mantiqatix_public_job_reader','mantiqatix_job_creator','owner_name','public.get_public_business_jobs(uuid)'])
   if(!rc337Verifier.includes(required)) throw new Error('RC337 verifier does not cover least-privilege job owners: '+required);
 
 const currentWorkflow=fs.readFileSync('.github/workflows/pages.yml','utf8');
