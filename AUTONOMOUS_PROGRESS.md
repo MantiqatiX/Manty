@@ -4,7 +4,7 @@
 - [x] PR #1212 and PR #1213 are merged. Their exact-head checks passed 19/19 and 15/15 workflow groups respectively.
 - [x] Verified Production media functions: `ai-gemini-proxy` ACTIVE v8 and `cleanup-catalog-media` ACTIVE v3 match current `main` source byte-for-byte.
 - [x] Verified a single active hourly cleanup cron job, five consecutive HTTP 200 / success responses with no files examined or deleted, service_role-only SECURITY DEFINER helper ACLs, empty search_path, and no browser SELECT/INSERT on the retention state table.
-- [x] Production migration ledger is 315 rows through `20261128075604`. Five media migration names align with source migrations, but source and live version identifiers differ; exact stored statement comparison remains outstanding, so no alias or migration-history repair is claimed.
+- [x] Production migration ledger is 315 rows through `20261128075604`. Five media source-to-ledger version pairs were compared to stored SQL statements byte-for-byte; all five matched exactly (identical character counts and MD5), confirming aliases. No replay or migration-history repair is needed for these rows.
 - [x] Canonical 89-version Production gate remains 0/89 exact IDs and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
 - [ ] PR #1216 stays Draft until DEMO operator-only migration history repair and owner approval of the exact confirmed DEMO Auth identity; keep activity-module writes disabled.
 - Audit: `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`.
