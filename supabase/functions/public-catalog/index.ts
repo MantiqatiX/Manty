@@ -229,6 +229,8 @@ Deno.serve(async (req: Request) => {
         workingHours: String(profile.working_hours || ""),
         logoUrl: safeImageUrl(profile.logo_url),
         coverUrl: safeImageUrl(profile.cover_url),
+        logo_image_source: String(profile.logo_image_source || ""),
+        cover_image_source: String(profile.cover_image_source || ""),
         promotionalImages: sanitizePublicPromotionalImages(profile.promotional_images),
         externalLogoUrl: safeImageUrl(profile.logo_url),
         externalCoverUrl: safeImageUrl(profile.cover_url),
