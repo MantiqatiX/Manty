@@ -203,6 +203,9 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
 
   const rpcObservation = { scopedBranchId: undefined };
   const jobCreationRequests = [];
+  const ownedJobListingRequests = [];
+  const ownedJobStatusRequests = [];
+  const ownedJobApplicationRequests = [];
   const publicJobListingRequests = [];
   const jobApplicationRequests = [];
   const catalogReadRequests = [];
@@ -491,6 +494,24 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
       jobCreationRequests.push(body);
       return json({ ok: true, job_id: body.p_job_id || 'job-e2e-created' });
     }
+    if (url.pathname.endsWith('/rest/v1/rpc/get_owned_business_jobs_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      ownedJobListingRequests.push(body);
+      return json(Array.isArray(options.ownedJobs) ? options.ownedJobs : []);
+    }
+    if (url.pathname.endsWith('/rest/v1/rpc/set_owned_job_active_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      ownedJobStatusRequests.push(body);
+      return json({ ok: true, is_active: body.p_is_active === true });
+    }
+    if (url.pathname.endsWith('/rest/v1/rpc/get_owned_job_applications_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      ownedJobApplicationRequests.push(body);
+      return json(Array.isArray(options.ownedJobApplications) ? options.ownedJobApplications : []);
+    }
     if (url.pathname.endsWith('/rest/v1/rpc/get_public_business_jobs')) {
       let body = {};
       try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
@@ -510,7 +531,7 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
   });
 
   await page.goto(baseUrl + (options.initialRoute || '?view=professional_dashboard'), { waitUntil: 'domcontentloaded' });
-  return { context, page, rpcObservation, jobCreationRequests, publicJobListingRequests, jobApplicationRequests, catalogReadRequests, catalogAdminRequests, catalogProfileState, directoryAdminRequests, directoryListingsState, directoryListingPageRequests, directoryPageRequests, platformAdminRequests, platformSettingsState };
+  return { context, page, rpcObservation, jobCreationRequests, ownedJobListingRequests, ownedJobStatusRequests, ownedJobApplicationRequests, publicJobListingRequests, jobApplicationRequests, catalogReadRequests, catalogAdminRequests, catalogProfileState, directoryAdminRequests, directoryListingsState, directoryListingPageRequests, directoryPageRequests, platformAdminRequests, platformSettingsState };
 }
 
 async function waitForDashboard(page) {
@@ -917,7 +938,36 @@ try {
 
   // 7. Permanent storefront links and QR images must encode the deployed base path and stable business ID.
   {
-    const { context, page, jobCreationRequests } = await newScenario(browser, roles.businessOwner);
+    const ownerJob = {
+      id: '50000000-0000-4000-8000-000000000001',
+      business_id: businessId,
+      owner_user_id: roles.businessOwner.id,
+      title: 'محاسب لوحة النشاط',
+      company_name: fakeBusiness.name,
+      category: 'محاسبة',
+      location: 'طنطا',
+      job_type: 'دوام كامل',
+      salary_range: '8000 جنيه',
+      description: 'وصف اختبار لوحة صاحب النشاط',
+      requirements: 'خبرة سنة',
+      is_active: true,
+      created_at: '2026-11-29T10:00:00.000Z',
+    };
+    const ownerApplication = {
+      id: '60000000-0000-4000-8000-000000000001',
+      job_id: ownerJob.id,
+      applicant_name: 'متقدم لوحة النشاط',
+      applicant_phone: '+201011112222',
+      qualifications: 'بكالوريوس تجارة',
+      cv_summary_text: 'خبرة محاسبة سنة',
+      created_at: '2026-11-29T10:30:00.000Z',
+    };
+    const { context, page, jobCreationRequests, ownedJobListingRequests, ownedJobStatusRequests, ownedJobApplicationRequests } = await newScenario(
+      browser,
+      roles.businessOwner,
+      [],
+      { ownedJobs: [ownerJob], ownedJobApplications: [ownerApplication] },
+    );
     try {
       await page.goto(baseUrl + '?view=merchant_admin&merchantTab=qr', { waitUntil: 'domcontentloaded' });
       await page.getByRole('heading', { name: /QR كود نشاط: نشاط اختبار الداشبورد/ }).waitFor({ state: 'visible', timeout: 15000 });
@@ -938,6 +988,22 @@ try {
 
       await merchantTabs.getByRole('button', { name: 'إعلانات الوظائف', exact: true }).click();
       await page.getByRole('heading', { name: 'وظائف النشاط', exact: true }).waitFor({ state: 'visible' });
+      await page.getByRole('heading', { name: 'محاسب لوحة النشاط', exact: true }).waitFor({ state: 'visible' });
+      assert.equal(ownedJobListingRequests.length, 1, 'owner job list must use the scoped backend reader');
+      assert.equal(ownedJobListingRequests[0].p_tenant_id, tenantId);
+      assert.equal(ownedJobListingRequests[0].p_business_id, businessId);
+      await page.getByRole('button', { name: 'المتقدمون', exact: true }).click();
+      await page.getByText('متقدم لوحة النشاط', { exact: true }).waitFor({ state: 'visible' });
+      assert.equal(ownedJobApplicationRequests.length, 1, 'applicant PII must be loaded through the owner-scoped backend reader');
+      assert.equal(ownedJobApplicationRequests[0].p_job_id, ownerJob.id);
+      await page.getByRole('button', { name: 'إيقاف الإعلان', exact: true }).click();
+      await page.getByRole('button', { name: 'إعادة النشر', exact: true }).waitFor({ state: 'visible' });
+      assert.equal(ownedJobStatusRequests.length, 1, 'job status must be changed through the narrow backend RPC');
+      assert.equal(ownedJobStatusRequests[0].p_is_active, false);
+      await page.getByRole('button', { name: 'إعادة النشر', exact: true }).click();
+      assert.equal(ownedJobStatusRequests.length, 2);
+      assert.equal(ownedJobStatusRequests[1].p_is_active, true);
+      await page.getByRole('button', { name: 'إغلاق', exact: true }).click();
       await page.getByRole('button', { name: 'إضافة وظيفة', exact: true }).click();
       await page.getByLabel('المسمى الوظيفي *').fill('مطور واجهات');
       await page.getByLabel('التخصص').fill('برمجة');
