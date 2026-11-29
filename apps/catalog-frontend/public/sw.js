@@ -1,12 +1,14 @@
-const CACHE_NAME = 'mantiqatix-primary-catalog-shell-v4';
+const CACHE_NAME = 'mantiqatix-primary-catalog-shell-v5';
+const APP_BASE_URL = new URL("./", self.registration.scope);
+const APP_BASE_PATH = APP_BASE_URL.pathname;
 const APP_SHELL = [
-  '/MantiqatiX/',
-  '/MantiqatiX/manifest.webmanifest',
-  '/MantiqatiX/icons/mantiqatix-approved.svg',
-  '/MantiqatiX/brand/mantiqatix-approved-logo.jpg',
-  '/MantiqatiX/icons/mantiqatix-192.png',
-  '/MantiqatiX/icons/mantiqatix-512.png',
-  '/MantiqatiX/icons/mantiqatix-red-gold-app-icon.jpg'
+  APP_BASE_PATH,
+  new URL("manifest.webmanifest", APP_BASE_URL).pathname,
+  new URL("icons/mantiqatix-approved.svg", APP_BASE_URL).pathname,
+  new URL("brand/mantiqatix-approved-logo.jpg", APP_BASE_URL).pathname,
+  new URL("icons/mantiqatix-192.png", APP_BASE_URL).pathname,
+  new URL("icons/mantiqatix-512.png", APP_BASE_URL).pathname,
+  new URL("icons/mantiqatix-red-gold-app-icon.jpg", APP_BASE_URL).pathname
 ];
 
 self.addEventListener('install', (event) => {
@@ -36,6 +38,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(async () => (await caches.match(event.request)) || (event.request.mode === 'navigate' ? caches.match('/MantiqatiX/') : undefined))
+      .catch(async () => (await caches.match(event.request)) || (event.request.mode === 'navigate' ? caches.match(APP_BASE_PATH) : undefined))
   );
 });
