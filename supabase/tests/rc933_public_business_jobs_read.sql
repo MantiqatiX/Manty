@@ -1,7 +1,23 @@
 DO $checks$
 DECLARE
   v_result text;
+  v_owner text;
+  v_owner_is_superuser boolean;
+  v_owner_bypasses_rls boolean;
 BEGIN
+  ALTER FUNCTION public.get_public_business_jobs(uuid) OWNER TO job_public_reader;
+
+  SELECT pg_get_userbyid(p.proowner), r.rolsuper, r.rolbypassrls
+    INTO v_owner, v_owner_is_superuser, v_owner_bypasses_rls
+  FROM pg_proc p
+  JOIN pg_roles r ON r.oid = p.proowner
+  WHERE p.oid = 'public.get_public_business_jobs(uuid)'::regprocedure;
+  IF v_owner <> 'job_public_reader'
+     OR v_owner_is_superuser
+     OR NOT v_owner_bypasses_rls THEN
+    RAISE EXCEPTION 'RC933_DEFINER_OWNER_PRIVILEGE_PROFILE_INVALID: owner=%, superuser=%, bypassrls=%',
+      v_owner, v_owner_is_superuser, v_owner_bypasses_rls;
+  END IF;
   IF has_table_privilege('anon', 'public.jobs', 'SELECT')
      OR has_table_privilege('anon', 'public.businesses', 'SELECT')
      OR has_table_privilege('anon', 'public.tenants', 'SELECT')
