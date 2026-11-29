@@ -19,6 +19,7 @@ import {
   Tag,
   AlertCircle,
   Briefcase,
+  BriefcaseBusiness,
   Store,
   Upload,
   MapPin,
