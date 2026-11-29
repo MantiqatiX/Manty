@@ -15,7 +15,10 @@ BEGIN
   SELECT pg_get_function_result('public.get_public_business_jobs(uuid)'::regprocedure)
     INTO v_result;
   IF position('owner_user_id' IN v_result) > 0
-     OR position('tenant_id' IN v_result) > 0 THEN
+     OR position('tenant_id' IN v_result) > 0
+     OR position('employer_phone' IN v_result) > 0
+     OR position('employer_name' IN v_result) > 0
+     OR position('business_id' IN v_result) > 0 THEN
     RAISE EXCEPTION 'RC933_PRIVATE_JOB_COLUMNS_EXPOSED: %', v_result;
   END IF;
 END
