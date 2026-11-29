@@ -179,6 +179,10 @@ END;
 $function$;
 
 DO $owner$
+DECLARE
+  v_role_oid oid;
+  v_member record;
+  v_parent_role record;
 BEGIN
   IF current_user <> 'postgres' THEN
     RAISE EXCEPTION 'RC934_OWNER_HANDOFF_REQUIRES_POSTGRES_MIGRATION_ROLE';
@@ -189,9 +193,39 @@ BEGIN
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text) OWNER TO mantiqatix_job_creator';
-  -- PostgreSQL grants the migration role membership when handing off ownership.
-  -- Remove that temporary membership after the ownership change.
-  REVOKE mantiqatix_job_creator FROM postgres CASCADE;
+
+  SELECT oid INTO v_role_oid
+  FROM pg_catalog.pg_roles
+  WHERE rolname = 'mantiqatix_job_creator';
+
+  -- PostgreSQL creates an owner-handoff membership whose grantor can be the
+  -- new owner role itself. Revoke every inbound and outbound membership using
+  -- its recorded grantor instead of assuming postgres granted the membership.
+  FOR v_member IN
+    SELECT pg_catalog.pg_get_userbyid(am.member) AS member_name,
+           pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.roleid = v_role_oid
+  LOOP
+    EXECUTE pg_catalog.format(
+      'REVOKE mantiqatix_job_creator FROM %I GRANTED BY %I',
+      v_member.member_name,
+      v_member.grantor_name
+    );
+  END LOOP;
+
+  FOR v_parent_role IN
+    SELECT pg_catalog.pg_get_userbyid(am.roleid) AS parent_role_name,
+           pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.member = v_role_oid
+  LOOP
+    EXECUTE pg_catalog.format(
+      'REVOKE %I FROM mantiqatix_job_creator GRANTED BY %I',
+      v_parent_role.parent_role_name,
+      v_parent_role.grantor_name
+    );
+  END LOOP;
 END
 $owner$;
 
@@ -496,6 +530,9 @@ END;
 $function$;
 
 DO $owner$
+DECLARE
+  v_role_oid oid;
+  v_membership record;
 BEGIN
   IF current_user <> 'postgres' THEN
     RAISE EXCEPTION 'RC934_MANAGER_OWNER_HANDOFF_REQUIRES_POSTGRES_MIGRATION_ROLE';
@@ -508,8 +545,26 @@ BEGIN
   EXECUTE 'ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid) OWNER TO mantiqatix_job_manager_rc934';
-  -- Remove the automatic owner-membership ADMIN OPTION; retain only SET ROLE.
-  REVOKE ADMIN OPTION FOR mantiqatix_job_manager_rc934 FROM postgres;
+
+  SELECT oid INTO v_role_oid
+  FROM pg_catalog.pg_roles
+  WHERE rolname = 'mantiqatix_job_manager_rc934';
+
+  -- Keep postgres able to SET ROLE for future managed-function maintenance,
+  -- but remove ADMIN OPTION from every actual grantor record.
+  FOR v_membership IN
+    SELECT pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
+    FROM pg_catalog.pg_auth_members AS am
+    JOIN pg_catalog.pg_roles AS member_role ON member_role.oid = am.member
+    WHERE am.roleid = v_role_oid
+      AND member_role.rolname = 'postgres'
+      AND am.admin_option
+  LOOP
+    EXECUTE pg_catalog.format(
+      'REVOKE ADMIN OPTION FOR mantiqatix_job_manager_rc934 FROM postgres GRANTED BY %I',
+      v_membership.grantor_name
+    );
+  END LOOP;
 END
 $owner$;
 
