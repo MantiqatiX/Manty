@@ -887,6 +887,77 @@ END;
 $demo_custom_role_scope_behavior$;
 
 RESET ROLE;
+
+-- Simulate a pre-hardening PROVIDER assignment with no business anchor.
+-- It must grant nothing, but the platform owner can still revoke it.
+INSERT INTO public.platform_role_assignments
+  (id,user_id,role_id,tenant_id,business_id,branch_id,is_active,created_by,updated_by)
+SELECT
+  '00000000-0000-4000-8000-000000009988',
+  '00000000-0000-4000-8000-000000009987',
+  r.id,
+  'MNTY-PLATFORM',
+  NULL,
+  NULL,
+  true,
+  '00000000-0000-4000-8000-000000009983',
+  '00000000-0000-4000-8000-000000009983'
+FROM public.platform_custom_roles r
+WHERE r.role_key='DEMO_20261129_SCOPE_PROVIDER';
+
+SET LOCAL ROLE authenticated;
+
+DO $demo_legacy_provider_scope_revocation$
+DECLARE
+  v_root uuid := '00000000-0000-4000-8000-000000009983';
+  v_provider_user uuid := '00000000-0000-4000-8000-000000009987';
+  v_business_a uuid := '00000000-0000-4000-8000-000000009902';
+  v_rows jsonb;
+  v_result jsonb;
+BEGIN
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_provider_user::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_provider_user::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  IF public.mnty_platform_has_permission('BUSINESSES.view','MNTY-PLATFORM',v_business_a,NULL) THEN
+    RAISE EXCEPTION 'DEMO_LEGACY_UNSCOPED_PROVIDER_ASSIGNMENT_GRANTED';
+  END IF;
+
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_root::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_root::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  v_result := public.mnty_platform_admin_assign_custom_role(
+    v_provider_user,
+    (SELECT r.id FROM public.platform_custom_roles r WHERE r.role_key='DEMO_20261129_SCOPE_PROVIDER'),
+    'MNTY-PLATFORM',
+    NULL,
+    NULL,
+    false,
+    '00000000-0000-4000-8000-000000009988'
+  );
+  IF coalesce((v_result->>'is_active')::boolean,true) THEN
+    RAISE EXCEPTION 'DEMO_LEGACY_PROVIDER_ASSIGNMENT_NOT_REVOKED';
+  END IF;
+
+  v_rows := public.mnty_platform_admin_list_role_assignments();
+  IF NOT EXISTS (
+    SELECT 1
+    FROM jsonb_array_elements(coalesce(v_rows,'[]'::jsonb)) AS assignment_row
+    WHERE assignment_row->>'id'='00000000-0000-4000-8000-000000009988'
+      AND coalesce((assignment_row->>'is_active')::boolean,true)=false
+  ) THEN
+    RAISE EXCEPTION 'DEMO_LEGACY_PROVIDER_REVOCATION_NOT_VISIBLE_IN_CONTROL_CENTER';
+  END IF;
+END;
+$demo_legacy_provider_scope_revocation$;
+
+RESET ROLE;
 ROLLBACK;
 
 SELECT 'DEMO_CUSTOM_ROLE_TENANT_BUSINESS_BRANCH_PROVIDER_SCOPE=PASS' AS result;
+SELECT 'DEMO_LEGACY_PROVIDER_SCOPE_FAIL_CLOSED_AND_REVOCABLE=PASS' AS result;
