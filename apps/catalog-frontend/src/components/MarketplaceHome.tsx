@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Business, Product } from '../types';
-import { isMantiqatiXBrandName, resolveDefaultImage } from '../utils/defaultImages';
+import { resolveDefaultImage } from '../utils/defaultImages';
 import { supabase } from '../lib/production';
 import { getPublicGovernorateAdCode, isSafeHttpsUrl, loadTargetedAdvertisements, TargetedAdvertisement } from '../utils/targetedAdvertisements';
 
@@ -59,11 +59,10 @@ const BusinessCard: React.FC<{ business: Business; onOpen: (business: Business) 
   const defaultCover = resolveDefaultImage({
     name: business.name, description: business.bio, category: business.category, kind: 'cover',
   });
-  const isPlatformBrandProfile = isMantiqatiXBrandName(business.name);
-  const logo = business.logoUrl || defaultLogo;
-  const cover = business.coverUrl || defaultCover;
-  const displayLogo = isPlatformBrandProfile ? defaultLogo : logo;
-  const displayCover = isPlatformBrandProfile ? defaultCover : cover;
+  // The public mapper already supplies the official first-party defaults when no
+  // owner image is saved. Never override its owner-selected logo or cover here.
+  const displayLogo = business.logoUrl || defaultLogo;
+  const displayCover = business.coverUrl || defaultCover;
   return (
     <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
       <button type="button" onClick={() => onOpen(business)} className="block w-full text-right" aria-label={'فتح كتالوج ' + business.name}>
