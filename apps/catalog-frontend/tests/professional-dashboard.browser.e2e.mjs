@@ -214,6 +214,7 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
     coverUrl: 'https://cdn.example.test/business-cover.webp',
     promotionalImages: [],
   };
+  Object.assign(catalogProfileState, options.catalogProfile || {});
   const directoryAdminRequests = [];
   const directoryPageRequests = [];
   const platformAdminRequests = [];
@@ -1018,12 +1019,36 @@ try {
       browser,
       roles.businessOwner,
       [],
-      { initialRoute: '?view=merchant_admin' },
+      {
+        initialRoute: '?view=merchant_admin',
+        catalogProfile: { phone: '', governorate: '', markaz: '' },
+      },
     );
     try {
       const merchantTabs = page.getByTestId('merchant-dashboard-tabs');
       await merchantTabs.waitFor({ state: 'visible', timeout: 15000 });
       await merchantTabs.getByRole('button', { name: 'الهوية البصرية', exact: true }).click();
+
+      // Logo and cover can each be saved without passing the unrelated phone/location
+      // validation required by the full profile form.
+      const originalCover = catalogProfileState.coverUrl;
+      const logoInput = page.getByLabel('رابط صورة الشعار (Logo URL)');
+      await logoInput.fill('https://cdn.example.test/mantiqatix-owner-logo.webp');
+      await page.getByRole('button', { name: 'حفظ اللوجو فقط', exact: true }).click();
+      await page.getByRole('status').filter({ hasText: 'تم حفظ الشعار فقط بنجاح' }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp',
+        'logo-only save must persist the selected logo');
+      assert.equal(catalogProfileState.coverUrl, originalCover,
+        'logo-only save must not overwrite the previously saved cover');
+
+      const coverInput = page.getByLabel('رابط صورة الغلاف (Cover Banner URL)');
+      await coverInput.fill('https://cdn.example.test/mantiqatix-owner-cover.webp');
+      await page.getByRole('button', { name: 'حفظ الغلاف فقط', exact: true }).click();
+      await page.getByRole('status').filter({ hasText: 'تم حفظ الغلاف فقط بنجاح' }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(catalogProfileState.coverUrl, 'https://cdn.example.test/mantiqatix-owner-cover.webp',
+        'cover-only save must persist the selected cover');
+      assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp',
+        'cover-only save must not overwrite the previously saved logo');
 
       const galleryInput = page.getByLabel('روابط الصور الترويجية');
       await galleryInput.waitFor({ state: 'visible', timeout: 10000 });
