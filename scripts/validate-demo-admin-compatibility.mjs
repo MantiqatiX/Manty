@@ -280,11 +280,11 @@ assert.ok(
   'PROVIDER permission resolution must match the exact business and fail closed for legacy unscoped rows.',
 );
 assert.ok(
-  postgresTest.includes("'DEMO-SCOPE-A-20261129','DRAFT'") &&
-  postgresTest.includes("'DEMO-SCOPE-B-20261129','DRAFT'") &&
-  postgresTest.includes("'DEMO-SCOPE-BRANCH-A-902','DRAFT'") &&
-  postgresTest.includes("'DEMO-SCOPE-BRANCH-B-903','DRAFT'"),
-  'RBAC-only synthetic businesses and branches must stay DRAFT and must not bypass legal owner activation gates.',
+  postgresTest.includes("'DEMO-SCOPE-A-20261129','INACTIVE'") &&
+  postgresTest.includes("'DEMO-SCOPE-B-20261129','INACTIVE'") &&
+  postgresTest.includes("'DEMO-SCOPE-BRANCH-A-902','INACTIVE'") &&
+  postgresTest.includes("'DEMO-SCOPE-BRANCH-B-903','INACTIVE'"),
+  'RBAC-only synthetic businesses and branches must stay INACTIVE and must not bypass legal owner activation gates.',
 );
 for (const marker of [
   'demo_provider_scope_without_business_unexpectedly_accepted',
