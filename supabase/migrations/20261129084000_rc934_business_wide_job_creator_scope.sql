@@ -176,7 +176,7 @@ GRANT EXECUTE ON FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,
 -- direct SELECT/UPDATE grants on jobs or job_applications.
 DO $manager_role$
 BEGIN
-  CREATE ROLE mantiqatix_job_manager
+  CREATE ROLE mantiqatix_job_manager_rc934
     NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
 EXCEPTION WHEN duplicate_object THEN
   NULL;
@@ -188,7 +188,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1
     FROM pg_catalog.pg_roles AS r
-    WHERE r.rolname = 'mantiqatix_job_manager'
+    WHERE r.rolname = 'mantiqatix_job_manager_rc934'
       AND NOT r.rolsuper
       AND NOT r.rolcanlogin
       AND NOT r.rolcreatedb
@@ -196,27 +196,31 @@ BEGIN
       AND NOT r.rolinherit
       AND NOT r.rolreplication
       AND r.rolbypassrls
-
+      AND NOT EXISTS (
+        SELECT 1
+        FROM pg_catalog.pg_auth_members AS am
+        WHERE am.roleid = r.oid OR am.member = r.oid
+      )
   ) THEN
     RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_PROFILE_INVALID';
   END IF;
 END
 $manager_role_profile$;
 
-GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_manager;
-GRANT USAGE ON SCHEMA auth TO mantiqatix_job_manager;
-GRANT EXECUTE ON FUNCTION auth.uid(), auth.jwt() TO mantiqatix_job_manager;
+GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_manager_rc934;
+GRANT USAGE ON SCHEMA auth TO mantiqatix_job_manager_rc934;
+GRANT EXECUTE ON FUNCTION auth.uid(), auth.jwt() TO mantiqatix_job_manager_rc934;
 GRANT SELECT (user_id, tenant_id, business_id, branch_id, role, status)
-  ON public.user_memberships TO mantiqatix_job_manager;
+  ON public.user_memberships TO mantiqatix_job_manager_rc934;
 GRANT SELECT (
   id, owner_user_id, tenant_id, business_id, title, company_name, category,
   location, job_type, salary_range, description, requirements, is_active, created_at
-) ON public.jobs TO mantiqatix_job_manager;
-GRANT UPDATE (is_active) ON public.jobs TO mantiqatix_job_manager;
+) ON public.jobs TO mantiqatix_job_manager_rc934;
+GRANT UPDATE (is_active) ON public.jobs TO mantiqatix_job_manager_rc934;
 GRANT SELECT (
   id, job_id, applicant_name, applicant_phone,
   qualifications, cv_summary_text, created_at
-) ON public.job_applications TO mantiqatix_job_manager;
+) ON public.job_applications TO mantiqatix_job_manager_rc934;
 
 CREATE OR REPLACE FUNCTION public.get_owned_business_jobs_backend(
   p_tenant_id varchar,
@@ -408,19 +412,19 @@ $function$;
 DO $owner$
 DECLARE
 BEGIN
-  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager', 'SET') THEN
+  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager_rc934', 'SET') THEN
     EXECUTE pg_catalog.format(
-      'GRANT mantiqatix_job_manager TO %I WITH SET TRUE',
+      'GRANT mantiqatix_job_manager_rc934 TO %I WITH SET TRUE',
       current_user
     );
   END IF;
 
-  EXECUTE 'ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid) OWNER TO mantiqatix_job_manager';
-  EXECUTE 'ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean) OWNER TO mantiqatix_job_manager';
-  EXECUTE 'ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid) OWNER TO mantiqatix_job_manager';
+  EXECUTE 'ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid) OWNER TO mantiqatix_job_manager_rc934';
+  EXECUTE 'ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean) OWNER TO mantiqatix_job_manager_rc934';
+  EXECUTE 'ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid) OWNER TO mantiqatix_job_manager_rc934';
 
   -- Always revoke the creator's automatic membership as well as any temporary SET grant.
-  EXECUTE pg_catalog.format('REVOKE mantiqatix_job_manager FROM %I', current_user);
+  EXECUTE pg_catalog.format('REVOKE mantiqatix_job_manager_rc934 FROM %I', current_user);
 END
 $owner$;
 
@@ -431,7 +435,7 @@ DECLARE
 BEGIN
   SELECT oid INTO v_role_oid
   FROM pg_catalog.pg_roles
-  WHERE rolname = 'mantiqatix_job_manager';
+  WHERE rolname = 'mantiqatix_job_manager_rc934';
 
   SELECT string_agg(
     pg_catalog.format(
@@ -470,4 +474,4 @@ GRANT EXECUTE ON FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,
 GRANT EXECUTE ON FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid)
   TO authenticated;
 
-REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_manager;
+REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_manager_rc934;
