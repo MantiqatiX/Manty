@@ -161,7 +161,7 @@ export const BusinessProfileHeader: React.FC = () => {
 
       {/* 1. Fixed cover image; promotional images are displayed separately. */}
       <div className="w-full px-0 py-0">
-        <section aria-label={`غلاف نشاط ${currentBusiness.name}`} data-testid="storefront-cover-hero" className="mx-v4-storefront-cover relative mx-auto w-full max-w-[820px] aspect-[820/312] overflow-hidden group">
+        <section aria-label={`غلاف نشاط ${currentBusiness.name}`} data-testid="storefront-cover-hero" className="mx-v4-storefront-cover relative mx-auto w-full max-w-[1300px] aspect-[13/5] overflow-hidden group">
           <img
             src={coverImage}
             alt={`غلاف ${currentBusiness.name}`}
