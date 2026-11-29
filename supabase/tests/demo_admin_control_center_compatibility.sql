@@ -907,6 +907,16 @@ SELECT
 FROM public.platform_custom_roles r
 WHERE r.role_key='DEMO_20261129_SCOPE_PROVIDER';
 
+-- Capture the protected role ID while the fixture still has owner privileges.
+-- The browser role must not gain direct SELECT access to platform_custom_roles.
+SELECT pg_catalog.set_config(
+  'mnty.test_legacy_provider_role_id',
+  r.id::text,
+  true
+)
+FROM public.platform_custom_roles r
+WHERE r.role_key='DEMO_20261129_SCOPE_PROVIDER';
+
 SET LOCAL ROLE authenticated;
 
 DO $demo_legacy_provider_scope_revocation$
@@ -914,9 +924,16 @@ DECLARE
   v_root uuid := '00000000-0000-4000-8000-000000009983';
   v_provider_user uuid := '00000000-0000-4000-8000-000000009987';
   v_business_a uuid := '00000000-0000-4000-8000-000000009902';
+  v_provider_role_id uuid := nullif(
+    pg_catalog.current_setting('mnty.test_legacy_provider_role_id',true),
+    ''
+  )::uuid;
   v_rows jsonb;
   v_result jsonb;
 BEGIN
+  IF v_provider_role_id IS NULL THEN
+    RAISE EXCEPTION 'DEMO_LEGACY_PROVIDER_ROLE_FIXTURE_MISSING';
+  END IF;
   PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_provider_user::text,true);
   PERFORM pg_catalog.set_config(
     'request.jwt.claims',
@@ -935,7 +952,7 @@ BEGIN
   );
   v_result := public.mnty_platform_admin_assign_custom_role(
     v_provider_user,
-    (SELECT r.id FROM public.platform_custom_roles r WHERE r.role_key='DEMO_20261129_SCOPE_PROVIDER'),
+    v_provider_role_id,
     'MNTY-PLATFORM',
     NULL,
     NULL,
