@@ -9,9 +9,13 @@ lock_log="$tmp_dir/deactivation.log"
 application_log="$tmp_dir/application.log"
 lock_pid=""
 application_pid=""
+duplicate_pid_a=""
+duplicate_pid_b=""
 
 cleanup() {
   if [[ -n "$application_pid" ]]; then kill "$application_pid" 2>/dev/null || true; fi
+  if [[ -n "$duplicate_pid_a" ]]; then kill "$duplicate_pid_a" 2>/dev/null || true; fi
+  if [[ -n "$duplicate_pid_b" ]]; then kill "$duplicate_pid_b" 2>/dev/null || true; fi
   if [[ -n "$lock_pid" ]]; then kill "$lock_pid" 2>/dev/null || true; fi
   rm -rf "$tmp_dir"
 }
@@ -148,8 +152,10 @@ fi
 set +e
 wait "$duplicate_pid_a"
 duplicate_status_a=$?
+duplicate_pid_a=""
 wait "$duplicate_pid_b"
 duplicate_status_b=$?
+duplicate_pid_b=""
 set -e
 
 if [[ "$duplicate_status_a" -ne 0 || "$duplicate_status_b" -ne 0 ]]; then
