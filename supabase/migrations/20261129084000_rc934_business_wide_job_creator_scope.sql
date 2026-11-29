@@ -199,11 +199,7 @@ BEGIN
       AND NOT r.rolinherit
       AND NOT r.rolreplication
       AND r.rolbypassrls
-      AND NOT EXISTS (
-        SELECT 1
-        FROM pg_catalog.pg_auth_members AS am
-        WHERE am.roleid = r.oid OR am.member = r.oid
-      )
+
   ) THEN
     RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_PROFILE_INVALID';
   END IF;
@@ -433,6 +429,24 @@ BEGIN
   END IF;
 END
 $owner$;
+
+DO $manager_membership_profile$
+DECLARE
+  v_role_oid oid;
+BEGIN
+  SELECT oid INTO v_role_oid
+  FROM pg_catalog.pg_roles
+  WHERE rolname = 'mantiqatix_job_manager';
+
+  IF v_role_oid IS NULL OR EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.roleid = v_role_oid OR am.member = v_role_oid
+  ) THEN
+    RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF';
+  END IF;
+END
+$manager_membership_profile$;
 
 REVOKE EXECUTE ON FUNCTION public.get_owned_business_jobs_backend(varchar,uuid)
   FROM PUBLIC, anon, authenticated;
