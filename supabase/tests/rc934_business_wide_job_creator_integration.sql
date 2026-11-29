@@ -63,6 +63,21 @@ BEGIN
   IF has_table_privilege('authenticated', 'public.jobs', 'INSERT') THEN
     RAISE EXCEPTION 'RC934_DIRECT_AUTHENTICATED_JOB_INSERT_WAS_GRANTED';
   END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.roleid IN (
+      SELECT oid FROM pg_catalog.pg_roles
+      WHERE rolname IN ('mantiqatix_job_creator', 'mantiqatix_job_manager')
+    )
+    OR am.member IN (
+      SELECT oid FROM pg_catalog.pg_roles
+      WHERE rolname IN ('mantiqatix_job_creator', 'mantiqatix_job_manager')
+    )
+  ) THEN
+    RAISE EXCEPTION 'RC934_JOB_CREATOR_OR_MANAGER_ROLE_MEMBERSHIP_REMAINS';
+  END IF;
 END
 $checks$;
 
