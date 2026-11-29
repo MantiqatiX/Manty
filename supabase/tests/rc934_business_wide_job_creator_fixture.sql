@@ -14,7 +14,8 @@ $roles$;
 
 DO $roles$
 BEGIN
-  CREATE ROLE job_creator_owner NOLOGIN BYPASSRLS;
+  CREATE ROLE mantiqatix_job_creator
+    NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END
 $roles$;
@@ -60,12 +61,9 @@ ALTER TABLE public.user_memberships FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.jobs FORCE ROW LEVEL SECURITY;
 
-REVOKE ALL ON public.user_memberships, public.jobs FROM PUBLIC, anon, authenticated;
-GRANT USAGE ON SCHEMA public, auth TO anon, authenticated, job_creator_owner;
-GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, job_creator_owner;
-GRANT USAGE, CREATE ON SCHEMA public TO job_creator_owner;
-GRANT SELECT ON public.user_memberships TO job_creator_owner;
-GRANT INSERT ON public.jobs TO job_creator_owner;
+REVOKE ALL ON public.user_memberships, public.jobs FROM PUBLIC, anon, authenticated, mantiqatix_job_creator;
+GRANT USAGE ON SCHEMA public, auth TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
 
 INSERT INTO public.user_memberships (id, user_id, tenant_id, business_id, branch_id, role, status)
 VALUES
