@@ -160,6 +160,34 @@ const rc337Verifier=fs.readFileSync('scripts/verify-rc337-security-definer-harde
 for(const required of ['mantiqatix_public_job_reader','mantiqatix_job_creator','owner_name','public.get_public_business_jobs(uuid)'])
   if(!rc337Verifier.includes(required)) throw new Error('RC337 verifier does not cover least-privilege job owners: '+required);
 
+const rc935Path='supabase/migrations/20261129085000_rc935_require_confirmed_auth_job_applications.sql';
+if(!fs.existsSync(rc935Path)) throw new Error('RC935 confirmed Auth job applications migration is missing.');
+const rc935Sql=fs.readFileSync(rc935Path,'utf8');
+for(const required of [
+  'mantiqatix_job_applicant',
+  'NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS',
+  'SET search_path = \'\'',
+  'auth.jwt()',
+  "->> 'is_anonymous'",
+  "coalesce(auth.jwt() ->> 'is_anonymous', 'true') <> 'false'",
+  'p_user_id IS DISTINCT FROM auth.uid()',
+  'FOR SHARE',
+  'OWNER TO mantiqatix_job_applicant',
+  'REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_applicant',
+  'REVOKE EXECUTE ON FUNCTION public.submit_job_application_backend',
+  'GRANT EXECUTE ON FUNCTION public.submit_job_application_backend'
+]){
+  if(!rc935Sql.includes(required)) throw new Error('RC935 confirmed Auth application hardening contract missing: '+required);
+}
+const rc935Verifier=fs.readFileSync('scripts/verify-rc337-security-definer-hardening.sql','utf8');
+for(const required of [
+  'public.submit_job_application_backend(uuid,uuid,text,text,text,text)',
+  'mantiqatix_job_applicant',
+  'owner_name'
+]){
+  if(!rc935Verifier.includes(required)) throw new Error('RC337 verifier does not cover RC935 applicant boundary: '+required);
+}
+
 const currentWorkflow=fs.readFileSync('.github/workflows/pages.yml','utf8');
 if(!currentWorkflow.includes('node scripts/validate-security-definer-contract.mjs')){
   throw new Error('SECURITY DEFINER validation is not wired into production CI.');
