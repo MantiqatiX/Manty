@@ -319,6 +319,8 @@ export async function fetchPublicCatalog(businessId: string, branchId?: string):
   const query = new URLSearchParams({ businessId });
   if (branchId) query.set('branchId', branchId);
   const response = await fetch(`${runtime.supabaseUrl}/functions/v1/public-catalog?${query.toString()}`, {
+    method: 'GET',
+    cache: 'no-store',
     headers: { apikey: runtime.supabaseKey },
   });
   if (response.status === 404) return null;
