@@ -355,3 +355,82 @@ The five media aliases were independently re-fetched from current `main` and com
 | `20261128081000` | `20261128075604` | 463 | `04ab08cb8ae5104cc7a874663bcae2df` | PASS |
 
 This recheck independently confirms all five pairs from the earlier media audit. Combined with the three aliases declared in the canonical release contract, all **eight known source-to-ledger alias pairs** now have direct exact-statement evidence. The three canonical alias rows remain `SOURCE_ALIAS_CONFIRMED_LEDGER_REPAIR_PENDING` in the release manifest; exact SQL presence does not perform or waive the separate controlled history-repair gate. No Production writes or repairs occurred.
+
+
+## Exact Production RLS policy inventory — helper split read-back (2026-11-29)
+
+A fresh direct `pg_policies` query grouped every current policy whose `USING` or `WITH CHECK` expression references either legacy helper. The exact current inventory is:
+
+### `is_platform_admin()` — 57 policies / 24 tables
+
+```text
+public.education_requests.education_requests_select
+public.education_requests.education_requests_update
+public.fashion_orders.fashion_orders_delete
+public.fashion_orders.fashion_orders_select
+public.fashion_orders.fashion_orders_update
+public.fashion_orders.legacy_scope_boundary
+public.fashion_products.fashion_products_delete
+public.fashion_products.fashion_products_update
+public.fashion_products.legacy_scope_boundary
+public.fashion_tailor_services.fashion_tailor_services_delete
+public.fashion_tailor_services.fashion_tailor_services_select
+public.fashion_tailor_services.fashion_tailor_services_update
+public.indrive_bids.indrive_bids_delete
+public.indrive_requests.indrive_requests_delete
+public.indrive_requests.indrive_requests_update
+public.job_applications.job_applications_delete_self_admin
+public.job_applications.job_applications_select_parties
+public.job_applications.job_applications_update_self_admin
+public.jobs.jobs_delete_owner_admin
+public.jobs.jobs_select_authenticated
+public.jobs.jobs_update_owner_admin
+public.mantigo_bids.mantigo_bids_select
+public.mantigo_ride_ratings.mantigo_ratings_select
+public.mantigo_rides.mantigo_rides_select
+public.matrimony_contact_unlocks.matrimony_unlocks_select
+public.matrimony_profiles.matrimony_profiles_delete
+public.matrimony_profiles.matrimony_profiles_update
+public.matrimony_requests.matrimony_requests_select
+public.matrimony_requests.matrimony_requests_update
+public.platform_feature_flags.feature_flags_read_member
+public.platform_feature_flags.feature_flags_write_admin
+public.restaurant_inventory.legacy_scope_boundary
+public.restaurant_inventory.restaurant_inventory_delete
+public.restaurant_inventory.restaurant_inventory_select
+public.restaurant_inventory.restaurant_inventory_update
+public.restaurant_menu_items.legacy_scope_boundary
+public.restaurant_menu_items.restaurant_menu_items_delete
+public.restaurant_menu_items.restaurant_menu_items_select
+public.restaurant_menu_items.restaurant_menu_items_update
+public.restaurant_orders.legacy_scope_boundary
+public.restaurant_orders.restaurant_orders_delete
+public.restaurant_orders.restaurant_orders_select
+public.restaurant_orders.restaurant_orders_update
+public.restaurant_tables.legacy_scope_boundary
+public.restaurant_tables.restaurant_tables_delete
+public.restaurant_tables.restaurant_tables_select
+public.restaurant_tables.restaurant_tables_update
+public.school_profiles.school_profiles_delete
+public.school_profiles.school_profiles_select
+public.school_profiles.school_profiles_update
+public.teacher_profiles.teacher_profiles_delete
+public.teacher_profiles.teacher_profiles_select
+public.teacher_profiles.teacher_profiles_update
+public.used_item_ads.used_item_ads_delete_owner_admin
+public.used_item_ads.used_item_ads_update_owner_admin
+public.used_item_category_fees.used_item_category_fees_update_admin
+storage.objects.mantiqatix_media_maintenance_provider_read
+```
+
+### `mnty_can_platform_admin()` — 5 policies / 3 tables
+
+```text
+public.digital_pages.digital_pages_admin_manage
+public.mantigo_financial_config.mantigo_financial_config_admin_select
+public.mantigo_financial_config.mantigo_financial_config_admin_update
+public.mantigo_rate_limit_config.mantigo_rate_limit_config_admin_select
+public.mantigo_rate_limit_config.mantigo_rate_limit_config_admin_update
+```
+
+The 57 + 5 count is a policy-reference inventory, not a statement that all policies have identical effective exposure. Each policy's command, role target and remaining tenant/owner/bucket/path predicates must be reviewed before the coordinated RC464/RC471/RC484/RC485 repair. In particular, do not replace tenant-local admin predicates with platform-root authority, and retain the `storage.objects` branch in the explicit review. No RLS policy or helper was altered.
