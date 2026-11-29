@@ -783,7 +783,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // replacement cover during an unrelated logo/profile save caused race conditions
     // and made single-image updates appear to revert.
     const storedCoverUrl = updated.coverUrl?.trim() || '';
-    const isAutomaticCover = /(?:business-cover-placeholder\\.svg|business-placeholder\\.svg|catalog-item-placeholder\\.svg|\\/legacy\\/activity\\/|\\/legacy\\/mnty-cover-ad-)/i.test(storedCoverUrl);
+    const isAutomaticCover = /(?:business-cover-placeholder\.svg|business-placeholder\.svg|catalog-item-placeholder\.svg|\/legacy\/activity\/|\/legacy\/mnty-cover-ad-)/i.test(storedCoverUrl);
     const coverUrl = isAutomaticCover
       ? storedCoverUrl
       : storedCoverUrl || resolveDefaultImage({
