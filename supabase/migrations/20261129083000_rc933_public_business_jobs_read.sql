@@ -4,7 +4,6 @@
 CREATE OR REPLACE FUNCTION public.get_public_business_jobs(p_business_id uuid)
 RETURNS TABLE (
   id uuid,
-  business_id uuid,
   title text,
   company_name text,
   category text,
@@ -21,7 +20,6 @@ SET search_path = ''
 AS $function$
   SELECT
     j.id,
-    j.business_id,
     j.title::text,
     j.company_name::text,
     j.category::text,
