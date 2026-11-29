@@ -160,6 +160,9 @@ export const BusinessJobsManager: React.FC = () => {
       if (authError || authData.user?.id !== userId) {
         throw new Error('AUTH_USER_MISMATCH');
       }
+      if (authData.user.is_anonymous !== false) {
+        throw new Error('AUTHENTICATED_USER_REQUIRED');
+      }
 
       const { data, error: rpcError } = await supabase.rpc('create_job_backend', {
         p_user_id: userId,
@@ -194,6 +197,8 @@ export const BusinessJobsManager: React.FC = () => {
         setError('نشر الوظائف يحتاج عضوية نشطة على مستوى النشاط بالكامل، وليس عضوية مقيدة بفرع.');
       } else if (message.includes('ACTIVE_BUSINESS_MEMBERSHIP_REQUIRED')) {
         setError('الحساب لا يمتلك عضوية نشطة تسمح بنشر الوظائف لهذا النشاط.');
+      } else if (message.includes('AUTHENTICATED_USER_REQUIRED')) {
+        setError('نشر الوظائف يتطلب حسابًا مسجلًا؛ لا يمكن النشر من جلسة مجهولة.');
       } else if (message.includes('AUTH_USER_MISMATCH')) {
         setError('انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم حاول.');
       } else if (message.includes('JOB_FIELDS_REQUIRED')) {
