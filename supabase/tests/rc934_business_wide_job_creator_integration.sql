@@ -142,7 +142,7 @@ DECLARE
   v_owner uuid;
   v_active boolean;
 BEGIN
-  SELECT count(*), min(owner_user_id), bool_and(is_active)
+  SELECT count(*), (SELECT owner_user_id FROM public.jobs LIMIT 1), bool_and(is_active)
     INTO v_count, v_owner, v_active
   FROM public.jobs;
   IF v_count <> 1
