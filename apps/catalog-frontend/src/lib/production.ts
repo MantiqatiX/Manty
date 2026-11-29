@@ -408,24 +408,43 @@ export function mapBusiness(raw: any, provider: any): Business {
     (String(raw.code || '').toUpperCase() === 'MNTY-MARKETING' || officialShowcase);
   const officialBrandLogo = isOfficialMantiqatiX ? resolveDefaultImage({ name: 'MantiqatiX', kind: 'activity' }) : '';
   const officialBrandCover = isOfficialMantiqatiX ? resolveDefaultImage({ name: 'MantiqatiX', kind: 'cover' }) : '';
+  // Owner uploads live under this business's dedicated storage prefix. Trust those
+  // files for the official MantiqatiX profile even when a legacy Edge writer leaves
+  // the older logo_image_source / cover_image_source marker set to "auto".
+  const isOwnerUploadedBrandImage = (value: string, kind: 'activity' | 'cover'): boolean => {
+    try {
+      const image = new URL(value);
+      const storage = new URL(runtime.supabaseUrl);
+      return image.protocol === 'https:' &&
+        image.origin === storage.origin &&
+        image.pathname.includes('/storage/v1/object/public/') &&
+        image.pathname.includes(`/businesses/${id}/owner-uploads/${kind}/`);
+    } catch {
+      return false;
+    }
+  };
+  const storedLogoUrl = String(profile.logoUrl || profile.logo_url || raw.logoUrl || '');
+  const storedCoverUrl = String(profile.coverUrl || profile.cover_url || raw.coverUrl || '');
+  const ownerUploadedLogo = isOfficialMantiqatiX && isOwnerUploadedBrandImage(storedLogoUrl, 'activity');
+  const ownerUploadedCover = isOfficialMantiqatiX && isOwnerUploadedBrandImage(storedCoverUrl, 'cover');
   // The official showcase previously stored time-limited Facebook CDN URLs.
-  // Prefer the versioned local brand assets so expiry/hotlinking cannot blank the platform profile.
+  // Prefer versioned local brand assets for legacy/automatic images, but never hide
+  // an owner-uploaded image from the canonical business-media library.
   const savedLogoSource = String(profile.logo_image_source || profile.logoImageSource || '').toLowerCase();
   const savedCoverSource = String(profile.cover_image_source || profile.coverImageSource || '').toLowerCase();
-  // Keep the stable local identity for legacy/automatic media, but honor an explicitly selected owner or AI image.
-  const savedLogo = isOfficialMantiqatiX && !['owner', 'ai'].includes(savedLogoSource)
-    ? officialBrandLogo || String(profile.logoUrl || profile.logo_url || raw.logoUrl || '')
-    : String(profile.logoUrl || profile.logo_url || raw.logoUrl || '') || officialBrandLogo;
-  const savedCover = isOfficialMantiqatiX && !['owner', 'ai'].includes(savedCoverSource)
-    ? officialBrandCover || String(profile.coverUrl || profile.cover_url || raw.coverUrl || '')
-    : String(profile.coverUrl || profile.cover_url || raw.coverUrl || '') || officialBrandCover;
+  const savedLogo = isOfficialMantiqatiX && !['owner', 'ai'].includes(savedLogoSource) && !ownerUploadedLogo
+    ? officialBrandLogo || storedLogoUrl
+    : storedLogoUrl || officialBrandLogo;
+  const savedCover = isOfficialMantiqatiX && !['owner', 'ai'].includes(savedCoverSource) && !ownerUploadedCover
+    ? officialBrandCover || storedCoverUrl
+    : storedCoverUrl || officialBrandCover;
   const externalLogoUrl = isOfficialMantiqatiX ? '' : String(profile.externalLogoUrl ?? profile.external_logo_url ?? profile.logo_url ?? raw.externalLogoUrl ?? '');
   const externalCoverUrl = isOfficialMantiqatiX ? '' : String(profile.externalCoverUrl ?? profile.external_cover_url ?? profile.cover_url ?? raw.externalCoverUrl ?? '');
   const isVerified = Boolean(provider?.verified ?? provider?.is_verified ?? raw.isVerified);
   const isPharmacy = /صيدل|pharmacy/i.test([name, category, activityCategoryCode, raw.activityGroupCode, raw.activity_group_code].join(' '));
-  const hasOwnerSelectedLogo = Boolean(savedLogo) && savedLogoSource !== 'auto' &&
+  const hasOwnerSelectedLogo = Boolean(savedLogo) && (savedLogoSource !== 'auto' || ownerUploadedLogo) &&
     !/(?:business-cover-placeholder|business-placeholder|catalog-item-placeholder)\.svg|\/legacy\/(?:activity|activities)\//i.test(savedLogo);
-  const hasOwnerSelectedCover = Boolean(savedCover) && savedCoverSource !== 'auto' &&
+  const hasOwnerSelectedCover = Boolean(savedCover) && (savedCoverSource !== 'auto' || ownerUploadedCover) &&
     !isStockImageUrl(savedCover) &&
     !/(?:business-cover-placeholder|business-placeholder|catalog-item-placeholder)\.svg|\/legacy\/(?:activity|activities)\//i.test(savedCover);
   const pharmacyFallbackLogo = isPharmacy && !isVerified && !hasOwnerSelectedLogo
@@ -456,9 +475,9 @@ export function mapBusiness(raw: any, provider: any): Business {
   });
   const hasNeutralProfileImage = (value: string) =>
     /(?:business-placeholder|catalog-item-placeholder)\.svg/i.test(value);
-  const logoNeedsDefault = !savedLogo || savedLogoSource === 'auto' ||
+  const logoNeedsDefault = !savedLogo || (savedLogoSource === 'auto' && !ownerUploadedLogo) ||
     hasNeutralProfileImage(savedLogo) || (isStockImageUrl(savedLogo) && !officialShowcase);
-  const coverNeedsDefault = !savedCover || savedCoverSource === 'auto' ||
+  const coverNeedsDefault = !savedCover || (savedCoverSource === 'auto' && !ownerUploadedCover) ||
     hasNeutralProfileImage(savedCover) || (isStockImageUrl(savedCover) && !officialShowcase);
   return {
     id, name, slug: String(raw.slug || provider?.slug || raw.code || id), category,
