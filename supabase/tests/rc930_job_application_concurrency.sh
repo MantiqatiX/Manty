@@ -86,3 +86,78 @@ if [[ "$persisted" != "0" ]]; then
 fi
 
 echo "RC930_CONCURRENCY_PASS"
+
+# Verify that simultaneous duplicate submissions are idempotent as well.
+# Both sessions pause after the function's pre-insert checks, forcing the unique-key race.
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<SQL
+update public.jobs set is_active = true where id = '$job_id';
+create or replace function public.rc930_delay_duplicate_application()
+returns trigger
+language plpgsql
+as \$function\$
+begin
+  if new.job_id = '$job_id'::uuid
+     and new.applicant_user_id = '$actor_id'::uuid then
+    perform pg_sleep(1.5);
+  end if;
+  return new;
+end;
+\$function\$;
+drop trigger if exists rc930_delay_duplicate_application on public.job_applications;
+create trigger rc930_delay_duplicate_application
+before insert on public.job_applications
+for each row execute function public.rc930_delay_duplicate_application();
+SQL
+
+duplicate_log_a="$tmp_dir/duplicate-a.log"
+duplicate_log_b="$tmp_dir/duplicate-b.log"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atq <<SQL >"$duplicate_log_a" 2>&1 &
+set role authenticated;
+select set_config('request.jwt.claim.sub', '$actor_id', false);
+select set_config('request.jwt.claims', jsonb_build_object('sub', '$actor_id', 'is_anonymous', false)::text, false);
+select public.submit_job_application_backend(
+  '$actor_id', '$job_id', 'Race Applicant', '+201000000001', 'Experience', 'CV'
+)->>'status';
+SQL
+duplicate_pid_a=$!
+
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atq <<SQL >"$duplicate_log_b" 2>&1 &
+set role authenticated;
+select set_config('request.jwt.claim.sub', '$actor_id', false);
+select set_config('request.jwt.claims', jsonb_build_object('sub', '$actor_id', 'is_anonymous', false)::text, false);
+select public.submit_job_application_backend(
+  '$actor_id', '$job_id', 'Race Applicant', '+201000000001', 'Experience', 'CV'
+)->>'status';
+SQL
+duplicate_pid_b=$!
+
+set +e
+wait "$duplicate_pid_a"
+duplicate_status_a=$?
+wait "$duplicate_pid_b"
+duplicate_status_b=$?
+set -e
+
+if [[ "$duplicate_status_a" -ne 0 || "$duplicate_status_b" -ne 0 ]]; then
+  cat "$duplicate_log_a" "$duplicate_log_b" >&2
+  echo "RC930_CONCURRENCY_FAIL: a simultaneous duplicate submission returned an error" >&2
+  exit 1
+fi
+
+combined_statuses="$(cat "$duplicate_log_a" "$duplicate_log_b")"
+submitted_count="$(grep -c '^SUBMITTED <<<"$combined_statuses" || true)"
+already_count="$(grep -c '^ALREADY_APPLIED <<<"$combined_statuses" || true)"
+if [[ "$submitted_count" != "1" || "$already_count" != "1" ]]; then
+  cat "$duplicate_log_a" "$duplicate_log_b" >&2
+  echo "RC930_CONCURRENCY_FAIL: expected one SUBMITTED and one ALREADY_APPLIED response" >&2
+  exit 1
+fi
+
+persisted_duplicates="$(psql "$DATABASE_URL" -Atq -c "select count(*) from public.job_applications where job_id='$job_id' and applicant_user_id='$actor_id';")"
+if [[ "$persisted_duplicates" != "1" ]]; then
+  echo "RC930_CONCURRENCY_FAIL: duplicate submissions persisted more than one application" >&2
+  exit 1
+fi
+
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "drop trigger if exists rc930_delay_duplicate_application on public.job_applications; drop function if exists public.rc930_delay_duplicate_application();" >/dev/null
+echo "RC930_DUPLICATE_IDEMPOTENCY_PASS"
