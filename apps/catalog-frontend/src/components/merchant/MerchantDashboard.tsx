@@ -405,30 +405,6 @@ export const MerchantDashboard: React.FC = () => {
     setFacebookStatus('نُقلت البيانات المتاحة إلى نموذج النشاط. راجع الحقول واضغط «حفظ التغييرات» لحفظها في الكتالوج.');
   };
 
-  // On first owner visit, persist a category-matched local cover when no real cover photo is available.
-  // This is a fallback until the owner uploads a photograph.
-  const autoCoverAttempted = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    const business = currentBusiness;
-    if (!business?.id || !business.tenantId || !business.branchId) return;
-    const needsDefaultCover = !business.coverUrl?.trim() ||
-      /(?:business-cover-placeholder\.svg|business-placeholder\.svg|catalog-item-placeholder\.svg|\/legacy\/activity\/|\/legacy\/mnty-cover-ad-)/i.test(business.coverUrl);
-    if (!needsDefaultCover || autoCoverAttempted.current.has(business.id)) return;
-    autoCoverAttempted.current.add(business.id);
-    void updateBusiness({
-      ...business,
-      coverUrl: resolveDefaultImage({
-        name: business.name, description: business.bio, category: business.category, kind: 'cover',
-      }),
-      logoUrl: business.logoUrl?.trim() || resolveDefaultImage({
-        name: business.name, description: business.bio, category: business.category, kind: 'activity',
-      }),
-    }).catch((error) => {
-      console.warn('Automatic activity cover generation deferred; contextual fallback remains available.', error);
-    });
-  }, [currentBusiness?.id, currentBusiness?.coverUrl, currentBusiness?.tenantId, currentBusiness?.branchId]);
-
-
   if (!currentBusiness) {
     return <div className="p-8 text-center text-slate-500">يرجى اختيار نشاط أولاً.</div>;
   }
@@ -508,6 +484,54 @@ export const MerchantDashboard: React.FC = () => {
       setTimeout(() => setSaveSuccess(false), 2500);
     } catch (error) {
       setProfileSaveError(error instanceof Error ? error.message : 'تعذر حفظ بيانات النشاط في قاعدة الإنتاج.');
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handleSaveBusinessImage = async (kind: 'logo' | 'cover'): Promise<void> => {
+    if (!currentBusiness?.id || !currentBusiness.tenantId || !currentBusiness.branchId) {
+      setProfileSaveError('تعذر تحديد النشاط والفرع المسموح لهما بحفظ الصورة.');
+      return;
+    }
+    if (mediaUploadBusy) {
+      setProfileSaveError('انتظر انتهاء رفع الصورة قبل الحفظ.');
+      return;
+    }
+
+    const imageUrl = (kind === 'logo' ? bizLogoUrl : bizCoverUrl).trim();
+    if (!imageUrl) {
+      setProfileSaveError(kind === 'logo' ? 'اختر شعار النشاط أولاً.' : 'اختر صورة الغلاف أولاً.');
+      return;
+    }
+    try {
+      const parsedUrl = new URL(imageUrl);
+      if (parsedUrl.protocol !== 'https:') throw new Error('HTTPS_REQUIRED');
+    } catch {
+      setProfileSaveError('رابط الصورة غير صالح. استخدم رابط صورة مباشر يبدأ بـ https://.');
+      return;
+    }
+
+    setProfileSaving(true);
+    setProfileSaveError('');
+    setSaveSuccess(false);
+    setMediaUploadNotice('');
+    try {
+      // Patch only the requested image. The other image and all other saved
+      // business fields are taken from the last canonical business snapshot.
+      const update = kind === 'logo'
+        ? { ...currentBusiness, logoUrl: imageUrl }
+        : { ...currentBusiness, coverUrl: imageUrl };
+      await updateBusiness(update);
+      if (kind === 'logo') setBizLogoUrl(imageUrl);
+      else setBizCoverUrl(imageUrl);
+      setMediaUploadNotice(kind === 'logo'
+        ? 'تم حفظ الشعار فقط بنجاح. لم يتم تغيير صورة الغلاف.'
+        : 'تم حفظ الغلاف فقط بنجاح. لم يتم تغيير الشعار.');
+      setSaveSuccess(true);
+      window.setTimeout(() => setSaveSuccess(false), 3500);
+    } catch (error) {
+      setProfileSaveError(error instanceof Error ? error.message : 'تعذر حفظ الصورة في قاعدة البيانات.');
     } finally {
       setProfileSaving(false);
     }
@@ -1320,6 +1344,9 @@ export const MerchantDashboard: React.FC = () => {
                   <button type="button" onClick={() => void openMediaLibrary('cover')} disabled={Boolean(mediaUploadBusy)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
                     <ImageIcon className="h-4 w-4" /> اختيار غلاف سابق
                   </button>
+                  <button type="button" onClick={() => void handleSaveBusinessImage('cover')} disabled={profileSaving || Boolean(mediaUploadBusy)} className="inline-flex items-center gap-2 rounded-xl border border-[#7a0000]/20 bg-[#7a0000]/5 px-3 py-2 text-xs font-black text-[#7a0000] hover:bg-[#7a0000]/10 disabled:opacity-50">
+                    <Save className="h-4 w-4" /> {profileSaving ? 'جارٍ الحفظ...' : 'حفظ الغلاف فقط'}
+                  </button>
                   <span className="text-[11px] text-slate-500">JPG أو PNG أو WebP · بحد أقصى 5 ميجابايت</span>
                 </div>
               </div>
@@ -1343,6 +1370,9 @@ export const MerchantDashboard: React.FC = () => {
                   <input id="business-logo-file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={Boolean(mediaUploadBusy)} onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void handleBusinessImageUpload('activity', file); }} />
                   <button type="button" onClick={() => void openMediaLibrary('logo')} disabled={Boolean(mediaUploadBusy)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
                     <ImageIcon className="h-4 w-4" /> اختيار شعار سابق
+                  </button>
+                  <button type="button" onClick={() => void handleSaveBusinessImage('logo')} disabled={profileSaving || Boolean(mediaUploadBusy)} className="inline-flex items-center gap-2 rounded-xl border border-[#7a0000]/20 bg-[#7a0000]/5 px-3 py-2 text-xs font-black text-[#7a0000] hover:bg-[#7a0000]/10 disabled:opacity-50">
+                    <Save className="h-4 w-4" /> {profileSaving ? 'جارٍ الحفظ...' : 'حفظ اللوجو فقط'}
                   </button>
                   <span className="text-[11px] text-slate-500">JPG أو PNG أو WebP · بحد أقصى 5 ميجابايت</span>
                 </div>
