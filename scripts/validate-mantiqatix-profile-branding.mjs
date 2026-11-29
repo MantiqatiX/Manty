@@ -19,6 +19,8 @@ assert.match(marketplace, /const displayCover = business\.coverUrl \|\| defaultC
   'homepage cards must show the owner-selected cover while the mapper supplies the official fallback when unset');
 assert.doesNotMatch(marketplace, /isPlatformBrandProfile \? default(?:Logo|Cover)/,
   'homepage must not force the official default over owner-selected branding');
+assert.doesNotMatch(marketplace, /isMantiqatiXBrandName\(verifiedBusinesses\[0\]\.name\) \? resolveDefaultImage/,
+  'homepage hero must not force the official default cover over the owner-selected image');
 assert.ok(activity.includes("business.coverUrl || resolveDefaultImage({ name: business.name, description: business.bio, category: business.category, kind: 'cover' })"),
   'activity cover defaults must use the business description and category for relevant artwork');
 assert.ok(activity.includes("business.logoUrl || resolveDefaultImage({ name: business.name, description: business.bio, category: business.category, kind: 'activity' })"),
