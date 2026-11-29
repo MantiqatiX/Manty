@@ -1013,6 +1013,37 @@ try {
   }
 
 
+  // 8. Owner branding images can be saved independently without unrelated profile fields.
+  {
+    const { context, page, catalogProfileState } = await newScenario(
+      browser,
+      roles.businessOwner,
+      [],
+      { initialRoute: '?view=merchant_admin' },
+    );
+    try {
+      const merchantTabs = page.getByTestId('merchant-dashboard-tabs');
+      await merchantTabs.waitFor({ state: 'visible', timeout: 15000 });
+      await merchantTabs.getByRole('button', { name: 'الهوية البصرية', exact: true }).click();
+
+      const originalCover = catalogProfileState.coverUrl;
+      await page.getByLabel('رابط صورة الشعار (Logo URL)').fill('https://cdn.example.test/mantiqatix-owner-logo.webp');
+      await page.getByRole('button', { name: 'حفظ اللوجو فقط', exact: true }).click();
+      await page.getByRole('status').filter({ hasText: 'تم حفظ الشعار فقط بنجاح' }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp');
+      assert.equal(catalogProfileState.coverUrl, originalCover,
+        'saving only the logo must leave the saved cover unchanged');
+
+      await page.getByLabel('رابط صورة الغلاف (Cover Banner URL)').fill('https://cdn.example.test/mantiqatix-owner-cover.webp');
+      await page.getByRole('button', { name: 'حفظ الغلاف فقط', exact: true }).click();
+      await page.getByRole('status').filter({ hasText: 'تم حفظ الغلاف فقط بنجاح' }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(catalogProfileState.coverUrl, 'https://cdn.example.test/mantiqatix-owner-cover.webp');
+      assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp',
+        'saving only the cover must leave the saved logo unchanged');
+      results.push('merchant-logo-and-cover-save-independently-without-contact-location-validation');
+    } finally { await context.close(); }
+  }
+
   // 8. Merchant owners can manage a separate ten-image gallery; save payload is normalized and reloadable.
   {
     const { context, page, catalogAdminRequests, catalogProfileState } = await newScenario(
@@ -1028,27 +1059,6 @@ try {
       const merchantTabs = page.getByTestId('merchant-dashboard-tabs');
       await merchantTabs.waitFor({ state: 'visible', timeout: 15000 });
       await merchantTabs.getByRole('button', { name: 'الهوية البصرية', exact: true }).click();
-
-      // Logo and cover can each be saved without passing the unrelated phone/location
-      // validation required by the full profile form.
-      const originalCover = catalogProfileState.coverUrl;
-      const logoInput = page.getByLabel('رابط صورة الشعار (Logo URL)');
-      await logoInput.fill('https://cdn.example.test/mantiqatix-owner-logo.webp');
-      await page.getByRole('button', { name: 'حفظ اللوجو فقط', exact: true }).click();
-      await page.getByRole('status').filter({ hasText: 'تم حفظ الشعار فقط بنجاح' }).waitFor({ state: 'visible', timeout: 10000 });
-      assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp',
-        'logo-only save must persist the selected logo');
-      assert.equal(catalogProfileState.coverUrl, originalCover,
-        'logo-only save must not overwrite the previously saved cover');
-
-      const coverInput = page.getByLabel('رابط صورة الغلاف (Cover Banner URL)');
-      await coverInput.fill('https://cdn.example.test/mantiqatix-owner-cover.webp');
-      await page.getByRole('button', { name: 'حفظ الغلاف فقط', exact: true }).click();
-      await page.getByRole('status').filter({ hasText: 'تم حفظ الغلاف فقط بنجاح' }).waitFor({ state: 'visible', timeout: 10000 });
-      assert.equal(catalogProfileState.coverUrl, 'https://cdn.example.test/mantiqatix-owner-cover.webp',
-        'cover-only save must persist the selected cover');
-      assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp',
-        'cover-only save must not overwrite the previously saved logo');
 
       const galleryInput = page.getByLabel('روابط الصور الترويجية');
       await galleryInput.waitFor({ state: 'visible', timeout: 10000 });
