@@ -1,0 +1,62 @@
+name: PROVIDER Custom Role Scope PostgreSQL 17
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "supabase/migrations/20261129060000_guard_provider_custom_role_scope.sql"
+      - "supabase/tests/provider_custom_role_scope_fixture.sql"
+      - "supabase/tests/provider_custom_role_scope_integration.sql"
+      - "scripts/validate-demo-admin-compatibility.mjs"
+      - ".github/workflows/provider-custom-role-scope.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20261129060000_guard_provider_custom_role_scope.sql"
+      - "supabase/tests/provider_custom_role_scope_fixture.sql"
+      - "supabase/tests/provider_custom_role_scope_integration.sql"
+      - "scripts/validate-demo-admin-compatibility.mjs"
+      - ".github/workflows/provider-custom-role-scope.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  provider-custom-role-scope-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: provider_role_scope_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d provider_role_scope_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Checkout candidate source
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Validate DEMO admin static contract
+        run: node scripts/validate-demo-admin-compatibility.mjs
+      - name: Create disposable provider-scope schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d provider_role_scope_test -v ON_ERROR_STOP=1 -f supabase/tests/provider_custom_role_scope_fixture.sql
+      - name: Apply provider custom-role scope migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d provider_role_scope_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261129060000_guard_provider_custom_role_scope.sql
+      - name: Run isolated scope, revoke and legacy fail-closed behavior tests
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d provider_role_scope_test -v ON_ERROR_STOP=1 -f supabase/tests/provider_custom_role_scope_integration.sql
