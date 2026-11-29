@@ -119,10 +119,10 @@
   "required_release_migration_ledger_check": {
     "status": "VERIFIED_NOT_APPLIED",
     "checked_at": "2026-11-29",
-    "method": "Direct read-only Supabase Production migration inventory rechecked on 2026-11-29: 315 live ledger rows through 20261128075604. The canonical source contract contains 89 unique, ordered required versions. Exact-ID matches remain 0/89 and missing exact IDs remain 89/89. Separately, five media migration source files were compared to their one stored SQL statement at their alternate live versions; all five exact text comparisons and MD5 digests matched. These alias rows do not satisfy the 89 canonical version IDs. Three previously documented source aliases remain subject to their own controlled-repair procedure. This is a migration-identity gap, not proof every physical effect is absent. No Production migration or ledger write occurred.",
+    "method": "Direct read-only Supabase Production migration inventory rechecked on 2026-11-29: 315 live ledger rows through 20261128075604. The canonical source contract contains 92 unique, ordered required versions. Exact-ID matches remain 0/92 and missing exact IDs remain 92/92. Separately, five media migration source files were compared to their one stored SQL statement at their alternate live versions; all five exact text comparisons and MD5 digests matched. These alias rows do not satisfy the 92 canonical version IDs. Three previously documented source aliases remain subject to their own controlled-repair procedure. This is a migration-identity gap, not proof every physical effect is absent. No Production migration or ledger write occurred.",
     "live_ledger_count": 315,
     "latest_live_version": "20261128075604",
-    "expected_migration_versions": 89,
+    "expected_migration_versions": 92,
     "found_in_live_ledger": 0,
     "required_versions": [
       "20261009120000",
@@ -213,7 +213,10 @@
       "20261126020000",
       "20261126030000",
       "20261127010000",
-      "20261127235334"
+      "20261127235334",
+      "20261129083000",
+      "20261129084000",
+      "20261129085000"
     ],
     "missing_versions": [
       "20261009120000",
@@ -304,10 +307,13 @@
       "20261126020000",
       "20261126030000",
       "20261127010000",
-      "20261127235334"
+      "20261127235334",
+      "20261129083000",
+      "20261129084000",
+      "20261129085000"
     ],
     "recorded_required_versions": [],
-    "interpretation": "None of the 89 exact required source-version identifiers is recorded in the 315-row live ledger. This is an identity gap, not proof every corresponding physical effect is absent. Five additional media source migrations are confirmed byte-for-byte aliases of existing live rows under alternate version identifiers; they are not part of the 89-version contract and must not be replayed or given duplicate ledger rows. The three older known aliases remain separate and require their documented controlled review/repair process. Never fabricate ledger rows or blindly replay migrations against Production. RC928, RC117 forward repair, RC929, RC930 and RC932 remain outside this exact-ID result unless separately proven applied."
+    "interpretation": "None of the 92 exact required source-version identifiers is recorded in the 315-row live ledger. This is an identity gap, not proof every corresponding physical effect is absent. Five additional media source migrations are confirmed byte-for-byte aliases of existing live rows under alternate version identifiers; they are not part of the 92-version contract and must not be replayed or given duplicate ledger rows. The three older known aliases remain separate and require their documented controlled review/repair process. Never fabricate ledger rows or blindly replay migrations against Production. RC928, RC117 forward repair, RC929, RC930 and RC932 remain outside this exact-ID result unless separately proven applied."
   },
   "critical_edge_function_source_parity_check": {
     "status": "BLOCKED",

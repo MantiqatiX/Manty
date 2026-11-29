@@ -25,8 +25,11 @@
         }
       }
 
-      // Unknown paths fall back to the app root while preserving activity/store query routes and hashes.
-      const fallbackPath = "/MantiqatiX/";
+      // GitHub project pages always live below /MantiqatiX; Vercel uses the domain root.
+      // Keep query parameters and hashes intact so activity/store routes survive the fallback.
+      const isGitHubPagesHost = url.hostname.toLowerCase().endsWith(".github.io");
+      const isPagesSubpath = url.pathname === "/MantiqatiX" || url.pathname.startsWith("/MantiqatiX/");
+      const fallbackPath = isGitHubPagesHost || isPagesSubpath ? "/MantiqatiX/" : "/";
       if (url.pathname !== fallbackPath) {
         url.pathname = fallbackPath;
         window.location.replace(url.href);

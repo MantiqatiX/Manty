@@ -268,7 +268,7 @@ jobs:
           grep -Fq '/MantiqatiX/assets/' apps/catalog-frontend/dist/index.html
           grep -Fq '/MantiqatiX/config.js' apps/catalog-frontend/dist/index.html
           ! grep -Fq 'home.js' apps/catalog-frontend/dist/index.html
-          grep -Fq '/MantiqatiX/' apps/catalog-frontend/dist/manifest.webmanifest
+          node -e "const fs=require('node:fs');const m=JSON.parse(fs.readFileSync('apps/catalog-frontend/dist/manifest.webmanifest','utf8'));if(m.start_url!=='./'||m.scope!=='./'||!m.icons.some(i=>i.src==='./icons/mantiqatix-approved.svg'))process.exit(1)"
           grep -Fq 'mantiqatix-primary-catalog-shell-' apps/catalog-frontend/dist/sw.js
       - name: Smoke test allowlisted Google OAuth root callback relay
         run: |

@@ -1,0 +1,30 @@
+name: RC934 business-wide job creator scope
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/20261129084000_rc934_business_wide_job_creator_scope.sql'
+      - 'supabase/tests/rc934_business_wide_job_creator_*.sql'
+      - '.github/workflows/rc934-business-wide-job-creator.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rc934_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres -d rc934_test" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create isolated membership/jobs fixture
+        run: psql "postgresql://postgres:postgres@localhost:5432/rc934_test" -v ON_ERROR_STOP=1 -f supabase/tests/rc934_business_wide_job_creator_fixture.sql
+      - name: Apply business-wide job creator authorization
+        run: psql "postgresql://postgres:postgres@localhost:5432/rc934_test" -v ON_ERROR_STOP=1 -f supabase/migrations/20261129084000_rc934_business_wide_job_creator_scope.sql
+      - name: Verify branch and business membership authorization
+        run: psql "postgresql://postgres:postgres@localhost:5432/rc934_test" -v ON_ERROR_STOP=1 -f supabase/tests/rc934_business_wide_job_creator_integration.sql

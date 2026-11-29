@@ -161,11 +161,11 @@ export const BusinessProfileHeader: React.FC = () => {
 
       {/* 1. Fixed cover image; promotional images are displayed separately. */}
       <div className="w-full px-0 py-0">
-        <section aria-label={`غلاف نشاط ${currentBusiness.name}`} data-testid="storefront-cover-hero" className="mx-v4-storefront-cover relative mx-auto w-full max-w-[820px] aspect-[820/312] overflow-hidden group">
+        <section aria-label={`غلاف نشاط ${currentBusiness.name}`} data-testid="storefront-cover-hero" className="mx-v4-storefront-cover relative mx-auto w-full max-w-[1300px] aspect-[820/312] overflow-hidden group">
           <img
             src={coverImage}
             alt={`غلاف ${currentBusiness.name}`}
-            className={`w-full h-full object-cover object-center transform transition-transform duration-700 ${
+            className={`w-full h-full object-contain object-center bg-slate-100 transform transition-transform duration-700 ${
               isFrozen ? 'grayscale contrast-125 opacity-75' : ''
             }`}
             onError={(e) => {

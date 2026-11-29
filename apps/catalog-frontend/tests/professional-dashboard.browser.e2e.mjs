@@ -167,6 +167,7 @@ function makeSession(scenario) {
       aud: 'authenticated',
       role: 'authenticated',
       email: scenario.email,
+      is_anonymous: scenario.isAnonymous === true,
       email_confirmed_at: '2026-01-01T00:00:00.000Z',
       app_metadata: { provider: 'google', providers: ['google'] },
       user_metadata: { full_name: 'Dashboard E2E' },
@@ -201,6 +202,12 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
   });
 
   const rpcObservation = { scopedBranchId: undefined };
+  const jobCreationRequests = [];
+  const ownedJobListingRequests = [];
+  const ownedJobStatusRequests = [];
+  const ownedJobApplicationRequests = [];
+  const publicJobListingRequests = [];
+  const jobApplicationRequests = [];
   const catalogReadRequests = [];
   const catalogAdminRequests = [];
   const catalogProfileState = {
@@ -481,6 +488,42 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
       }
       return json({ error: 'UNSUPPORTED_DIRECTORY_ACTION' }, 400);
     }
+    if (url.pathname.endsWith('/rest/v1/rpc/create_job_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      jobCreationRequests.push(body);
+      return json({ ok: true, job_id: body.p_job_id || 'job-e2e-created' });
+    }
+    if (url.pathname.endsWith('/rest/v1/rpc/get_owned_business_jobs_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      ownedJobListingRequests.push(body);
+      return json(Array.isArray(options.ownedJobs) ? options.ownedJobs : []);
+    }
+    if (url.pathname.endsWith('/rest/v1/rpc/set_owned_job_active_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      ownedJobStatusRequests.push(body);
+      return json({ ok: true, is_active: body.p_is_active === true });
+    }
+    if (url.pathname.endsWith('/rest/v1/rpc/get_owned_job_applications_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      ownedJobApplicationRequests.push(body);
+      return json(Array.isArray(options.ownedJobApplications) ? options.ownedJobApplications : []);
+    }
+    if (url.pathname.endsWith('/rest/v1/rpc/get_public_business_jobs')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      publicJobListingRequests.push(body);
+      return json(Array.isArray(options.publicJobs) ? options.publicJobs : []);
+    }
+    if (url.pathname.endsWith('/rest/v1/rpc/submit_job_application_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      jobApplicationRequests.push(body);
+      return json({ id: 'job-application-e2e', status: 'SUBMITTED' });
+    }
     if (url.pathname.startsWith('/rest/v1/')) {
       return json([]);
     }
@@ -488,7 +531,7 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
   });
 
   await page.goto(baseUrl + (options.initialRoute || '?view=professional_dashboard'), { waitUntil: 'domcontentloaded' });
-  return { context, page, rpcObservation, catalogReadRequests, catalogAdminRequests, catalogProfileState, directoryAdminRequests, directoryListingsState, directoryListingPageRequests, directoryPageRequests, platformAdminRequests, platformSettingsState };
+  return { context, page, rpcObservation, jobCreationRequests, ownedJobListingRequests, ownedJobStatusRequests, ownedJobApplicationRequests, publicJobListingRequests, jobApplicationRequests, catalogReadRequests, catalogAdminRequests, catalogProfileState, directoryAdminRequests, directoryListingsState, directoryListingPageRequests, directoryPageRequests, platformAdminRequests, platformSettingsState };
 }
 
 async function waitForDashboard(page) {
@@ -911,7 +954,36 @@ try {
 
   // 7. Permanent storefront links and QR images must encode the deployed base path and stable business ID.
   {
-    const { context, page } = await newScenario(browser, roles.businessOwner);
+    const ownerJob = {
+      id: '50000000-0000-4000-8000-000000000001',
+      business_id: businessId,
+      owner_user_id: roles.businessOwner.id,
+      title: 'محاسب لوحة النشاط',
+      company_name: fakeBusiness.name,
+      category: 'محاسبة',
+      location: 'طنطا',
+      job_type: 'دوام كامل',
+      salary_range: '8000 جنيه',
+      description: 'وصف اختبار لوحة صاحب النشاط',
+      requirements: 'خبرة سنة',
+      is_active: true,
+      created_at: '2026-11-29T10:00:00.000Z',
+    };
+    const ownerApplication = {
+      id: '60000000-0000-4000-8000-000000000001',
+      job_id: ownerJob.id,
+      applicant_name: 'متقدم لوحة النشاط',
+      applicant_phone: '+201011112222',
+      qualifications: 'بكالوريوس تجارة',
+      cv_summary_text: 'خبرة محاسبة سنة',
+      created_at: '2026-11-29T10:30:00.000Z',
+    };
+    const { context, page, jobCreationRequests, ownedJobListingRequests, ownedJobStatusRequests, ownedJobApplicationRequests } = await newScenario(
+      browser,
+      roles.businessOwner,
+      [],
+      { ownedJobs: [ownerJob], ownedJobApplications: [ownerApplication] },
+    );
     try {
       await page.goto(baseUrl + '?view=merchant_admin&merchantTab=qr', { waitUntil: 'domcontentloaded' });
       await page.getByRole('heading', { name: /QR كود نشاط: نشاط اختبار الداشبورد/ }).waitFor({ state: 'visible', timeout: 15000 });
@@ -926,8 +998,48 @@ try {
       assert.equal(merchantTabLabels[2], 'بيانات النشاط', 'business profile must be the third primary owner tab');
       assert.equal(merchantTabLabels[3], 'استيراد CSV', 'CSV import must remain as a retained website tool');
       assert.equal(merchantTabLabels[4], 'الموظفون والتوظيف', 'employee hiring must remain as a retained website tool');
-      assert.equal(merchantTabLabels[5], 'QR كود النشاط الدائم', 'the permanent QR tool must retain its full action label');
-      assert.match(merchantTabLabels[6], /^التصنيف الوظيفي ومسار التطوير/, 'the existing functional taxonomy tool and its optional activity badge must remain available');
+      assert.equal(merchantTabLabels[5], 'إعلانات الوظائف', 'the business jobs manager must be available as a retained website tool');
+      assert.equal(merchantTabLabels[6], 'QR كود النشاط الدائم', 'the permanent QR tool must retain its full action label');
+      assert.match(merchantTabLabels[7], /^التصنيف الوظيفي ومسار التطوير/, 'the existing functional taxonomy tool and its optional activity badge must remain available');
+
+      await merchantTabs.getByRole('button', { name: 'إعلانات الوظائف', exact: true }).click();
+      await page.getByRole('heading', { name: 'وظائف النشاط', exact: true }).waitFor({ state: 'visible' });
+      await page.getByRole('heading', { name: 'محاسب لوحة النشاط', exact: true }).waitFor({ state: 'visible' });
+      assert.equal(ownedJobListingRequests.length, 1, 'owner job list must use the scoped backend reader');
+      assert.equal(ownedJobListingRequests[0].p_tenant_id, tenantId);
+      assert.equal(ownedJobListingRequests[0].p_business_id, businessId);
+      await page.getByRole('button', { name: 'المتقدمون', exact: true }).click();
+      await page.getByText('متقدم لوحة النشاط', { exact: true }).waitFor({ state: 'visible' });
+      assert.equal(ownedJobApplicationRequests.length, 1, 'applicant PII must be loaded through the owner-scoped backend reader');
+      assert.equal(ownedJobApplicationRequests[0].p_job_id, ownerJob.id);
+      await page.getByRole('button', { name: 'إيقاف الإعلان', exact: true }).click();
+      await page.getByRole('button', { name: 'إعادة النشر', exact: true }).waitFor({ state: 'visible' });
+      assert.equal(ownedJobStatusRequests.length, 1, 'job status must be changed through the narrow backend RPC');
+      assert.equal(ownedJobStatusRequests[0].p_is_active, false);
+      await page.getByRole('button', { name: 'إعادة النشر', exact: true }).click();
+      assert.equal(ownedJobStatusRequests.length, 2);
+      assert.equal(ownedJobStatusRequests[1].p_is_active, true);
+      assert.equal(await page.getByRole('button', { name: 'إغلاق', exact: true }).count(), 0, 'pausing the job must close the selected applicants panel to avoid stale applicant state');
+      await page.getByRole('button', { name: 'إضافة وظيفة', exact: true }).click();
+      await page.getByLabel('المسمى الوظيفي *').fill('مطور واجهات');
+      await page.getByLabel('التخصص').fill('برمجة');
+      await page.getByLabel('مكان العمل').fill('طنطا');
+      await page.getByLabel('نوع العمل').selectOption({ label: 'دوام كامل' });
+      await page.getByLabel('الراتب أو النطاق').fill('8000 - 10000 جنيه');
+      await page.getByLabel('وصف الوظيفة').fill('تطوير واجهات منصة النشاط');
+      await page.getByLabel('المتطلبات والمؤهلات').fill('خبرة React وTypeScript');
+      await page.getByRole('button', { name: 'نشر الوظيفة', exact: true }).click();
+      await page.getByText('تم نشر الوظيفة وربطها بصفحة النشاط.', { exact: true }).waitFor({ state: 'visible' });
+      assert.equal(jobCreationRequests.length, 1, 'business owner must publish via the server-authorized job creation RPC');
+      assert.equal(jobCreationRequests[0].p_user_id, roles.businessOwner.id, 'job creation must bind the logged-in user');
+      assert.equal(jobCreationRequests[0].p_tenant_id, tenantId, 'job creation must carry the selected business tenant');
+      assert.equal(jobCreationRequests[0].p_business_id, businessId, 'job creation must target the selected business');
+      assert.equal(jobCreationRequests[0].p_title, 'مطور واجهات');
+      assert.equal(jobCreationRequests[0].p_company_name, fakeBusiness.name);
+      assert.equal(typeof jobCreationRequests[0].p_job_id, 'string');
+      assert.match(jobCreationRequests[0].p_job_id, /^[0-9a-f-]{36}$/i, 'new jobs must use a UUID id');
+      await merchantTabs.getByRole('button', { name: 'QR كود النشاط الدائم', exact: true }).click();
+      await page.getByRole('heading', { name: /QR كود نشاط: نشاط اختبار الداشبورد/ }).waitFor({ state: 'visible' });
       const activeQrTab = merchantTabs.getByRole('button', { name: 'QR كود النشاط الدائم', exact: true });
       assert.equal(await activeQrTab.getAttribute('aria-pressed'), 'true', 'the direct QR route must select the QR tab');
       assert.ok((await activeQrTab.getAttribute('class')).includes('mx-v4-tab-active'), 'the active owner tab must use the centralized V4 treatment');
@@ -2128,6 +2240,110 @@ try {
     } finally { await context.close(); }
   }
 
+
+  // Public storefront jobs are listed through the safe public reader and applicant submission
+  // is bound to the authenticated user and existing backend application RPC.
+  {
+    const publicBusiness = {
+      ...fakeBusiness,
+      publicEnabled: true,
+      catalogPublished: true,
+      isFrozen: false,
+      operationalStatus: 'ACTIVE',
+    };
+    const publicJob = {
+      id: '40000000-0000-4000-8000-000000000001',
+      title: 'محاسب',
+      company_name: publicBusiness.name,
+      category: 'محاسبة',
+      location: 'طنطا',
+      job_type: 'دوام كامل',
+      salary_range: 'حسب الخبرة',
+      description: 'إعداد التقارير ومتابعة الحسابات',
+      requirements: 'خبرة سنة على الأقل',
+    };
+    const { context, page, publicJobListingRequests, jobApplicationRequests } = await newScenario(
+      browser,
+      roles.employeeCatalogViewer,
+      [publicBusiness],
+      {
+        platformBusinesses: [publicBusiness],
+        publicJobs: [publicJob],
+        initialRoute: '?store=' + businessId,
+      },
+    );
+    try {
+      await page.getByRole('heading', { name: publicBusiness.name, exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByRole('heading', { name: 'الوظائف المتاحة', exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByRole('heading', { name: 'محاسب', exact: true }).waitFor({ state: 'visible' });
+      assert.equal(publicJobListingRequests.length, 1, 'the public storefront must load jobs through the safe public reader');
+      assert.equal(publicJobListingRequests[0].p_business_id, businessId, 'public job reads must be scoped to the selected business');
+      await page.getByRole('button', { name: 'قدّم الآن', exact: true }).click();
+      await page.getByLabel('الاسم بالكامل').fill('متقدم اختبار');
+      await page.getByLabel('رقم الهاتف').fill('+201011112222');
+      await page.getByLabel('المؤهلات والخبرات').fill('بكالوريوس تجارة وخبرة محاسبة');
+      await page.getByLabel('ملخص السيرة الذاتية').fill('خبرة سنة في الحسابات وإعداد التقارير');
+      await page.getByRole('button', { name: 'إرسال طلب التقديم', exact: true }).click();
+      await page.getByText('تم استلام طلب التقديم بنجاح.', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      assert.equal(jobApplicationRequests.length, 1, 'applicant submission must use the approved backend RPC');
+      assert.equal(jobApplicationRequests[0].p_user_id, roles.employeeCatalogViewer.id, 'application actor must be the current authenticated user');
+      assert.equal(jobApplicationRequests[0].p_job_id, publicJob.id);
+      assert.equal(jobApplicationRequests[0].p_applicant_name, 'متقدم اختبار');
+      assert.equal(jobApplicationRequests[0].p_applicant_phone, '+201011112222');
+      assert.match(jobApplicationRequests[0].p_cv_summary_text, /خبرة سنة/);
+      results.push('public-storefront-job-listing-and-authenticated-application-rpc');
+    } finally { await context.close(); }
+  }
+
+  // Anonymous Supabase Auth sessions can view listings but cannot submit applications.
+  {
+    const anonymousPublicBusiness = {
+      ...fakeBusiness,
+      publicEnabled: true,
+      catalogPublished: true,
+      isFrozen: false,
+      operationalStatus: 'ACTIVE',
+    };
+    const anonymousPublicJob = {
+      id: '40000000-0000-4000-8000-000000000002',
+      title: 'محاسب',
+      company_name: anonymousPublicBusiness.name,
+      category: 'محاسبة',
+      location: 'طنطا',
+      job_type: 'دوام كامل',
+      salary_range: 'حسب الخبرة',
+      description: 'إعداد التقارير ومتابعة الحسابات',
+      requirements: 'خبرة سنة على الأقل',
+    };
+    const anonymousApplicant = {
+      ...roles.employeeCatalogViewer,
+      id: '00000000-0000-0000-0000-000000000022',
+      email: 'e2e-anonymous-applicant@example.test',
+      isAnonymous: true,
+    };
+    const { context, page, jobApplicationRequests } = await newScenario(
+      browser,
+      anonymousApplicant,
+      [anonymousPublicBusiness],
+      {
+        platformBusinesses: [anonymousPublicBusiness],
+        publicJobs: [anonymousPublicJob],
+        initialRoute: '?store=' + businessId,
+      },
+    );
+    try {
+      await page.getByRole('heading', { name: 'الوظائف المتاحة', exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByRole('button', { name: 'قدّم الآن', exact: true }).click();
+      await page.getByLabel('الاسم بالكامل').fill('متقدم مجهول');
+      await page.getByLabel('رقم الهاتف').fill('+201011113333');
+      await page.getByLabel('المؤهلات والخبرات').fill('مؤهل للاختبار');
+      await page.getByLabel('ملخص السيرة الذاتية').fill('ملخص اختبار جلسة مجهولة');
+      await page.getByRole('button', { name: 'إرسال طلب التقديم', exact: true }).click();
+      await page.getByText('التقديم يتطلب تسجيل الدخول بحساب فعلي؛ الجلسة المجهولة لا يمكنها إرسال طلبات.', { exact: true }).waitFor({ state: 'visible' });
+      assert.equal(jobApplicationRequests.length, 0, 'anonymous Auth sessions must be blocked before application RPC submission');
+      results.push('anonymous-auth-job-application-denied');
+    } finally { await context.close(); }
+  }
 
 } finally {
   await browser.close();

@@ -4,6 +4,11 @@ with expected as (
   select * from (values
     ('public.admin_create_global_ad(character varying,text,text,timestamp with time zone,timestamp with time zone)', false, true),
     ('public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)', false, true),
+    ('public.get_owned_business_jobs_backend(character varying,uuid)', false, true),
+    ('public.set_owned_job_active_backend(character varying,uuid,uuid,boolean)', false, true),
+    ('public.get_owned_job_applications_backend(character varying,uuid,uuid)', false, true),
+    ('public.submit_job_application_backend(uuid,uuid,text,text,text,text)', false, true),
+    ('public.get_public_business_jobs(uuid)', true, true),
     ('public.create_medical_appointment_backend(uuid,text,uuid,text,bigint,text)', false, true),
     ('public.create_payment_intent_backend(character varying,uuid,numeric,character varying,character varying,character varying,character varying)', false, true),
     ('public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)', true, true),
@@ -17,6 +22,7 @@ with expected as (
          has_function_privilege('anon',p.oid,'EXECUTE') anon_execute,
          has_function_privilege('authenticated',p.oid,'EXECUTE') authenticated_execute,
          p.prosecdef security_definer,
+         pg_get_userbyid(p.proowner) owner_name,
          coalesce(array_to_string(p.proconfig,','),'') config
   from pg_proc p
   join pg_namespace n on n.oid=p.pronamespace
@@ -28,16 +34,53 @@ select e.signature,
        e.expected_authenticated,
        a.authenticated_execute,
        a.security_definer,
+       a.owner_name,
        a.config,
        case
          when a.security_definer
           and a.anon_execute=e.expected_anon
           and a.authenticated_execute=e.expected_authenticated
           and (
-            (e.signature = 'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
-              and a.config in ('search_path=""','search_path='))
-            or (e.signature <> 'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
-              and a.config in ('search_path=public, pg_temp','search_path=public,pg_temp'))
+            (
+              e.signature = 'public.get_public_business_jobs(uuid)'
+              and a.owner_name = 'mantiqatix_public_job_reader'
+              and a.config in ('search_path=""','search_path=')
+            )
+            or (
+              e.signature = 'public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)'
+              and a.owner_name = 'mantiqatix_job_creator'
+              and a.config in ('search_path=""','search_path=')
+            )
+            or (
+              e.signature = 'public.submit_job_application_backend(uuid,uuid,text,text,text,text)'
+              and a.owner_name = 'mantiqatix_job_applicant'
+              and a.config in ('search_path=""','search_path=')
+            )
+            or (
+              e.signature in (
+                'public.get_owned_business_jobs_backend(character varying,uuid)',
+                'public.set_owned_job_active_backend(character varying,uuid,uuid,boolean)',
+                'public.get_owned_job_applications_backend(character varying,uuid,uuid)'
+              )
+              and a.owner_name = 'mantiqatix_job_manager_rc934'
+              and a.config in ('search_path=""','search_path=')
+            )
+            or (
+              e.signature = 'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
+              and a.config in ('search_path=""','search_path=')
+            )
+            or (
+              e.signature not in (
+                'public.get_public_business_jobs(uuid)',
+                'public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)',
+                'public.submit_job_application_backend(uuid,uuid,text,text,text,text)',
+                'public.get_owned_business_jobs_backend(character varying,uuid)',
+                'public.set_owned_job_active_backend(character varying,uuid,uuid,boolean)',
+                'public.get_owned_job_applications_backend(character varying,uuid,uuid)',
+                'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
+              )
+              and a.config in ('search_path=public, pg_temp','search_path=public,pg_temp')
+            )
           )
          then 'PASS'
          else 'FAIL'
@@ -47,6 +90,6 @@ left join actual a on a.signature=e.signature
 order by e.signature;
 
 -- The following must remain true:
--- 1) No listed sensitive RPC is callable by anon except the intentionally public targeted-ad boundary.
+-- 1) Only the targeted-ad discovery and sanitized public job-list RPCs are callable by anon among this inventory.
 -- 2) All listed RPCs retain SECURITY DEFINER only where their server-side authorization contract requires it.
 -- 3) Every exposed SECURITY DEFINER RPC has an explicit search_path hardening setting.
