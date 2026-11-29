@@ -22,7 +22,7 @@ $roles$;
 
 DO $roles$
 BEGIN
-  CREATE ROLE mantiqatix_job_manager
+  CREATE ROLE mantiqatix_job_manager_rc934
     NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END
@@ -99,7 +99,7 @@ ALTER TABLE public.job_applications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.job_applications FORCE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.user_memberships, public.jobs, public.job_applications
-  FROM PUBLIC, anon, authenticated, mantiqatix_job_creator, mantiqatix_job_manager;
+  FROM PUBLIC, anon, authenticated, mantiqatix_job_creator, mantiqatix_job_manager_rc934;
 GRANT USAGE ON SCHEMA public, auth TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid(), auth.jwt() TO authenticated;
 
