@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { QRCodeModal } from '../common/QRCodeModal';
 import { BusinessEmployeeManager } from './BusinessEmployeeManager';
+import { BusinessJobsManager } from './BusinessJobsManager';
 import { CatalogImportPanel } from './CatalogImportPanel';
 import { normalizeSocialUrl } from '../../utils/socialLinks';
 import { normalizePromotionalImageLines } from '../../utils/promotionalImages';
@@ -186,10 +187,10 @@ export const MerchantDashboard: React.FC = () => {
     ? `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(permanentStoreUrl)}`
     : '';
 
-  type MerchantDashboardTab = 'products' | 'import' | 'branding' | 'profile' | 'functional_engine' | 'qr' | 'employees';
+  type MerchantDashboardTab = 'products' | 'import' | 'branding' | 'profile' | 'functional_engine' | 'qr' | 'employees' | 'jobs';
   const readMerchantTabFromUrl = (): MerchantDashboardTab => {
     const requested = new URLSearchParams(window.location.search).get('merchantTab');
-    const allowedTabs: MerchantDashboardTab[] = ['products', 'import', 'branding', 'profile', 'functional_engine', 'qr', 'employees'];
+    const allowedTabs: MerchantDashboardTab[] = ['products', 'import', 'branding', 'profile', 'functional_engine', 'qr', 'employees', 'jobs'];
     return requested && allowedTabs.includes(requested as MerchantDashboardTab) ? requested as MerchantDashboardTab : 'products';
   };
   const [activeTab, setActiveTabState] = useState<MerchantDashboardTab>(readMerchantTabFromUrl);
@@ -987,6 +988,15 @@ export const MerchantDashboard: React.FC = () => {
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab('jobs')}
+            aria-pressed={activeTab === 'jobs'}
+            className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6c04d] ${activeTab === 'jobs' ? 'mx-v4-tab-active' : 'text-slate-600 hover:bg-[#fff3e0] hover:text-[#7a0000]'}`}
+          >
+            <BriefcaseBusiness className="h-4 w-4" />
+            <span>إعلانات الوظائف</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('qr')}
             aria-pressed={activeTab === 'qr'}
             className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6c04d] ${activeTab === 'qr' ? 'mx-v4-tab-active' : 'text-slate-600 hover:bg-[#fff3e0] hover:text-[#7a0000]'}`}
@@ -1012,6 +1022,7 @@ export const MerchantDashboard: React.FC = () => {
       </nav>
 
       {activeTab === 'employees' && <BusinessEmployeeManager business={currentBusiness} />}
+      {activeTab === 'jobs' && <BusinessJobsManager />}
       {activeTab === 'import' && <CatalogImportPanel />}
 
       {/* Tab 1: Products and Catalog Management */}
