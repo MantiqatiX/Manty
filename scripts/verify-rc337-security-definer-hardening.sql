@@ -62,7 +62,7 @@ select e.signature,
                 'public.set_owned_job_active_backend(character varying,uuid,uuid,boolean)',
                 'public.get_owned_job_applications_backend(character varying,uuid,uuid)'
               )
-              and a.owner_name = 'mantiqatix_job_manager'
+              and a.owner_name = 'mantiqatix_job_manager_rc934'
               and a.config in ('search_path=""','search_path=')
             )
             or (
