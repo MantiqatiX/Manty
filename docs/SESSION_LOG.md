@@ -1,3 +1,16 @@
+## 2026-11-29 — Production media-library and cleanup pipeline recheck
+
+- [x] Verified current `main` at `8ed7c529afe2310cffa28b04bc55fe8906520962`; PR #1217 main Pages deployment, Primary Catalog validation and chronological forward migration replay all passed (runs 46212701507, 46212701407 and 46212701378).
+- [x] PR #1212 and #1213 are merged; their exact PR-head GitHub Actions passed 19/19 and 15/15 groups respectively.
+- [x] Production `ai-gemini-proxy` v8 and `cleanup-catalog-media` v3 source entrypoints are byte-for-byte identical to current `main`. Cron is exactly one active hourly job; five recent HTTP calls returned 200 / success with zero examined or deleted images.
+- [x] Verified the five cleanup helper functions are SECURITY DEFINER with empty search_path and service_role-only EXECUTE. The retention-state table has RLS on and no direct anon/authenticated SELECT/INSERT privilege.
+- [x] Live Production ledger now has 315 rows through `20261128075604`. Five media ledger rows have names corresponding to source migrations but different version IDs; their stored SQL statements were not compared byte-for-byte, so they remain unresolved identity pairs, not confirmed aliases. The canonical 89 required version IDs remain 0/89 exact matches.
+- [x] PR #1216 remains Draft; exact-head CI 19/19 passed. DEMO history repair and owner-approved confirmed Auth identity remain operator gates; no user was promoted and activity-module writes remain disabled.
+- **Boundary:** read-only checks only; no Production/DEMO database, Auth, Storage, Edge Function, cron, campaign, payment, wallet, settlement or customer-data mutation.
+- Audit: `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`.
+
+---
+
 ## 2026-11-28 06:12 UTC — Center-aware homepage merge and deployed verification
 
 - PR #1209 merged to main as `2aaba935ea516806b2dfc8bd5b1ae045a5b6ce8b`: verified Markaz-level HOME_HERO targeting, visitor-area labels, a corrected global-ad identity check, and a six-service in-page platform-services dialog. No live ad rows or campaigns were changed.
