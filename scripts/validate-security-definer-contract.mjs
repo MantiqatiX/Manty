@@ -115,7 +115,7 @@ const rc933Sql=fs.readFileSync(rc933Path,'utf8');
 for(const required of [
   'mantiqatix_public_job_reader',
   'NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS',
-  'GRANT SELECT (id, business_id, title, company_name, category, location, job_type',
+  'id, business_id, title, company_name, category, location, job_type,',
   'GRANT SELECT (id, tenant_id, status, settings)',
   'GRANT SELECT (tenant_id, business_id, status)',
   'ALTER FUNCTION public.get_public_business_jobs(uuid) OWNER TO mantiqatix_public_job_reader',
