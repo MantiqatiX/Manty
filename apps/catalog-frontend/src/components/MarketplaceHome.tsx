@@ -294,7 +294,7 @@ export const MarketplaceHome: React.FC = () => {
           </div>
           <div className="relative min-h-64 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#5a0000] via-[#3a0000] to-[#2b1714] p-5 shadow-2xl sm:min-h-80">
             {verifiedBusinesses[0] && <img
-              src={isMantiqatiXBrandName(verifiedBusinesses[0].name) ? resolveDefaultImage({ name: verifiedBusinesses[0].name, kind: 'cover' }) : verifiedBusinesses[0].coverUrl || resolveDefaultImage({ name: verifiedBusinesses[0].name, description: verifiedBusinesses[0].bio, category: verifiedBusinesses[0].category, kind: 'cover' })}
+              src={verifiedBusinesses[0].coverUrl || resolveDefaultImage({ name: verifiedBusinesses[0].name, description: verifiedBusinesses[0].bio, category: verifiedBusinesses[0].category, kind: 'cover' })}
               alt=""
               loading="lazy"
               decoding="async"
