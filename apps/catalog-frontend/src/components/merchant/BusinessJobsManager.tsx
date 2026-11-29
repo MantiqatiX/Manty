@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BriefcaseBusiness, Plus, Power, Users, RefreshCw, MapPin, Clock3 } from 'lucide-react';
 import { supabase } from '../../lib/production';
 import { useApp } from '../../context/AppContext';
@@ -75,6 +75,8 @@ export const BusinessJobsManager: React.FC = () => {
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [applicantsLoading, setApplicantsLoading] = useState(false);
   const [applicantsError, setApplicantsError] = useState('');
+  const jobsRequestRef = useRef(0);
+  const applicantsRequestRef = useRef(0);
 
   const userId = authSession.userId || '';
   const membershipRole = String(authSession.membershipRole || '').toUpperCase();
@@ -91,6 +93,7 @@ export const BusinessJobsManager: React.FC = () => {
   );
 
   const loadJobs = useCallback(async () => {
+    const requestId = ++jobsRequestRef.current;
     if (!currentBusiness?.id || !authSession.isAuthenticated || !userId) {
       setJobs([]);
       setLoading(false);
@@ -104,6 +107,7 @@ export const BusinessJobsManager: React.FC = () => {
       .eq('business_id', currentBusiness.id)
       .limit(100);
 
+    if (requestId !== jobsRequestRef.current) return;
     if (queryError) {
       console.warn('[BusinessJobsManager] jobs read unavailable', queryError.code);
       setLoadError('تعذر تحميل إعلانات الوظائف. تأكد من تسجيل الدخول وصلاحيات النشاط.');
@@ -123,8 +127,10 @@ export const BusinessJobsManager: React.FC = () => {
       ...EMPTY_FORM,
       location: [currentBusiness?.markaz, currentBusiness?.governorate].filter(Boolean).join('، '),
     });
+    applicantsRequestRef.current += 1;
     setSelectedApplicantsJob(null);
     setApplicants([]);
+    setApplicantsLoading(false);
     setNotice('');
     setError('');
   }, [currentBusiness?.id, currentBusiness?.markaz, currentBusiness?.governorate]);
@@ -222,8 +228,10 @@ export const BusinessJobsManager: React.FC = () => {
       ));
       setNotice(data.is_active ? 'تم إعادة نشر الوظيفة.' : 'تم إيقاف استقبال طلبات التقديم على الوظيفة.');
       if (!data.is_active && selectedApplicantsJob === job.id) {
+        applicantsRequestRef.current += 1;
         setSelectedApplicantsJob(null);
         setApplicants([]);
+        setApplicantsLoading(false);
       }
     }
     setBusyJobId('');
@@ -235,6 +243,7 @@ export const BusinessJobsManager: React.FC = () => {
       return;
     }
 
+    const requestId = ++applicantsRequestRef.current;
     setSelectedApplicantsJob(job.id);
     setApplicants([]);
     setApplicantsError('');
@@ -246,6 +255,7 @@ export const BusinessJobsManager: React.FC = () => {
       .eq('job_id', job.id)
       .limit(100);
 
+    if (requestId !== applicantsRequestRef.current) return;
     if (queryError) {
       console.warn('[BusinessJobsManager] applications read unavailable', queryError.code);
       setApplicantsError('تعذر تحميل طلبات التقديم. صلاحيات قاعدة البيانات تظل المرجع النهائي لعرض بيانات المتقدمين.');
@@ -253,6 +263,14 @@ export const BusinessJobsManager: React.FC = () => {
       setApplicants((data || []) as Applicant[]);
     }
     setApplicantsLoading(false);
+  };
+
+  const closeApplicants = () => {
+    applicantsRequestRef.current += 1;
+    setSelectedApplicantsJob(null);
+    setApplicants([]);
+    setApplicantsLoading(false);
+    setApplicantsError('');
   };
 
   if (!currentBusiness) return null;
@@ -388,7 +406,7 @@ export const BusinessJobsManager: React.FC = () => {
                   <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <h4 className="text-sm font-black text-slate-900">طلبات التقديم</h4>
-                      <button type="button" onClick={() => { setSelectedApplicantsJob(null); setApplicants([]); }} className="text-xs font-bold text-slate-500 hover:text-slate-900">إغلاق</button>
+                      <button type="button" onClick={closeApplicants} className="text-xs font-bold text-slate-500 hover:text-slate-900">إغلاق</button>
                     </div>
                     {applicantsLoading ? <p className="text-xs text-slate-500">جارٍ تحميل الطلبات…</p>
                       : applicantsError ? <p role="alert" className="text-xs text-rose-700">{applicantsError}</p>
