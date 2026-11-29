@@ -1,13 +1,16 @@
-# CURRENT RELEASE GATE — 2026-11-28 — RC932
+# CURRENT RELEASE GATE — 2026-11-30 — RC931
 
 This overlay supersedes older migration-count and Production-state summaries below; historical entries remain unchanged.
 
-- Current canonical source contract: **89 required migration IDs**, chronologically ordered.
-- Latest direct read-only Production ledger: 310 rows through `20261110150618`; **0/89 exact required identifiers** are recorded. This is an identity gap, not proof every physical effect is absent.
-- RC930 remains source-only; new RC932 (`20261127235334`) is the 89th candidate and requires `is_anonymous=false` explicitly for MantiGO open-ride location disclosure.
-- RC932 regression cases: missing claim, JSON null and true denied; explicit false preserves verified/available captain access. The timestamped file was generated using pinned Supabase CLI 2.122.0 and is pending exact-head/full replay CI.
-- RC932 is not applied to Production. Do not apply or deploy any migration/function separately. Backup/restore, global authorization, full DB/Edge parity, payment/finance sandbox and release approvals remain blocked.
+- Current canonical source contract: **92 required migration IDs**, chronologically ordered.
+- Latest direct read-only Production ledger: **315 rows** through `20261128075604`; **0/92 exact required identifiers** are recorded. This is an identity gap, not proof every physical effect is absent.
+- RC115 (`20261125130000`) and RC116 (`20261125140000`) establish tenant/business-scoped CRM reads and controlled owner branding writes. RC931 (`20261128010000`) removes the broad public base-table provider-profile read, preserves curated service-role catalog projections and replaces membership-derived global CRM authority with the protected platform-admin registry helper.
+- RC931 also limits owner edits in the JSONB profile settings to `branding.logo_path`, preserving platform-managed metadata. It requires the ordered RC479, RC926, RC115/RC116 and RC464/RC469/RC471/RC484/RC485 dependencies in the complete release chain.
+- RC930 (`20261127010000`) and RC932 (`20261127235334`) remain source-only and retain their concurrency and confirmed-Auth guards. RC931 follows RC932 chronologically in the candidate chain.
+- RC115, RC116 and RC931 are **not applied to Production**. The live 315-row ledger has zero exact-ID matches against the 92-version source contract; this does not prove all underlying physical effects are absent. Never fabricate migration-ledger rows, replay aliases or hot-patch Production.
+- Full release remains gated by exact-head 92-source chronological replay, registry-only platform authority, coordinated Edge parity, real payment/finance sandbox tests, encrypted off-site backups, an independent PostgreSQL 17 restore/rollback and explicit release authorization.
 - `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
 
 ---
 
