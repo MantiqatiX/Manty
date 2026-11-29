@@ -11,6 +11,25 @@ EXCEPTION WHEN duplicate_object THEN
 END
 $role$;
 
+DO $role_profile$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_roles AS r
+    WHERE r.rolname = 'mantiqatix_job_creator'
+      AND NOT r.rolsuper
+      AND NOT r.rolcanlogin
+      AND NOT r.rolcreatedb
+      AND NOT r.rolcreaterole
+      AND NOT r.rolinherit
+      AND NOT r.rolreplication
+      AND r.rolbypassrls
+  ) THEN
+    RAISE EXCEPTION 'RC934_JOB_CREATOR_ROLE_PROFILE_INVALID';
+  END IF;
+END
+$role_profile$;
+
 
 GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_creator;
 GRANT USAGE ON SCHEMA auth TO mantiqatix_job_creator;
