@@ -1,0 +1,30 @@
+name: RC935 confirmed Auth job applications
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/20261129085000_rc935_require_confirmed_auth_job_applications.sql'
+      - 'supabase/tests/rc935_job_application_*.sql'
+      - '.github/workflows/rc935-job-applicant-auth.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rc935_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres -d rc935_test" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create isolated job application fixture
+        run: psql "postgresql://postgres:postgres@localhost:5432/rc935_test" -v ON_ERROR_STOP=1 -f supabase/tests/rc935_job_application_fixture.sql
+      - name: Apply confirmed Auth application boundary
+        run: psql "postgresql://postgres:postgres@localhost:5432/rc935_test" -v ON_ERROR_STOP=1 -f supabase/migrations/20261129085000_rc935_require_confirmed_auth_job_applications.sql
+      - name: Verify confirmed Auth, active jobs, idempotency, and definer grants
+        run: psql "postgresql://postgres:postgres@localhost:5432/rc935_test" -v ON_ERROR_STOP=1 -f supabase/tests/rc935_job_application_integration.sql
