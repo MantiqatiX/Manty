@@ -17,28 +17,38 @@ assert.match(index, /rel="apple-touch-icon"[^>]*sizes="256x256"[^>]*type="image\
 assert.ok(fs.existsSync('apps/catalog-frontend/public/icons/mantiqatix-red-gold-app-icon.jpg'),
   'the approved iOS home-screen icon asset must exist');
 assert.equal(manifest.display, 'standalone', 'the installable app must remain a standalone platform app');
-assert.ok(manifest.icons.some((icon) => icon.src === '/MantiqatiX/icons/mantiqatix-approved.svg'
+const pagesManifestBase = new URL('https://islamnagy2022-eng.github.io/MantiqatiX/');
+const rootManifestBase = new URL('https://mantiqatix.example/');
+const resolvesManifestIcon = (icon, base, path) => new URL(icon.src, base).pathname === path;
+assert.ok(manifest.icons.some((icon) => resolvesManifestIcon(icon, pagesManifestBase, '/MantiqatiX/icons/mantiqatix-approved.svg')
   && icon.sizes === 'any' && icon.type === 'image/svg+xml' && icon.purpose === 'any'),
-  'the install manifest must retain the scalable official MantiqatiX logo');
-assert.ok(manifest.icons.some((icon) => icon.src === '/MantiqatiX/icons/mantiqatix-red-gold-app-icon.jpg'
+  'the install manifest must resolve the scalable official MantiqatiX logo under both deployment bases');
+assert.ok(manifest.icons.some((icon) => resolvesManifestIcon(icon, pagesManifestBase, '/MantiqatiX/icons/mantiqatix-red-gold-app-icon.jpg')
+  && resolvesManifestIcon(icon, rootManifestBase, '/icons/mantiqatix-red-gold-app-icon.jpg')
   && icon.sizes === '256x256' && icon.type === 'image/jpeg' && icon.purpose === 'any'),
-  'the install manifest must include the approved red-and-gold app artwork');
+  'the install manifest must resolve the approved red-and-gold app artwork for Pages and Vercel');
 assert.ok(manifest.icons.every((icon) => !/business|merchant|currentBusiness/i.test(icon.src)),
   'business context must never replace the installed application icon');
 
 const serviceWorker = fs.readFileSync('apps/catalog-frontend/public/sw.js', 'utf8');
 assert.match(serviceWorker, /const CACHE_NAME = 'mantiqatix-primary-catalog-shell-v\d+';/,
   'offline cache must be versioned in the catalog-only namespace');
+assert.match(serviceWorker, /const APP_BASE_URL = new URL\("\.\/", self\.registration\.scope\);/,
+  'offline shell assets must resolve from the deployed application scope');
+assert.match(serviceWorker, /const APP_BASE_PATH = APP_BASE_URL\.pathname;/,
+  'offline shell must derive its deployment base path from the registration scope');
 for (const asset of [
-  '/MantiqatiX/icons/mantiqatix-approved.svg',
-  '/MantiqatiX/brand/mantiqatix-approved-logo.jpg',
-  '/MantiqatiX/icons/mantiqatix-192.png',
-  '/MantiqatiX/icons/mantiqatix-512.png',
-  '/MantiqatiX/icons/mantiqatix-red-gold-app-icon.jpg',
+  'manifest.webmanifest',
+  'icons/mantiqatix-approved.svg',
+  'brand/mantiqatix-approved-logo.jpg',
+  'icons/mantiqatix-192.png',
+  'icons/mantiqatix-512.png',
+  'icons/mantiqatix-red-gold-app-icon.jpg',
 ]) {
-  assert.ok(serviceWorker.includes(asset), `offline install shell must cache approved brand asset: ${asset}`);
+  assert.ok(serviceWorker.includes(`new URL("${asset}", APP_BASE_URL).pathname`),
+    `offline install shell must cache approved base-aware brand asset: ${asset}`);
 }
-assert.ok(!serviceWorker.includes('/MantiqatiX/icons/mantiqatix.svg'),
+assert.ok(!serviceWorker.includes('icons/mantiqatix.svg'),
   'offline shell must not retain the retired generic app icon');
 
 
