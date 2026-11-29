@@ -1184,6 +1184,30 @@ try {
       assert.equal(await coverHero.getAttribute('aria-label'), 'غلاف نشاط نشاط رابطين خارجيين');
       assert.equal(await coverHero.locator('img').count(), 1, 'storefront must display exactly one fixed cover image');
       assert.equal(await coverHero.locator('img').getAttribute('src'), displayCover, 'the fixed cover must use the business cover URL');
+
+      // Facebook cover geometry must remain consistent on phones, tablets and desktop.
+      for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+        await page.setViewportSize(viewport);
+        const coverGeometry = await coverHero.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            width: rect.width,
+            height: rect.height,
+            ratio: rect.width / rect.height,
+            maxWidth: Number.parseFloat(style.maxWidth),
+          };
+        });
+        assert.ok(coverGeometry.width > 0 && coverGeometry.height > 0,
+          'storefront cover must have non-zero dimensions at ' + viewport.width + 'px');
+        assert.ok(coverGeometry.width <= 820.5,
+          'storefront cover must never exceed the 820px Facebook width cap: ' + JSON.stringify(coverGeometry));
+        assert.ok(Math.abs(coverGeometry.ratio - (820 / 312)) < 0.02,
+          'storefront cover must preserve the Facebook 820:312 aspect ratio at ' + viewport.width + 'px: ' + JSON.stringify(coverGeometry));
+        assert.ok(coverGeometry.maxWidth <= 820.5,
+          'storefront cover CSS max-width must remain at or below 820px: ' + JSON.stringify(coverGeometry));
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
       assert.equal(await coverHero.getByRole('group', { name: 'التنقل بين صور الغلاف' }).count(), 0, 'the cover must not render legacy multi-cover navigation');
       const promotionalGallery = page.getByTestId('storefront-promotional-gallery');
       await promotionalGallery.waitFor({ state: 'visible' });
