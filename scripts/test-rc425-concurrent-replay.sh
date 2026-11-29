@@ -28,7 +28,7 @@ psql_exec -c "
     IF NEW.id = 'ledger-concurrent'
        AND NEW.payment_status = 'PAID'
        AND current_setting('mantiqatix_test.rc425_delay', true) = 'true' THEN
-      PERFORM pg_catalog.pg_sleep(1.5);
+      PERFORM pg_catalog.pg_sleep(5);
     END IF;
     RETURN NEW;
   END;
@@ -86,6 +86,32 @@ docker exec "$pg_container" env PGAPPNAME=rc425-concurrent-session-b \
     );
   " > /tmp/rc425-concurrent-session-b.log &
 pid_b=$!
+
+# Require proof that session B is actively blocked on a PostgreSQL lock while
+# session A is still inside its delayed update. Merely observing two successful
+# calls in sequence would not prove the callbacks actually overlapped.
+lock_wait=0
+for attempt in $(seq 1 100); do
+  lock_wait="$(psql_exec -Atq -c "
+    SELECT count(*)
+    FROM pg_stat_activity
+    WHERE application_name = 'rc425-concurrent-session-b'
+      AND state = 'active'
+      AND wait_event_type = 'Lock';
+  ")"
+  if [[ "$lock_wait" = "1" ]]; then
+    break
+  fi
+  sleep 0.05
+done
+
+if [[ "$lock_wait" != "1" ]]; then
+  echo "RC425 concurrent replay: session B never waited on a PostgreSQL lock behind session A" >&2
+  psql_exec -c "SELECT application_name,state,wait_event_type,wait_event FROM pg_stat_activity WHERE application_name LIKE 'rc425-concurrent-session-%';" >&2
+  wait "$pid_a" || true
+  wait "$pid_b" || true
+  exit 1
+fi
 
 wait "$pid_a"
 wait "$pid_b"
