@@ -18,10 +18,16 @@ const runbookRequirements = [
   "UNKNOWN / NOT EVIDENCED",
   "Restore to a new project",
   "Storage object bytes",
-  "89 exact migration versions",
-  "0/89 exact required version identifiers",
+  "92 exact migration versions",
+  "0/92 exact required version identifiers",
   "20261125120000",
   "RC927",
+  "20261125130000",
+  "RC115",
+  "20261125140000",
+  "RC116",
+  "20261128010000",
+  "RC931",
   "20261126010000",
   "RC928",
   "20261126020000",
@@ -39,16 +45,16 @@ for (const required of runbookRequirements) {
   assert.ok(runbook.includes(required), "Current backup runbook is missing required scope: " + required);
 }
 
-const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-11-28");
-assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the current 2026-11-28 Production gate.");
+const currentRunbookStart = runbook.indexOf(# CURRENT PRODUCTION RECHECK — 2026-11-30);
+assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the current 2026-11-30 Production gate.");
 const currentRunbookEnd = runbook.indexOf("\n---\n", currentRunbookStart);
 const currentRunbook = currentRunbookEnd > currentRunbookStart
   ? runbook.slice(currentRunbookStart, currentRunbookEnd)
   : runbook.slice(currentRunbookStart);
 for (const required of [
-  "310 rows through",
-  "89 unique, chronologically ordered migration versions",
-  "0/89",
+  "315 rows through",
+  "92 unique, chronologically ordered migration versions",
+  "0/92",
   "79 canonical core/payment/control-center objects",
   "matched 37",
   "42 absent or non-matching",
@@ -101,6 +107,12 @@ for (const required of [
   "20261119040000_rc484_registry_backed_is_platform_admin.sql",
   "20261120200000_rc485_catalog_rpc_registry_root.sql",
   "Order/application source files",
+  "Provider profile/CRM source files",
+  "20261125130000_rc115_crm_business_scoped_reads.sql",
+  "20261125140000_rc116_crm_business_scoped_writes.sql",
+  "20261128010000_rc931_provider_profile_public_base_read_retirement.sql",
+  "RC931_PROVIDER_PROFILE_PUBLIC_READ_RETIREMENT",
+  "branding.logo_path",
   "20261126030000_rc929_orders_confirmed_auth_claim_guard.sql",
   "MantiGO privacy source file",
   "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql",
@@ -124,16 +136,22 @@ for (const required of [
   assert.ok(currentRunbook.includes(required), "Current Production backup overlay is missing: " + required);
 }
 assert.ok(!currentRunbook.includes("87-source"), "Current Production backup overlay must not retain a superseded 87-source gate.");
-assert.ok(runbook.includes("exact ordered 89-source migration effects"), "Production release gate must reconcile the current 89-source migration chain.");
+assert.ok(runbook.includes("exact ordered 92-source migration effects"), "Production release gate must reconcile the current 89-source migration chain.");
 
 
 const backlogRequirements = [
-  "89 required migration IDs",
-  "0/89 exact required identifiers",
+  "92 required migration IDs",
+  "0/92 exact required identifiers",
   "20261125110000",
   "RC926",
   "20261125120000",
   "RC927",
+  "20261125130000",
+  "RC115",
+  "20261125140000",
+  "RC116",
+  "20261128010000",
+  "RC931",
   "20261126010000",
   "RC928",
   "20261126020000",
@@ -149,7 +167,7 @@ for (const required of backlogRequirements) {
 assert.ok(!backlog.includes("76 required migration IDs"), "Release backlog still describes 76 as the current required migration count.");
 assert.ok(!backlog.includes("0/76 present") && !backlog.includes("0/78 exact required identifiers"), "Release backlog still uses a superseded migration status.");
 
-assert.equal(ledger.expected_migration_versions, 89, "manifest must use the 89-version contract");
+assert.equal(ledger.expected_migration_versions, 92, "manifest must use the 92-version contract");
 assert.ok(ledger.required_versions.includes("20261125120000"), "manifest must list RC927");
 assert.ok(ledger.missing_versions.includes("20261125120000"), "RC927 must remain explicitly unapplied in Production");
 assert.ok(ledger.required_versions.includes("20261126010000"), "manifest must list RC928");
@@ -162,11 +180,17 @@ assert.ok(ledger.required_versions.includes("20261127010000"), "manifest must li
 assert.ok(ledger.missing_versions.includes("20261127010000"), "RC930 must remain unapplied to Production until coordinated release approval");
 assert.ok(ledger.required_versions.includes("20261127235334"), "manifest must list RC932");
 assert.ok(ledger.missing_versions.includes("20261127235334"), "RC932 must remain unapplied to Production until coordinated release approval");
+assert.ok(ledger.required_versions.includes("20261125130000"), "manifest must list RC115 CRM scoped reads");
+assert.ok(ledger.missing_versions.includes("20261125130000"), "RC115 must remain explicitly unapplied in Production");
+assert.ok(ledger.required_versions.includes("20261125140000"), "manifest must list RC116 CRM scoped writes");
+assert.ok(ledger.missing_versions.includes("20261125140000"), "RC116 must remain explicitly unapplied in Production");
+assert.ok(ledger.required_versions.includes("20261128010000"), "manifest must list RC931 provider-profile public-read retirement");
+assert.ok(ledger.missing_versions.includes("20261128010000"), "RC931 must remain explicitly unapplied in Production");
 assert.equal(ledger.found_in_live_ledger, 0, "do not manufacture or overstate Production migration ledger entries");
 
 console.log("PRODUCTION_BACKUP_RUNBOOK_CURRENT_RELEASE_CONTRACT=PASS");
 console.log("BACKUP_COVERAGE_AUTH_STORAGE_EXPLICIT=PASS");
-console.log("CURRENT_RELEASE_MIGRATION_COUNT=89");
+console.log("CURRENT_RELEASE_MIGRATION_COUNT=92");
 const missingObjectRows = requiredObjectAudit.match(/^\| `public\.[^`]+` \|/gm) ?? [];
 const missingObjectNames = missingObjectRows.map((line) => line.split("|")[1].trim().slice(1, -1));
 assert.equal(missingObjectRows.length, 42, "79-object read-back must itemize all 42 not-found exact contracts.");
