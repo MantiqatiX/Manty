@@ -5,6 +5,7 @@ on:
       - 'supabase/migrations/20261129085000_rc935_require_confirmed_auth_job_applications.sql'
       - 'supabase/tests/rc935_job_application_*.sql'
       - 'supabase/tests/rc930_job_application_concurrency.sh'
+      - 'supabase/tests/rc935_duplicate_application_concurrency.sh'
       - '.github/workflows/rc935-job-applicant-auth.yml'
   workflow_dispatch:
 jobs:
@@ -33,3 +34,7 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rc935_test
         run: bash supabase/tests/rc930_job_application_concurrency.sh
+      - name: Verify simultaneous confirmed-user applications are idempotent
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rc935_test
+        run: bash supabase/tests/rc935_duplicate_application_concurrency.sh
