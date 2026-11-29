@@ -146,3 +146,18 @@ The isolated DEMO control-center work remains independent from Production:
 - Supabase MCP: project identity, live migration inventory, read-only catalog SQL, Edge function inventory and deployed entrypoint fetches.
 - GitHub: current `main`, canonical live-reconciliation contract arrays, exact source entrypoint files and current production audit records.
 - All SQL in this checkpoint was SELECT/catalog inspection. No database mutation was executed.
+
+
+## Additional caller-to-RPC authorization read-back — financial journal and payment
+
+A second read-only comparison traced current-main Edge RPC calls against live Production function signatures and effective EXECUTE ACLs:
+
+- Current-main `financial-journal/index.ts` validates the bearer token, then calls `admin.rpc("post_financial_journal_backend", ...)` using its service-role client. The live database has `public.post_financial_journal_backend(uuid,jsonb,jsonb)`, SECURITY DEFINER, owner `postgres`, `search_path=public`, but `service_role EXECUTE=false`. Therefore the current-main caller/RPC authorization contract is not satisfied by Production metadata.
+- The deployed Production `financial-journal` v3 calls `admin.rpc("post_financial_journal", ...)` using the service-role client. The live `public.post_financial_journal(jsonb,jsonb)` is SECURITY DEFINER / `search_path=public`, but its effective `service_role EXECUTE` is also false. No function was invoked to test this; the finding is based on catalog privilege metadata and the deployed caller source.
+- The canonical 79-object release inventory also requires `public.post_financial_journal_atomic_backend`, which was not found. Treat the current-main RPC, deployed legacy RPC, atomic target RPC and their grants as a coordinated DB/Edge dependency; do not solve this by adding an unreviewed grant or deploying one function alone.
+- Current-main `subscription-payment-intent` calls `create_subscription_payment_intent_claimable_backend` and `claim_subscription_provider_intent_creation_backend`; neither required RPC was found in Production. The live deployed v4 instead calls legacy `create_subscription_payment_intent_backend` (SECURITY DEFINER, service-role EXECUTE true).
+- Current-main `paymob-webhook` calls the newer `process_verified_subscription_payment_backend`, `process_verified_subscription_payment_failure`, `process_verified_mantigo_payment_backend`, and `process_verified_provider_payment_failure` contracts. Those exact backend RPCs were not found. The deployed v10 calls legacy `process_verified_subscription_payment`, `process_verified_digital_page_payment_backend`, and `process_verified_provider_payment`; the corresponding legacy subscription/digital/provider handlers exist and are service-role executable.
+- Both current-main and deployed `digital-page-payment-intent` call the finalize RPC, but the required current signature is five arguments while Production exposes only the four-argument overload. This is a concrete RPC schema mismatch even though the function name exists.
+- Current-main and deployed `order-create` and `payment-intent` both use the same primary RPC names (`create_order_backend` and `create_payment_intent_backend` respectively). This limited name comparison is not a full parameter/transaction acceptance test.
+
+These findings identify caller/ACL/signature incompatibilities; they do not authorize live mutations. The intended repair remains the reviewed, chronological database + Edge release, followed by positive and negative runtime tests.
