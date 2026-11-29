@@ -910,8 +910,15 @@ try {
       assert.equal(merchantTabLabels[2], 'بيانات النشاط', 'business profile must be the third primary owner tab');
       assert.equal(merchantTabLabels[3], 'استيراد CSV', 'CSV import must remain as a retained website tool');
       assert.equal(merchantTabLabels[4], 'الموظفون والتوظيف', 'employee hiring must remain as a retained website tool');
-      assert.equal(merchantTabLabels[5], 'QR كود النشاط الدائم', 'the permanent QR tool must retain its full action label');
-      assert.match(merchantTabLabels[6], /^التصنيف الوظيفي ومسار التطوير/, 'the existing functional taxonomy tool and its optional activity badge must remain available');
+      assert.equal(merchantTabLabels[5], 'إعلانات الوظائف', 'the business jobs manager must be available as a retained website tool');
+      assert.equal(merchantTabLabels[6], 'QR كود النشاط الدائم', 'the permanent QR tool must retain its full action label');
+      assert.match(merchantTabLabels[7], /^التصنيف الوظيفي ومسار التطوير/, 'the existing functional taxonomy tool and its optional activity badge must remain available');
+
+      await merchantTabs.getByRole('button', { name: 'إعلانات الوظائف', exact: true }).click();
+      await page.getByRole('heading', { name: 'وظائف النشاط', exact: true }).waitFor({ state: 'visible' });
+      assert.equal(await page.getByRole('button', { name: 'إضافة وظيفة', exact: true }).count(), 1, 'business owner must see the jobs publishing action');
+      await merchantTabs.getByRole('button', { name: 'QR كود النشاط الدائم', exact: true }).click();
+      await page.getByRole('heading', { name: /QR كود نشاط: نشاط اختبار الداشبورد/ }).waitFor({ state: 'visible' });
       const activeQrTab = merchantTabs.getByRole('button', { name: 'QR كود النشاط الدائم', exact: true });
       assert.equal(await activeQrTab.getAttribute('aria-pressed'), 'true', 'the direct QR route must select the QR tab');
       assert.ok((await activeQrTab.getAttribute('class')).includes('mx-v4-tab-active'), 'the active owner tab must use the centralized V4 treatment');
