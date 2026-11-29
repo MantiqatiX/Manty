@@ -427,17 +427,31 @@ $owner$;
 DO $manager_membership_profile$
 DECLARE
   v_role_oid oid;
+  v_membership_details text;
 BEGIN
   SELECT oid INTO v_role_oid
   FROM pg_catalog.pg_roles
   WHERE rolname = 'mantiqatix_job_manager';
 
-  IF v_role_oid IS NULL OR EXISTS (
-    SELECT 1
-    FROM pg_catalog.pg_auth_members AS am
-    WHERE am.roleid = v_role_oid OR am.member = v_role_oid
-  ) THEN
-    RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF';
+  SELECT string_agg(
+    pg_catalog.format(
+      'granted_role=%s member=%s grantor=%s admin=%s inherit=%s set=%s',
+      pg_catalog.pg_get_userbyid(am.roleid),
+      pg_catalog.pg_get_userbyid(am.member),
+      pg_catalog.pg_get_userbyid(am.grantor),
+      am.admin_option,
+      am.inherit_option,
+      am.set_option
+    ),
+    '; ' ORDER BY am.roleid, am.member, am.grantor
+  )
+  INTO v_membership_details
+  FROM pg_catalog.pg_auth_members AS am
+  WHERE am.roleid = v_role_oid OR am.member = v_role_oid;
+
+  IF v_role_oid IS NULL OR v_membership_details IS NOT NULL THEN
+    RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF'
+      USING DETAIL = coalesce(v_membership_details, 'role OID not found');
   END IF;
 END
 $manager_membership_profile$;
