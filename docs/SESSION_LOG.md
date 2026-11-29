@@ -4618,3 +4618,10 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Source migration sequence verified: RC464 `20261113214500` makes `mnty_can_platform_admin()` registry-only and enforces registry FORCE RLS; RC471 `20261117190000` hardens MantiGO helper callers; RC484 `20261119040000` replaces membership-derived `is_platform_admin()` for the 57-policy surface; RC485 `20261120200000` updates seven catalog RPCs while preserving tenant/business/branch authorization.
 - These migrations are source candidates and CI coverage only; Production still has both legacy helper definitions, so they remain unapplied there. No Production schema/policy/grant/Edge mutation was performed.
 - Require tenant-A ADMIN/OWNER denied cross-tenant/platform operations and ordinary tenant-local access preserved, alongside registry-root positive controls, before approving the release.
+
+
+## 2026-11-29 — Journal trigger presence correction
+
+- Follow-up read-only `pg_trigger` and `pg_get_functiondef` confirmed `public.journal_entries.trg_post_journal_to_gl` exists and is enabled (`tgenabled='O'`). The earlier audit sentence calling it absent was incorrect and has been corrected in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+- The attached `trg_post_journal_to_general_ledger()` is still the older SECURITY INVOKER / `search_path=public` implementation. It uses `line_number` and `NEW.posted_at`, both absent in the live journal tables; it lacks tenant/account advisory locks and tenant-scoped balance lookup. This is a concrete schema/function mismatch; possible posting failure is inferred, not reproduced.
+- Correct release order: RC449A first to add/backfill journal columns and index, then RC450 to replace the trigger function body and reassert the enabled trigger plus actor-bound backend RPC/service-role ACL. No journal transaction, SQL write or function execution occurred.
