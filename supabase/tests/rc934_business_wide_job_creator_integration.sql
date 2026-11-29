@@ -148,6 +148,26 @@ BEGIN
     RAISE EXCEPTION 'RC934_BUSINESS_WIDE_JOB_CREATE_RESULT_INVALID: %', v_result;
   END IF;
 
+  -- Malformed public job identifiers are rejected before UUID conversion or insertion.
+  PERFORM set_config('request.jwt.claim.sub', v_business_actor::text, false);
+  v_rejected := false;
+  BEGIN
+    PERFORM public.create_job_backend(
+      v_business_actor, 'not-a-uuid', 'tenant-a',
+      'd0000000-0000-4000-8000-000000000001', 'محاسب', 'شركة المثال', 'محاسبة',
+      'طنطا', 'دوام كامل', '8000 جنيه', 'وصف الوظيفة', 'المتطلبات'
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'INVALID_JOB_ID' THEN
+      v_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'RC934_INVALID_JOB_ID_WAS_ALLOWED';
+  END IF;
+
   -- A business-wide membership must still match the exact tenant and business.
   PERFORM set_config('request.jwt.claim.sub', v_business_actor::text, false);
   v_rejected := false;
