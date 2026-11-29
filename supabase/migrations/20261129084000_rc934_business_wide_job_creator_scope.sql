@@ -252,7 +252,6 @@ BEGIN
     AND NOT (
       am.roleid = v_role_oid
       AND pg_catalog.pg_get_userbyid(am.member) = 'postgres'
-      AND NOT am.admin_option
     );
 
   IF v_role_oid IS NULL OR v_memberships IS NOT NULL THEN
