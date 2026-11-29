@@ -17,6 +17,7 @@ with expected as (
          has_function_privilege('anon',p.oid,'EXECUTE') anon_execute,
          has_function_privilege('authenticated',p.oid,'EXECUTE') authenticated_execute,
          p.prosecdef security_definer,
+         pg_get_userbyid(p.proowner) owner_name,
          coalesce(array_to_string(p.proconfig,','),'') config
   from pg_proc p
   join pg_namespace n on n.oid=p.pronamespace
@@ -28,22 +29,35 @@ select e.signature,
        e.expected_authenticated,
        a.authenticated_execute,
        a.security_definer,
+       a.owner_name,
        a.config,
        case
          when a.security_definer
           and a.anon_execute=e.expected_anon
           and a.authenticated_execute=e.expected_authenticated
           and (
-            (e.signature in (
-              'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)',
-              'public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)'
+            (
+              e.signature = 'public.get_public_business_jobs(uuid)'
+              and a.owner_name = 'mantiqatix_public_job_reader'
+              and a.config in ('search_path=""','search_path=')
             )
-              and a.config in ('search_path=""','search_path='))
-            or (e.signature not in (
-              'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)',
-              'public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)'
+            or (
+              e.signature = 'public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)'
+              and a.owner_name = 'mantiqatix_job_creator'
+              and a.config in ('search_path=""','search_path=')
             )
-              and a.config in ('search_path=public, pg_temp','search_path=public,pg_temp'))
+            or (
+              e.signature = 'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
+              and a.config in ('search_path=""','search_path=')
+            )
+            or (
+              e.signature not in (
+                'public.get_public_business_jobs(uuid)',
+                'public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)',
+                'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
+              )
+              and a.config in ('search_path=public, pg_temp','search_path=public,pg_temp')
+            )
           )
          then 'PASS'
          else 'FAIL'
