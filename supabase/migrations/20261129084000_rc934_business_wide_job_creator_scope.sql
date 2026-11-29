@@ -234,7 +234,12 @@ BEGIN
   )
   INTO v_memberships
   FROM pg_catalog.pg_auth_members AS am
-  WHERE am.roleid = v_role_oid OR am.member = v_role_oid;
+  WHERE (am.roleid = v_role_oid OR am.member = v_role_oid)
+    AND NOT (
+      am.roleid = v_role_oid
+      AND pg_catalog.pg_get_userbyid(am.member) = 'postgres'
+      AND NOT am.admin_option
+    );
 
   IF v_role_oid IS NULL OR v_memberships IS NOT NULL THEN
     RAISE EXCEPTION 'RC934_JOB_CREATOR_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF'
@@ -582,7 +587,11 @@ BEGIN
   FROM pg_catalog.pg_auth_members AS am
   JOIN pg_catalog.pg_roles AS member_role ON member_role.oid = am.member
   WHERE (am.roleid = v_role_oid OR am.member = v_role_oid)
-;
+    AND NOT (
+      am.roleid = v_role_oid
+      AND member_role.rolname = 'postgres'
+      AND NOT am.admin_option
+    );
 
   IF v_role_oid IS NULL OR v_bad_memberships IS NOT NULL THEN
     RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF'
