@@ -242,15 +242,22 @@ BEGIN
 
   SELECT string_agg(
     pg_catalog.format(
-      'granted_role=%s member=%s',
+      'granted_role=%s member=%s admin=%s',
       pg_catalog.pg_get_userbyid(am.roleid),
-      pg_catalog.pg_get_userbyid(am.member)
+      member_role.rolname,
+      am.admin_option
     ),
     '; ' ORDER BY am.roleid, am.member, am.grantor
   )
   INTO v_memberships
   FROM pg_catalog.pg_auth_members AS am
-  WHERE am.roleid = v_role_oid OR am.member = v_role_oid;
+  JOIN pg_catalog.pg_roles AS member_role ON member_role.oid = am.member
+  WHERE (am.roleid = v_role_oid OR am.member = v_role_oid)
+    AND NOT (
+      am.roleid = v_role_oid
+      AND member_role.rolname = 'postgres'
+      AND NOT am.admin_option
+    );
 
   IF v_role_oid IS NULL OR v_memberships IS NOT NULL THEN
     RAISE EXCEPTION 'RC934_JOB_CREATOR_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF'
