@@ -36,7 +36,6 @@ export const BusinessJobsSection: React.FC = () => {
         .select('id,title,company_name,category,location,job_type,salary_range,description,requirements')
         .eq('business_id', currentBusiness.id)
         .eq('is_active', true)
-        .order('created_at', { ascending: false })
         .limit(30);
       if (!active) return;
       if (error) {
