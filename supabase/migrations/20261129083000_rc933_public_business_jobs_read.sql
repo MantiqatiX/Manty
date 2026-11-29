@@ -121,8 +121,11 @@ DO $owner$
 DECLARE
   v_granted boolean := false;
 BEGIN
-  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_public_job_reader', 'MEMBER') THEN
-    EXECUTE pg_catalog.format('GRANT mantiqatix_public_job_reader TO %I', current_user);
+  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_public_job_reader', 'SET') THEN
+    EXECUTE pg_catalog.format(
+      'GRANT mantiqatix_public_job_reader TO %I WITH SET TRUE',
+      current_user
+    );
     v_granted := true;
   END IF;
 
