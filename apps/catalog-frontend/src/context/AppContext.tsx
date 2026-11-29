@@ -782,9 +782,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // An edit must persist the selected image URLs exactly as supplied. Generating a
     // replacement cover during an unrelated logo/profile save caused race conditions
     // and made single-image updates appear to revert.
-    const coverUrl = updated.coverUrl?.trim() || resolveDefaultImage({
-      name: updated.name, description: updated.bio, category: updated.category, kind: 'cover',
-    });
+    const storedCoverUrl = updated.coverUrl?.trim() || '';
+    const isAutomaticCover = /(?:business-cover-placeholder\\.svg|business-placeholder\\.svg|catalog-item-placeholder\\.svg|\\/legacy\\/activity\\/|\\/legacy\\/mnty-cover-ad-)/i.test(storedCoverUrl);
+    const coverUrl = isAutomaticCover
+      ? storedCoverUrl
+      : storedCoverUrl || resolveDefaultImage({
+        name: updated.name, description: updated.bio, category: updated.category, kind: 'cover',
+      });
     const logoUrl = updated.logoUrl?.trim() || resolveDefaultImage({
       name: updated.name, description: updated.bio, category: updated.category, kind: 'activity',
     });
