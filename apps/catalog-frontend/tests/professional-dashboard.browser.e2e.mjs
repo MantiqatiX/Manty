@@ -1019,7 +1019,10 @@ try {
       browser,
       roles.businessOwner,
       [],
-      { initialRoute: '?view=merchant_admin' },
+      {
+        initialRoute: '?view=merchant_admin',
+        catalogProfile: { phone: '', governorate: '', markaz: '' },
+      },
     );
     try {
       const merchantTabs = page.getByTestId('merchant-dashboard-tabs');
@@ -1050,10 +1053,7 @@ try {
       browser,
       roles.businessOwner,
       [],
-      {
-        initialRoute: '?view=merchant_admin',
-        catalogProfile: { phone: '', governorate: '', markaz: '' },
-      },
+      { initialRoute: '?view=merchant_admin' },
     );
     try {
       const merchantTabs = page.getByTestId('merchant-dashboard-tabs');
