@@ -34,6 +34,11 @@ const permissionHelperPathMigration = readFileSync(
   'supabase/migrations/20261128112653_demo_mnty_permission_helper_empty_search_path.sql',
   'utf8',
 ).toLowerCase();
+
+const providerCustomRoleScopeMigration = readFileSync(
+  'supabase/migrations/20261129060000_guard_provider_custom_role_scope.sql',
+  'utf8',
+).toLowerCase();
 const permissionHelperAclMigration = readFileSync(
   'supabase/migrations/20261128112652_demo_permission_helper_execute_acl.sql',
   'utf8',
@@ -260,6 +265,31 @@ assert.ok(demoEdgeSmoke.includes('/functions/v1/public-catalog-directory?limit=2
 assert.ok(demoEdgeSmoke.includes('activityModuleOverridesAvailable === true'), 'DEMO HTTP smoke must require an authoritative public settings read.');
 assert.ok(demoEdgeSmoke.includes('Object.prototype.hasOwnProperty.call(publicDirectoryJson, privateField)'), 'DEMO HTTP smoke must reject private platform settings in the public response.');
 assert.ok(demoEdgeSmoke.includes('DEMO_PUBLIC_ACTIVITY_SETTINGS_PROJECTION=PASS'), 'DEMO HTTP smoke must emit a public activity settings projection result marker.');
+
+assert.ok(
+  providerCustomRoleScopeMigration.includes("v_role.scope = 'provider'") &&
+  providerCustomRoleScopeMigration.includes('p_business_id is null') &&
+  providerCustomRoleScopeMigration.includes('p_branch_id is not null') &&
+  providerCustomRoleScopeMigration.includes('coalesce(p_is_active, true)'),
+  'Active PROVIDER role assignments must require one business and reject branch scope.',
+);
+assert.ok(
+  providerCustomRoleScopeMigration.includes("(r.scope = 'provider' and p_business_id is not null") &&
+  providerCustomRoleScopeMigration.includes('a.business_id = p_business_id') &&
+  providerCustomRoleScopeMigration.includes('a.branch_id is null'),
+  'PROVIDER permission resolution must match the exact business and fail closed for legacy unscoped rows.',
+);
+for (const marker of [
+  'demo_provider_scope_without_business_unexpectedly_accepted',
+  'demo_provider_scope_with_branch_unexpectedly_accepted',
+  'demo_provider_custom_role_scope_failed',
+  'demo_legacy_unscoped_provider_assignment_granted',
+  'demo_legacy_provider_assignment_not_revoked',
+  'demo_custom_role_tenant_business_branch_provider_scope=pass',
+  'demo_legacy_provider_scope_fail_closed_and_revocable=pass',
+]) {
+  assert.ok(postgresTest.includes(marker), 'Provider custom-role scope regression test is missing: ' + marker);
+}
 
 console.log('DEMO_ADMIN_COMPATIBILITY_STATIC_CONTRACT=PASS');
 console.log(
