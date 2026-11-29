@@ -21,7 +21,7 @@ GRANT SELECT (user_id, tenant_id, business_id, branch_id, role, status)
   ON public.user_memberships TO mantiqatix_job_creator;
 GRANT INSERT (
   id, owner_user_id, tenant_id, business_id, title, company_name, category,
-  location, job_type, salary_range, description, requirements, is_active
+  location, job_type, salary_range, description, requirements
 ) ON public.jobs TO mantiqatix_job_creator;
 
 CREATE OR REPLACE FUNCTION public.create_job_backend(
@@ -104,8 +104,7 @@ BEGIN
     job_type,
     salary_range,
     description,
-    requirements,
-    is_active
+    requirements
   )
   VALUES (
     p_job_id,
@@ -119,8 +118,7 @@ BEGIN
     trim(p_job_type),
     trim(p_salary_range),
     trim(p_description),
-    trim(p_requirements),
-    true
+    trim(p_requirements)
   );
 
   RETURN jsonb_build_object('ok', true, 'job_id', p_job_id);
