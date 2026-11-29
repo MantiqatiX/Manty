@@ -210,6 +210,18 @@ for (const required of [
   if (!rc337Verifier.includes(required)) throw new Error('RC337 inventory omits owner dashboard RPC: ' + required);
 }
 
+const publicJobsUi=fs.readFileSync('apps/catalog-frontend/src/components/storefront/BusinessJobsSection.tsx','utf8');
+const managerJobsUi=fs.readFileSync('apps/catalog-frontend/src/components/merchant/BusinessJobsManager.tsx','utf8');
+for(const [source,required] of [
+  [publicJobsUi,"isMissingJobsRpc(error, 'get_public_business_jobs')"],
+  [publicJobsUi,'if (!currentBusiness || backendUnavailable) return null;'],
+  [managerJobsUi,"isMissingJobsRpc(queryError, 'get_owned_business_jobs_backend')"],
+  [managerJobsUi,'backendAvailable &&'],
+  [managerJobsUi,'لم يتم تفعيل وحدة الوظائف في قاعدة البيانات']
+]){
+  if(!source.includes(required)) throw new Error('Job module missing-RPC fail-closed UI contract missing: '+required);
+}
+
 const rc935Path='supabase/migrations/20261129085000_rc935_require_confirmed_auth_job_applications.sql';
 if(!fs.existsSync(rc935Path)) throw new Error('RC935 confirmed Auth job applications migration is missing.');
 const rc935Sql=fs.readFileSync(rc935Path,'utf8');
