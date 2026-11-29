@@ -4588,3 +4588,10 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - The RC450 `journal_entries.trg_post_journal_to_gl` trigger is absent. `post_financial_journal_backend(uuid,jsonb,jsonb)` exists with legacy `search_path=public` and no service_role EXECUTE; the legacy `post_financial_journal(jsonb,jsonb)` also has no service_role EXECUTE.
 - The approved source sequence is RC449A `20261010175000` then RC450 `20261010180000`. RC436's `post_financial_journal_atomic_backend` is a separate candidate, not a replacement for RC449A/RC450.
 - Read-only metadata only. No journal/business/payment rows were read or changed; no grants, trigger, function, migration or Edge deployment was performed. Evidence is appended to `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — Required object crosswalk clarification
+
+- Clarified the 79-object inventory: 42 non-passing group entries represent 36 unique object/signature names; six payment signatures intentionally overlap Core and Payment groups.
+- Added source migration mapping for RC425–RC439, RC117 and RC472 in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`. RC436 `post_financial_journal_atomic_backend` remains distinct from the canonical RC449A → RC450 Production journal path.
+- No Production writes, migration, grant, RLS, Auth, Storage, Edge deployment or financial operation occurred.
