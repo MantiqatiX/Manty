@@ -425,8 +425,8 @@ export function mapBusiness(raw: any, provider: any): Business {
   };
   const storedLogoUrl = String(profile.logoUrl || profile.logo_url || raw.logoUrl || '');
   const storedCoverUrl = String(profile.coverUrl || profile.cover_url || raw.coverUrl || '');
-  const ownerUploadedLogo = isOfficialMantiqatiX && isOwnerUploadedBrandImage(storedLogoUrl, 'activity');
-  const ownerUploadedCover = isOfficialMantiqatiX && isOwnerUploadedBrandImage(storedCoverUrl, 'cover');
+  const ownerUploadedLogo = isOwnerUploadedBrandImage(storedLogoUrl, 'activity');
+  const ownerUploadedCover = isOwnerUploadedBrandImage(storedCoverUrl, 'cover');
   // The official showcase previously stored time-limited Facebook CDN URLs.
   // Prefer versioned local brand assets for legacy/automatic images, but never hide
   // an owner-uploaded image from the canonical business-media library.
