@@ -105,6 +105,7 @@ export const BusinessJobsManager: React.FC = () => {
       .from('jobs')
       .select('id,business_id,owner_user_id,title,company_name,category,location,job_type,salary_range,description,requirements,is_active')
       .eq('business_id', currentBusiness.id)
+      .order('created_at', { ascending: false })
       .limit(100);
 
     if (requestId !== jobsRequestRef.current) return;
@@ -253,6 +254,7 @@ export const BusinessJobsManager: React.FC = () => {
       .from('job_applications')
       .select('id,job_id,applicant_name,applicant_phone,qualifications,cv_summary_text,created_at')
       .eq('job_id', job.id)
+      .order('created_at', { ascending: false })
       .limit(100);
 
     if (requestId !== applicantsRequestRef.current) return;
