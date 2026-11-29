@@ -11,8 +11,6 @@ EXCEPTION WHEN duplicate_object THEN
 END
 $role$;
 
-ALTER ROLE mantiqatix_job_creator
-  NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
 
 GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_creator;
 GRANT USAGE ON SCHEMA auth TO mantiqatix_job_creator;
@@ -52,6 +50,90 @@ BEGIN
 
   IF p_job_id IS NULL OR length(trim(p_job_id)) < 1 THEN
     RAISE EXCEPTION 'JOB_ID_REQUIRED';
+  END IF;
+  IF trim(p_job_id) !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+
+  IF p_tenant_id IS NULL OR length(trim(p_tenant_id)) < 1 OR p_business_id IS NULL THEN
+    RAISE EXCEPTION 'BUSINESS_SCOPE_REQUIRED';
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.user_memberships AS m
+    WHERE m.user_id = auth.uid()
+      AND m.tenant_id::text = p_tenant_id::text
+      AND m.business_id = p_business_id
+      AND m.status = 'ACTIVE'
+      AND m.branch_id IS NULL
+      AND upper(m.role) IN (
+        'OWNER',
+        'BUSINESS_OWNER',
+        'ADMIN',
+        'MANAGER',
+        'SERVICE_PROVIDER',
+        'STAFF'
+      )
+  )
+  INTO v_authorized;
+
+  IF NOT v_authorized THEN
+    RAISE EXCEPTION 'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED';
+  END IF;
+
+  IF coalesce(trim(p_title), '') = ''
+     OR coalesce(trim(p_company_name), '') = ''
+     OR coalesce(trim(p_category), '') = ''
+     OR coalesce(trim(p_location), '') = ''
+     OR coalesce(trim(p_job_type), '') = ''
+     OR coalesce(trim(p_salary_range), '') = ''
+     OR coalesce(trim(p_description), '') = ''
+     OR coalesce(trim(p_requirements), '') = '' THEN
+    RAISE EXCEPTION 'JOB_FIELDS_REQUIRED';
+  END IF;
+
+  INSERT INTO public.jobs (
+    id,
+    owner_user_id,
+    tenant_id,
+    business_id,
+    title,
+    company_name,
+    category,
+    location,
+    job_type,
+    salary_range,
+    description,
+    requirements
+  )
+  VALUES (
+    p_job_id::uuid,
+    auth.uid(),
+    p_tenant_id,
+    p_business_id,
+    trim(p_title),
+    trim(p_company_name),
+    trim(p_category),
+    trim(p_location),
+    trim(p_job_type),
+    trim(p_salary_range),
+    trim(p_description),
+    trim(p_requirements)
+  );
+
+  RETURN jsonb_build_object('ok', true, 'job_id', p_job_id);
+END;
+$function$;
+
+ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)
+  OWNER TO mantiqatix_job_creator;
+REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_creator;
+
+REVOKE EXECUTE ON FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)
+  TO authenticated;
+ THEN
+    RAISE EXCEPTION 'INVALID_JOB_ID';
   END IF;
 
   IF p_tenant_id IS NULL OR length(trim(p_tenant_id)) < 1 OR p_business_id IS NULL THEN
