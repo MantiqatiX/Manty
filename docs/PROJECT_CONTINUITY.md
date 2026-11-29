@@ -1,3 +1,16 @@
+# Latest verified continuation — 2026-11-29
+
+- [x] Current `main` is `8ed7c529afe2310cffa28b04bc55fe8906520962` after PR #1217. Main Pages deployment passed in run 46212701507; Primary Catalog validation passed in 46212701407; chronological forward migration replay passed in 46212701378.
+- [x] PR #1212 unified merchant image library and reference-aware cleanup merged as `8c058176dafb6d151b126808d7c8b55194205474`; its exact-head CI passed 19/19 workflow groups.
+- [x] PR #1213 corrected the unused-media five-day timer and added batch confirmation/round-robin scanning; it merged as `c6736d0f6233b8c2b68d3b819a39c59788c9a8ea`; its exact-head CI passed 15/15 workflow groups.
+- [x] Read-only Production verification: `ai-gemini-proxy` ACTIVE v8 and `cleanup-catalog-media` ACTIVE v3 both match the corresponding `main` entrypoint byte-for-byte. One active hourly cleanup job exists; the latest five Edge HTTP responses were HTTP 200 with `success=true`, `examined=0`, and `deleted=0`. Helper functions have empty search_path and service_role-only EXECUTE; browser roles cannot read/insert into the retention state table.
+- [x] Production migration inventory is now 315 rows through `20261128075604`, not the older 310-row snapshot. The five new media rows use version identifiers different from the five source filenames. Runtime effects were verified, but exact stored SQL statement equivalence was not established; do not treat them as confirmed aliases or edit migration history.
+- [x] The canonical 89-version Production release contract still has 0/89 exact live-ID matches. Full platform release remains `BLOCKED / NOT CERTIFIED`.
+- [ ] PR #1216 remains Draft. Its latest branch passes 19/19 workflow groups, but DEMO still needs the interactive operator-only repair for `20261128112652` and owner approval of an exact confirmed DEMO Auth UUID before live Super Admin acceptance. Keep activity-module writes disabled.
+- Audit: [Production media-library and retention recheck](audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md).
+
+---
+
 # Latest verified continuation — 2026-11-28 06:12 UTC
 
 - [x] Current application main is `2aaba935ea516806b2dfc8bd5b1ae045a5b6ce8b` (PR #1209). Center-aware homepage promotions are merged: verified Markaz targeting, corrected regional/global ad labels, and area-aware platform-service details.
