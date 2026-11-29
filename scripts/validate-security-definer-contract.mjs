@@ -170,14 +170,14 @@ for(const required of ['mantiqatix_public_job_reader','mantiqatix_job_creator','
   if(!rc337Verifier.includes(required)) throw new Error('RC337 verifier does not cover least-privilege job owners: '+required);
 
 for (const required of [
-  'mantiqatix_job_manager',
-  'GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_manager',
-  'REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_manager',
-  'GRANT UPDATE (is_active) ON public.jobs TO mantiqatix_job_manager',
+  'mantiqatix_job_manager_rc934',
+  'GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_manager_rc934',
+  'REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_manager_rc934',
+  'GRANT UPDATE (is_active) ON public.jobs TO mantiqatix_job_manager_rc934',
   'CREATE OR REPLACE FUNCTION public.get_owned_business_jobs_backend',
   'CREATE OR REPLACE FUNCTION public.set_owned_job_active_backend',
   'CREATE OR REPLACE FUNCTION public.get_owned_job_applications_backend',
-  'OWNER TO mantiqatix_job_manager',
+  'OWNER TO mantiqatix_job_manager_rc934',
   'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED',
   'OWNED_JOB_NOT_FOUND',
   "coalesce(auth.jwt() ->> 'is_anonymous', 'true') <> 'false'",
@@ -196,7 +196,7 @@ for (const required of [
   'public.get_owned_business_jobs_backend(character varying,uuid)',
   'public.set_owned_job_active_backend(character varying,uuid,uuid,boolean)',
   'public.get_owned_job_applications_backend(character varying,uuid,uuid)',
-  'mantiqatix_job_manager'
+  'mantiqatix_job_manager_rc934'
 ]) {
   if (!rc337Verifier.includes(required)) throw new Error('RC337 inventory omits owner dashboard RPC: ' + required);
 }
