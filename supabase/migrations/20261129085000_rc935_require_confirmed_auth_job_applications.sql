@@ -1,0 +1,130 @@
+-- RC935: reject anonymous Auth sessions when applying to jobs.
+-- A dedicated no-login definer role can only read the columns needed for the
+-- job lock/idempotency check and insert the application payload columns.
+DO $role$
+BEGIN
+  CREATE ROLE mantiqatix_job_applicant
+    NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
+EXCEPTION WHEN duplicate_object THEN
+  NULL;
+END
+$role$;
+
+ALTER ROLE mantiqatix_job_applicant
+  NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
+
+GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_applicant;
+GRANT USAGE ON SCHEMA auth TO mantiqatix_job_applicant;
+GRANT EXECUTE ON FUNCTION auth.uid() TO mantiqatix_job_applicant;
+GRANT EXECUTE ON FUNCTION auth.jwt() TO mantiqatix_job_applicant;
+GRANT SELECT (id, is_active) ON public.jobs TO mantiqatix_job_applicant;
+GRANT SELECT (id, job_id, applicant_user_id)
+  ON public.job_applications TO mantiqatix_job_applicant;
+GRANT INSERT (
+  job_id, applicant_user_id, applicant_name, applicant_phone,
+  qualifications, cv_summary_text
+) ON public.job_applications TO mantiqatix_job_applicant;
+
+CREATE OR REPLACE FUNCTION public.submit_job_application_backend(
+  p_user_id uuid,
+  p_job_id uuid,
+  p_applicant_name text,
+  p_applicant_phone text,
+  p_qualifications text,
+  p_cv_summary_text text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_id uuid;
+  v_job_is_active boolean;
+BEGIN
+  IF coalesce(auth.jwt() ->> 'is_anonymous', 'true') <> 'false' THEN
+    RAISE EXCEPTION 'AUTHENTICATED_USER_REQUIRED';
+  END IF;
+
+  IF p_user_id IS DISTINCT FROM auth.uid() THEN
+    RAISE EXCEPTION 'AUTH_USER_MISMATCH';
+  END IF;
+
+  IF p_job_id IS NULL THEN
+    RAISE EXCEPTION 'INVALID_JOB';
+  END IF;
+
+  IF nullif(trim(coalesce(p_applicant_name, '')), '') IS NULL THEN
+    RAISE EXCEPTION 'APPLICANT_NAME_REQUIRED';
+  END IF;
+  IF nullif(trim(coalesce(p_applicant_phone, '')), '') IS NULL THEN
+    RAISE EXCEPTION 'APPLICANT_PHONE_REQUIRED';
+  END IF;
+  IF nullif(trim(coalesce(p_qualifications, '')), '') IS NULL THEN
+    RAISE EXCEPTION 'QUALIFICATIONS_REQUIRED';
+  END IF;
+  IF nullif(trim(coalesce(p_cv_summary_text, '')), '') IS NULL THEN
+    RAISE EXCEPTION 'CV_SUMMARY_REQUIRED';
+  END IF;
+
+  -- Serialize application submission against concurrent job deactivation.
+  SELECT j.is_active
+    INTO v_job_is_active
+    FROM public.jobs AS j
+   WHERE j.id = p_job_id
+   FOR SHARE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'JOB_NOT_FOUND';
+  END IF;
+
+  -- Existing applications remain idempotent even if the employer later closes the job.
+  IF EXISTS (
+    SELECT 1
+      FROM public.job_applications AS a
+     WHERE a.job_id = p_job_id
+       AND a.applicant_user_id = auth.uid()
+  ) THEN
+    SELECT a.id
+      INTO v_id
+      FROM public.job_applications AS a
+     WHERE a.job_id = p_job_id
+       AND a.applicant_user_id = auth.uid()
+     LIMIT 1;
+
+    RETURN jsonb_build_object('id', v_id, 'status', 'ALREADY_APPLIED');
+  END IF;
+
+  IF v_job_is_active IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'JOB_NOT_ACTIVE';
+  END IF;
+
+  INSERT INTO public.job_applications (
+    job_id,
+    applicant_user_id,
+    applicant_name,
+    applicant_phone,
+    qualifications,
+    cv_summary_text
+  )
+  VALUES (
+    p_job_id,
+    auth.uid(),
+    trim(p_applicant_name),
+    trim(p_applicant_phone),
+    trim(p_qualifications),
+    trim(p_cv_summary_text)
+  )
+  RETURNING id INTO v_id;
+
+  RETURN jsonb_build_object('id', v_id, 'status', 'SUBMITTED');
+END;
+$function$;
+
+ALTER FUNCTION public.submit_job_application_backend(uuid,uuid,text,text,text,text)
+  OWNER TO mantiqatix_job_applicant;
+REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_applicant;
+REVOKE EXECUTE ON FUNCTION public.submit_job_application_backend(uuid,uuid,text,text,text,text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.submit_job_application_backend(uuid,uuid,text,text,text,text)
+  TO authenticated;
