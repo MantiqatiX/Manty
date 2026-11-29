@@ -104,7 +104,12 @@
 
 /* V4 storefront hero and contact actions — preserves trust/status semantics. */
 .mx-v4-storefront-shell { color: var(--mx-text); border-color: var(--mx-border); }
-.mx-v4-storefront-cover { background-color: var(--mx-blue-950); }
+.mx-v4-storefront-cover {
+  background-color: var(--mx-blue-950);
+  width: 100%;
+  max-width: 820px;
+  aspect-ratio: 820 / 312;
+}
 .mx-v4-storefront-share {
   color: var(--mx-blue-950);
   border: 1px solid var(--mx-border);
