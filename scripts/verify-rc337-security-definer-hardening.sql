@@ -4,6 +4,7 @@ with expected as (
   select * from (values
     ('public.admin_create_global_ad(character varying,text,text,timestamp with time zone,timestamp with time zone)', false, true),
     ('public.create_job_backend(uuid,text,character varying,uuid,text,text,text,text,text,text,text,text)', false, true),
+    ('public.get_public_business_jobs(uuid)', true, true),
     ('public.create_medical_appointment_backend(uuid,text,uuid,text,bigint,text)', false, true),
     ('public.create_payment_intent_backend(character varying,uuid,numeric,character varying,character varying,character varying,character varying)', false, true),
     ('public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)', true, true),
