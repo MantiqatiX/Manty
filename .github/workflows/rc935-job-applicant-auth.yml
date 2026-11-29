@@ -4,6 +4,7 @@ on:
     paths:
       - 'supabase/migrations/20261129085000_rc935_require_confirmed_auth_job_applications.sql'
       - 'supabase/tests/rc935_job_application_*.sql'
+      - 'supabase/tests/rc930_job_application_concurrency.sh'
       - '.github/workflows/rc935-job-applicant-auth.yml'
   workflow_dispatch:
 jobs:
@@ -28,3 +29,7 @@ jobs:
         run: psql "postgresql://postgres:postgres@localhost:5432/rc935_test" -v ON_ERROR_STOP=1 -f supabase/migrations/20261129085000_rc935_require_confirmed_auth_job_applications.sql
       - name: Verify confirmed Auth, active jobs, idempotency, and definer grants
         run: psql "postgresql://postgres:postgres@localhost:5432/rc935_test" -v ON_ERROR_STOP=1 -f supabase/tests/rc935_job_application_integration.sql
+      - name: Verify confirmed Auth application still serializes with concurrent deactivation
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rc935_test
+        run: bash supabase/tests/rc930_job_application_concurrency.sh
