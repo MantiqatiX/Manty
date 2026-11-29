@@ -169,6 +169,37 @@ const rc337Verifier=fs.readFileSync('scripts/verify-rc337-security-definer-harde
 for(const required of ['mantiqatix_public_job_reader','mantiqatix_job_creator','owner_name','public.get_public_business_jobs(uuid)'])
   if(!rc337Verifier.includes(required)) throw new Error('RC337 verifier does not cover least-privilege job owners: '+required);
 
+for (const required of [
+  'mantiqatix_job_manager',
+  'GRANT USAGE ON SCHEMA public, auth TO mantiqatix_job_manager',
+  'GRANT UPDATE (is_active) ON public.jobs TO mantiqatix_job_manager',
+  'CREATE OR REPLACE FUNCTION public.get_owned_business_jobs_backend',
+  'CREATE OR REPLACE FUNCTION public.set_owned_job_active_backend',
+  'CREATE OR REPLACE FUNCTION public.get_owned_job_applications_backend',
+  'OWNER TO mantiqatix_job_manager',
+  'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED',
+  'OWNED_JOB_NOT_FOUND',
+  "coalesce(auth.jwt() ->> 'is_anonymous', 'true') <> 'false'",
+  'REVOKE EXECUTE ON FUNCTION public.get_owned_business_jobs_backend',
+  'REVOKE EXECUTE ON FUNCTION public.set_owned_job_active_backend',
+  'REVOKE EXECUTE ON FUNCTION public.get_owned_job_applications_backend'
+]) {
+  if (!rc934Sql.includes(required)) throw new Error('RC934 owner-dashboard RPC boundary missing: ' + required);
+}
+if (rc934Sql.includes('GRANT SELECT ON public.jobs TO authenticated')
+    || rc934Sql.includes('GRANT SELECT ON public.job_applications TO authenticated')
+    || rc934Sql.includes('GRANT UPDATE ON public.jobs TO authenticated')) {
+  throw new Error('RC934 must not grant direct browser table access to owner job data.');
+}
+for (const required of [
+  'public.get_owned_business_jobs_backend(character varying,uuid)',
+  'public.set_owned_job_active_backend(character varying,uuid,uuid,boolean)',
+  'public.get_owned_job_applications_backend(character varying,uuid,uuid)',
+  'mantiqatix_job_manager'
+]) {
+  if (!rc337Verifier.includes(required)) throw new Error('RC337 inventory omits owner dashboard RPC: ' + required);
+}
+
 const rc935Path='supabase/migrations/20261129085000_rc935_require_confirmed_auth_job_applications.sql';
 if(!fs.existsSync(rc935Path)) throw new Error('RC935 confirmed Auth job applications migration is missing.');
 const rc935Sql=fs.readFileSync(rc935Path,'utf8');
