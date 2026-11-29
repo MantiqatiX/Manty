@@ -707,11 +707,17 @@ export async function bootstrapProductionUser(user: User | null): Promise<{
 }> {
   const adminSettings: AdminSettings = { ...INITIAL_ADMIN_SETTINGS, adminPassword: '', platformName: 'MantiqatiX', currency: 'ج.م' };
   if (!user) {
-    const directory = await fetchPublicDirectory().catch(() => ({ businesses: [], products: [] }));
+    const directory = await fetchPublicDirectory().catch(() => null);
+    // Guest bootstrap runs after the public directory request. Preserve its
+    // display-safe activity projection because AppContext applies this bootstrap
+    // after the directory effect and would otherwise overwrite the projection.
+    if (directory?.activityModuleOverridesAvailable === true) {
+      adminSettings.activityModuleOverrides = directory.activityModuleOverrides;
+    }
     return {
       authSession: { role: 'guest', isAuthenticated: false },
-      businesses: directory.businesses,
-      products: directory.products,
+      businesses: directory?.businesses || [],
+      products: directory?.products || [],
       subscribers: [],
       adminSettings,
     };
@@ -742,6 +748,12 @@ export async function bootstrapProductionUser(user: User | null): Promise<{
   const platformSettingsPromise = platform
     ? callPlatformAdmin({ action: 'GET_SETTINGS' }).catch(() => ({}))
     : Promise.resolve({});
+  // Non-root authenticated users still need the same display-safe public activity
+  // projection as guests. This runs in parallel with business/catalog bootstrap;
+  // it never exposes or fetches private platform settings.
+  const publicDirectorySettingsPromise = platform
+    ? Promise.resolve(null)
+    : fetchPublicDirectory().catch(() => null);
   const permittedRows: any[] = [];
 
   if (platform) {
@@ -818,6 +830,11 @@ export async function bootstrapProductionUser(user: User | null): Promise<{
       normalizeCanonicalTaxonomySettings(settingsResult.settings),
       { adminPassword: '' },
     );
+  } else {
+    const publicDirectorySettings = await publicDirectorySettingsPromise;
+    if (publicDirectorySettings?.activityModuleOverridesAvailable === true) {
+      adminSettings.activityModuleOverrides = publicDirectorySettings.activityModuleOverrides;
+    }
   }
 
   const role = platform ? 'admin' : roleMemberships.length ? 'subscriber' : 'guest';

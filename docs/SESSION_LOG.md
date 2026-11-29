@@ -22,6 +22,7 @@
 
 ---
 
+
 ## 2026-11-28 06:12 UTC — Center-aware homepage merge and deployed verification
 
 - PR #1209 merged to main as `2aaba935ea516806b2dfc8bd5b1ae045a5b6ce8b`: verified Markaz-level HOME_HERO targeting, visitor-area labels, a corrected global-ad identity check, and a six-service in-page platform-services dialog. No live ad rows or campaigns were changed.
@@ -4573,3 +4574,32 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Current `main` already contains the center-aware HOME_HERO placement, global-identity fail-closed filter, area-aware platform-services dialog, and browser/source-contract coverage; the older PR #1209 branch is behind current main and is not required to reintroduce those changes.
 - Created `fix/global-home-cover-audience-label-20261129` from current `main` to correct the remaining presentation gap: true `GLOBAL-` platform-wide ads now display `إعلان عام على مستوى مصر`, while regular `COUNTRY` campaigns display `موجه على مستوى مصر بالكامل`.
 - Added regression assertions for both `GLOBAL` and `COUNTRY` audience labels. Exact-head CI and preview checks remain pending; no Production data, migrations, Auth/RLS, Storage, Edge, or paid campaign state was changed.
+
+## 2026-11-29 — PR #1216 branch refreshed against current main
+
+- [x] Compared PR #1216's full change set against the current main update; the only overlapping path was the append-only session log. Current main's global homepage advertisement audience correction is preserved.
+- [x] Refreshed the PR branch tree on current main while retaining the DEMO admin migrations, Edge source, read-only activity-module preview, runbook, and regression tests.
+- [ ] Re-run exact-head GitHub Actions after the branch refresh. PR #1216 remains Draft and is not approved for merge or Pages publication.
+- [ ] DEMO operator-only migration-history repair and confirmed Auth identity approval remain outstanding. Production remains read-only and FULL_PLATFORM_GATE remains BLOCKED / NOT CERTIFIED.
+
+
+## 2026-11-29 — PROVIDER custom-role exact-business scope hardening (PR #1216)
+
+- Intake recorded in master issue #599, comment 7249275887, before the source repair.
+- Source audit identified a scope-widening defect: a custom role with scope `PROVIDER` could be assigned with a null `business_id`; the permission resolver treated that null as a tenant-wide wildcard. The Super Admin UI also omitted the selected business when sending PROVIDER assignments.
+- Added forward-only migration `20261129060000_guard_provider_custom_role_scope.sql` on `dev/demo-admin-compat-20261128`: active PROVIDER assignments must carry one concrete business id and no branch id; the resolver requires an exact business match and never grants from legacy null-business assignments. An owner can still explicitly revoke a legacy unscoped assignment.
+- Updated `SuperAdminControlCenter.tsx` to send the selected business for PROVIDER scope and explain that the role stays within that activity/provider.
+- Added disposable PostgreSQL behavior coverage to `supabase/tests/demo_admin_control_center_compatibility.sql`: TENANT, BUSINESS, BRANCH and PROVIDER scope boundaries; invalid PROVIDER assignment attempts; revoke/deactivated-role behavior; registry-only platform-root bypass; anonymous denial; and legacy null-business assignment fail-closed + revocable. Fixture rows are enclosed in a transaction ending in ROLLBACK.
+- Extended `scripts/validate-demo-admin-compatibility.mjs` to assert the new resolver/assignment contract and test markers.
+- Updated the forward migration replay workflow while preserving its required trigger contract: push on `main` and pull requests targeting `main` only. The first broader all-branch push experiment was rejected by the production-gate validator because concurrent full Supabase containers must be avoided; the broad trigger was reverted. The branch workflow adds the compatibility static validator and path filter, while full chain replay runs the compatibility behavior test against a disposable checkpoint.
+- Current implementation is source-only in PR #1216 (Draft). No migration was applied to live DEMO or Production; no Auth identity, permission, Storage, Edge, payment, customer, or business state was changed.
+- Exact-head validation is still required. Do not call this fix accepted until the full forward replay and all branch CI checks complete successfully. DEMO operator gates remain outstanding: migration history repair for `20261128112652` through interactive CLI only, explicit approval of the exact confirmed DEMO Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep activity-module UI writes disabled until acceptance.
+- Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-29 — PROVIDER role scope verification closeout
+
+- Exact source head `50fbf314d0363a9a373e636948e9306b1c31769a`: isolated PostgreSQL 17 applied `20261129060000_guard_provider_custom_role_scope.sql`; all scope, invalid-assignment, revocation, legacy fail-closed and anonymous-denial assertions passed. GitHub Actions run [46215404259](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46215404259) completed SUCCESS.
+- Companion exact-head CI on the same source head completed successfully, including RC471/RC479/RC480/RC481/RC482/RC483, financial journal, approval audit, directory privacy/claim, matrimony privacy and MantiGO open-ride privacy checks. Vercel preview passed; this was not a public Pages deployment.
+- The experimental all-branch full-replay trigger was reverted after the production-gate validator rejected it. The required replay trigger remains main-push and pull-request-to-main only. The focused PostgreSQL 17 workflow is the verified behavior evidence; do not claim a full chronological replay on this branch as passed.
+- PR #1216 remains Draft. DEMO operator gates remain outstanding: interactive CLI-only repair of history version `20261128112652`, owner approval of the exact confirmed Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false`.
+- No live DEMO or Production database, Auth, Edge, Storage, payment, wallet, settlement, customer or business data was changed. Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.

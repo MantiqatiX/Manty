@@ -323,6 +323,8 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
       return json({
         accessMode: 'PUBLIC_DIRECTORY_READ_ONLY',
         businesses,
+        activityModuleOverrides: options.publicActivityModuleOverrides || {},
+        activityModuleOverridesAvailable: options.publicActivityModuleOverridesAvailable === true,
         pagination: { pageSize: requestedLimit, hasMore, nextCursor },
       });
     }
@@ -1514,9 +1516,9 @@ try {
     } finally { await context.close(); }
   }
 
-    // Super Admin can edit one canonical activity and persist its marketing/capability copy through the guarded platform settings endpoint.
+    // Super Admin can inspect a read-only activity-module preview; writes stay disabled until an approved DEMO identity passes live acceptance.
   {
-    const { context, page, platformAdminRequests, platformSettingsState } = await newScenario(
+    const { context, page, platformAdminRequests } = await newScenario(
       browser,
       roles.platformAdmin,
       [],
@@ -1538,12 +1540,17 @@ try {
         await assertNoHorizontalOverflow(page, 'V4 platform admin tabs at ' + viewport.width + 'px');
       }
       await page.getByRole('status').getByText(
-        'معاينة إعدادات الأنشطة متاحة، لكن الحفظ الإداري موقوف مؤقتًا حتى نشر واختبار خدمة الحفظ الذري مع سجل التدقيق على Supabase. لم يتم إرسال أي تعديل أو تغيير بيانات الإنتاج.',
+        'الحفظ من الواجهة لا يزال مقفولًا لحين اعتماد حساب Super Admin مؤكد على بيئة DEMO وإتمام اختبار حفظ فعلي يسجل التعديل في سجل التدقيق. خدمة الحفظ الذري منشورة ومختبرة على مستوى قاعدة البيانات، ولا يتم إرسال أي طلب حفظ من هذه الواجهة حاليًا.',
         { exact: true },
       ).waitFor({ state: 'visible', timeout: 10000 });
-      assert.equal(await page.getByLabel('اختر النشاط').count(), 0, 'the unverified editor must not expose editable activity settings');
-      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'no settings write may be sent before atomic audit support is deployed');
-      results.push('activity-module-admin-writes-disabled-until-atomic-audit-backend');
+      const readOnlyPreview = page.getByTestId('activity-module-readonly-preview');
+      await readOnlyPreview.waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(await page.getByLabel('معاينة النشاط').count(), 1, 'the read-only activity preview selector must remain available');
+      assert.equal(await readOnlyPreview.getByRole('textbox').count(), 0, 'the activity preview must not expose editable fields');
+      assert.equal(await readOnlyPreview.getByRole('button').count(), 0, 'the activity preview must not expose save or reset actions');
+      assert.equal(await readOnlyPreview.getByText('قيد التجهيز', { exact: true }).count(), 3, 'all three operational capabilities must remain explicitly planned');
+      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'no settings write may be sent before approved DEMO identity acceptance');
+      results.push('activity-module-admin-writes-disabled-until-approved-demo-admin-acceptance');
     } finally { await context.close(); }
   }
 
@@ -2125,6 +2132,65 @@ try {
       await waitForDeniedDashboard(page);
       assert.equal(await page.getByRole('heading', { name: 'حسابي واشتراكاتي', exact: true }).count(), 0);
       results.push('account-portal-direct-route-fails-closed-for-guest');
+    } finally { await context.close(); }
+  }
+
+
+  // Public visitors must receive only the sanitized activity-module projection,
+  // hydrate it into the activity resolver, and still see every capability as planned.
+  {
+    const publicActivityModuleOverrides = {
+      cat_food_grocery_cafes: {
+        marketing: {
+          objective: 'PUBLIC_CAFE_OBJECTIVE_E2E',
+          audience: 'PUBLIC_CAFE_AUDIENCE_E2E',
+          positioning: 'PUBLIC_CAFE_POSITIONING_E2E',
+          contentPillars: ['PUBLIC_CAFE_CONTENT_PILLAR_E2E'],
+          campaignIdeas: ['PUBLIC_CAFE_CAMPAIGN_IDEA_E2E'],
+          requiredAssets: ['PUBLIC_CAFE_REQUIRED_ASSET_E2E'],
+        },
+        capabilities: [
+          { id: 'cafe-menu', title: 'PUBLIC_CAFE_CAPABILITY_MENU_E2E', description: 'PUBLIC_CAFE_CAPABILITY_MENU_DESCRIPTION_E2E' },
+          { id: 'cafe-orders', title: 'PUBLIC_CAFE_CAPABILITY_ORDERS_E2E', description: 'PUBLIC_CAFE_CAPABILITY_ORDERS_DESCRIPTION_E2E' },
+          { id: 'cafe-seating', title: 'PUBLIC_CAFE_CAPABILITY_SEATING_E2E', description: 'PUBLIC_CAFE_CAPABILITY_SEATING_DESCRIPTION_E2E' },
+        ],
+      },
+    };
+    const { context, page, directoryPageRequests } = await newScenario(browser, null, [], {
+      initialRoute: '?view=directory&activity=cat_food_grocery_cafes',
+      publicActivityModuleOverrides,
+      publicActivityModuleOverridesAvailable: true,
+    });
+    try {
+      await page.getByRole('button', { name: 'التسويق والإعلان', exact: true }).click();
+      await page.getByText('PUBLIC_CAFE_OBJECTIVE_E2E', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByText('PUBLIC_CAFE_AUDIENCE_E2E', { exact: true }).waitFor({ state: 'visible' });
+      await page.getByText('PUBLIC_CAFE_POSITIONING_E2E', { exact: true }).waitFor({ state: 'visible' });
+      await page.getByText('PUBLIC_CAFE_CONTENT_PILLAR_E2E', { exact: true }).waitFor({ state: 'visible' });
+      await page.getByText('PUBLIC_CAFE_CAMPAIGN_IDEA_E2E', { exact: true }).waitFor({ state: 'visible' });
+      await page.getByText('PUBLIC_CAFE_REQUIRED_ASSET_E2E', { exact: true }).waitFor({ state: 'visible' });
+
+      await page.getByRole('button', { name: 'إدارة المجال', exact: true }).click();
+      const capabilityTitles = [
+        'PUBLIC_CAFE_CAPABILITY_MENU_E2E',
+        'PUBLIC_CAFE_CAPABILITY_ORDERS_E2E',
+        'PUBLIC_CAFE_CAPABILITY_SEATING_E2E',
+      ];
+      for (const title of capabilityTitles) {
+        const capability = page.getByRole('heading', { name: title, exact: true });
+        await capability.waitFor({ state: 'visible', timeout: 10000 });
+        const card = capability.locator('xpath=ancestor::article[1]');
+        await card.getByText('قيد التجهيز', { exact: true }).waitFor({ state: 'visible' });
+      }
+      assert.equal(await page.locator('article[aria-label*="قيد التجهيز"]').count(), 3,
+        'public activity capabilities must remain planned even when metadata is customized');
+      assert.ok(directoryPageRequests.length >= 1,
+        'public activity module must hydrate overrides from the read-only public directory response');
+
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: 'التسويق والإعلان', exact: true }).click();
+      await page.getByText('PUBLIC_CAFE_OBJECTIVE_E2E', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      results.push('public-activity-settings-projection-renders-sanitized-overrides-after-reload-with-planned-capabilities');
     } finally { await context.close(); }
   }
 

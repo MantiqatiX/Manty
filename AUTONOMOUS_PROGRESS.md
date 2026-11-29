@@ -11,6 +11,7 @@
 
 ---
 
+
 ## 2026-11-28 — RC932 full replay fixture FK repair
 
 - [x] Read the failed full 128-migration chronological replay log. RC932 migration itself applied successfully in the disposable database; the RC932 integration then failed because the synthetic captain ID (and customer ID) were not seeded in auth.users before inserting into FK-backed MantiGO rows.
@@ -253,3 +254,151 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [x] Updated Issue #98 with the full aggregate and the requirement for function-by-function caller/body/tenant/ACL review; no blanket revoke or function change was made.
 - **Safety:** read-only inspection only. No production database, function, policy, grants, Auth, Edge, Storage or business/customer data changed.
 - **Status:** the 65-function exposure surface remains IN PROGRESS / NOT VERIFIED for intended caller and behavior classification; do not equate an Advisor warning or non-empty search_path with a confirmed exploit.
+
+
+## 2026-11-28 12:45 UTC — DEMO admin PR #1216 verification
+
+- [x] Exact PR head `12a55ce05d3f6cbf358a95021f1360a2b30f8d1c`: all 15 workflow runs completed successfully, including clean chronological PostgreSQL 17 replay and primary catalog build/RBAC/dashboard browser E2E.
+- [x] `catalog-platform-admin` on DEMO is ACTIVE v1; deployed entrypoint matches branch source byte-for-byte and both shared modules are deployed.
+- [x] DEMO registry remains at 0 platform administrators with RLS + FORCE RLS; helper EXECUTE ACL and empty search_path match the intended contract.
+- [ ] DEMO migration history still needs CLI repair for `20261128112652`; live ACL effect is already present. Use the explicit DEMO-targeted command from the audit and verify remote history; do not hand-edit the ledger.
+- [ ] Direct Pages/Edge HTTP checks are blocked before HTTP by DNS resolution failure in this execution environment.
+- [ ] Authorized operator must select a separate confirmed DEMO Auth identity before platform-root UI access can be validated.
+- **Boundary:** PR remains Draft, Pages deploy job skipped, Production unchanged; full platform remains **BLOCKED / NOT CERTIFIED**.
+
+
+## 2026-11-28 — PR #1216 DEMO admin compatibility follow-on
+
+- [x] Revalidated application-code head `1dfcef0cab2725f70d19e5d1d2df35bec14e0e2b`: all 15 PR workflow runs passed, including chronological PostgreSQL 17 forward replay, frontend build/RBAC and the browser E2E, which includes Professional Dashboard and mocked Super Admin Control Center scenarios.
+- [x] DEMO Edge HTTP smoke passed in Pages workflow run [46145201046](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46145201046): approved Pages-origin preflight, anonymous POST rejected with `401 AUTH_REQUIRED`, and unapproved origin rejected with `403 ORIGIN_NOT_ALLOWED`. No authenticated platform-admin action was attempted.
+- [x] PR Pages validation and the existing live-origin redirect regression passed. The Pages `deploy` job was skipped because this is a Draft pull request; no new GitHub Pages publication occurred.
+- [x] Updated the DEMO admin audit and bootstrap runbook with the actual HTTP result, the distinction between mocked Super Admin browser coverage and live DEMO identity-backed authorization, and Supabase migration-repair commands for repository-pinned CLI 2.122.0 and CLI v3+.
+- [ ] DEMO history still lacks version `20261128112652` although its SQL ACL effect is already present and the ordered source replay passes. An authorized operator must run the documented, interactive, DEMO-only `supabase migration repair` and verify the four migration versions. Do not edit the internal ledger manually.
+- [ ] No approved DEMO Auth identity has been selected; `private.platform_admins` remains at 0 rows. Mocked Super Admin UI scenarios passed; live DEMO identity-backed acceptance must wait for explicit operator approval of the exact DEMO Auth UUID.
+- [ ] The latest follow-up commits after application-code head `1dfcef0...` are documentation-only; GitHub Actions reruns were started on the documentation-updated branch head and must finish before treating the newest branch commit as fully green.
+- **Production boundary:** no Production database, Auth, RLS/GRANT, Storage, Edge, deployment, payment, wallet, settlement, or customer/business data was changed. PR #1216 remains Draft and unmerged. Full platform release remains **BLOCKED / NOT CERTIFIED**.
+
+
+## 2026-11-28 17:41 UTC — DEMO permission and release recheck
+
+- [x] Read-only Supabase project check: `MantiqatiX-DEMO` remains `ACTIVE_HEALTHY`.
+- [x] Confirmed the live migration ledger contains `20261128112058`, `20261128112119`, and `20261128112653`; `20261128112652` is still absent. These are distinct migrations: `12652` defines the helper EXECUTE ACL contract, while `12653` sets an empty search_path. The ACL effect from `12652` is already present. Only the interactive DEMO-targeted CLI migration-history repair remains; no SQL replay or direct ledger write is permitted.
+- [x] Read-after-read ACL verification: `mnty_active_membership` and `mnty_can` deny EXECUTE to `PUBLIC`/`anon`, allow `authenticated`, and both have empty search_path.
+- [x] RLS fail-closed check: all six Advisor tables have RLS enabled, zero policies, and direct `anon`/`authenticated` SELECT, INSERT, and UPDATE privileges are false. No blanket policy or grant change is warranted.
+- [x] Focused DEMO SECURITY DEFINER review: platform-admin RPCs inspected enforce a non-anonymous authenticated actor and protected `private.platform_admins` membership; `mnty_business_employee_list` delegates to its scoped helper, and `mnty_can` derives membership through `mnty_active_membership`. The single anon-executable `get_mnty_targeted_advertisements` remains a public-read contract limited to active, approved, in-window advertisements with a bounded result limit. This focused pass did not establish an authorization bypass; it is not a complete semantic audit of every SECURITY DEFINER routine.
+- [ ] Supabase Advisor still reports 36 authenticated-executable SECURITY DEFINER functions for continued function-by-function review and leaked-password protection disabled. No blanket revoke was performed. Auth configuration must be completed by an authorized project owner; no Auth configuration write was available in this execution.
+- [x] PR #1216 head `65cb172173edf3eb5a8436d94c37a03f97d9106b`: associated workflow validations completed successfully. The Pages `validate` job passed, while Pages `deploy` was skipped because PR #1216 is Draft; no new GitHub Pages publication occurred.
+- **Boundary:** documentation/audit only; no DEMO data, grants, RLS policies, Auth settings, Edge Functions, or Production resources were changed. PR #1216 remains Draft and unmerged. Live DEMO admin identity acceptance and the migration-history repair still require authorized operator action. Full platform release remains **BLOCKED / NOT CERTIFIED**.
+
+
+## 2026-11-28 18:17 UTC — Atomic activity-module settings and audit closure on development branch
+
+- [x] Added `supabase/migrations/20261128175538_activity_module_settings_atomic_audit.sql`: registry-guarded SECURITY DEFINER RPC, empty search_path, advisory transaction lock, safe partial-settings merge, and activity-level audit insert in the same transaction.
+- [x] Updated `catalog-platform-admin` source so `SAVE_SETTINGS` calls the database RPC with the requesting user's JWT. Missing RPC/dependencies fail closed with HTTP 503; the RPC checks `auth.uid()`, non-anonymous state, and `private.platform_admins`.
+- [x] Added PostgreSQL behavior coverage for root authorization, non-root denial, partial patch preservation, audit-row creation, and rollback of the settings write when an audit trigger deliberately fails.
+- [x] Kept `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false`. The editor and browser E2E remain read-only until the matching migration/Edge Function are deployed and verified on live DEMO; no UI save request is sent while this gate is false.
+- [x] Exact application-code head `a1db57b5ad83e4ba3dd581bf16602dc9650d75c4`: all 21 associated GitHub Actions runs completed successfully. Primary Catalog Frontend Validation passed (build/type-check, employee RBAC PostgreSQL test, and dashboard browser E2E); Pages workflow validation passed while its deploy job was skipped because PR #1216 remains Draft.
+- [x] Isolated PostgreSQL 17 forward replay applied 138 migrations in timestamp order, including the new atomic settings migration. `supabase/tests/demo_admin_control_center_compatibility.sql` returned `DEMO_ACTIVITY_SETTINGS_ATOMIC_AUDIT_AND_ROLLBACK=PASS`; the test also confirmed non-root denial and partial-patch preservation. This is isolated CI evidence, not a change to live DEMO or Production.
+- [x] Updated the DEMO bootstrap runbook with a guarded dry-run sequence for the new migration and the one-function deployment order. It explicitly stops if the remote preview contains anything beyond the single new migration.
+- [ ] Live DEMO still requires the interactive CLI-only repair for migration history `20261128112652`, followed by a complete migration-list/dry-run reconciliation before applying the new migration. Do not blindly run `db push` or `migration up`.
+- [ ] Live DEMO `catalog-platform-admin` remains ACTIVE version 1; the new RPC migration and updated Edge source have **not** been deployed. The platform-admin registry still contains zero identities. An authorized owner must approve the exact confirmed DEMO Auth account before registry bootstrap and authenticated acceptance testing.
+- **Boundary:** PR #1216 remains Draft and unmerged. Pages `deploy` job was skipped; no Pages publication, DEMO schema/Edge deployment, Auth change, or Production mutation occurred. Full platform Production gate remains **BLOCKED / NOT CERTIFIED**.
+
+
+## 2026-11-28 18:21 UTC — Fresh read-only DEMO migration inventory
+
+- [x] Supabase migration listing for `lkijdgqanbqjudiducjt` returned 11 recorded versions: eight older DEMO-specific entries plus `20261128112058`, `20261128112119`, and `20261128112653`.
+- [x] Confirmed `20261128112652` remains absent from the live history despite its ACL effect being present, and `20261128175538` (the new atomic settings migration) is also absent.
+- [x] Confirmed the live `catalog-platform-admin` function remains ACTIVE v1 with the previous activity-write fail-closed guard; the new RPC-based source has not been deployed.
+- [ ] Do not run a broad `db push` or `migration up` on this live DEMO. The repository's isolated replay applies 138 migrations, while the current live ledger contains 11 entries. A dry-run must show exactly the single new migration and no other historical or unrelated changes before any operator-approved push; otherwise stop and reconcile migration drift separately.
+- **Boundary:** this was read-only inspection. No live migration, Edge Function, Auth identity, table data, or Production resource changed.
+
+
+## 2026-11-28 18:23 UTC — Exact source migration inventory versus live DEMO ledger
+
+- [x] Compared every `supabase/migrations/*.sql` filename on the checked branch with the live DEMO migration listing.
+- [x] Source has 264 migration SQL files / 258 distinct 14-digit versions. Live DEMO has 11 ledger entries. Only 3 version identifiers match exactly; 255 source version IDs are not present in the remote history.
+- [x] Of the 255 missing version IDs, 120 are at/before the isolated replay checkpoint `20261008222845`, and 135 are newer than that checkpoint. The CI figure `FORWARD_MIGRATIONS_APPLIED=138` counts the newer source migration files replayed from that disposable schema checkpoint; it does not represent live DEMO parity.
+- [x] The repository's five pre-existing duplicate-version groups are explicitly allowlisted as legacy by the migration uniqueness validator; no new duplicate version was introduced by `20261128175538`.
+- [ ] The migration-history discrepancy is broad and requires an explicit object/effect reconciliation. Do not run a broad `db push`, `migration up`, or `--include-all` merely to make the ledger appear current. Do not fabricate history rows for DDL effects that have not been physically verified.
+- **Boundary:** inventory comparison only. No live DEMO or Production mutation occurred.
+
+
+## 2026-11-28 19:20 UTC — Atomic activity settings deployed and tested on DEMO
+
+- [x] Applied the atomic settings migration to isolated DEMO as version `20261128191705`; the same source SQL is now stored in `supabase/migrations/20261128191705_activity_module_settings_atomic_audit.sql` so the source filename matches the live ledger.
+- [x] Deployed only `catalog-platform-admin` to DEMO as ACTIVE v2. The Edge Function uses the caller JWT for the registry-guarded atomic settings RPC; existing Bearer/Auth validation and platform-root registry checks remain in place.
+- [x] Verified live RPC metadata: SECURITY DEFINER, postgres owner, empty `search_path`, no anon EXECUTE, authenticated EXECUTE present.
+- [x] Live DEMO transaction test passed settings+audit persistence, rejected a non-root synthetic user, forced an audit insert failure and proved the settings change rolled back. Final read-back confirmed all synthetic Auth, registry, audit, and setting rows were removed by ROLLBACK.
+- [x] Rechecked Security Advisor. The 6 RLS/no-policy tables remain denied to browser roles; the intentionally public ad RPC remains the only anon-executable definer; authenticated-executable definer count is 37 after adding the registry-guarded settings RPC. No blanket privilege changes were made.
+- [ ] Keep the frontend editor disabled. A real live authenticated acceptance test still requires owner approval of the exact confirmed DEMO Auth identity; the synthetic transaction is not a substitute.
+- [ ] Repair the still-missing `20261128112652` history row with the documented interactive CLI flow against DEMO only. Do not use broad `db push`, `migration up`, or `--include-all` to address general source/ledger drift.
+- [ ] Run the new exact-head Actions checks after the migration filename and validator-reference alignment commit; prior head `36cd7243a732464761b5fe75ed603e887d36cd3d` had 18/18 workflow runs successful.
+- **Boundary:** PR #1216 remains Draft and unmerged. Production and published Pages were not changed. Full Production gate remains `BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-11-28 19:36 UTC — Exact-head CI closeout and activity preview acceptance
+
+- [x] Exact PR head `f8f3be776b52a46be147f82baf277745e79c5cef`: 18/18 GitHub Actions workflow groups passed with zero failures.
+- [x] Primary Catalog jobs passed: build/TypeScript and validators, employee RBAC PostgreSQL, and Professional Dashboard Playwright E2E. New E2E assertions verify the activity read-only preview, selector, zero textboxes/buttons, three `planned` capabilities, and no `SAVE_SETTINGS` write.
+- [x] Forward migration replay passed on isolated PostgreSQL 17 with the exact source migration filename aligned to live DEMO version `20261128191705`.
+- [x] Pages validation and deployed-origin redirect regression passed; the actual Pages `deploy` job was skipped by the Draft/main-only publish condition. No new public deployment occurred.
+- [x] Public directory Edge v1 source comparison matched branch source after normalizing only the package import prefix; all shared modules match byte-for-byte. Its public projection already sanitizes and emits only `activityModuleOverrides` plus availability, not all platform settings.
+- [x] Updated `docs/MASTER_PRODUCTION_TODO.md`, the DEMO audit, and PR #1216 to record exact deployment and CI evidence.
+- [ ] Repair missing DEMO migration-history row `20261128112652` only via documented interactive Supabase CLI against project ref `lkijdgqanbqjudiducjt`.
+- [ ] Obtain owner approval for an exact confirmed DEMO Auth identity; registry remains empty (zero users).
+- [ ] Keep frontend writes disabled until that real identity completes live authenticated Super Admin acceptance. Synthetic transaction tests do not replace owner approval or UI acceptance.
+- **Boundary:** PR #1216 is Draft and unmerged. No Production resources or published Pages changed. Full Production gate remains `BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-11-28 — Atomic activity settings post-deploy verification
+
+- [x] Applied the branch migration `20261128191705_activity_module_settings_atomic_audit.sql` to MantiqatiX-DEMO only; Supabase migration ledger now records version `20261128191705`.
+- [x] Executed the branch's exact activity-settings transaction test on live DEMO. Result: `DEMO_ACTIVITY_SETTINGS_ATOMIC_AUDIT_AND_ROLLBACK=PASS`. It verified partial-patch merging, settings persistence with its audit row, rejection of a non-registry user, and rollback when an audit trigger deliberately failed. The fixture transaction ended with ROLLBACK.
+- [x] Post-test read-back confirmed zero synthetic Auth users, zero synthetic audit rows, zero synthetic settings, and zero identities in `private.platform_admins`.
+- [x] Confirmed the deployed `catalog-platform-admin` is ACTIVE v2, and its entrypoint plus both shared modules match the current branch source byte-for-byte. No duplicate deployment was needed.
+- [x] Re-ran Security Advisor: 6 RLS-enabled/no-policy tables remain in the fail-closed set, 1 intentionally public targeted-advertising RPC remains anon-executable, authenticated-executable SECURITY DEFINER count is 37 (including the new registry-guarded atomic settings RPC), and leaked-password protection remains disabled. No blanket grants or policies were changed.
+- [ ] Keep the activity editor read-only until the owner approves the exact confirmed DEMO Auth identity and a live authenticated UI save/read acceptance test succeeds. The synthetic SQL test is not an account-level acceptance test.
+- [ ] Reconcile the separate missing DEMO migration-history row `20261128112652` through the documented interactive Supabase CLI repair only. Its SQL effect is already present; do not use direct ledger SQL or a broad migration push.
+- [ ] Current exact PR head `be311096871e066fe1aaa8f43dac579f5e7fe0e8`: 9 of 18 workflow runs had succeeded at the last check, 9 remained queued/in progress, and none had failed. Recheck before declaring the head fully validated.
+- **Boundary:** PR #1216 is Draft and unmerged. No Production database/Auth/Edge/Storage or public Pages deployment was changed. Full Production release remains BLOCKED / NOT CERTIFIED.
+
+
+## 2026-11-28 20:40 UTC — exact-head continuation and live DEMO gate recheck
+
+- [x] Re-read PR #1216 metadata: head `3422147d79c6544f3df72fe05229f1e9d4f870d8`, open, mergeable, Draft, unmerged. No submitted reviews or inline review threads are present.
+- [x] Exact-head GitHub Actions inventory: 19/19 workflow runs completed successfully, with zero failures or pending runs.
+- [x] Primary Catalog Frontend Validation: build, employee RBAC PostgreSQL, and Playwright browser E2E jobs all passed. Browser markers include `activity-module-admin-writes-disabled-until-approved-demo-admin-acceptance` and `public-activity-settings-projection-renders-sanitized-overrides-after-reload-with-planned-capabilities`.
+- [x] Forward Migration Chain Replay: both chronological PostgreSQL 17 replay and medical appointment state-machine jobs passed.
+- [x] Pages validation and deployed-origin redirect regression passed. `validate_public_only` and `deploy` were skipped; no Pages publication occurred.
+- [x] Supabase connection recheck confirms project `MantiqatiX-DEMO` / `lkijdgqanbqjudiducjt` is `ACTIVE_HEALTHY`. Live ledger has 12 rows and includes `20261128191705`, but still omits `20261128112652`.
+- [x] Live DEMO Auth inventory contains one user, zero confirmed email accounts, and one unconfirmed account. `private.platform_admins` remains empty. No candidate was selected or promoted.
+- [x] `catalog-platform-admin` ACTIVE v2 and `public-catalog-directory` ACTIVE v1 are byte-for-byte aligned to the current source after normalizing only the directory deployment package's relative import prefix. All seven deployed shared modules checked match branch source byte-for-byte.
+- [x] Activity editor source retains `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false`; Playwright confirms no activity-module save/reset controls or SAVE_SETTINGS request are exposed by the read-only preview.
+- [x] Reviewed the Supabase Advisor anon-executable targeted-advertising RPC. Its function body filters to ACTIVE + APPROVED + in-window ads, supports location/placement matching, caps results to 1–50, and has an empty search_path. It appears to be the intended public ad-serving read path; this was recorded, not changed. Other authenticated SECURITY DEFINER notices remain a separate targeted audit and must not be addressed with blanket EXECUTE revokes.
+- [ ] Authorized operator must run the documented interactive migration-history repair for `20261128112652` against DEMO only, verify the remote list, and record the result. Do not use direct SQL history edits or broad migration push.
+- [ ] Project owner must approve the exact confirmed DEMO Auth account. Current DEMO Auth inventory has no confirmed email account; do not promote the unconfirmed account.
+- [ ] After the two operator gates, run live authenticated Super Admin UI save/read/reset and audit acceptance. Keep frontend writes disabled until it passes.
+- **Boundary:** this recheck was read-only apart from repository documentation updates. No DEMO database/Auth/Edge/Storage/Pages or Production resource changed. PR #1216 remains Draft and unmerged; Production remains `BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-11-29 — PROVIDER custom-role exact-business scope hardening (PR #1216)
+
+- Intake recorded in master issue #599, comment 7249275887, before the source repair.
+- Source audit identified a scope-widening defect: a custom role with scope `PROVIDER` could be assigned with a null `business_id`; the permission resolver treated that null as a tenant-wide wildcard. The Super Admin UI also omitted the selected business when sending PROVIDER assignments.
+- Added forward-only migration `20261129060000_guard_provider_custom_role_scope.sql` on `dev/demo-admin-compat-20261128`: active PROVIDER assignments must carry one concrete business id and no branch id; the resolver requires an exact business match and never grants from legacy null-business assignments. An owner can still explicitly revoke a legacy unscoped assignment.
+- Updated `SuperAdminControlCenter.tsx` to send the selected business for PROVIDER scope and explain that the role stays within that activity/provider.
+- Added disposable PostgreSQL behavior coverage to `supabase/tests/demo_admin_control_center_compatibility.sql`: TENANT, BUSINESS, BRANCH and PROVIDER scope boundaries; invalid PROVIDER assignment attempts; revoke/deactivated-role behavior; registry-only platform-root bypass; anonymous denial; and legacy null-business assignment fail-closed + revocable. Fixture rows are enclosed in a transaction ending in ROLLBACK.
+- Extended `scripts/validate-demo-admin-compatibility.mjs` to assert the new resolver/assignment contract and test markers.
+- Updated the forward migration replay workflow while preserving its required trigger contract: push on `main` and pull requests targeting `main` only. The first broader all-branch push experiment was rejected by the production-gate validator because concurrent full Supabase containers must be avoided; the broad trigger was reverted. The branch workflow adds the compatibility static validator and path filter, while full chain replay runs the compatibility behavior test against a disposable checkpoint.
+- Current implementation is source-only in PR #1216 (Draft). No migration was applied to live DEMO or Production; no Auth identity, permission, Storage, Edge, payment, customer, or business state was changed.
+- Exact-head validation is still required. Do not call this fix accepted until the full forward replay and all branch CI checks complete successfully. DEMO operator gates remain outstanding: migration history repair for `20261128112652` through interactive CLI only, explicit approval of the exact confirmed DEMO Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep activity-module UI writes disabled until acceptance.
+- Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-29 — PROVIDER role scope verification closeout
+
+- Exact source head `50fbf314d0363a9a373e636948e9306b1c31769a`: isolated PostgreSQL 17 applied `20261129060000_guard_provider_custom_role_scope.sql`; all scope, invalid-assignment, revocation, legacy fail-closed and anonymous-denial assertions passed. GitHub Actions run [46215404259](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46215404259) completed SUCCESS.
+- Companion exact-head CI on the same source head completed successfully, including RC471/RC479/RC480/RC481/RC482/RC483, financial journal, approval audit, directory privacy/claim, matrimony privacy and MantiGO open-ride privacy checks. Vercel preview passed; this was not a public Pages deployment.
+- The experimental all-branch full-replay trigger was reverted after the production-gate validator rejected it. The required replay trigger remains main-push and pull-request-to-main only. The focused PostgreSQL 17 workflow is the verified behavior evidence; do not claim a full chronological replay on this branch as passed.
+- PR #1216 remains Draft. DEMO operator gates remain outstanding: interactive CLI-only repair of history version `20261128112652`, owner approval of the exact confirmed Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false`.
+- No live DEMO or Production database, Auth, Edge, Storage, payment, wallet, settlement, customer or business data was changed. Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.

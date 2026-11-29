@@ -176,7 +176,7 @@ export const SuperAdminControlCenter: React.FC = () => {
       const {error}=await supabase.rpc('mnty_platform_admin_assign_custom_role',{
         p_user_id:selectedPersonId,p_role_id:selectedRole.id,
         p_tenant_id:selectedRole.scope==='TENANT'||selectedRole.scope==='BUSINESS'||selectedRole.scope==='BRANCH'||selectedRole.scope==='PROVIDER'?tenantId:null,
-        p_business_id:selectedRole.scope==='BUSINESS'||selectedRole.scope==='BRANCH'?selectedBusiness.id:null,
+        p_business_id:selectedRole.scope==='BUSINESS'||selectedRole.scope==='BRANCH'||selectedRole.scope==='PROVIDER'?selectedBusiness.id:null,
         p_branch_id:selectedRole.scope==='BRANCH'?branchId.trim():null,
         p_is_active:true,p_assignment_id:null,
       });
@@ -252,8 +252,9 @@ export const SuperAdminControlCenter: React.FC = () => {
         <label className="block text-xs font-bold text-slate-600">حساب Supabase<select required value={selectedPersonId} onChange={(e)=>setSelectedPersonId(e.target.value)} className={'mt-1 '+inputClass}><option value="">اختر حسابًا</option>{people.map((person)=><option key={person.id} value={person.id}>{person.full_name||person.email} — {person.email}</option>)}</select></label>
         {chosenPerson&&<p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">الحساب: {chosenPerson.email} · {chosenPerson.email_confirmed?'البريد مؤكد':'البريد غير مؤكد'} · {chosenPerson.memberships?.length||0} عضوية</p>}
         <label className="block text-xs font-bold text-slate-600">الدور المخصص<select required value={roleId} onChange={(e)=>setRoleId(e.target.value)} className={'mt-1 '+inputClass}><option value="">اختر دورًا</option>{roles.filter(r=>r.is_active).map((role)=><option key={role.id} value={role.id}>{role.display_name} ({role.scope})</option>)}</select></label>
-        <label className="block text-xs font-bold text-slate-600">النشاط المرجعي للنطاق<select required value={selectedBusiness?.id||''} onChange={(e)=>setAssignmentBusinessId(e.target.value)} className={'mt-1 '+inputClass}>{businesses.map((business)=><option key={business.id} value={business.id}>{business.name}</option>)}</select></label>
-        {selectedRole?.scope==='BRANCH'&&<label className="block text-xs font-bold text-slate-600">معرف الفرع<input required value={branchId} onChange={(e)=>setBranchId(e.target.value)} className={'mt-1 '+inputClass}/></label>}
+        <label className="block text-xs font-bold text-slate-600">{selectedRole?.scope==='PROVIDER'?'مقدم الخدمة / النشاط المرجعي للنطاق':'النشاط المرجعي للنطاق'}<select required value={selectedBusiness?.id||''} onChange={(e)=>setAssignmentBusinessId(e.target.value)} className={'mt-1 '+inputClass}>{businesses.map((business)=><option key={business.id} value={business.id}>{business.name}</option>)}</select></label>
+                {selectedRole?.scope==='PROVIDER'&&<p className="text-xs text-slate-500">سيقتصر دور مقدم الخدمة على النشاط المحدد فقط، ولن يمتد تلقائيًا إلى باقي أنشطة المؤسسة.</p>}
+{selectedRole?.scope==='BRANCH'&&<label className="block text-xs font-bold text-slate-600">معرف الفرع<input required value={branchId} onChange={(e)=>setBranchId(e.target.value)} className={'mt-1 '+inputClass}/></label>}
         {selectedRole?.scope==='TENANT'&&<p className="text-xs text-slate-500">سيُسند الدور إلى المؤسسة التابعة للنشاط المختار، وليس إلى نشاط واحد فقط.</p>}
         <button disabled={saving||loading||!selectedPersonId||!selectedRole} className={primaryClass}><Check className="h-4 w-4"/>تأكيد إسناد الدور</button>
       </form>

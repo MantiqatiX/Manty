@@ -11,6 +11,22 @@
 
 ---
 
+
+# Latest verified continuation — 2026-11-28 12:45 UTC
+
+- [x] Active continuation is PR #1216, branch `dev/demo-admin-compat-20261128`, exact checked head `12a55ce05d3f6cbf358a95021f1360a2b30f8d1c`. The PR is open, Draft and mergeable; do not merge or mark ready based on isolated DEMO checks alone.
+- [x] All 15 exact-head GitHub Actions workflows completed SUCCESS. Chronological PostgreSQL 17 forward replay passed (run `46143565888`); Primary Catalog build, employee RBAC PostgreSQL and dashboard browser E2E passed (run `46143565752`); Pages validation and deployed-origin redirect regression passed (run `46143565759`).
+- [x] The PR Pages workflow skipped `validate_public_only` and `deploy`; no GitHub Pages publication came from this branch. Production Pages remain unchanged.
+- [x] DEMO `catalog-platform-admin` is ACTIVE v1; deployed entrypoint matches branch source byte-for-byte and both shared modules are present.
+- [x] DEMO direct DB read-back: private platform-admin registry has 0 rows, RLS + FORCE RLS true; anon EXECUTE denied and authenticated EXECUTE retained for both `mnty_active_membership` and `mnty_can`; both helpers have empty search_path.
+- [x] DEMO migration ledger has 11 entries. Versions `20261128112058`, `20261128112119`, `20261128112653` are applied. Source migration `20261128112652` is absent from history, but its ACL effect is already present. The exact-head chronological replay passes with the new migration ordered before `20261128112653`.
+- [ ] Record `20261128112652` as applied in DEMO history only, using Supabase CLI migration repair after verifying the target. Current CLI v3 needs explicit `--remote=lkijdgqanbqjudiducjt --yes`; the updated audit has the v3 and pinned v2.122.0 syntax. Do not execute the SQL a second time or edit the migration ledger manually.
+- [ ] Direct Pages/Edge HTTP verification has not completed: the execution environment could not resolve either host (curl DNS error 6), so requests never reached the services. Retry from a network-enabled terminal.
+- [ ] No platform-admin identity is seeded. An authorized operator must select a separate confirmed DEMO Auth account and follow the bootstrap runbook before testing admin UI authorization.
+- **Production boundary:** no Production schema/data/Auth/Edge/Storage mutation and no Pages production deployment. Existing full Production gate remains `BLOCKED / NOT CERTIFIED`; backup/restore, physical migration/alias reconciliation, critical Edge/payment parity and live authorization evidence remain separate blockers.
+
+---
+
 # Latest verified continuation — 2026-11-28 06:12 UTC
 
 - [x] Current application main is `2aaba935ea516806b2dfc8bd5b1ae045a5b6ce8b` (PR #1209). Center-aware homepage promotions are merged: verified Markaz targeting, corrected regional/global ad labels, and area-aware platform-service details.
@@ -3874,3 +3890,37 @@ The 20261120193000 RC479 anonymous Auth-session SELECT guard was present in main
 - **Menoufia:** PR #1182's existing-section/unverified change remains active and its current-main validator passed. PRs #1179/#1180 remain paused and untouched. New rows stay hidden DRAFT / UNVERIFIED; public unclaimed listing publication remains disabled.
 - **Next:** continue read-only coordinated release preparation; do not deploy individual admin/payment Edge functions or apply migrations alone. Keep issue #96 open until a real authenticated multi-business E2E passes.
 
+
+
+## 2026-11-28 — PR #1216 DEMO admin compatibility follow-on
+
+- [x] Revalidated application-code head `1dfcef0cab2725f70d19e5d1d2df35bec14e0e2b`: all 15 PR workflow runs passed, including chronological PostgreSQL 17 forward replay, frontend build/RBAC and the browser E2E, which includes Professional Dashboard and mocked Super Admin Control Center scenarios.
+- [x] DEMO Edge HTTP smoke passed in Pages workflow run [46145201046](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46145201046): approved Pages-origin preflight, anonymous POST rejected with `401 AUTH_REQUIRED`, and unapproved origin rejected with `403 ORIGIN_NOT_ALLOWED`. No authenticated platform-admin action was attempted.
+- [x] PR Pages validation and the existing live-origin redirect regression passed. The Pages `deploy` job was skipped because this is a Draft pull request; no new GitHub Pages publication occurred.
+- [x] Updated the DEMO admin audit and bootstrap runbook with the actual HTTP result, the distinction between mocked Super Admin browser coverage and live DEMO identity-backed authorization, and Supabase migration-repair commands for repository-pinned CLI 2.122.0 and CLI v3+.
+- [ ] DEMO history still lacks version `20261128112652` although its SQL ACL effect is already present and the ordered source replay passes. An authorized operator must run the documented, interactive, DEMO-only `supabase migration repair` and verify the four migration versions. Do not edit the internal ledger manually.
+- [ ] No approved DEMO Auth identity has been selected; `private.platform_admins` remains at 0 rows. Mocked Super Admin UI scenarios passed; live DEMO identity-backed acceptance must wait for explicit operator approval of the exact DEMO Auth UUID.
+- [ ] The latest follow-up commits after application-code head `1dfcef0...` are documentation-only; GitHub Actions reruns were started on the documentation-updated branch head and must finish before treating the newest branch commit as fully green.
+- **Production boundary:** no Production database, Auth, RLS/GRANT, Storage, Edge, deployment, payment, wallet, settlement, or customer/business data was changed. PR #1216 remains Draft and unmerged. Full platform release remains **BLOCKED / NOT CERTIFIED**.
+
+
+## 2026-11-29 — PROVIDER custom-role exact-business scope hardening (PR #1216)
+
+- Intake recorded in master issue #599, comment 7249275887, before the source repair.
+- Source audit identified a scope-widening defect: a custom role with scope `PROVIDER` could be assigned with a null `business_id`; the permission resolver treated that null as a tenant-wide wildcard. The Super Admin UI also omitted the selected business when sending PROVIDER assignments.
+- Added forward-only migration `20261129060000_guard_provider_custom_role_scope.sql` on `dev/demo-admin-compat-20261128`: active PROVIDER assignments must carry one concrete business id and no branch id; the resolver requires an exact business match and never grants from legacy null-business assignments. An owner can still explicitly revoke a legacy unscoped assignment.
+- Updated `SuperAdminControlCenter.tsx` to send the selected business for PROVIDER scope and explain that the role stays within that activity/provider.
+- Added disposable PostgreSQL behavior coverage to `supabase/tests/demo_admin_control_center_compatibility.sql`: TENANT, BUSINESS, BRANCH and PROVIDER scope boundaries; invalid PROVIDER assignment attempts; revoke/deactivated-role behavior; registry-only platform-root bypass; anonymous denial; and legacy null-business assignment fail-closed + revocable. Fixture rows are enclosed in a transaction ending in ROLLBACK.
+- Extended `scripts/validate-demo-admin-compatibility.mjs` to assert the new resolver/assignment contract and test markers.
+- Updated the forward migration replay workflow while preserving its required trigger contract: push on `main` and pull requests targeting `main` only. The first broader all-branch push experiment was rejected by the production-gate validator because concurrent full Supabase containers must be avoided; the broad trigger was reverted. The branch workflow adds the compatibility static validator and path filter, while full chain replay runs the compatibility behavior test against a disposable checkpoint.
+- Current implementation is source-only in PR #1216 (Draft). No migration was applied to live DEMO or Production; no Auth identity, permission, Storage, Edge, payment, customer, or business state was changed.
+- Exact-head validation is still required. Do not call this fix accepted until the full forward replay and all branch CI checks complete successfully. DEMO operator gates remain outstanding: migration history repair for `20261128112652` through interactive CLI only, explicit approval of the exact confirmed DEMO Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep activity-module UI writes disabled until acceptance.
+- Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-29 — PROVIDER role scope verification closeout
+
+- Exact source head `50fbf314d0363a9a373e636948e9306b1c31769a`: isolated PostgreSQL 17 applied `20261129060000_guard_provider_custom_role_scope.sql`; all scope, invalid-assignment, revocation, legacy fail-closed and anonymous-denial assertions passed. GitHub Actions run [46215404259](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46215404259) completed SUCCESS.
+- Companion exact-head CI on the same source head completed successfully, including RC471/RC479/RC480/RC481/RC482/RC483, financial journal, approval audit, directory privacy/claim, matrimony privacy and MantiGO open-ride privacy checks. Vercel preview passed; this was not a public Pages deployment.
+- The experimental all-branch full-replay trigger was reverted after the production-gate validator rejected it. The required replay trigger remains main-push and pull-request-to-main only. The focused PostgreSQL 17 workflow is the verified behavior evidence; do not claim a full chronological replay on this branch as passed.
+- PR #1216 remains Draft. DEMO operator gates remain outstanding: interactive CLI-only repair of history version `20261128112652`, owner approval of the exact confirmed Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false`.
+- No live DEMO or Production database, Auth, Edge, Storage, payment, wallet, settlement, customer or business data was changed. Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.

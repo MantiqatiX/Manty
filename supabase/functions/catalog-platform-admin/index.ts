@@ -32,6 +32,8 @@ const isProtectedPlatformMembership = (m: any) => String(m?.role || "").toUpperC
   && m?.permissions?.scope === "PLATFORM" && m?.permissions?.full_control === true;
 const slugify = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 
+// SAVE_SETTINGS uses the authenticated JWT and one registry-guarded PostgreSQL transaction for settings plus audit.
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
   if (origin && !allowedOrigins.has(origin)) return response(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
@@ -141,7 +143,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "SAVE_SETTINGS") {
-      const input = body.settings && typeof body.settings === "object" ? body.settings : {};
+      const input = body.settings && typeof body.settings === "object" && !Array.isArray(body.settings)
+        ? body.settings : {};
       const safe: Record<string, unknown> = {};
       const keys = ["adminWhatsApp", "defaultCategories", "categories", "functionalGroups", "currency", "platformName", "platformEmail", "maxAllowedProductsPerBusiness", "defaultCommissionPerOrder", "overdueGracePeriodDays", "defaultPaymobFeePercentage", "defaultPaymobFeeFixed", "activityModuleOverrides"];
       for (const k of keys) if (Object.prototype.hasOwnProperty.call(input, k)) safe[k] = input[k];
@@ -163,56 +166,41 @@ Deno.serve(async (req: Request) => {
         if (!Number.isFinite(commission) || commission < 0 || commission > 1000000) return response(origin, { error: "INVALID_DEFAULT_COMMISSION" }, 400);
         safe.defaultCommissionPerOrder = commission;
       }
-      const { data: existing, error: readError } = await service.from("bizcatalog_platform_settings")
-        .select("settings").eq("settings_key", "bizcatalog").maybeSingle();
-      if (readError) throw readError;
-      const current = existing?.settings && typeof existing.settings === "object" && !Array.isArray(existing.settings) ? existing.settings : {};
-      const merged = { ...current, ...safe };
-      const { error } = await service.from("bizcatalog_platform_settings").upsert({
-        settings_key: "bizcatalog", settings: merged, updated_by: user.id, updated_at: new Date().toISOString(),
-      }, { onConflict: "settings_key" });
-      if (error) throw error;
 
-      let auditLogged: boolean | undefined;
-      if (Object.prototype.hasOwnProperty.call(input, "activityModuleOverrides")) {
-        const previousOverrides = current.activityModuleOverrides && typeof current.activityModuleOverrides === "object" && !Array.isArray(current.activityModuleOverrides)
-          ? current.activityModuleOverrides as Record<string, unknown> : {};
-        const nextOverrides = safe.activityModuleOverrides as Record<string, unknown>;
-        const activityIds = [...new Set([...Object.keys(previousOverrides), ...Object.keys(nextOverrides)])];
-        const changedActivities = activityIds.flatMap((activityId) => {
-          const before = previousOverrides[activityId] && typeof previousOverrides[activityId] === "object" ? previousOverrides[activityId] as Record<string, unknown> : {};
-          const after = nextOverrides[activityId] && typeof nextOverrides[activityId] === "object" ? nextOverrides[activityId] as Record<string, unknown> : {};
-          const fields = ["marketing", "capabilities"].filter((field) => JSON.stringify(before[field] ?? null) !== JSON.stringify(after[field] ?? null));
-          return fields.length ? [{
-            activityId,
-            fields,
-            oldValues: Object.fromEntries(fields.map((field) => [field, before[field] ?? null])),
-            newValues: Object.fromEntries(fields.map((field) => [field, after[field] ?? null])),
-          }] : [];
+      // The authenticated JWT is revalidated inside the SECURITY DEFINER RPC;
+      // the settings upsert and activity audit insert either both commit or both roll back.
+      const { data: savedSettings, error: saveError } = await userClient.rpc(
+        "mnty_platform_admin_save_bizcatalog_settings",
+        { p_patch: safe },
+      );
+      if (saveError) {
+        const message = String(saveError.message || "");
+        if (
+          saveError.code === "PGRST202" ||
+          saveError.code === "42883" ||
+          message.includes("ACTIVITY_SETTINGS_ATOMIC_DEPENDENCIES_MISSING")
+        ) {
+          console.error("atomic platform settings backend is not deployed", { code: saveError.code });
+          return response(origin, { error: "PLATFORM_SETTINGS_BACKEND_NOT_READY", message: "خدمة حفظ الإعدادات غير جاهزة بعد. حاول مرة أخرى بعد اكتمال تحديث الخدمة." }, 503);
+        }
+        if (message.includes("AUTH_REQUIRED")) return response(origin, { error: "AUTH_REQUIRED" }, 401);
+        if (message.includes("PLATFORM_ADMIN_REQUIRED")) return response(origin, { error: "PLATFORM_ADMIN_REQUIRED" }, 403);
+        if (message.includes("INVALID_ACTIVITY_MODULE_OVERRIDES") || message.includes("PLATFORM_SETTINGS_KEY_NOT_ALLOWED")) {
+          return response(origin, { error: "INVALID_PLATFORM_SETTINGS", message: "إعدادات المنصة المرسلة غير صالحة." }, 400);
+        }
+        console.error("atomic platform settings save failed", {
+          code: saveError.code, message: saveError.message, actorUserId: user.id,
         });
-        const auditError = await writeAuditLog({
-          tenantId: productionTenantIds[0],
-          action: "PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED",
-          entityType: "activity_module_settings",
-          entityId: "bizcatalog",
-          oldValues: { changedActivities: changedActivities.map(({ activityId, fields, oldValues }) => ({ activityId, fields, ...oldValues })) },
-          newValues: {
-            changedActivities: changedActivities.map(({ activityId, fields, newValues }) => ({ activityId, fields, ...newValues })),
-            configuredActivityCount: Object.keys(nextOverrides).length,
-          },
-        });
-        auditLogged = !auditError;
-        if (auditError) console.error("activity module settings saved but audit logging failed", {
-          code: auditError.code, message: auditError.message, actorUserId: user.id,
-        });
+        return response(origin, { error: "PLATFORM_SETTINGS_ATOMIC_SAVE_FAILED" }, 500);
+      }
+      if (!savedSettings || typeof savedSettings !== "object" || Array.isArray(savedSettings)) {
+        console.error("atomic platform settings RPC returned an invalid result", { actorUserId: user.id });
+        return response(origin, { error: "PLATFORM_SETTINGS_ATOMIC_SAVE_FAILED" }, 500);
       }
       return response(origin, {
         success: true,
-        settings: merged,
-        ...(auditLogged === undefined ? {} : {
-          auditLogged,
-          ...(auditLogged ? {} : { warning: "PLATFORM_AUDIT_WRITE_FAILED", message: "تم حفظ الإعدادات لكن تعذر تأكيد تسجيل التعديل في سجل العمليات." }),
-        }),
+        settings: savedSettings,
+        ...(Object.prototype.hasOwnProperty.call(input, "activityModuleOverrides") ? { auditLogged: true } : {}),
       });
     }
 

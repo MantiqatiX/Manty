@@ -20,6 +20,7 @@ Audit: `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`.
 
 ---
 
+
 # Latest verified continuation — 2026-11-28 06:12 UTC
 
 - [x] Current application main is `2aaba935ea516806b2dfc8bd5b1ae045a5b6ce8b` (PR #1209). Center-aware homepage promotions are merged: verified Markaz targeting, corrected regional/global ad labels, and area-aware platform-service details.
@@ -95,7 +96,24 @@ This block supersedes older snapshot dates below for current execution status. H
 - Issue #96 selected-business runtime logic is source-scoped to the selected active membership/business and the source-contract validator passes, but real authenticated multi-business E2E remains NOT VERIFIED; issue remains open.
 - Latest documented Production ledger snapshot remains 310 rows through `20261110150618`, with 0/87 exact required migration IDs at the 2026-11-27 00:04 UTC comparison. This mismatch is not proof all physical effects are absent.
 - Production stays read-only. No Production SQL/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement or business/customer-data mutation is authorized by this checkpoint.
-- `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. Remaining release blockers include platform-root authorization, physical-effect/alias reconciliation, migration sequence, catalog Edge parity, and verified backup/restore/rollback. A successful Production Health Monitor workflow does not mean protected Edge `/health` was checked; `HEALTH_MONITOR_TOKEN` is still required.
+- `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+### 2026-11-28 continuation — DEMO atomic settings, UI preview, and closure state
+
+- [x] Added the isolated DEMO migration `20261128191705_activity_module_settings_atomic_audit.sql`. The exact live DEMO migration ledger now contains version `20261128191705`.
+- [x] Deployed `catalog-platform-admin` to MantiqatiX-DEMO as ACTIVE v2. Its `SAVE_SETTINGS` action calls the new atomic database RPC with the requester's JWT; Bearer/Auth validation and the protected `private.platform_admins` check remain mandatory.
+- [x] Verified the RPC live: SECURITY DEFINER, postgres owner, empty `search_path`, no `anon` EXECUTE, authenticated EXECUTE only. The procedure rejects anonymous and non-registry callers, merges settings under an advisory transaction lock, and writes the audit event in the same transaction.
+- [x] Live DEMO transaction test passed save+audit persistence, rejected a synthetic non-root caller, deliberately failed audit insertion, and proved settings rollback. The enclosing test transaction was rolled back; follow-up read-back confirmed zero test users, registry rows, audit rows, or setting values remain.
+- [x] Exact deployed-source comparison confirms `catalog-platform-admin` v2 entrypoint and shared modules match branch source. The ACTIVE `public-catalog-directory` v1 also matches its branch source after normalizing the deployment package's relative import prefix; it already sanitizes and returns only `activityModuleOverrides`, plus an explicit availability flag. It does not return the full private settings object, so no public-directory redeploy was needed for this change.
+- [x] Replaced the stale warning-only activity panel with an actual read-only preview across the 50 canonical activity IDs: marketing content, required assets, and three reviewed capabilities per activity. No textboxes, save/reset buttons, or `SAVE_SETTINGS` requests are exposed while the frontend flag remains false.
+- [x] Added browser checks to confirm the read-only selector and preview render, no editable fields or save/reset buttons are present, all three capabilities remain `planned`, and no settings write is issued. Updated static and release-gate validators to assert the approved DEMO identity acceptance condition.
+- [x] Aligned all three migration filename references in `scripts/validate-activity-module-admin.mjs`, `scripts/validate-production-catalog-real-state.mjs`, and `scripts/validate-demo-admin-compatibility.mjs` with the actual live migration version `20261128191705`.
+- [x] Exact PR head `f8f3be776b52a46be147f82baf277745e79c5cef`: all 18 GitHub Actions workflow groups completed successfully. Primary catalog build/TypeScript/static checks, employee RBAC PostgreSQL checks, Professional Dashboard Playwright E2E, PostgreSQL 17 chronological forward replay, Pages validation, V6 desktop/mobile preview, and deployed-origin redirect regression passed. The Pages `deploy` job was intentionally skipped for this Draft PR; no publication occurred.
+- [ ] The older ACL migration history row `20261128112652` remains absent even though the intended ACL effect is already present. It still requires the documented interactive Supabase CLI history repair against the verified DEMO project only. Do not use broad `db push`, `migration up`, `--include-all`, or direct SQL history writes to resolve general source/ledger drift.
+- [ ] The protected platform-admin registry still contains zero real identities. An authorized owner must approve the exact confirmed Auth account in DEMO before it is promoted. The test-only synthetic transaction is not an identity approval.
+- [ ] Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false` until the approved real DEMO account completes a live authenticated UI save/read/reset and audit acceptance test.
+- **Release boundary:** PR #1216 remains Draft and unmerged. Production database/Auth/Edge/Storage and published Pages remain unchanged. `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+ Remaining release blockers include platform-root authorization, physical-effect/alias reconciliation, migration sequence, catalog Edge parity, and verified backup/restore/rollback. A successful Production Health Monitor workflow does not mean protected Edge `/health` was checked; `HEALTH_MONITOR_TOKEN` is still required.
 - Next: complete deployed-origin Pages verification; continue read-only coordinated release preparation; add authenticated multi-business E2E before closing #96; preserve the Menoufia pause.
 
 ---
@@ -3984,43 +4002,32 @@ A separate source review found a second platform-root authorization model: the n
 
 ## CAT-ACTIVITY-MODULE-ADMIN-20261031-02 — Super Admin activity module configuration
 
-**Date:** 2026-10-31  
-**Status:** SOURCE IMPLEMENTED; exact-head CI VALIDATED on `7e0d8caa79a0b768c8320049c718d5ba581a1895`; production deployment and atomic audit durability remain open.  
-**Request ledger:** Issue #599.  
-**Branch / PR:** `feat/activity-modules-current-main-20261031` / Draft PR #608.
+**Current status (2026-11-28):** The atomic settings-and-audit backend is deployed and behavior-tested on MantiqatiX-DEMO. The frontend editor intentionally remains read-only pending explicit owner approval of one confirmed DEMO Auth identity and a successful authenticated UI acceptance test. This item is not Production-release approval.
+**Request ledger:** Issue #599.
 
-### Implemented in source
-- [x] Added a visible `إعدادات وحدات الأنشطة` tab to the existing Super Admin dashboard without replacing current tabs.
-- [x] Added `ActivityModulesAdmin.tsx` to select each canonical activity and edit its marketing objective, audience, positioning, content pillars, campaign ideas, and required assets.
-- [x] Added per-activity editing for the existing three capability titles/descriptions. The editor cannot change capability IDs or activate an unverified workflow.
-- [x] Added typed `ActivityModuleOverrides` to `AdminSettings`, persisted through the existing `SAVE_SETTINGS` server-authoritative action.
-- [x] Updated `resolveActivityModuleConfig` and `ActivityModuleView` so saved admin overrides are reflected on public activity module pages.
-- [x] Added server-side allowlist and validation for activity override IDs, fields, lengths, array counts, exactly three capabilities, and total payload size. The browser does not write to `bizcatalog_platform_settings` directly.
-- [x] Added a server-side audit event `PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED` containing changed activity IDs, changed sections, and the before/after values for those fields, attributed to the authenticated platform admin and a production tenant scope.
-- [x] The Edge response exposes `auditLogged`; the frontend updates local state only after server-confirmed persistence and warns explicitly if persistence succeeded but audit insertion failed.
-- [x] Added `scripts/validate-activity-module-admin.mjs`, `scripts/test-activity-module-overrides.mjs`, and wired the static contract and Node sanitizer tests into catalog validation workflows.
-- [x] Added a sanitized public projection of only `activityModuleOverrides` to `public-catalog-directory`; the complete platform settings object is never returned. Public directory bootstrap now hydrates visitors' activity-module settings only when the public settings read is authoritative.
-- [x] Read-only Supabase inspection confirmed `bizcatalog_platform_settings` exists with its singleton row, and `audit_logs` has the required `id`, `tenant_id`, `actor_user_id`, `action`, `entity_type`, `entity_id`, `old_values`, `new_values`, and `result` columns. No production data was changed.
-- [x] Read-only permission inspection confirmed `bizcatalog_platform_settings` has RLS enabled with a `service_role`-only policy and no `anon`/`authenticated` table grants; `audit_logs` has RLS and FORCE RLS enabled, with service-role insert privilege. Public visitors receive the sanitized projection only through the Edge Function.
-- [x] Confirmed deployed `catalog-platform-admin` and `public-catalog-directory` are still older versions (23 and 10 respectively); this PR's source changes have not been deployed.
+### Implemented and verified
+- [x] Super Admin activity-module editor is integrated into the existing dashboard and remains restricted to the 50 canonical activity IDs.
+- [x] The editor supports per-activity marketing objectives, audience, positioning, content pillars, campaign ideas, required assets, and editing titles/descriptions for the existing three capabilities.
+- [x] Capability IDs are immutable from the editor, and operational states remain `planned`; display metadata cannot activate orders, appointments, inventory, bookings, campaigns, budgets, or analytics.
+- [x] Browser writes go only through the server-authoritative `SAVE_SETTINGS` action. The Edge Function sanitizes the payload, validates the authenticated user, and checks the protected `private.platform_admins` registry.
+- [x] The new database function `mnty_platform_admin_save_bizcatalog_settings(jsonb)` serializes concurrent settings updates, checks registry-backed platform authority, and writes the settings and `PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED` audit row in one PostgreSQL transaction.
+- [x] Source migration `20261128191705_activity_module_settings_atomic_audit.sql` is applied to DEMO; migration ledger version `20261128191705` is present.
+- [x] The DEMO function `catalog-platform-admin` is ACTIVE v2 and the deployed entrypoint and required shared modules match branch source byte-for-byte.
+- [x] Live DEMO transactional test passed merge/persistence, audit creation, rejection of a non-root actor, and rollback after a forced audit insert failure. All synthetic rows/users were removed by transaction rollback.
+- [x] Public directory projection remains limited to validated `activityModuleOverrides` and its availability flag; the full platform settings object is not exposed.
+- [x] Editor remains read-only while no owner-approved confirmed DEMO Auth identity exists. No Super Admin identity was created or promoted.
 
-### Safety boundary and open verification
-- [x] Exact-head TypeScript check, canonical taxonomy validator, activity admin static contract, Node sanitizer tests, production catalog build, employee RBAC PostgreSQL, Browser Playwright E2E, backend-only boundary, SMM deferred contract, RC425 Paymob atomicity, flexible commissions, Open Ride privacy, Module Professionalization, and Pages validation all passed on `7e0d8caa79a0b768c8320049c718d5ba581a1895`.
-- [x] Browser E2E includes `super-admin-activity-module-edit-and-save-round-trip`: a platform-admin browser fixture selects the pharmacy activity, changes its marketing objective, verifies the three capabilities remain `planned`, and verifies the authenticated `SAVE_SETTINGS` request and payload. This is a mocked browser contract, not a production database write.
-- [ ] Add a real deployed-origin round-trip test after the reviewed Edge Function deployment; the current live functions are still older versions `catalog-platform-admin v23` and `public-catalog-directory v10`.
-- [ ] Public visitor E2E must verify that a newly saved override is rendered after reload from the public settings projection; current E2E covers the Super Admin save request, while the public settings projection is guarded by static contracts and backend source checks.
-- [ ] Make settings persistence and audit insertion atomic in one reviewed database transaction/RPC before treating the save-and-audit path as fully durable. Current behavior surfaces `auditLogged=false` if the second write fails after the settings upsert.
-- [ ] Add isolated negative tests for unknown capability IDs, unauthorized platform memberships, and forced audit-write failure. Existing Node tests cover malformed IDs, length/array/payload bounds, duplicate capability IDs, and rejected capability-state elevation.
-- [ ] Audit insertion currently follows the settings upsert and is not a single database transaction. A failed audit insert is surfaced as `auditLogged=false`, but the settings may already be persisted. Do not claim atomic save+audit until a reviewed transactional server contract exists.
-- [ ] Verify live deployed Edge Function and real authenticated Super Admin save/read/reset behavior only after an explicitly authorized deployment. No deployment was performed by this source change.
-- [ ] Verify role × platform-admin authorization, malformed payload rejection, oversized payload rejection, unknown capability IDs, and audit failure handling with isolated tests.
-- [ ] All activity operations remain `planned`; editing display metadata does not enable orders, appointments, inventory, bookings, campaigns, budgets, or analytics.
+### Remaining acceptance and release gates
+- [ ] Owner must approve the exact confirmed DEMO Auth identity before it is added to the private platform-admin registry; tenant OWNER/ADMIN/SUPER_ADMIN memberships are not substitutes.
+- [ ] After approval, perform live authenticated browser save, read-after-write, reset, audit-row, and unauthorized-user rejection checks. Only then enable editor writes in the frontend and update the browser E2E from the temporary read-only gate to the authenticated acceptance contract.
+- [ ] Separately repair DEMO migration-history version `20261128112652` with the documented interactive Supabase CLI repair command against project ref `lkijdgqanbqjudiducjt`; do not directly insert a history row and do not run a broad `db push` or `migration up`.
+- [ ] Review the 37 authenticated-executable SECURITY DEFINER functions by their own authorization contracts; do not indiscriminately revoke their execution grants.
+- [ ] Keep production deployment blocked until the independent Production migration history, payments/finance, backup/restore, Edge Function source drift, SMM parity, and Auth security blockers are reconciled and verified.
 
-### Production impact
-- Source-only changes on the PR branch: frontend, Edge Function source, static validator and workflow configuration.
-- No production migration, schema/data mutation, grant/RLS/Auth change, Edge deployment, campaign execution, advertising spend, payment or financial operation.
+### Environment boundary
+- DEMO-only migration and Edge Function changes; synthetic behavior tests end in ROLLBACK.
+- No Production database, Auth, Storage, or Edge Function changes; no GitHub Pages production publication from this Draft PR.
 - `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
-
 
 ## 2026-10-31 — RC463 current-main security continuation
 
@@ -5593,3 +5600,25 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 - No Production migration, SQL write, permission, Auth/RLS, Edge, Storage, payment, wallet, settlement, or business/customer-data mutation was made during this checkpoint.
 
 
+
+
+## 2026-11-29 — PROVIDER custom-role exact-business scope hardening (PR #1216)
+
+- Intake recorded in master issue #599, comment 7249275887, before the source repair.
+- Source audit identified a scope-widening defect: a custom role with scope `PROVIDER` could be assigned with a null `business_id`; the permission resolver treated that null as a tenant-wide wildcard. The Super Admin UI also omitted the selected business when sending PROVIDER assignments.
+- Added forward-only migration `20261129060000_guard_provider_custom_role_scope.sql` on `dev/demo-admin-compat-20261128`: active PROVIDER assignments must carry one concrete business id and no branch id; the resolver requires an exact business match and never grants from legacy null-business assignments. An owner can still explicitly revoke a legacy unscoped assignment.
+- Updated `SuperAdminControlCenter.tsx` to send the selected business for PROVIDER scope and explain that the role stays within that activity/provider.
+- Added disposable PostgreSQL behavior coverage to `supabase/tests/demo_admin_control_center_compatibility.sql`: TENANT, BUSINESS, BRANCH and PROVIDER scope boundaries; invalid PROVIDER assignment attempts; revoke/deactivated-role behavior; registry-only platform-root bypass; anonymous denial; and legacy null-business assignment fail-closed + revocable. Fixture rows are enclosed in a transaction ending in ROLLBACK.
+- Extended `scripts/validate-demo-admin-compatibility.mjs` to assert the new resolver/assignment contract and test markers.
+- Updated the forward migration replay workflow while preserving its required trigger contract: push on `main` and pull requests targeting `main` only. The first broader all-branch push experiment was rejected by the production-gate validator because concurrent full Supabase containers must be avoided; the broad trigger was reverted. The branch workflow adds the compatibility static validator and path filter, while full chain replay runs the compatibility behavior test against a disposable checkpoint.
+- Current implementation is source-only in PR #1216 (Draft). No migration was applied to live DEMO or Production; no Auth identity, permission, Storage, Edge, payment, customer, or business state was changed.
+- Exact-head validation is still required. Do not call this fix accepted until the full forward replay and all branch CI checks complete successfully. DEMO operator gates remain outstanding: migration history repair for `20261128112652` through interactive CLI only, explicit approval of the exact confirmed DEMO Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep activity-module UI writes disabled until acceptance.
+- Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-29 — PROVIDER role scope verification closeout
+
+- Exact source head `50fbf314d0363a9a373e636948e9306b1c31769a`: isolated PostgreSQL 17 applied `20261129060000_guard_provider_custom_role_scope.sql`; all scope, invalid-assignment, revocation, legacy fail-closed and anonymous-denial assertions passed. GitHub Actions run [46215404259](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46215404259) completed SUCCESS.
+- Companion exact-head CI on the same source head completed successfully, including RC471/RC479/RC480/RC481/RC482/RC483, financial journal, approval audit, directory privacy/claim, matrimony privacy and MantiGO open-ride privacy checks. Vercel preview passed; this was not a public Pages deployment.
+- The experimental all-branch full-replay trigger was reverted after the production-gate validator rejected it. The required replay trigger remains main-push and pull-request-to-main only. The focused PostgreSQL 17 workflow is the verified behavior evidence; do not claim a full chronological replay on this branch as passed.
+- PR #1216 remains Draft. DEMO operator gates remain outstanding: interactive CLI-only repair of history version `20261128112652`, owner approval of the exact confirmed Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false`.
+- No live DEMO or Production database, Auth, Edge, Storage, payment, wallet, settlement, customer or business data was changed. Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
