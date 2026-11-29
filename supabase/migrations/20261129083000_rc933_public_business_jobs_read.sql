@@ -15,8 +15,16 @@ ALTER ROLE mantiqatix_public_job_reader
   NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
 
 GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_public_job_reader;
-GRANT SELECT ON public.jobs, public.businesses, public.tenants, public.branches
-  TO mantiqatix_public_job_reader;
+GRANT SELECT (
+  id, business_id, title, company_name, category, location, job_type,
+  salary_range, description, requirements, is_active, created_at
+) ON public.jobs TO mantiqatix_public_job_reader;
+GRANT SELECT (id, tenant_id, status, settings)
+  ON public.businesses TO mantiqatix_public_job_reader;
+GRANT SELECT (id, name, code, status, settings)
+  ON public.tenants TO mantiqatix_public_job_reader;
+GRANT SELECT (tenant_id, business_id, status)
+  ON public.branches TO mantiqatix_public_job_reader;
 
 CREATE OR REPLACE FUNCTION public.get_public_business_jobs(p_business_id uuid)
 RETURNS TABLE (
