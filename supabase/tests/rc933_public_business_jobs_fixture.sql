@@ -12,6 +12,13 @@ EXCEPTION WHEN duplicate_object THEN NULL;
 END
 $roles$;
 
+DO $roles$
+BEGIN
+  CREATE ROLE job_public_reader NOLOGIN BYPASSRLS;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END
+$roles$;
+
 DROP TABLE IF EXISTS public.jobs CASCADE;
 DROP TABLE IF EXISTS public.branches CASCADE;
 DROP TABLE IF EXISTS public.businesses CASCADE;
@@ -70,6 +77,8 @@ ALTER TABLE public.jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.jobs FORCE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.tenants, public.businesses, public.branches, public.jobs FROM PUBLIC, anon, authenticated;
+GRANT USAGE, CREATE ON SCHEMA public TO job_public_reader;
+GRANT SELECT ON public.tenants, public.businesses, public.branches, public.jobs TO job_public_reader;
 
 INSERT INTO public.tenants (id, name, code, status, settings) VALUES
 ('tenant-a', 'Production Tenant A', 'PROD-A', 'ACTIVE', '{"purpose":"production"}'::jsonb),
