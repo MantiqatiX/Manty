@@ -257,12 +257,19 @@ if(rc935Sql.includes('ALTER ROLE mantiqatix_job_applicant'))
   throw new Error('RC935 must validate the existing applicant role, not mutate cluster role attributes.');
 const rc935Workflow=fs.readFileSync('.github/workflows/rc935-job-applicant-auth.yml','utf8');
 const rc930Concurrency=fs.readFileSync('supabase/tests/rc930_job_application_concurrency.sh','utf8');
+const rc935DuplicateConcurrency=fs.readFileSync('supabase/tests/rc935_duplicate_application_concurrency.sh','utf8');
 if(!rc935Workflow.includes('supabase/tests/rc930_job_application_concurrency.sh'))
   throw new Error('RC935 workflow must retain the application/deactivation concurrency regression.');
 if(!rc930Concurrency.includes("jsonb_build_object('sub', '$actor_id', 'is_anonymous', false)"))
   throw new Error('RC930 concurrency regression must exercise a confirmed Auth session.');
-if(!rc930Concurrency.includes('RC930_DUPLICATE_IDEMPOTENCY_PASS'))
-  throw new Error('RC930 concurrency regression must verify atomic duplicate idempotency.');
+if(!rc935Workflow.includes('supabase/tests/rc935_duplicate_application_concurrency.sh')
+   || !rc935Workflow.includes('bash supabase/tests/rc935_duplicate_application_concurrency.sh'))
+  throw new Error('RC935 workflow must run the duplicate idempotency race after applying the RC935 migration.');
+if(!rc935DuplicateConcurrency.includes("jsonb_build_object('sub', '$actor_id', 'is_anonymous', false)")
+   || !rc935DuplicateConcurrency.includes('RC935_DUPLICATE_CONCURRENCY_PASS'))
+  throw new Error('RC935 duplicate concurrency regression must verify atomic idempotency under a confirmed Auth session.');
+if(rc930Concurrency.includes('DUPLICATE_IDEMPOTENCY'))
+  throw new Error('RC930 deactivation regression must remain independent from RC935 duplicate-idempotency coverage.');
 
 const rc935Verifier=fs.readFileSync('scripts/verify-rc337-security-definer-hardening.sql','utf8');
 for(const required of [
