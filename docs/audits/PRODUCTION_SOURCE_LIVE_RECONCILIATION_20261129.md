@@ -226,3 +226,51 @@ The existing exact 79-object crosswalk `docs/audits/PRODUCTION_REQUIRED_79_OBJEC
 | `20261118010000_rc472_directory_claim_review_atomicity.sql` | Atomic directory claim review RPC and null-safe user/business/branch unique index forward repair | RC472 carries the index repair itself; RC473 consent is a separate required boundary. |
 
 The migration map identifies source candidates, not permission to deploy them independently. The full chronological chain, physical prerequisites, exact signatures, effective ACL/RLS, Edge caller parity, and positive/negative integration behavior remain required. Production remains read-only until the coordinated release is approved.
+
+
+## Platform-root policy blast radius — exact helper split
+
+The follow-up read-only `pg_policies` query separated the 62 policy references by helper:
+
+- **57 policies / 24 tables** call the legacy membership-derived `public.is_platform_admin()` helper.
+- **5 policies / 3 tables** call `public.mnty_can_platform_admin()`.
+- Combined scope: **62 policies / 27 tables**.
+
+Tables using the legacy `is_platform_admin()` helper:
+
+```text
+public.education_requests
+public.fashion_orders
+public.fashion_products
+public.fashion_tailor_services
+public.indrive_bids
+public.indrive_requests
+public.job_applications
+public.jobs
+public.mantigo_bids
+public.mantigo_ride_ratings
+public.mantigo_rides
+public.matrimony_contact_unlocks
+public.matrimony_profiles
+public.matrimony_requests
+public.platform_feature_flags
+public.restaurant_inventory
+public.restaurant_menu_items
+public.restaurant_orders
+public.restaurant_tables
+public.school_profiles
+public.teacher_profiles
+public.used_item_ads
+public.used_item_category_fees
+storage.objects
+```
+
+Tables using `mnty_can_platform_admin()`:
+
+```text
+public.digital_pages
+public.mantigo_financial_config
+public.mantigo_rate_limit_config
+```
+
+This split matters for the coordinated RC464/RC471/RC484/RC485 root-authority chain: replacing a globally referenced helper changes authorization outcomes across all listed policies, not only the Super Admin screen. Review each policy's other ownership/tenant predicates, command type, and role target before release. In particular, retain the `storage.objects` policy in the explicit dependency review; do not infer it is covered by public-schema-only checks. No policy, function or grant was changed during this read-back.
