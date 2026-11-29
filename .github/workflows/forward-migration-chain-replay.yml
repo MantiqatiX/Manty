@@ -2,10 +2,11 @@ name: Forward Migration Chain Replay from Production Schema Checkpoint
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/demo_admin_control_center_compatibility.sql"
+      - "scripts/validate-demo-admin-compatibility.mjs"
       - "supabase/tests/professional_dashboard_permission_integration.sql"
       - "supabase/tests/rc924_agreement_participant_read_scope_fixture.sql"
       - "supabase/tests/rc924_agreement_participant_read_scope_integration.sql"
@@ -279,6 +280,15 @@ jobs:
 
       - name: Validate captured checkpoint and static schema inventory
         run: node scripts/tests/production-schema-baseline-static-audit.mjs
+
+      - name: Setup Node.js for source validators
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Validate DEMO Super Admin custom-role scope and regression coverage
+        run: node scripts/validate-demo-admin-compatibility.mjs
+
 
       - name: Validate RC467 commission authorization contract
         run: node scripts/validate-rc467-commission-scope.mjs
