@@ -189,6 +189,9 @@ BEGIN
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text) OWNER TO mantiqatix_job_creator';
+  -- PostgreSQL grants the new function owner ADMIN OPTION on its owner role.
+  -- Keep only SET ROLE membership; remove the privilege to re-grant the role.
+  REVOKE ADMIN OPTION FOR mantiqatix_job_creator FROM postgres;
 END
 $owner$;
 
@@ -505,6 +508,8 @@ BEGIN
   EXECUTE 'ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid) OWNER TO mantiqatix_job_manager_rc934';
+  -- Remove the automatic owner-membership ADMIN OPTION; retain only SET ROLE.
+  REVOKE ADMIN OPTION FOR mantiqatix_job_manager_rc934 FROM postgres;
 END
 $owner$;
 
