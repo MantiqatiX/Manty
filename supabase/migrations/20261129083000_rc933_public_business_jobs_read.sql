@@ -1,6 +1,23 @@
 -- RC933: expose only active job postings for an actually public, operational business.
+-- This reader runs as a dedicated non-login role with SELECT-only table privileges.
 -- The jobs/businesses/tenants/branches tables remain protected by their own RLS policies.
--- This narrow SECURITY DEFINER reader is the only anonymous listing boundary.
+
+DO $role$
+BEGIN
+  CREATE ROLE mantiqatix_public_job_reader
+    NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
+EXCEPTION WHEN duplicate_object THEN
+  NULL;
+END
+$role$;
+
+ALTER ROLE mantiqatix_public_job_reader
+  NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
+
+GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_public_job_reader;
+GRANT SELECT ON public.jobs, public.businesses, public.tenants, public.branches
+  TO mantiqatix_public_job_reader;
+
 CREATE OR REPLACE FUNCTION public.get_public_business_jobs(p_business_id uuid)
 RETURNS TABLE (
   id uuid,
@@ -74,5 +91,7 @@ AS $function$
   LIMIT 30;
 $function$;
 
+ALTER FUNCTION public.get_public_business_jobs(uuid) OWNER TO mantiqatix_public_job_reader;
+REVOKE CREATE ON SCHEMA public FROM mantiqatix_public_job_reader;
 REVOKE ALL ON FUNCTION public.get_public_business_jobs(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_public_business_jobs(uuid) TO anon, authenticated;
