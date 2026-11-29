@@ -117,7 +117,22 @@ AS $function$
   LIMIT 30;
 $function$;
 
-ALTER FUNCTION public.get_public_business_jobs(uuid) OWNER TO mantiqatix_public_job_reader;
+DO $owner$
+DECLARE
+  v_granted boolean := false;
+BEGIN
+  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_public_job_reader', 'MEMBER') THEN
+    EXECUTE pg_catalog.format('GRANT mantiqatix_public_job_reader TO %I', current_user);
+    v_granted := true;
+  END IF;
+
+  EXECUTE 'ALTER FUNCTION public.get_public_business_jobs(uuid) OWNER TO mantiqatix_public_job_reader';
+
+  IF v_granted THEN
+    EXECUTE pg_catalog.format('REVOKE mantiqatix_public_job_reader FROM %I', current_user);
+  END IF;
+END
+$owner$;
 REVOKE CREATE ON SCHEMA public FROM mantiqatix_public_job_reader;
 REVOKE ALL ON FUNCTION public.get_public_business_jobs(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_public_business_jobs(uuid) TO anon, authenticated;
