@@ -33,7 +33,7 @@ $role_profile$;
 
 GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_creator;
 GRANT USAGE ON SCHEMA auth TO mantiqatix_job_creator;
-GRANT EXECUTE ON FUNCTION auth.uid() TO mantiqatix_job_creator;
+GRANT EXECUTE ON FUNCTION auth.uid(), auth.jwt() TO mantiqatix_job_creator;
 GRANT SELECT (user_id, tenant_id, business_id, branch_id, role, status)
   ON public.user_memberships TO mantiqatix_job_creator;
 GRANT INSERT (
@@ -63,6 +63,11 @@ AS $function$
 DECLARE
   v_authorized boolean;
 BEGIN
+  IF auth.uid() IS NULL
+     OR coalesce(auth.jwt() ->> 'is_anonymous', 'true') <> 'false' THEN
+    RAISE EXCEPTION 'AUTHENTICATED_USER_REQUIRED';
+  END IF;
+
   IF p_user_id IS DISTINCT FROM auth.uid() THEN
     RAISE EXCEPTION 'AUTH_MISMATCH';
   END IF;
