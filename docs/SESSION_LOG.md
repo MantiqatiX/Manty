@@ -4625,3 +4625,11 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Follow-up read-only `pg_trigger` and `pg_get_functiondef` confirmed `public.journal_entries.trg_post_journal_to_gl` exists and is enabled (`tgenabled='O'`). The earlier audit sentence calling it absent was incorrect and has been corrected in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
 - The attached `trg_post_journal_to_general_ledger()` is still the older SECURITY INVOKER / `search_path=public` implementation. It uses `line_number` and `NEW.posted_at`, both absent in the live journal tables; it lacks tenant/account advisory locks and tenant-scoped balance lookup. This is a concrete schema/function mismatch; possible posting failure is inferred, not reproduced.
 - Correct release order: RC449A first to add/backfill journal columns and index, then RC450 to replace the trigger function body and reassert the enabled trigger plus actor-bound backend RPC/service-role ACL. No journal transaction, SQL write or function execution occurred.
+
+
+## 2026-11-29 — Three additional migration alias SQL matches
+
+- Compared the three alias pairs declared by `REQUIRED_MIGRATION_ALIASES` with the live Production `supabase_migrations.schema_migrations.statements` arrays.
+- All three source files match their target ledger statement exactly: source/ledger MD5 and character counts identical, SQL equality true. Pairs: `20261009010000 → 20261008222845`, `20261027100000 → 20261027041411`, and `20261101150000 → 20261101140105`.
+- Together with the five verified media aliases, eight source-to-ledger alias pairs now have exact statement evidence. No migration history repair, duplicate row, SQL write or replay occurred.
+- Full evidence: `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
