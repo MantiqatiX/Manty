@@ -336,3 +336,8 @@ The three alias pairs already declared by `scripts/production/live-reconciliatio
 | `20261101150000` | `20261101140105` | `20261101150000_directory_source_permission_evidence.sql` | 3,558 | `fcec9835b6ad954de4ffb59abfc9f79a` | PASS |
 
 Together with the five independently matched media aliases in `PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`, this gives **eight confirmed source-to-ledger aliases** with exact SQL evidence. No `migration repair`, duplicate ledger row, SQL write, or replay was performed. This does not reconcile other required migration effects or authorize a Production release.
+
+
+### Alias release-gate status
+
+The canonical `production-migration-reconciliation.json` still records all three aliases as `SOURCE_ALIAS_CONFIRMED_LEDGER_REPAIR_PENDING`, with `source_effect_verified=true` and `ledger_repair_applied=false`. This read-back confirms the exact SQL evidence but does not close the formal release gate. The controlled history-only reconciliation remains pending until its separately required backup/restore evidence, chronological rehearsal, review, rollback plan and explicit release approval are complete. Do not run a history repair or alter the manifest status in this checkpoint.
