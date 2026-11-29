@@ -153,6 +153,28 @@ begin
     if sqlerrm not like '%MANTIGO_AMOUNT_CURRENCY_MISMATCH%' then raise; end if;
   end;
 
+  -- Provider callback currency must bind to the signed raw payload currency.
+  begin
+    perform public.process_verified_mantigo_payment_backend(
+      'ledger-binding','paymob:TX-PAYLOAD-CURRENCY','PAID',true,50,'EGP','TX-PAYLOAD-CURRENCY',
+      '{"provider":"PAYMOB","transaction_id":"TX-PAYLOAD-CURRENCY","merchant_order_id":"ledger-binding","provider_order_id":"9003","amount_cents":"5000","currency":"USD","success":true}'::jsonb
+    );
+    raise exception 'RC425_PAYLOAD_CURRENCY_MISMATCH_ACCEPTED';
+  exception when others then
+    if sqlerrm not like '%MANTIGO_PAYMENT_PAYLOAD_BINDING_MISMATCH%' then raise; end if;
+  end;
+
+  -- Callback currency must also match the locked MantiGO ledger currency.
+  begin
+    perform public.process_verified_mantigo_payment_backend(
+      'ledger-binding','paymob:TX-LEDGER-CURRENCY','PAID',true,50,'USD','TX-LEDGER-CURRENCY',
+      '{"provider":"PAYMOB","transaction_id":"TX-LEDGER-CURRENCY","merchant_order_id":"ledger-binding","provider_order_id":"9003","amount_cents":"5000","currency":"USD","success":true}'::jsonb
+    );
+    raise exception 'RC425_LEDGER_CURRENCY_MISMATCH_ACCEPTED';
+  exception when others then
+    if sqlerrm not like '%MANTIGO_AMOUNT_CURRENCY_MISMATCH%' then raise; end if;
+  end;
+
   select count(*) into v_events from public.mantigo_payment_provider_events where ledger_id='ledger-binding';
   select payment_status into v_status from public.mantigo_financial_ledger where id='ledger-binding';
   if v_events <> 0 or v_status <> 'PENDING' then
