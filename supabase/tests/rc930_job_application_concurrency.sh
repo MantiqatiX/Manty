@@ -45,6 +45,7 @@ fi
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<SQL >"$application_log" 2>&1 &
 set role authenticated;
 select set_config('request.jwt.claim.sub', '$actor_id', false);
+select set_config('request.jwt.claims', jsonb_build_object('sub', '$actor_id', 'is_anonymous', false)::text, false);
 select public.submit_job_application_backend(
   '$actor_id', '$job_id', 'Race Applicant', '+201000000001', 'Experience', 'CV'
 );
