@@ -12,20 +12,51 @@ END
 $role$;
 
 DO $role_profile$
+DECLARE
+  v_role_oid oid;
+  v_bad_memberships text;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1
-    FROM pg_catalog.pg_roles AS r
-    WHERE r.rolname = 'mantiqatix_job_creator'
-      AND NOT r.rolsuper
-      AND NOT r.rolcanlogin
-      AND NOT r.rolcreatedb
-      AND NOT r.rolcreaterole
-      AND NOT r.rolinherit
-      AND NOT r.rolreplication
-      AND r.rolbypassrls
-  ) THEN
+  SELECT r.oid INTO v_role_oid
+  FROM pg_catalog.pg_roles AS r
+  WHERE r.rolname = 'mantiqatix_job_creator'
+    AND NOT r.rolsuper
+    AND NOT r.rolcanlogin
+    AND NOT r.rolcreatedb
+    AND NOT r.rolcreaterole
+    AND NOT r.rolinherit
+    AND NOT r.rolreplication
+    AND r.rolbypassrls;
+
+  IF v_role_oid IS NULL THEN
     RAISE EXCEPTION 'RC934_JOB_CREATOR_ROLE_PROFILE_INVALID';
+  END IF;
+
+  SELECT string_agg(
+    pg_catalog.format(
+      'granted_role=%s member=%s admin=%s inherit=%s set=%s',
+      pg_catalog.pg_get_userbyid(am.roleid),
+      member_role.rolname,
+      am.admin_option,
+      am.inherit_option,
+      am.set_option
+    ),
+    '; ' ORDER BY am.roleid, am.member, am.grantor
+  )
+  INTO v_bad_memberships
+  FROM pg_catalog.pg_auth_members AS am
+  JOIN pg_catalog.pg_roles AS member_role ON member_role.oid = am.member
+  WHERE (am.roleid = v_role_oid OR am.member = v_role_oid)
+    AND NOT (
+      am.roleid = v_role_oid
+      AND member_role.rolname = 'postgres'
+      AND NOT am.admin_option
+      AND NOT am.inherit_option
+      AND am.set_option
+    );
+
+  IF v_bad_memberships IS NOT NULL THEN
+    RAISE EXCEPTION 'RC934_JOB_CREATOR_ROLE_MEMBERSHIP_INVALID'
+      USING DETAIL = v_bad_memberships;
   END IF;
 END
 $role_profile$;
@@ -152,18 +183,21 @@ $function$;
 
 DO $owner$
 DECLARE
+  v_granted boolean := false;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_creator', 'SET') THEN
     EXECUTE pg_catalog.format(
       'GRANT mantiqatix_job_creator TO %I WITH SET TRUE',
       current_user
     );
+    v_granted := true;
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text) OWNER TO mantiqatix_job_creator';
 
-  -- Always revoke the creator's automatic membership as well as any temporary SET grant.
-  EXECUTE pg_catalog.format('REVOKE mantiqatix_job_creator FROM %I', current_user);
+  IF v_granted THEN
+    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_creator FROM %I', current_user);
+  END IF;
 END
 $owner$;
 REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_creator;
@@ -185,33 +219,50 @@ $manager_role$;
 
 DO $manager_role_profile$
 DECLARE
-  v_profile record;
+  v_role_oid oid;
+  v_bad_memberships text;
 BEGIN
-  SELECT
-    r.rolsuper,
-    r.rolcanlogin,
-    r.rolcreatedb,
-    r.rolcreaterole,
-    r.rolinherit,
-    r.rolreplication,
-    r.rolbypassrls
-  INTO v_profile
+  SELECT r.oid INTO v_role_oid
   FROM pg_catalog.pg_roles AS r
-  WHERE r.rolname = 'mantiqatix_job_manager_rc934';
+  WHERE r.rolname = 'mantiqatix_job_manager_rc934'
+    AND NOT r.rolsuper
+    AND NOT r.rolcanlogin
+    AND NOT r.rolcreatedb
+    AND NOT r.rolcreaterole
+    AND NOT r.rolinherit
+    AND NOT r.rolreplication
+    AND r.rolbypassrls;
 
-  IF v_profile IS NULL
-     OR v_profile.rolsuper
-     OR v_profile.rolcanlogin
-     OR v_profile.rolcreatedb
-     OR v_profile.rolcreaterole
-     OR v_profile.rolinherit
-     OR v_profile.rolreplication
-     OR NOT v_profile.rolbypassrls THEN
+  IF v_role_oid IS NULL THEN
+    RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_PROFILE_INVALID';
+  END IF;
+
+  SELECT string_agg(
+    pg_catalog.format(
+      'granted_role=%s member=%s admin=%s inherit=%s set=%s',
+      pg_catalog.pg_get_userbyid(am.roleid),
+      member_role.rolname,
+      am.admin_option,
+      am.inherit_option,
+      am.set_option
+    ),
+    '; ' ORDER BY am.roleid, am.member, am.grantor
+  )
+  INTO v_bad_memberships
+  FROM pg_catalog.pg_auth_members AS am
+  JOIN pg_catalog.pg_roles AS member_role ON member_role.oid = am.member
+  WHERE (am.roleid = v_role_oid OR am.member = v_role_oid)
+    AND NOT (
+      am.roleid = v_role_oid
+      AND member_role.rolname = 'postgres'
+      AND NOT am.admin_option
+      AND NOT am.inherit_option
+      AND am.set_option
+    );
+
+  IF v_bad_memberships IS NOT NULL THEN
     RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_PROFILE_INVALID'
-      USING DETAIL = pg_catalog.format(
-        'profile=%s',
-        coalesce(row_to_json(v_profile)::text, 'missing')
-      );
+      USING DETAIL = v_bad_memberships;
   END IF;
 END
 $manager_role_profile$;
@@ -420,27 +471,30 @@ $function$;
 
 DO $owner$
 DECLARE
+  v_granted boolean := false;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager_rc934', 'SET') THEN
     EXECUTE pg_catalog.format(
       'GRANT mantiqatix_job_manager_rc934 TO %I WITH SET TRUE',
       current_user
     );
+    v_granted := true;
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid) OWNER TO mantiqatix_job_manager_rc934';
 
-  -- Always revoke the creator's automatic membership as well as any temporary SET grant.
-  EXECUTE pg_catalog.format('REVOKE mantiqatix_job_manager_rc934 FROM %I', current_user);
+  IF v_granted THEN
+    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_manager_rc934 FROM %I', current_user);
+  END IF;
 END
 $owner$;
 
 DO $manager_membership_profile$
 DECLARE
   v_role_oid oid;
-  v_membership_details text;
+  v_bad_memberships text;
 BEGIN
   SELECT oid INTO v_role_oid
   FROM pg_catalog.pg_roles
@@ -448,23 +502,30 @@ BEGIN
 
   SELECT string_agg(
     pg_catalog.format(
-      'granted_role=%s member=%s grantor=%s admin=%s inherit=%s set=%s',
+      'granted_role=%s member=%s admin=%s inherit=%s set=%s',
       pg_catalog.pg_get_userbyid(am.roleid),
-      pg_catalog.pg_get_userbyid(am.member),
-      pg_catalog.pg_get_userbyid(am.grantor),
+      member_role.rolname,
       am.admin_option,
       am.inherit_option,
       am.set_option
     ),
     '; ' ORDER BY am.roleid, am.member, am.grantor
   )
-  INTO v_membership_details
+  INTO v_bad_memberships
   FROM pg_catalog.pg_auth_members AS am
-  WHERE am.roleid = v_role_oid OR am.member = v_role_oid;
+  JOIN pg_catalog.pg_roles AS member_role ON member_role.oid = am.member
+  WHERE (am.roleid = v_role_oid OR am.member = v_role_oid)
+    AND NOT (
+      am.roleid = v_role_oid
+      AND member_role.rolname = 'postgres'
+      AND NOT am.admin_option
+      AND NOT am.inherit_option
+      AND am.set_option
+    );
 
-  IF v_role_oid IS NULL OR v_membership_details IS NOT NULL THEN
+  IF v_role_oid IS NULL OR v_bad_memberships IS NOT NULL THEN
     RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_MEMBERSHIP_PRESENT_AFTER_OWNER_HANDOFF'
-      USING DETAIL = coalesce(v_membership_details, 'role OID not found');
+      USING DETAIL = coalesce(v_bad_memberships, 'role OID not found');
   END IF;
 END
 $manager_membership_profile$;
