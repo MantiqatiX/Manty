@@ -67,26 +67,27 @@ BEGIN
   IF EXISTS (
     SELECT 1
     FROM pg_catalog.pg_auth_members AS am
+    WHERE am.roleid = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_job_creator')
+       OR am.member = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_job_creator')
+  ) THEN
+    RAISE EXCEPTION 'RC934_JOB_CREATOR_ROLE_MEMBERSHIP_REMAINS';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_auth_members AS am
     JOIN pg_catalog.pg_roles AS member_role ON member_role.oid = am.member
     WHERE (
-      am.roleid IN (
-        SELECT oid FROM pg_catalog.pg_roles
-        WHERE rolname IN ('mantiqatix_job_creator', 'mantiqatix_job_manager_rc934')
-      )
-      OR am.member IN (
-        SELECT oid FROM pg_catalog.pg_roles
-        WHERE rolname IN ('mantiqatix_job_creator', 'mantiqatix_job_manager_rc934')
-      )
+      am.roleid = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_job_manager_rc934')
+      OR am.member = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_job_manager_rc934')
     )
     AND NOT (
-      am.roleid IN (
-        SELECT oid FROM pg_catalog.pg_roles
-        WHERE rolname IN ('mantiqatix_job_creator', 'mantiqatix_job_manager_rc934')
-      )
+      am.roleid = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_job_manager_rc934')
       AND member_role.rolname = 'postgres'
+      AND NOT am.admin_option
     )
   ) THEN
-    RAISE EXCEPTION 'RC934_JOB_CREATOR_OR_MANAGER_ROLE_MEMBERSHIP_REMAINS';
+    RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_MEMBERSHIP_REMAINS';
   END IF;
 END
 $checks$;
