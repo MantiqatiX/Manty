@@ -1,0 +1,148 @@
+# Production source-to-live reconciliation — 2026-11-29
+
+## Scope and decision
+
+Read-only comparison of current repository source, the live Production Supabase database, and deployed Edge entrypoints. This is an evidence checkpoint, not a release approval.
+
+- Repository: `islamnagy2022-eng/MantiqatiX`
+- Current `main`: `28a039da55a88b605b3762132a279bab36f6b01e` (cover-sizing commit; current application runtime baseline).
+- Production Supabase: `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`, `ACTIVE_HEALTHY`, PostgreSQL `17.6.1.155`.
+- Result: `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+- No Production SQL writes, migrations, migration-history repairs, Auth changes, grants, RLS changes, Storage changes, Edge deployments, payments, settlements, or business/customer data mutations were performed.
+
+## Migration ledger identity
+
+A fresh Supabase migration inventory and an independent read-only catalog query agree:
+
+- Live ledger rows: **315**.
+- Latest ledger version: `20261128075604`.
+- Latest ledger name: `resume_catalog_media_cleanup_after_safe_retention`.
+- Canonical required source migration versions: **89**.
+- Exact source-version identifiers found in the live ledger: **0/89**.
+
+The 0/89 result is an identity discrepancy. It does **not** prove that all 89 physical effects are absent. Do not replay the 89 migrations blindly, synthesize history rows, or run a bulk `db push`.
+
+### Confirmed media migration aliases
+
+The separate 2026-11-29 media audit verified five source-to-ledger aliases by exact SQL text comparison. Each source SQL statement matched the stored ledger statement byte-for-byte (same character count and MD5, equality predicate true):
+
+| Source version | Live ledger version | Live ledger name |
+|---|---|---|
+| `20261128070000` | `20261128070726` | `mnty_catalog_media_library_retention` |
+| `20261128071000` | `20261128070924` | `optimize_catalog_media_reference_scan` |
+| `20261128072000` | `20261128071208` | `include_all_text_catalog_media_references` |
+| `20261128080000` | `20261128075601` | `start_media_retention_on_unreferenced_date` |
+| `20261128081000` | `20261128075604` | `resume_catalog_media_cleanup_after_safe_retention` |
+
+These five aliases require no history repair or replay. Their prior evidence is preserved in `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`. The other documented aliases and every remaining release migration still require their own physical-effect/statement/source-blob disposition.
+
+## Critical platform-root authorization
+
+Live database metadata and function definitions were read directly:
+
+- `public.is_platform_admin()` is SECURITY INVOKER with `search_path=public`. Its current body grants global true when the caller has any ACTIVE `ADMIN` or `SUPER_ADMIN` row in `public.user_memberships`; it does not consult `private.platform_admins`.
+- `public.mnty_can_platform_admin()` is SECURITY DEFINER with `search_path=public, pg_temp`. Its body delegates to `public.mnty_can('admin',NULL,NULL,NULL)`.
+- `private.platform_admins` has RLS enabled, but FORCE RLS is **off**.
+- **62** policies reference the two generic global-admin helpers across **27** tables.
+
+This is an authorization design gap requiring the coordinated registry-backed migration/policy/caller release chain. Do not fix it with a direct Production grant, ad hoc function replacement, or isolated Edge deployment.
+
+## Required live-object inventory
+
+A read-only exact-contract probe covered the 79 objects exported by `scripts/production/live-reconciliation-contract.mjs`:
+
+- **37/79** required objects/signatures were present.
+- **42/79** were absent or did not match the exact required contract.
+
+The 42 non-passing names are preserved below. Exact function-signature mismatches are counted as non-passing even when a similarly named overload exists. The probe is evidence for further object-by-object reconciliation; it is not a license to apply the related migrations out of order.
+
+```text
+public.businesses.mnty_business_default_images
+public.catalog_items.mnty_catalog_item_default_image
+public.claim_subscription_provider_intent_creation_backend
+public.claim_subscription_provider_intent_creation_backend(uuid,uuid)
+public.create_purchase_order_with_lines_backend
+public.create_subscription_payment_intent_claimable_backend
+public.create_subscription_payment_intent_claimable_backend(uuid,text,text,text,text,uuid)
+public.erp_purchase_order_lines
+public.erp_purchase_order_lines_scope_idx
+public.erp_purchase_orders_business_order_number_uidx
+public.finalize_digital_page_payment_intent_backend(uuid,uuid,text,text,text)
+public.journal_entries_tenant_entry_number_uidx
+public.journal_entry_lines_entry_line_uidx
+public.mantigo_payment_provider_events
+public.marketing_services.image_source
+public.marketing_services.image_url
+public.marketing_services.mnty_marketing_service_default_image
+public.mnty_default_business_images_trigger
+public.mnty_default_catalog_item_image_trigger
+public.mnty_default_image_url
+public.mnty_default_marketing_service_image_trigger
+public.post_financial_journal_atomic_backend
+public.process_verified_mantigo_payment_backend
+public.process_verified_mantigo_payment_backend(text,text,text,boolean,numeric,text,text,jsonb)
+public.process_verified_provider_payment_failure
+public.process_verified_provider_payment_failure(text,text,text,text,text,text,boolean,numeric,text,text,text,jsonb)
+public.process_verified_subscription_payment_backend
+public.process_verified_subscription_payment_backend(text,text,uuid,text,numeric,text,text,boolean,jsonb)
+public.process_verified_subscription_payment_failure
+public.process_verified_subscription_payment_failure(text,text,uuid,text,numeric,text,text,boolean,jsonb)
+public.receive_purchase_stock_atomic_backend
+public.receive_purchase_stock_with_order_line_backend
+public.review_directory_listing_claim_atomic(uuid,text,uuid,text,uuid,boolean,boolean)
+public.set_purchase_order_lines_backend
+public.smm_wallet_transactions_reference_type_uidx
+public.subscription_payment_intents.client_secret_ciphertext
+public.subscription_payment_intents.client_secret_iv
+public.subscription_payment_intents.client_secret_key_version
+public.subscription_payment_intents.provider_creation_claimed_at
+public.subscription_payment_intents.provider_creation_state
+public.uq_payment_intents_one_active_per_order
+public.ux_user_memberships_user_business_branch_nullsafe
+```
+
+One confirmed signature discrepancy: the live `public.finalize_digital_page_payment_intent_backend` is present with four arguments (`uuid, uuid, text, text`), while the required source contract expects five (`uuid, uuid, text, text, text`). A same-name RPC is not equivalent to the required contract.
+
+## Critical Edge entrypoint parity
+
+The 11 required Edge entrypoints were compared against current `main` by exact `index.ts` content. This was an entrypoint comparison only; it did not claim shared-module, secret, runtime, or end-to-end parity.
+
+| Edge Function | Live version | Exact entrypoint match |
+|---|---:|---|
+| `api` | 17 | PASS |
+| `order-create` | 8 | DIFFERENT |
+| `order-status-update` | 4 | PASS |
+| `payment-intent` | 8 | DIFFERENT |
+| `payment-webhook` | 3 | PASS |
+| `paymob-webhook` | 10 | DIFFERENT |
+| `digital-page-payment-intent` | 5 | DIFFERENT |
+| `subscription-payment-intent` | 4 | DIFFERENT |
+| `financial-journal` | 3 | DIFFERENT |
+| `smm-gateway` | 13 | PASS |
+| `directory-listings` | 18 | DIFFERENT — intentionally fail-closed in the live runtime |
+
+Four of eleven entrypoints match exactly. Six critical payment/order/journal entrypoints differ from current `main`; `directory-listings` remains intentionally fail-closed and must not be replaced until the contact-consent/schema/Edge release is reviewed as a unit. Exact text difference does not by itself prove the direction or severity of each functional difference. Do not deploy any of these Edge bundles individually.
+
+## Separate DEMO control-center status
+
+The isolated DEMO control-center work remains independent from Production:
+
+- PR #1216 is still Draft and unmerged; exact-head CI passed after the role-fixture correction, including PostgreSQL 17 forward replay and browser validation.
+- DEMO migration ledger still lacks `20261128112652`, although the ACL effect is already present. The documented interactive Supabase CLI history-only repair remains an authorized operator action against DEMO only.
+- The protected DEMO `private.platform_admins` registry has zero identities. Current DEMO Auth inventory has one user, with no confirmed email. Do not promote it or any other identity without the owner's approval of the exact confirmed DEMO Auth account.
+- Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false` until the history repair, approved identity, and authenticated save/read/reset + audit acceptance test are complete.
+
+## Next dependency-ordered work
+
+1. Continue source-to-live reconciliation for the 42 non-passing objects: inspect physical effect, exact signatures, table columns, index definitions, RLS and effective ACLs; map each to the correct source migration or confirmed alias.
+2. Reconcile the 89 canonical release migration identifiers with physical effects and the existing documented aliases. Keep the manifest `BLOCKED`; do not change release counts or mark the live contract VERIFIED.
+3. Complete the coordinated platform-root authorization review, including tenant-local semantics of the 62 affected policies and every SECURITY DEFINER caller.
+4. Review the six critical Edge entrypoint differences together with their exact DB/RPC/ACL/RLS dependencies. Keep `directory-listings` fail-closed until contact-consent dependencies are certified.
+5. Keep owner-controlled Production backup/restore, Auth/Vault recovery, measured RPO/RTO, and payment/finance sandbox E2E as separate release blockers.
+6. Finish the DEMO-only history repair and owner-approved identity process before enabling DEMO Super Admin writes.
+
+## Evidence method
+
+- Supabase MCP: project identity, live migration inventory, read-only catalog SQL, Edge function inventory and deployed entrypoint fetches.
+- GitHub: current `main`, canonical live-reconciliation contract arrays, exact source entrypoint files and current production audit records.
+- All SQL in this checkpoint was SELECT/catalog inspection. No database mutation was executed.
