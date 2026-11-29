@@ -1,5 +1,25 @@
 -- RC934: business-wide job postings must be created by business-wide memberships.
 -- Branch-scoped memberships cannot create business-level job rows because jobs have no branch_id.
+-- The SECURITY DEFINER owner is a dedicated non-login role with only membership SELECT and job INSERT.
+
+DO $role$
+BEGIN
+  CREATE ROLE mantiqatix_job_creator
+    NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
+EXCEPTION WHEN duplicate_object THEN
+  NULL;
+END
+$role$;
+
+ALTER ROLE mantiqatix_job_creator
+  NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
+
+GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_creator;
+GRANT USAGE ON SCHEMA auth TO mantiqatix_job_creator;
+GRANT EXECUTE ON FUNCTION auth.uid() TO mantiqatix_job_creator;
+GRANT SELECT ON public.user_memberships TO mantiqatix_job_creator;
+GRANT INSERT ON public.jobs TO mantiqatix_job_creator;
+
 CREATE OR REPLACE FUNCTION public.create_job_backend(
   p_user_id uuid,
   p_job_id text,
@@ -102,6 +122,10 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'job_id', p_job_id);
 END;
 $function$;
+
+ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)
+  OWNER TO mantiqatix_job_creator;
+REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_creator;
 
 REVOKE EXECUTE ON FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)
   FROM PUBLIC, anon, authenticated;
