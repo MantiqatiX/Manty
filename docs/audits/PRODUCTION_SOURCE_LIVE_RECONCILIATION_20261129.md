@@ -54,7 +54,7 @@ A read-only exact-contract probe covered the 79 objects exported by `scripts/pro
 - **37/79** required objects/signatures were present.
 - **42/79** were absent or did not match the exact required contract.
 
-The 42 non-passing names are preserved below. Exact function-signature mismatches are counted as non-passing even when a similarly named overload exists. The probe is evidence for further object-by-object reconciliation; it is not a license to apply the related migrations out of order.
+The 42 non-passing entries are preserved below. They represent 42 entries across the three contract groups but only **36 unique object/signature names**, because six payment RPC signatures intentionally appear in both Core and Payment. Exact function-signature mismatches are counted as non-passing even when a similarly named overload exists. The probe is evidence for further object-by-object reconciliation; it is not a license to apply the related migrations out of order.
 
 ```text
 public.businesses.mnty_business_default_images
@@ -201,3 +201,28 @@ The live `journal_entries`, `journal_entry_lines`, and `general_ledger` tables c
 4. Do not grant EXECUTE manually to either legacy journal function, do not deploy the financial-journal Edge function alone, and do not apply these migrations to Production as an isolated repair. The full required chronological database + Edge dependency sequence, backup/restore and sandbox journal acceptance tests remain mandatory.
 
 This additional probe was catalog-only. No journal rows, payment data or business data were read or modified; no function was invoked, grant changed, trigger created, migration applied or Edge function deployed.
+
+
+## Source mapping for the 36 unique non-passing object contracts
+
+The existing exact 79-object crosswalk `docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261128.md` maps the non-passing contract groups to these candidate source migrations:
+
+| Source migration | Non-passing contract effects identified | Release note |
+|---|---|---|
+| `20261009120000_rc425_atomic_mantigo_paymob_payment.sql` | `mantigo_payment_provider_events`; `process_verified_mantigo_payment_backend(...)` | Payment event idempotency and MantiGO atomic processor. |
+| `20261009130000_rc426_digital_page_provider_order_binding.sql` | Five-argument `finalize_digital_page_payment_intent_backend(uuid,uuid,text,text,text)` | Four-argument legacy overload is not equivalent. |
+| `20261009140000_rc427_one_active_payment_intent_per_order.sql` | `uq_payment_intents_one_active_per_order` | One active intent invariant. |
+| `20261009150000_rc428_atomic_provider_failure_webhook.sql` | `process_verified_provider_payment_failure(...)` | Atomic provider failure processor. |
+| `20261009160000_rc429_atomic_subscription_failure_webhook.sql` | `process_verified_subscription_payment_failure(...)` | Atomic subscription failure processor. |
+| `20261009170000_rc430_atomic_subscription_success_webhook.sql` | `process_verified_subscription_payment_backend(...)` | Atomic subscription success processor. |
+| `20261009190000_rc432_smm_wallet_transaction_idempotency.sql` | `smm_wallet_transactions_reference_type_uidx` | SMM wallet idempotency. |
+| `20261009200000_rc434_atomic_erp_purchase_receiving.sql` | `receive_purchase_stock_atomic_backend` | Generic atomic receipt; does not provide line-aware purchasing. |
+| `20261009210000_rc435_subscription_provider_intent_claim.sql` | Subscription claimable-create/claim RPCs and `provider_creation_state` / `provider_creation_claimed_at` | Must be reviewed together with encrypted secret recovery and webhook binding. |
+| `20261009220000_rc436_atomic_financial_journal.sql` | Journal unique indexes and `post_financial_journal_atomic_backend` candidate | This is not the canonical Production RC449A → RC450 service-role journal boundary. Do not substitute or cherry-pick. |
+| `20261009230000_rc437_purchase_order_lines_receiving_limits.sql` | `erp_purchase_order_lines`, scoped/unique indexes, line-aware receipt and line-set RPCs | Requires ordered receiving schema before RC438. |
+| `20261009240000_rc438_purchase_order_creation_with_lines.sql` | `create_purchase_order_with_lines_backend` | Depends on RC437 line schema and receiving contract. |
+| `20261010010000_rc439_encrypted_checkout_recovery.sql` | `client_secret_ciphertext`, `client_secret_iv`, `client_secret_key_version` | Encrypted checkout-secret persistence and recovery; keep encryption key lifecycle coordinated. |
+| `20261027070000_rc117_default_images_and_activity_admin.sql` | Default image function, marketing-service image columns, and business/catalog/marketing-service default-image triggers | The later provenance repair does not create the base schema. |
+| `20261118010000_rc472_directory_claim_review_atomicity.sql` | Atomic directory claim review RPC and null-safe user/business/branch unique index forward repair | RC472 carries the index repair itself; RC473 consent is a separate required boundary. |
+
+The migration map identifies source candidates, not permission to deploy them independently. The full chronological chain, physical prerequisites, exact signatures, effective ACL/RLS, Edge caller parity, and positive/negative integration behavior remain required. Production remains read-only until the coordinated release is approved.
