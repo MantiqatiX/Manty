@@ -4611,3 +4611,10 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - The five affected policies are `digital_pages_admin_manage`, `mantigo_financial_config_admin_select/update`, and `mantigo_rate_limit_config_admin_select/update`. A separate Storage policy `mantiqatix_media_maintenance_provider_read` includes the membership-derived `is_platform_admin()` bypass.
 - This is a P0 cross-tenant/platform authorization release blocker. Preserve row-owner/tenant/business predicates while migrating to the protected registry; add adversarial tenant-A→tenant-B denial coverage alongside platform-root positive coverage.
 - Read-only catalog/function/policy evidence only. No production policy/helper/grant/Auth/Edge mutation.
+
+
+## 2026-11-29 — Canonical platform-root source remediation mapping
+
+- Source migration sequence verified: RC464 `20261113214500` makes `mnty_can_platform_admin()` registry-only and enforces registry FORCE RLS; RC471 `20261117190000` hardens MantiGO helper callers; RC484 `20261119040000` replaces membership-derived `is_platform_admin()` for the 57-policy surface; RC485 `20261120200000` updates seven catalog RPCs while preserving tenant/business/branch authorization.
+- These migrations are source candidates and CI coverage only; Production still has both legacy helper definitions, so they remain unapplied there. No Production schema/policy/grant/Edge mutation was performed.
+- Require tenant-A ADMIN/OWNER denied cross-tenant/platform operations and ordinary tenant-local access preserved, alongside registry-root positive controls, before approving the release.
