@@ -1,3 +1,25 @@
+# Current verified checkpoint — 2026-11-29 — Production source/live reconciliation
+
+- Current `main`: `28a039da55a88b605b3762132a279bab36f6b01e`.
+- Production `MANTIQATIX FINAL`: `moyhiluyhjsujhwlyeuu`, ACTIVE_HEALTHY, PostgreSQL 17.6.1.155. Fresh read-only migration inventory: 315 rows through `20261128075604`.
+- Canonical release chain: 89 required source version identifiers; 0/89 exact ID matches. This is an identity gap, not proof all physical effects are absent. Five media migration aliases have independent exact-statement evidence in `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`.
+- Required live-object probe: 37/79 present; 42 absent or not matching exact object/signature contract. One confirmed example: live `finalize_digital_page_payment_intent_backend` has four arguments where the required contract expects five.
+- Platform-root authorization: `is_platform_admin()` remains membership-derived; `mnty_can_platform_admin()` remains SECURITY DEFINER and delegates to the unscoped membership helper; registry RLS ON / FORCE RLS OFF; 62 policy references across 27 tables.
+- Required Edge entrypoints: 4/11 exact current-main matches. Six critical order/payment/journal entrypoints differ; `directory-listings` remains intentionally fail-closed. Do not deploy individual Edge functions.
+- DEMO PR #1216 remains Draft. Keep activity-module writes disabled until DEMO-only interactive history repair and owner approval of an exact confirmed DEMO Auth identity.
+- **No Production mutation.** The detailed evidence and all non-passing object names are in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## Next actions
+
+1. Reconcile each of the 42 non-passing objects against source migrations, physical effects, exact signatures, ACL/RLS and known aliases.
+2. Continue the 89-version physical-effect/alias reconciliation. Do not alter the canonical list or manifest status without independent evidence.
+3. Complete the coordinated platform-root/policy/caller security review and exact Edge dependency matrix.
+4. Keep Production backup/restore, Auth/Vault recovery, measured RPO/RTO and payment/finance sandbox tests as separate release blockers.
+5. Complete the isolated DEMO operator actions before Super Admin write acceptance testing.
+
+---
+
 # Latest verified continuation — 2026-11-29
 
 - [x] Current `main` is `8ed7c529afe2310cffa28b04bc55fe8906520962` after PR #1217. Main Pages deployment passed in run 46212701507; Primary Catalog validation passed in 46212701407; chronological forward migration replay passed in 46212701378.
