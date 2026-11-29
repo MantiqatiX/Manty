@@ -341,3 +341,17 @@ Together with the five independently matched media aliases in `PRODUCTION_MEDIA_
 ### Alias release-gate status
 
 The canonical `production-migration-reconciliation.json` still records all three aliases as `SOURCE_ALIAS_CONFIRMED_LEDGER_REPAIR_PENDING`, with `source_effect_verified=true` and `ledger_repair_applied=false`. This read-back confirms the exact SQL evidence but does not close the formal release gate. The controlled history-only reconciliation remains pending until its separately required backup/restore evidence, chronological rehearsal, review, rollback plan and explicit release approval are complete. Do not run a history repair or alter the manifest status in this checkpoint.
+
+## Independent recheck of the five media migration aliases — 2026-11-29
+
+The five media aliases were independently re-fetched from current `main` and compared to their live Production ledger statement arrays using exact SQL string equality. All five target rows contain one statement, with identical source/ledger character count and MD5:
+
+| Source version | Target ledger version | Chars | MD5 | Exact SQL |
+|---|---|---:|---|---|
+| `20261128070000` | `20261128070726` | 5,314 | `96da65e05a21806738a55d01c434c6ed` | PASS |
+| `20261128071000` | `20261128070924` | 3,544 | `3d781636c79bf0429bdc013e5b399733` | PASS |
+| `20261128072000` | `20261128071208` | 3,225 | `bca8cbd39e975abbc15e533b2b63f91f` | PASS |
+| `20261128080000` | `20261128075601` | 11,288 | `f788dcc89859286c2344f02ba8986782` | PASS |
+| `20261128081000` | `20261128075604` | 463 | `04ab08cb8ae5104cc7a874663bcae2df` | PASS |
+
+This recheck independently confirms all five pairs from the earlier media audit. Combined with the three aliases declared in the canonical release contract, all **eight known source-to-ledger alias pairs** now have direct exact-statement evidence. The three canonical alias rows remain `SOURCE_ALIAS_CONFIRMED_LEDGER_REPAIR_PENDING` in the release manifest; exact SQL presence does not perform or waive the separate controlled history-repair gate. No Production writes or repairs occurred.
