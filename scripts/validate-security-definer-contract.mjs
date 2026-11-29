@@ -171,7 +171,8 @@ for(const required of ['mantiqatix_public_job_reader','mantiqatix_job_creator','
 
 for (const required of [
   'mantiqatix_job_manager',
-  'GRANT USAGE ON SCHEMA public, auth TO mantiqatix_job_manager',
+  'GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_manager',
+  'REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_manager',
   'GRANT UPDATE (is_active) ON public.jobs TO mantiqatix_job_manager',
   'CREATE OR REPLACE FUNCTION public.get_owned_business_jobs_backend',
   'CREATE OR REPLACE FUNCTION public.set_owned_job_active_backend',
