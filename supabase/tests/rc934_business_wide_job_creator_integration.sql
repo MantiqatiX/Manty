@@ -245,7 +245,7 @@ BEGIN
       'طنطا', 'دوام كامل', '8000 جنيه', 'وصف الوظيفة', 'المتطلبات'
     );
   EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM = 'AUTH_MISMATCH' THEN
+    IF SQLERRM = 'AUTHENTICATED_USER_REQUIRED' THEN
       v_rejected := true;
     ELSE
       RAISE;
