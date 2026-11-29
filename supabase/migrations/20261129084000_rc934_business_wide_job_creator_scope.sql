@@ -234,3 +234,258 @@ REVOKE EXECUTE ON FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)
   TO authenticated;
+
+
+-- Owner dashboard access uses server-side RPCs; browser roles do not receive
+-- direct SELECT/UPDATE grants on jobs or job_applications.
+DO $manager_role$
+BEGIN
+  CREATE ROLE mantiqatix_job_manager
+    NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
+EXCEPTION WHEN duplicate_object THEN
+  NULL;
+END
+$manager_role$;
+
+DO $manager_role_profile$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_roles AS r
+    WHERE r.rolname = 'mantiqatix_job_manager'
+      AND NOT r.rolsuper
+      AND NOT r.rolcanlogin
+      AND NOT r.rolcreatedb
+      AND NOT r.rolcreaterole
+      AND NOT r.rolinherit
+      AND NOT r.rolreplication
+      AND r.rolbypassrls
+  ) THEN
+    RAISE EXCEPTION 'RC934_JOB_MANAGER_ROLE_PROFILE_INVALID';
+  END IF;
+END
+$manager_role_profile$;
+
+GRANT USAGE ON SCHEMA auth TO mantiqatix_job_manager;
+GRANT EXECUTE ON FUNCTION auth.uid(), auth.jwt() TO mantiqatix_job_manager;
+GRANT SELECT (user_id, tenant_id, business_id, branch_id, role, status)
+  ON public.user_memberships TO mantiqatix_job_manager;
+GRANT SELECT (
+  id, owner_user_id, tenant_id, business_id, title, company_name, category,
+  location, job_type, salary_range, description, requirements, is_active, created_at
+) ON public.jobs TO mantiqatix_job_manager;
+GRANT UPDATE (is_active) ON public.jobs TO mantiqatix_job_manager;
+GRANT SELECT (
+  id, job_id, applicant_user_id, applicant_name, applicant_phone,
+  qualifications, cv_summary_text, created_at
+) ON public.job_applications TO mantiqatix_job_manager;
+
+CREATE OR REPLACE FUNCTION public.get_owned_business_jobs_backend(
+  p_tenant_id varchar,
+  p_business_id uuid
+)
+RETURNS TABLE (
+  id uuid,
+  business_id uuid,
+  owner_user_id uuid,
+  title varchar,
+  company_name varchar,
+  category varchar,
+  location varchar,
+  job_type varchar,
+  salary_range varchar,
+  description text,
+  requirements text,
+  is_active boolean,
+  created_at timestamptz
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT
+    j.id,
+    j.business_id,
+    j.owner_user_id,
+    j.title,
+    j.company_name,
+    j.category,
+    j.location,
+    j.job_type,
+    j.salary_range,
+    j.description,
+    j.requirements,
+    j.is_active,
+    j.created_at
+  FROM public.jobs AS j
+  WHERE auth.uid() IS NOT NULL
+    AND coalesce(auth.jwt() ->> 'is_anonymous', 'true') = 'false'
+    AND p_tenant_id IS NOT NULL
+    AND p_business_id IS NOT NULL
+    AND j.tenant_id = p_tenant_id
+    AND j.business_id = p_business_id
+    AND j.owner_user_id = auth.uid()
+    AND EXISTS (
+      SELECT 1
+      FROM public.user_memberships AS m
+      WHERE m.user_id = auth.uid()
+        AND m.tenant_id = p_tenant_id
+        AND m.business_id = p_business_id
+        AND m.status = 'ACTIVE'
+        AND m.branch_id IS NULL
+        AND upper(m.role) IN (
+          'OWNER', 'BUSINESS_OWNER', 'ADMIN', 'MANAGER', 'SERVICE_PROVIDER', 'STAFF'
+        )
+    )
+  ORDER BY j.created_at DESC
+  LIMIT 100;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.set_owned_job_active_backend(
+  p_tenant_id varchar,
+  p_business_id uuid,
+  p_job_id uuid,
+  p_is_active boolean
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_is_active boolean;
+BEGIN
+  IF auth.uid() IS NULL
+     OR coalesce(auth.jwt() ->> 'is_anonymous', 'true') <> 'false' THEN
+    RAISE EXCEPTION 'AUTHENTICATED_USER_REQUIRED';
+  END IF;
+
+  IF p_tenant_id IS NULL OR p_business_id IS NULL OR p_job_id IS NULL OR p_is_active IS NULL THEN
+    RAISE EXCEPTION 'JOB_SCOPE_AND_STATE_REQUIRED';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.user_memberships AS m
+    WHERE m.user_id = auth.uid()
+      AND m.tenant_id = p_tenant_id
+      AND m.business_id = p_business_id
+      AND m.status = 'ACTIVE'
+      AND m.branch_id IS NULL
+      AND upper(m.role) IN (
+        'OWNER', 'BUSINESS_OWNER', 'ADMIN', 'MANAGER', 'SERVICE_PROVIDER', 'STAFF'
+      )
+  ) THEN
+    RAISE EXCEPTION 'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED';
+  END IF;
+
+  UPDATE public.jobs AS j
+     SET is_active = p_is_active
+   WHERE j.id = p_job_id
+     AND j.tenant_id = p_tenant_id
+     AND j.business_id = p_business_id
+     AND j.owner_user_id = auth.uid()
+  RETURNING j.is_active INTO v_is_active;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'OWNED_JOB_NOT_FOUND';
+  END IF;
+
+  RETURN jsonb_build_object('ok', true, 'is_active', v_is_active);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_owned_job_applications_backend(
+  p_tenant_id varchar,
+  p_business_id uuid,
+  p_job_id uuid
+)
+RETURNS TABLE (
+  id uuid,
+  job_id uuid,
+  applicant_name varchar,
+  applicant_phone varchar,
+  qualifications text,
+  cv_summary_text text,
+  created_at timestamptz
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL
+     OR coalesce(auth.jwt() ->> 'is_anonymous', 'true') <> 'false' THEN
+    RAISE EXCEPTION 'AUTHENTICATED_USER_REQUIRED';
+  END IF;
+
+  IF p_tenant_id IS NULL OR p_business_id IS NULL OR p_job_id IS NULL THEN
+    RAISE EXCEPTION 'JOB_SCOPE_REQUIRED';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.user_memberships AS m
+    WHERE m.user_id = auth.uid()
+      AND m.tenant_id = p_tenant_id
+      AND m.business_id = p_business_id
+      AND m.status = 'ACTIVE'
+      AND m.branch_id IS NULL
+      AND upper(m.role) IN (
+        'OWNER', 'BUSINESS_OWNER', 'ADMIN', 'MANAGER', 'SERVICE_PROVIDER', 'STAFF'
+      )
+  ) THEN
+    RAISE EXCEPTION 'ACTIVE_BUSINESS_WIDE_MEMBERSHIP_REQUIRED';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.jobs AS j
+    WHERE j.id = p_job_id
+      AND j.tenant_id = p_tenant_id
+      AND j.business_id = p_business_id
+      AND j.owner_user_id = auth.uid()
+  ) THEN
+    RAISE EXCEPTION 'OWNED_JOB_NOT_FOUND';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    a.id,
+    a.job_id,
+    a.applicant_name,
+    a.applicant_phone,
+    a.qualifications,
+    a.cv_summary_text,
+    a.created_at
+  FROM public.job_applications AS a
+  WHERE a.job_id = p_job_id
+  ORDER BY a.created_at DESC
+  LIMIT 100;
+END;
+$function$;
+
+ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid)
+  OWNER TO mantiqatix_job_manager;
+ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean)
+  OWNER TO mantiqatix_job_manager;
+ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid)
+  OWNER TO mantiqatix_job_manager;
+
+REVOKE EXECUTE ON FUNCTION public.get_owned_business_jobs_backend(varchar,uuid)
+  FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean)
+  FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid)
+  FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.get_owned_business_jobs_backend(varchar,uuid)
+  TO authenticated;
+GRANT EXECUTE ON FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean)
+  TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid)
+  TO authenticated;
+
+REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_manager;
