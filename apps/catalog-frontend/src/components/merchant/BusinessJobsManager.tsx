@@ -386,7 +386,7 @@ export const BusinessJobsManager: React.FC = () => {
         <div className="grid gap-3 lg:grid-cols-2">
           {jobs.map((job) => {
             const ownsJob = job.owner_user_id === userId;
-            const canManageJob = ownsJob || authSession.role === 'admin';
+            const canManageJob = ownsJob;
             return (
               <article key={job.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-2">
