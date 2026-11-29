@@ -152,21 +152,18 @@ $function$;
 
 DO $owner$
 DECLARE
-  v_granted boolean := false;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_creator', 'SET') THEN
     EXECUTE pg_catalog.format(
       'GRANT mantiqatix_job_creator TO %I WITH SET TRUE',
       current_user
     );
-    v_granted := true;
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text) OWNER TO mantiqatix_job_creator';
 
-  IF v_granted THEN
-    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_creator FROM %I', current_user);
-  END IF;
+  -- Always revoke the creator's automatic membership as well as any temporary SET grant.
+  EXECUTE pg_catalog.format('REVOKE mantiqatix_job_creator FROM %I', current_user);
 END
 $owner$;
 REVOKE CREATE ON SCHEMA public FROM mantiqatix_job_creator;
@@ -410,23 +407,20 @@ $function$;
 
 DO $owner$
 DECLARE
-  v_granted boolean := false;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager', 'SET') THEN
     EXECUTE pg_catalog.format(
       'GRANT mantiqatix_job_manager TO %I WITH SET TRUE',
       current_user
     );
-    v_granted := true;
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid) OWNER TO mantiqatix_job_manager';
   EXECUTE 'ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean) OWNER TO mantiqatix_job_manager';
   EXECUTE 'ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid) OWNER TO mantiqatix_job_manager';
 
-  IF v_granted THEN
-    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_manager FROM %I', current_user);
-  END IF;
+  -- Always revoke the creator's automatic membership as well as any temporary SET grant.
+  EXECUTE pg_catalog.format('REVOKE mantiqatix_job_manager FROM %I', current_user);
 END
 $owner$;
 
