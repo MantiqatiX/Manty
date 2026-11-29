@@ -4603,3 +4603,11 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - The 24-table legacy set includes `storage.objects`; the 3-table new-helper set is `digital_pages`, `mantigo_financial_config`, and `mantigo_rate_limit_config`.
 - These are the full read-back counts, not an instruction to replace the helper globally. Review each policy and preserve tenant/ownership clauses under coordinated RC464/RC471/RC484/RC485 sequencing.
 - No Production policy/function/grant was changed. Detailed table list is in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+
+
+## 2026-11-29 — P0 unscoped platform-admin helper confirmation
+
+- Read-only function-definition review confirmed `mnty_can_platform_admin()` delegates to `mnty_can('admin',NULL,NULL,NULL)`; NULL scope causes `mnty_active_membership` to consider any active membership, and the live `mnty_can` role allowlist grants `admin` to tenant OWNER and ADMIN roles.
+- The five affected policies are `digital_pages_admin_manage`, `mantigo_financial_config_admin_select/update`, and `mantigo_rate_limit_config_admin_select/update`. A separate Storage policy `mantiqatix_media_maintenance_provider_read` includes the membership-derived `is_platform_admin()` bypass.
+- This is a P0 cross-tenant/platform authorization release blocker. Preserve row-owner/tenant/business predicates while migrating to the protected registry; add adversarial tenant-A→tenant-B denial coverage alongside platform-root positive coverage.
+- Read-only catalog/function/policy evidence only. No production policy/helper/grant/Auth/Edge mutation.
