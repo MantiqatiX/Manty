@@ -558,7 +558,9 @@ export const MerchantDashboard: React.FC = () => {
       });
       if (kind === 'activity') setBizLogoUrl(imageUrl);
       else setBizCoverUrl(imageUrl);
-      setMediaUploadNotice('تم رفع الصورة. اضغط «حفظ التغييرات» لاعتمادها في صفحة النشاط.');
+      setMediaUploadNotice(kind === 'activity'
+        ? 'تم رفع الشعار. اضغط «حفظ اللوجو فقط» لاعتماده دون تغيير الغلاف.'
+        : 'تم رفع الغلاف. اضغط «حفظ الغلاف فقط» لاعتماده دون تغيير الشعار.');
     } catch (error) {
       setProfileSaveError(error instanceof Error ? error.message : 'تعذر رفع الصورة.');
     } finally {
@@ -635,10 +637,10 @@ export const MerchantDashboard: React.FC = () => {
   const handleSelectMediaLibraryImage = (item: CatalogMediaLibraryItem): void => {
     if (mediaLibraryTarget === 'logo') {
       setBizLogoUrl(item.imageUrl);
-      setMediaUploadNotice('تم اختيار شعار من مكتبة الصور. اضغط «حفظ التغييرات» لاعتماده.');
+      setMediaUploadNotice('تم اختيار الشعار. اضغط «حفظ اللوجو فقط» لاعتماده دون تغيير الغلاف.');
     } else if (mediaLibraryTarget === 'cover') {
       setBizCoverUrl(item.imageUrl);
-      setMediaUploadNotice('تم اختيار غلاف من مكتبة الصور. اضغط «حفظ التغييرات» لاعتماده.');
+      setMediaUploadNotice('تم اختيار الغلاف. اضغط «حفظ الغلاف فقط» لاعتماده دون تغيير الشعار.');
     } else {
       setFormImageUrl(item.imageUrl);
       setFormImageSource('owner');
