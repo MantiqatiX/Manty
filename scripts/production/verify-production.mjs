@@ -108,7 +108,10 @@ const requiredReleaseMigrations=[
   "20261126020000_preserve_marketing_service_image_provenance.sql",
   "20261126030000_rc929_orders_confirmed_auth_claim_guard.sql",
   "20261127010000_rc930_serialize_job_deactivation_and_application.sql",
-  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql"
+  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql",
+  "20261129083000_rc933_public_business_jobs_read.sql",
+  "20261129084000_rc934_business_wide_job_creator_scope.sql",
+  "20261129085000_rc935_require_confirmed_auth_job_applications.sql"
 ];
 const missingReleaseMigrations=requiredReleaseMigrations.filter(name=>!mf.includes(name));
 const presentReleaseMigrations=requiredReleaseMigrations.filter(name=>mf.includes(name));
