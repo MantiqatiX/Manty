@@ -7,6 +7,7 @@ This update adds RC933–RC935 to the source release contract on the draft catal
 - RC934 (`20261129084000`) makes job creation business-wide only: an active membership must match the exact tenant and business and have no branch scope. The owner identity is taken from `auth.uid()`; the active state comes from the database default.
 - RC935 (`20261129085000`) requires `is_anonymous=false` for job applications, fails closed for missing claims, retains the RC930 row-lock/idempotency behavior, and uses a dedicated restricted applicant role.
 - RC933–RC935 are source-only and remain unapplied to Production. Their isolated PostgreSQL tests and full 92-version chronological replay must pass before any coordinated database release. Do not fabricate ledger rows, run a live migration, or treat disposable CI replay as Production evidence.
+- The Production release gate must reconcile the exact ordered 92-source migration effects against the live ledger, physical objects, function ownership and ACLs, RLS policies, and Edge Function source parity before coordinated release approval.
 
 ---
 
