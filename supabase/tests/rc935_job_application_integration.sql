@@ -21,6 +21,15 @@ BEGIN
     RAISE EXCEPTION 'RC935_DEFINER_OWNER_PROFILE_INVALID';
   END IF;
 
+  IF EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_auth_members AS am
+    WHERE am.roleid = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_job_applicant')
+       OR am.member = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'mantiqatix_job_applicant')
+  ) THEN
+    RAISE EXCEPTION 'RC935_JOB_APPLICANT_ROLE_MEMBERSHIP_REMAINS';
+  END IF;
+
   IF has_table_privilege(v_owner, 'public.jobs', 'SELECT')
      OR has_table_privilege(v_owner, 'public.job_applications', 'SELECT')
      OR has_table_privilege(v_owner, 'public.job_applications', 'INSERT')
