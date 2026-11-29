@@ -179,55 +179,16 @@ END;
 $function$;
 
 DO $owner$
-DECLARE
-  v_creator_role_oid oid;
-  v_member_name record;
-  v_parent_role_name record;
 BEGIN
-  IF current_user = 'postgres' THEN
-    -- PostgreSQL requires explicit SET membership for ALTER FUNCTION OWNER,
-    -- even when the migration executor is the postgres superuser.
+  IF current_user <> 'postgres' THEN
+    RAISE EXCEPTION 'RC934_OWNER_HANDOFF_REQUIRES_POSTGRES_MIGRATION_ROLE';
+  END IF;
+
+  IF NOT pg_catalog.pg_has_role('postgres', 'mantiqatix_job_creator', 'SET') THEN
     GRANT mantiqatix_job_creator TO postgres WITH SET TRUE;
-  ELSIF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_creator', 'SET') THEN
-    EXECUTE pg_catalog.format(
-      'GRANT mantiqatix_job_creator TO %I WITH SET TRUE',
-      current_user
-    );
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text) OWNER TO mantiqatix_job_creator';
-
-  SELECT oid INTO v_creator_role_oid
-  FROM pg_catalog.pg_roles
-  WHERE rolname = 'mantiqatix_job_creator';
-
-  FOR v_member_name IN
-    SELECT
-      pg_catalog.pg_get_userbyid(am.member) AS member_name,
-      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
-    FROM pg_catalog.pg_auth_members AS am
-    WHERE am.roleid = v_creator_role_oid
-  LOOP
-    EXECUTE pg_catalog.format(
-      'REVOKE mantiqatix_job_creator FROM %I GRANTED BY %I',
-      v_member_name.member_name,
-      v_member_name.grantor_name
-    );
-  END LOOP;
-
-  FOR v_parent_role_name IN
-    SELECT
-      pg_catalog.pg_get_userbyid(am.roleid) AS parent_role_name,
-      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
-    FROM pg_catalog.pg_auth_members AS am
-    WHERE am.member = v_creator_role_oid
-  LOOP
-    EXECUTE pg_catalog.format(
-      'REVOKE %I FROM mantiqatix_job_creator GRANTED BY %I',
-      v_parent_role_name.parent_role_name,
-      v_parent_role_name.grantor_name
-    );
-  END LOOP;
 END
 $owner$;
 
@@ -532,53 +493,18 @@ END;
 $function$;
 
 DO $owner$
-DECLARE
-  v_manager_role_oid oid;
-  v_role_member_name record;
-  v_parent_role_name record;
 BEGIN
-  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_manager_rc934', 'SET') THEN
-    EXECUTE pg_catalog.format(
-      'GRANT mantiqatix_job_manager_rc934 TO %I WITH SET TRUE',
-      current_user
-    );
+  IF current_user <> 'postgres' THEN
+    RAISE EXCEPTION 'RC934_MANAGER_OWNER_HANDOFF_REQUIRES_POSTGRES_MIGRATION_ROLE';
+  END IF;
+
+  IF NOT pg_catalog.pg_has_role('postgres', 'mantiqatix_job_manager_rc934', 'SET') THEN
+    GRANT mantiqatix_job_manager_rc934 TO postgres WITH SET TRUE;
   END IF;
 
   EXECUTE 'ALTER FUNCTION public.get_owned_business_jobs_backend(varchar,uuid) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.set_owned_job_active_backend(varchar,uuid,uuid,boolean) OWNER TO mantiqatix_job_manager_rc934';
   EXECUTE 'ALTER FUNCTION public.get_owned_job_applications_backend(varchar,uuid,uuid) OWNER TO mantiqatix_job_manager_rc934';
-
-  SELECT oid INTO v_manager_role_oid
-  FROM pg_catalog.pg_roles
-  WHERE rolname = 'mantiqatix_job_manager_rc934';
-
-  FOR v_role_member_name IN
-    SELECT
-      pg_catalog.pg_get_userbyid(am.member) AS member_name,
-      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
-    FROM pg_catalog.pg_auth_members AS am
-    WHERE am.roleid = v_manager_role_oid
-  LOOP
-    EXECUTE pg_catalog.format(
-      'REVOKE mantiqatix_job_manager_rc934 FROM %I GRANTED BY %I',
-      v_role_member_name.member_name,
-      v_role_member_name.grantor_name
-    );
-  END LOOP;
-
-  FOR v_parent_role_name IN
-    SELECT
-      pg_catalog.pg_get_userbyid(am.roleid) AS parent_role_name,
-      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
-    FROM pg_catalog.pg_auth_members AS am
-    WHERE am.member = v_manager_role_oid
-  LOOP
-    EXECUTE pg_catalog.format(
-      'REVOKE %I FROM mantiqatix_job_manager_rc934 GRANTED BY %I',
-      v_parent_role_name.parent_role_name,
-      v_parent_role_name.grantor_name
-    );
-  END LOOP;
 END
 $owner$;
 
