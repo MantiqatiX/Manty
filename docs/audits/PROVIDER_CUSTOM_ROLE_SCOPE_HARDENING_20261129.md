@@ -38,3 +38,7 @@ The static validator reads the new migration and checks its exact-business condi
 4. Authenticated live DEMO Super Admin save/read/reset and audit acceptance passes. Activity-module settings writes remain disabled until then.
 
 The migration must not be applied to Production independently or outside a coordinated, approved release.
+
+## Exact-head test closeout — 2026-11-29
+
+Focused PostgreSQL 17 workflow [46215404259](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46215404259) passed on source head `50fbf314d0363a9a373e636948e9306b1c31769a`: static validator, isolated schema fixture, migration application, role-scope behavior, legacy fail-closed/revocation, and teardown all succeeded. Companion exact-head checks also passed. This is source/CI evidence only, not live DEMO acceptance or Production deployment. PR #1216 stays Draft pending current-main synchronization and owner/operator DEMO gates.

@@ -1,3 +1,17 @@
+## 2026-11-29 — Production media-library and cleanup pipeline recheck
+
+- [x] Verified current `main` at `8ed7c529afe2310cffa28b04bc55fe8906520962`; PR #1217 main Pages deployment, Primary Catalog validation and chronological forward migration replay all passed (runs 46212701507, 46212701407 and 46212701378).
+- [x] PR #1212 and #1213 are merged; their exact PR-head GitHub Actions passed 19/19 and 15/15 groups respectively.
+- [x] Production `ai-gemini-proxy` v8 and `cleanup-catalog-media` v3 source entrypoints are byte-for-byte identical to current `main`. Cron is exactly one active hourly job; five recent HTTP calls returned 200 / success with zero examined or deleted images.
+- [x] Verified the five cleanup helper functions are SECURITY DEFINER with empty search_path and service_role-only EXECUTE. The retention-state table has RLS on and no direct anon/authenticated SELECT/INSERT privilege.
+- [x] Live Production ledger now has 315 rows through `20261128075604`. The five media source-to-ledger pairs were compared byte-for-byte against the stored `schema_migrations.statements`; each has one statement with identical character count and MD5, and the exact equality predicate returned true. They are five confirmed source/ledger aliases, with no replay or ledger repair needed. The canonical 89 required version IDs remain 0/89 exact matches.
+- [x] PR #1216 remains Draft; exact-head CI 19/19 passed. DEMO history repair and owner-approved confirmed Auth identity remain operator gates; no user was promoted and activity-module writes remain disabled.
+- **Boundary:** read-only checks only; no Production/DEMO database, Auth, Storage, Edge Function, cron, campaign, payment, wallet, settlement or customer-data mutation.
+- Audit: `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`.
+
+---
+
+
 ## 2026-11-28 06:12 UTC — Center-aware homepage merge and deployed verification
 
 - PR #1209 merged to main as `2aaba935ea516806b2dfc8bd5b1ae045a5b6ce8b`: verified Markaz-level HOME_HERO targeting, visitor-area labels, a corrected global-ad identity check, and a six-service in-page platform-services dialog. No live ad rows or campaigns were changed.
@@ -4570,3 +4584,11 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Current implementation is source-only in PR #1216 (Draft). No migration was applied to live DEMO or Production; no Auth identity, permission, Storage, Edge, payment, customer, or business state was changed.
 - Exact-head validation is still required. Do not call this fix accepted until the full forward replay and all branch CI checks complete successfully. DEMO operator gates remain outstanding: migration history repair for `20261128112652` through interactive CLI only, explicit approval of the exact confirmed DEMO Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep activity-module UI writes disabled until acceptance.
 - Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-29 — PROVIDER role scope verification closeout
+
+- Exact source head `50fbf314d0363a9a373e636948e9306b1c31769a`: isolated PostgreSQL 17 applied `20261129060000_guard_provider_custom_role_scope.sql`; all scope, invalid-assignment, revocation, legacy fail-closed and anonymous-denial assertions passed. GitHub Actions run [46215404259](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46215404259) completed SUCCESS.
+- Companion exact-head CI on the same source head completed successfully, including RC471/RC479/RC480/RC481/RC482/RC483, financial journal, approval audit, directory privacy/claim, matrimony privacy and MantiGO open-ride privacy checks. Vercel preview passed; this was not a public Pages deployment.
+- The experimental all-branch full-replay trigger was reverted after the production-gate validator rejected it. The required replay trigger remains main-push and pull-request-to-main only. The focused PostgreSQL 17 workflow is the verified behavior evidence; do not claim a full chronological replay on this branch as passed.
+- PR #1216 remains Draft. DEMO operator gates remain outstanding: interactive CLI-only repair of history version `20261128112652`, owner approval of the exact confirmed Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false`.
+- No live DEMO or Production database, Auth, Edge, Storage, payment, wallet, settlement, customer or business data was changed. Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.

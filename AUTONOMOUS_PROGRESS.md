@@ -1,3 +1,17 @@
+## 2026-11-29 — Production media-library and cleanup pipeline recheck
+
+- [x] Current `main` is `8ed7c529afe2310cffa28b04bc55fe8906520962`; PR #1217 main Pages deploy, Primary Catalog validation and chronological forward migration replay passed.
+- [x] PR #1212 and PR #1213 are merged. Their exact-head checks passed 19/19 and 15/15 workflow groups respectively.
+- [x] Verified Production media functions: `ai-gemini-proxy` ACTIVE v8 and `cleanup-catalog-media` ACTIVE v3 match current `main` source byte-for-byte.
+- [x] Verified a single active hourly cleanup cron job, five consecutive HTTP 200 / success responses with no files examined or deleted, service_role-only SECURITY DEFINER helper ACLs, empty search_path, and no browser SELECT/INSERT on the retention state table.
+- [x] Production migration ledger is 315 rows through `20261128075604`. Five media source-to-ledger version pairs were compared to stored SQL statements byte-for-byte; all five matched exactly (identical character counts and MD5), confirming aliases. No replay or migration-history repair is needed for these rows.
+- [x] Canonical 89-version Production gate remains 0/89 exact IDs and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+- [ ] PR #1216 stays Draft until DEMO operator-only migration history repair and owner approval of the exact confirmed DEMO Auth identity; keep activity-module writes disabled.
+- Audit: `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`.
+
+---
+
+
 ## 2026-11-28 — RC932 full replay fixture FK repair
 
 - [x] Read the failed full 128-migration chronological replay log. RC932 migration itself applied successfully in the disposable database; the RC932 integration then failed because the synthetic captain ID (and customer ID) were not seeded in auth.users before inserting into FK-backed MantiGO rows.
@@ -380,3 +394,11 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - Current implementation is source-only in PR #1216 (Draft). No migration was applied to live DEMO or Production; no Auth identity, permission, Storage, Edge, payment, customer, or business state was changed.
 - Exact-head validation is still required. Do not call this fix accepted until the full forward replay and all branch CI checks complete successfully. DEMO operator gates remain outstanding: migration history repair for `20261128112652` through interactive CLI only, explicit approval of the exact confirmed DEMO Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep activity-module UI writes disabled until acceptance.
 - Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-29 — PROVIDER role scope verification closeout
+
+- Exact source head `50fbf314d0363a9a373e636948e9306b1c31769a`: isolated PostgreSQL 17 applied `20261129060000_guard_provider_custom_role_scope.sql`; all scope, invalid-assignment, revocation, legacy fail-closed and anonymous-denial assertions passed. GitHub Actions run [46215404259](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46215404259) completed SUCCESS.
+- Companion exact-head CI on the same source head completed successfully, including RC471/RC479/RC480/RC481/RC482/RC483, financial journal, approval audit, directory privacy/claim, matrimony privacy and MantiGO open-ride privacy checks. Vercel preview passed; this was not a public Pages deployment.
+- The experimental all-branch full-replay trigger was reverted after the production-gate validator rejected it. The required replay trigger remains main-push and pull-request-to-main only. The focused PostgreSQL 17 workflow is the verified behavior evidence; do not claim a full chronological replay on this branch as passed.
+- PR #1216 remains Draft. DEMO operator gates remain outstanding: interactive CLI-only repair of history version `20261128112652`, owner approval of the exact confirmed Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false`.
+- No live DEMO or Production database, Auth, Edge, Storage, payment, wallet, settlement, customer or business data was changed. Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.

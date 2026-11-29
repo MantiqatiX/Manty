@@ -1,3 +1,25 @@
+# Current verified checkpoint — 2026-11-29
+
+This dated overlay supersedes older "latest" snapshots below. Historical audit entries are retained as evidence and are not current instructions.
+
+- **Current source main:** `2fe0d71eb99b0db245266c98adf94c5e5ebeae99` (docs-only PR #1218). Application runtime remains the already deployed `8ed7c529afe2310cffa28b04bc55fe8906520962`; this documentation merge did not change site code or require a new Pages deployment.
+- **Website:** [MantiqatiX Catalog](https://islamnagy2022-eng.github.io/MantiqatiX/). The latest main Pages release for the runtime commit passed in run [46212701507](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46212701507), including deployed-origin catalog/dashboard/mobile/QR checks.
+- **Media library:** PR #1212 is merged; PR #1213 is merged. Their exact-head workflows passed 19/19 and 15/15 groups. Production `ai-gemini-proxy` v8 and `cleanup-catalog-media` v3 match current-main entrypoints byte-for-byte. One active hourly cron job runs at `17 * * * *`; five recent cleanup requests returned HTTP 200 / success, each with `examined=0`, `deleted=0`. No image was deleted in those five observations. Cleanup helper functions have empty `search_path`, service-role-only EXECUTE, and browser roles have no SELECT/INSERT access to the retention state table.
+- **Production migration inventory:** 315 live rows through `20261128075604`. Five media source migration files were compared against the exact stored SQL statement at the matching alternate live ledger version: all five statements matched exactly (same character count and MD5). These are confirmed aliases already represented in the ledger; no replay or migration-history repair is required for them.
+- **Canonical release chain:** the required 89 source version IDs still have 0/89 exact matches. This remains an identity/physical-effect reconciliation blocker, not evidence that all effects are absent. Keep the three older migration aliases on their existing controlled path; do not synthesize ledger rows or blindly replay migrations.
+- **DEMO control center:** PR #1216 remains Draft and unmerged. Current head `f7d5609c9ad9f88042f6006c49bead4b30a40952` passed 19/19 workflow groups, but its branch is 162 commits ahead and one behind current main, with mergeability false. The live DEMO ledger still has 12 entries and lacks `20261128112652`; `private.platform_admins` has zero identities with RLS and FORCE RLS enabled. Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false`. The interactive DEMO-only CLI history repair and owner approval for the exact confirmed DEMO Auth UUID remain required before a live Super Admin save/read/reset test.
+- **Release decision:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. Production is read-only. Do not deploy admin/payment Edge functions individually or merge/publish PR #1216 until its branch is reconciled and the explicit DEMO operator actions pass.
+
+## Next actions
+1. Continue read-only source-to-live reconciliation for all 89 canonical Production migrations, including physical schema, function, ACL, RLS and Edge dependencies. Record exact evidence; do not infer physical absence from ID mismatch.
+2. Obtain the authorized DEMO migration-history repair and exact confirmed Auth account approval before the identity-backed admin acceptance test.
+3. Keep Production backup/restore rehearsal, Auth/Vault recovery, critical Edge source parity and finance/payment sandbox evidence as separate release blockers.
+
+Audit: `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`.
+
+---
+
+
 # Latest verified continuation — 2026-11-28 06:12 UTC
 
 - [x] Current application main is `2aaba935ea516806b2dfc8bd5b1ae045a5b6ce8b` (PR #1209). Center-aware homepage promotions are merged: verified Markaz targeting, corrected regional/global ad labels, and area-aware platform-service details.
@@ -5591,3 +5613,11 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 - Current implementation is source-only in PR #1216 (Draft). No migration was applied to live DEMO or Production; no Auth identity, permission, Storage, Edge, payment, customer, or business state was changed.
 - Exact-head validation is still required. Do not call this fix accepted until the full forward replay and all branch CI checks complete successfully. DEMO operator gates remain outstanding: migration history repair for `20261128112652` through interactive CLI only, explicit approval of the exact confirmed DEMO Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep activity-module UI writes disabled until acceptance.
 - Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-29 — PROVIDER role scope verification closeout
+
+- Exact source head `50fbf314d0363a9a373e636948e9306b1c31769a`: isolated PostgreSQL 17 applied `20261129060000_guard_provider_custom_role_scope.sql`; all scope, invalid-assignment, revocation, legacy fail-closed and anonymous-denial assertions passed. GitHub Actions run [46215404259](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46215404259) completed SUCCESS.
+- Companion exact-head CI on the same source head completed successfully, including RC471/RC479/RC480/RC481/RC482/RC483, financial journal, approval audit, directory privacy/claim, matrimony privacy and MantiGO open-ride privacy checks. Vercel preview passed; this was not a public Pages deployment.
+- The experimental all-branch full-replay trigger was reverted after the production-gate validator rejected it. The required replay trigger remains main-push and pull-request-to-main only. The focused PostgreSQL 17 workflow is the verified behavior evidence; do not claim a full chronological replay on this branch as passed.
+- PR #1216 remains Draft. DEMO operator gates remain outstanding: interactive CLI-only repair of history version `20261128112652`, owner approval of the exact confirmed Auth identity, then authenticated UI save/read/reset/audit acceptance. Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false`.
+- No live DEMO or Production database, Auth, Edge, Storage, payment, wallet, settlement, customer or business data was changed. Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
