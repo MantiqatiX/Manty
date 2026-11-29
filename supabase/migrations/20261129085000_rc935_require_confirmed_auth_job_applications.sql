@@ -10,8 +10,6 @@ EXCEPTION WHEN duplicate_object THEN
 END
 $role$;
 
-ALTER ROLE mantiqatix_job_applicant
-  NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
 
 GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_applicant;
 GRANT USAGE ON SCHEMA auth TO mantiqatix_job_applicant;
