@@ -202,6 +202,8 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
 
   const rpcObservation = { scopedBranchId: undefined };
   const jobCreationRequests = [];
+  const publicJobListingRequests = [];
+  const jobApplicationRequests = [];
   const catalogReadRequests = [];
   const catalogAdminRequests = [];
   const catalogProfileState = {
@@ -488,6 +490,18 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
       jobCreationRequests.push(body);
       return json({ ok: true, job_id: body.p_job_id || 'job-e2e-created' });
     }
+    if (url.pathname.endsWith('/rest/v1/rpc/get_public_business_jobs')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      publicJobListingRequests.push(body);
+      return json(Array.isArray(options.publicJobs) ? options.publicJobs : []);
+    }
+    if (url.pathname.endsWith('/rest/v1/rpc/submit_job_application_backend')) {
+      let body = {};
+      try { body = request.postDataJSON() || {}; } catch { /* no JSON body */ }
+      jobApplicationRequests.push(body);
+      return json({ id: 'job-application-e2e', status: 'SUBMITTED' });
+    }
     if (url.pathname.startsWith('/rest/v1/')) {
       return json([]);
     }
@@ -495,7 +509,7 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
   });
 
   await page.goto(baseUrl + (options.initialRoute || '?view=professional_dashboard'), { waitUntil: 'domcontentloaded' });
-  return { context, page, rpcObservation, jobCreationRequests, catalogReadRequests, catalogAdminRequests, catalogProfileState, directoryAdminRequests, directoryListingsState, directoryListingPageRequests, directoryPageRequests, platformAdminRequests, platformSettingsState };
+  return { context, page, rpcObservation, jobCreationRequests, publicJobListingRequests, jobApplicationRequests, catalogReadRequests, catalogAdminRequests, catalogProfileState, directoryAdminRequests, directoryListingsState, directoryListingPageRequests, directoryPageRequests, platformAdminRequests, platformSettingsState };
 }
 
 async function waitForDashboard(page) {
@@ -2119,6 +2133,60 @@ try {
     } finally { await context.close(); }
   }
 
+
+  // Public storefront jobs are listed through the safe public reader and applicant submission
+  // is bound to the authenticated user and existing backend application RPC.
+  {
+    const publicBusiness = {
+      ...fakeBusiness,
+      publicEnabled: true,
+      catalogPublished: true,
+      isFrozen: false,
+      operationalStatus: 'ACTIVE',
+    };
+    const publicJob = {
+      id: '40000000-0000-4000-8000-000000000001',
+      title: 'محاسب',
+      company_name: publicBusiness.name,
+      category: 'محاسبة',
+      location: 'طنطا',
+      job_type: 'دوام كامل',
+      salary_range: 'حسب الخبرة',
+      description: 'إعداد التقارير ومتابعة الحسابات',
+      requirements: 'خبرة سنة على الأقل',
+    };
+    const { context, page, publicJobListingRequests, jobApplicationRequests } = await newScenario(
+      browser,
+      roles.employeeCatalogViewer,
+      [publicBusiness],
+      {
+        platformBusinesses: [publicBusiness],
+        publicJobs: [publicJob],
+        initialRoute: '?store=' + businessId,
+      },
+    );
+    try {
+      await page.getByRole('heading', { name: publicBusiness.name, exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByRole('heading', { name: 'الوظائف المتاحة', exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByRole('heading', { name: 'محاسب', exact: true }).waitFor({ state: 'visible' });
+      assert.equal(publicJobListingRequests.length, 1, 'the public storefront must load jobs through the safe public reader');
+      assert.equal(publicJobListingRequests[0].p_business_id, businessId, 'public job reads must be scoped to the selected business');
+      await page.getByRole('button', { name: 'قدّم الآن', exact: true }).click();
+      await page.getByLabel('الاسم بالكامل').fill('متقدم اختبار');
+      await page.getByLabel('رقم الهاتف').fill('+201011112222');
+      await page.getByLabel('المؤهلات والخبرات').fill('بكالوريوس تجارة وخبرة محاسبة');
+      await page.getByLabel('ملخص السيرة الذاتية').fill('خبرة سنة في الحسابات وإعداد التقارير');
+      await page.getByRole('button', { name: 'إرسال طلب التقديم', exact: true }).click();
+      await page.getByText('تم استلام طلب التقديم بنجاح.', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+      assert.equal(jobApplicationRequests.length, 1, 'applicant submission must use the approved backend RPC');
+      assert.equal(jobApplicationRequests[0].p_user_id, roles.employeeCatalogViewer.id, 'application actor must be the current authenticated user');
+      assert.equal(jobApplicationRequests[0].p_job_id, publicJob.id);
+      assert.equal(jobApplicationRequests[0].p_applicant_name, 'متقدم اختبار');
+      assert.equal(jobApplicationRequests[0].p_applicant_phone, '+201011112222');
+      assert.match(jobApplicationRequests[0].p_cv_summary_text, /خبرة سنة/);
+      results.push('public-storefront-job-listing-and-authenticated-application-rpc');
+    } finally { await context.close(); }
+  }
 
 } finally {
   await browser.close();
