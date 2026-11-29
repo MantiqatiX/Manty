@@ -43,6 +43,7 @@ const toApplicationError = (message: string): string => {
   if (code.includes('APPLICANT_PHONE_REQUIRED')) return 'اكتب رقم هاتف للتواصل.';
   if (code.includes('QUALIFICATIONS_REQUIRED')) return 'اكتب مؤهلاتك أو خبراتك.';
   if (code.includes('CV_SUMMARY_REQUIRED')) return 'اكتب ملخص سيرتك الذاتية.';
+  if (code.includes('AUTHENTICATED_USER_REQUIRED')) return 'التقديم يتطلب تسجيل الدخول بحساب فعلي؛ الجلسة المجهولة لا يمكنها إرسال طلبات.';
   if (code.includes('AUTH_USER_MISMATCH')) return 'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.';
   return 'تعذر إرسال طلب التقديم حاليًا. راجع البيانات وحاول مرة أخرى.';
 };
@@ -135,6 +136,10 @@ export const BusinessJobsSection: React.FC = () => {
       if (authError || !userId || userId !== authSession.userId) {
         setIsLoginModalOpen(true);
         throw new Error('AUTH_USER_MISMATCH');
+      }
+      if (authData.user.is_anonymous !== false) {
+        setIsLoginModalOpen(true);
+        throw new Error('AUTHENTICATED_USER_REQUIRED');
       }
 
       const { data, error } = await supabase.rpc('submit_job_application_backend', {
