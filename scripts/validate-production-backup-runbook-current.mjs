@@ -150,7 +150,7 @@ for (const required of [
   "RC935",
   "source-only",
   "unapplied to Production",
-  "no Production write"
+  "any Production write"
 ]) {
   assert.ok(sourceCandidate.includes(required), "2026-11-29 source-candidate overlay is missing: " + required);
 }
