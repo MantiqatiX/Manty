@@ -138,6 +138,51 @@ BEGIN
     RAISE EXCEPTION 'RC935_SPOOFED_APPLICANT_ID_WAS_ALLOWED';
   END IF;
 
+  -- Direct RPC callers cannot bypass the frontend's payload-size limits.
+  v_rejected := false;
+  BEGIN
+    PERFORM public.submit_job_application_backend(
+      v_actor, 'a0000000-0000-4000-8000-000000000001',
+      repeat('N', 121), '+201000000000', 'Experience', 'CV'
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'APPLICANT_NAME_TOO_LONG' THEN v_rejected := true; ELSE RAISE; END IF;
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'RC935_OVERSIZED_APPLICANT_NAME_WAS_ALLOWED'; END IF;
+
+  v_rejected := false;
+  BEGIN
+    PERFORM public.submit_job_application_backend(
+      v_actor, 'a0000000-0000-4000-8000-000000000001',
+      'Applicant', repeat('1', 31), 'Experience', 'CV'
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'APPLICANT_PHONE_TOO_LONG' THEN v_rejected := true; ELSE RAISE; END IF;
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'RC935_OVERSIZED_APPLICANT_PHONE_WAS_ALLOWED'; END IF;
+
+  v_rejected := false;
+  BEGIN
+    PERFORM public.submit_job_application_backend(
+      v_actor, 'a0000000-0000-4000-8000-000000000001',
+      'Applicant', '+201000000000', repeat('Q', 2001), 'CV'
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'QUALIFICATIONS_TOO_LONG' THEN v_rejected := true; ELSE RAISE; END IF;
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'RC935_OVERSIZED_QUALIFICATIONS_WAS_ALLOWED'; END IF;
+
+  v_rejected := false;
+  BEGIN
+    PERFORM public.submit_job_application_backend(
+      v_actor, 'a0000000-0000-4000-8000-000000000001',
+      'Applicant', '+201000000000', 'Experience', repeat('C', 4001)
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'CV_SUMMARY_TOO_LONG' THEN v_rejected := true; ELSE RAISE; END IF;
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'RC935_OVERSIZED_CV_SUMMARY_WAS_ALLOWED'; END IF;
+
   -- Missing jobs and inactive jobs are still rejected.
   v_rejected := false;
   BEGIN
