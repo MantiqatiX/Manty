@@ -1,3 +1,24 @@
+# Current verified checkpoint — 2026-11-29
+
+This dated overlay supersedes older "latest" snapshots below. Historical audit entries are retained as evidence and are not current instructions.
+
+- **Current source main:** `2fe0d71eb99b0db245266c98adf94c5e5ebeae99` (docs-only PR #1218). Application runtime remains the already deployed `8ed7c529afe2310cffa28b04bc55fe8906520962`; this documentation merge did not change site code or require a new Pages deployment.
+- **Website:** [MantiqatiX Catalog](https://islamnagy2022-eng.github.io/MantiqatiX/). The latest main Pages release for the runtime commit passed in run [46212701507](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46212701507), including deployed-origin catalog/dashboard/mobile/QR checks.
+- **Media library:** PR #1212 is merged; PR #1213 is merged. Their exact-head workflows passed 19/19 and 15/15 groups. Production `ai-gemini-proxy` v8 and `cleanup-catalog-media` v3 match current-main entrypoints byte-for-byte. One active hourly cron job runs at `17 * * * *`; five recent cleanup requests returned HTTP 200 / success, each with `examined=0`, `deleted=0`. No image was deleted in those five observations. Cleanup helper functions have empty `search_path`, service-role-only EXECUTE, and browser roles have no SELECT/INSERT access to the retention state table.
+- **Production migration inventory:** 315 live rows through `20261128075604`. Five media source migration files were compared against the exact stored SQL statement at the matching alternate live ledger version: all five statements matched exactly (same character count and MD5). These are confirmed aliases already represented in the ledger; no replay or migration-history repair is required for them.
+- **Canonical release chain:** the required 89 source version IDs still have 0/89 exact matches. This remains an identity/physical-effect reconciliation blocker, not evidence that all effects are absent. Keep the three older migration aliases on their existing controlled path; do not synthesize ledger rows or blindly replay migrations.
+- **DEMО control center:** PR #1216 remains Draft and unmerged. Current head `f7d5609c9ad9f88042f6006c49bead4b30a40952` passed 19/19 workflow groups, but its branch is 162 commits ahead and one behind current main, with mergeability false. The live DEMO ledger still has 12 entries and lacks `20261128112652`; `private.platform_admins` has zero identities with RLS and FORCE RLS enabled. Keep `ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false`. The interactive DEMO-only CLI history repair and owner approval for the exact confirmed DEMO Auth UUID remain required before a live Super Admin save/read/reset test.
+- **Release decision:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. Production is read-only. Do not deploy admin/payment Edge functions individually or merge/publish PR #1216 until its branch is reconciled and the explicit DEMO operator actions pass.
+
+## Next actions
+1. Continue read-only source-to-live reconciliation for all 89 canonical Production migrations, including physical schema, function, ACL, RLS and Edge dependencies. Record exact evidence; do not infer physical absence from ID mismatch.
+2. Obtain the authorized DEMO migration-history repair and exact confirmed Auth account approval before the identity-backed admin acceptance test.
+3. Keep Production backup/restore rehearsal, Auth/Vault recovery, critical Edge source parity and finance/payment sandbox evidence as separate release blockers.
+
+Audit: `docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md`.
+
+---
+
 # Latest verified continuation — 2026-11-28 06:12 UTC
 
 - [x] Current application main is `2aaba935ea516806b2dfc8bd5b1ae045a5b6ce8b` (PR #1209). Center-aware homepage promotions are merged: verified Markaz targeting, corrected regional/global ad labels, and area-aware platform-service details.
