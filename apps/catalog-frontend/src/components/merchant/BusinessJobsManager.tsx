@@ -142,6 +142,10 @@ export const BusinessJobsManager: React.FC = () => {
       setError('اكتب المسمى الوظيفي بصورة واضحة.');
       return;
     }
+    if ([form.category, form.location, form.jobType, form.salaryRange, form.description, form.requirements].some((value) => !value.trim())) {
+      setError('استكمل التخصص ومكان العمل ونوع العمل والراتب والوصف والمتطلبات قبل نشر الوظيفة.');
+      return;
+    }
 
     setSaving(true);
     try {
@@ -302,29 +306,29 @@ export const BusinessJobsManager: React.FC = () => {
             </label>
             <label className="block text-xs font-bold text-slate-700">
               التخصص
-              <input maxLength={100} value={form.category} onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="محاسبة / مبيعات / إدارة" className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[#7a0000]" />
+              <input required minLength={2} maxLength={100} value={form.category} onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="محاسبة / مبيعات / إدارة" className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[#7a0000]" />
             </label>
             <label className="block text-xs font-bold text-slate-700">
               مكان العمل
-              <input maxLength={160} value={form.location} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[#7a0000]" />
+              <input required maxLength={160} value={form.location} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[#7a0000]" />
             </label>
             <label className="block text-xs font-bold text-slate-700">
               نوع العمل
-              <select value={form.jobType} onChange={(event) => setForm((current) => ({ ...current, jobType: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-[#7a0000]">
+              <select required value={form.jobType} onChange={(event) => setForm((current) => ({ ...current, jobType: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-[#7a0000]">
                 <option>دوام كامل</option><option>دوام جزئي</option><option>عن بُعد</option><option>ورديات</option><option>تدريب</option><option>عمل مؤقت</option>
               </select>
             </label>
             <label className="block text-xs font-bold text-slate-700">
               الراتب أو النطاق
-              <input maxLength={100} value={form.salaryRange} onChange={(event) => setForm((current) => ({ ...current, salaryRange: event.target.value }))} placeholder="مثال: 8000 - 10000 جنيه" className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[#7a0000]" />
+              <input required maxLength={100} value={form.salaryRange} onChange={(event) => setForm((current) => ({ ...current, salaryRange: event.target.value }))} placeholder="مثال: 8000 - 10000 جنيه" className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[#7a0000]" />
             </label>
             <label className="block text-xs font-bold text-slate-700 sm:col-span-2">
               وصف الوظيفة
-              <textarea rows={4} maxLength={5000} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-[#7a0000]" />
+              <textarea required rows={4} maxLength={5000} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-[#7a0000]" />
             </label>
             <label className="block text-xs font-bold text-slate-700 sm:col-span-2">
               المتطلبات والمؤهلات
-              <textarea rows={4} maxLength={4000} value={form.requirements} onChange={(event) => setForm((current) => ({ ...current, requirements: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-[#7a0000]" />
+              <textarea required rows={4} maxLength={4000} value={form.requirements} onChange={(event) => setForm((current) => ({ ...current, requirements: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-[#7a0000]" />
             </label>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
