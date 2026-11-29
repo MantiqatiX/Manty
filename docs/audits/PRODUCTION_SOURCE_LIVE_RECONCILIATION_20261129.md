@@ -274,3 +274,26 @@ public.mantigo_rate_limit_config
 ```
 
 This split matters for the coordinated RC464/RC471/RC484/RC485 root-authority chain: replacing a globally referenced helper changes authorization outcomes across all listed policies, not only the Super Admin screen. Review each policy's other ownership/tenant predicates, command type, and role target before release. In particular, retain the `storage.objects` policy in the explicit dependency review; do not infer it is covered by public-schema-only checks. No policy, function or grant was changed during this read-back.
+
+
+## Exact legacy authorization helper behavior — cross-tenant scope implications
+
+A final read-only `pg_get_functiondef` inspection confirmed the implementation behind the five `mnty_can_platform_admin()` policy references:
+
+- `mnty_active_membership(p_tenant_id,p_business_id,p_branch_id)` filters by tenant/business/branch only when those parameters are non-NULL. With all three NULL, it returns the caller's active membership rows across all tenants/businesses/branches.
+- `mnty_can(p_permission,p_tenant_id,p_business_id,p_branch_id)` grants the `admin` permission for an active `OWNER` or `ADMIN` role through its role allowlist, without needing an explicit registry row.
+- `mnty_can_platform_admin()` invokes exactly `mnty_can('admin',NULL,NULL,NULL)`. It does not read `private.platform_admins`.
+
+Therefore the live `mnty_can_platform_admin()` helper can evaluate true for an ordinary tenant-scoped active `OWNER` or `ADMIN` membership even when that membership is unrelated to the target digital page or platform configuration row. Its five current policies are:
+
+| Table | Policy | Command | Legacy risk |
+|---|---|---|---|
+| `public.digital_pages` | `digital_pages_admin_manage` | ALL | Unscoped tenant ADMIN/OWNER can enter the platform-admin bypass for all digital pages. |
+| `public.mantigo_financial_config` | `mantigo_financial_config_admin_select` | SELECT | Unscoped tenant ADMIN/OWNER can read platform-wide financial config. |
+| `public.mantigo_financial_config` | `mantigo_financial_config_admin_update` | UPDATE | Unscoped tenant ADMIN/OWNER can update platform-wide financial config. |
+| `public.mantigo_rate_limit_config` | `mantigo_rate_limit_config_admin_select` | SELECT | Unscoped tenant ADMIN/OWNER can read platform-wide rate-limit config. |
+| `public.mantigo_rate_limit_config` | `mantigo_rate_limit_config_admin_update` | UPDATE | Unscoped tenant ADMIN/OWNER can update platform-wide rate-limit config. |
+
+Separately, `is_platform_admin()` itself simply tests whether the caller has any ACTIVE `ADMIN` or `SUPER_ADMIN` membership, also without binding that membership to the target row. Example policies include `platform_feature_flags_write_admin` (ALL using only the helper), the `education_requests_select/update` admin branch, and the `storage.objects.mantiqatix_media_maintenance_provider_read` admin branch. In the storage case, a caller passing the global helper can satisfy the administrative branch when reading an attachment linked to a different user's maintenance request, subject to the policy's other bucket/path/attachment checks.
+
+These are concrete P0 authorization findings. The coordinated registry-backed root chain must change the root helper contract while preserving each tenant/business/owner clause, and must test both a real/synthetic tenant admin in tenant A being denied a tenant-B/platform operation and a registry-approved platform root being allowed. Do not solve this by editing individual production policies, adding broad grants, or merely swapping function bodies outside the coordinated release. This was a function/policy metadata read only; no authorization function was invoked as an application user and no policy was changed.
