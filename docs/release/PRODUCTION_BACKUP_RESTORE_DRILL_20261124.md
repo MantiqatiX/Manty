@@ -1,3 +1,15 @@
+# CURRENT PRODUCTION SOURCE-CANDIDATE UPDATE — 2026-11-29
+
+This update adds RC933–RC935 to the source release contract on the draft catalog-linked-jobs branch. It does not represent a new Production database read or any Production write.
+
+- The latest read-only Production ledger evidence carried in the reconciliation manifest reports 315 rows through `20261128075604`, with 0/89 exact matches to the previous canonical source set. The branch adds three new source versions, so its candidate contract now contains **92 unique, chronologically ordered migration versions** and the exact-version intersection remains **0/92**. This identity count is not proof that every corresponding physical effect is absent.
+- RC933 (`20261129083000`) adds a sanitized public job-list RPC. It requires an active/public business and tenant, current publication/operational state, and exposes only public posting columns. The definer uses a dedicated no-login role with column-level read grants.
+- RC934 (`20261129084000`) makes job creation business-wide only: an active membership must match the exact tenant and business and have no branch scope. The owner identity is taken from `auth.uid()`; the active state comes from the database default.
+- RC935 (`20261129085000`) requires `is_anonymous=false` for job applications, fails closed for missing claims, retains the RC930 row-lock/idempotency behavior, and uses a dedicated restricted applicant role.
+- RC933–RC935 are source-only and remain unapplied to Production. Their isolated PostgreSQL tests and full 92-version chronological replay must pass before any coordinated database release. Do not fabricate ledger rows, run a live migration, or treat disposable CI replay as Production evidence.
+
+---
+
 # CURRENT PRODUCTION RECHECK — 2026-11-28
 
 This dated overlay supersedes the older current-status statements below. Historical observations remain preserved with their original dates.
