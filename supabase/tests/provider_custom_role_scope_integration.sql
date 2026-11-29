@@ -228,9 +228,14 @@ BEGIN
   IF coalesce((v_result->>'is_active')::boolean,true) THEN
     RAISE EXCEPTION 'LEGACY_PROVIDER_ASSIGNMENT_NOT_REVOKED';
   END IF;
-  IF (SELECT a.is_active FROM public.platform_role_assignments a
-      WHERE a.id='00000000-0000-4000-8000-000000009988') IS DISTINCT FROM false THEN
-    RAISE EXCEPTION 'LEGACY_PROVIDER_ASSIGNMENT_ACTIVE_AFTER_REVOKE';
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',v_provider::text,true);
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',v_provider::text,'role','authenticated','is_anonymous',false)::text,
+    true
+  );
+  IF public.mnty_platform_has_permission('BUSINESSES.view','DEMO-TENANT-A',v_business,NULL) THEN
+    RAISE EXCEPTION 'LEGACY_PROVIDER_PERMISSION_REMAINS_AFTER_REVOKE';
   END IF;
 END;
 $legacy_provider_assignment$;
