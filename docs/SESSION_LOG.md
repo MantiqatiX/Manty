@@ -4542,3 +4542,10 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Started source-only branch `feat/center-aware-homepage-cover-and-service-dialog-20261128` to improve HOME_HERO ad targeting to exact verified Markaz codes, fail closed on mismatched GLOBAL ad identity, add area-aware platform-services dialog, and extend regressions. Existing PR #1207's browser test failed only because a longer status sentence was asserted with exact text; the new branch changes that assertion to substring matching.
 - No Production database, migration, Auth, RLS/GRANT, Storage, Edge, campaigns, payments, wallets, settlements, customer or business data were changed.
 - Release state remains `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-11-29 — Global homepage advertisement audience label correction
+
+- Current `main` already contains the center-aware HOME_HERO placement, global-identity fail-closed filter, area-aware platform-services dialog, and browser/source-contract coverage; the older PR #1209 branch is behind current main and is not required to reintroduce those changes.
+- Created `fix/global-home-cover-audience-label-20261129` from current `main` to correct the remaining presentation gap: true `GLOBAL-` platform-wide ads now display `إعلان عام على مستوى مصر`, while regular `COUNTRY` campaigns display `موجه على مستوى مصر بالكامل`.
+- Added regression assertions for both `GLOBAL` and `COUNTRY` audience labels. Exact-head CI and preview checks remain pending; no Production data, migrations, Auth/RLS, Storage, Edge, or paid campaign state was changed.
