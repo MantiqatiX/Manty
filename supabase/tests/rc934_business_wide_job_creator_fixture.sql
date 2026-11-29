@@ -36,7 +36,9 @@ CREATE TABLE public.user_memberships (
   business_id uuid,
   branch_id varchar(64),
   role varchar(64) NOT NULL,
-  status varchar(32) NOT NULL DEFAULT 'ACTIVE'
+  permissions jsonb NOT NULL DEFAULT '{}'::jsonb,
+  status varchar(32) NOT NULL DEFAULT 'ACTIVE',
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE public.jobs (
@@ -52,6 +54,8 @@ CREATE TABLE public.jobs (
   salary_range varchar NOT NULL DEFAULT '',
   description text NOT NULL DEFAULT '',
   requirements text NOT NULL DEFAULT '',
+  employer_name varchar NOT NULL DEFAULT '',
+  employer_phone varchar NOT NULL DEFAULT '',
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
