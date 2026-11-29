@@ -95,7 +95,7 @@ export const BusinessJobsManager: React.FC = () => {
 
   const loadJobs = useCallback(async () => {
     const requestId = ++jobsRequestRef.current;
-    if (!currentBusiness?.id || !authSession.isAuthenticated || !userId) {
+    if (!currentBusiness?.id || !currentBusiness?.tenantId || !authSession.isAuthenticated || !userId) {
       setJobs([]);
       setLoading(false);
       return;
@@ -103,12 +103,10 @@ export const BusinessJobsManager: React.FC = () => {
     setJobs([]);
     setLoading(true);
     setLoadError('');
-    const { data, error: queryError } = await supabase
-      .from('jobs')
-      .select('id,business_id,owner_user_id,title,company_name,category,location,job_type,salary_range,description,requirements,is_active')
-      .eq('business_id', currentBusiness.id)
-      .order('created_at', { ascending: false })
-      .limit(100);
+    const { data, error: queryError } = await supabase.rpc('get_owned_business_jobs_backend', {
+      p_tenant_id: currentBusiness.tenantId,
+      p_business_id: currentBusiness.id,
+    });
 
     if (requestId !== jobsRequestRef.current) return;
     if (queryError) {
@@ -119,7 +117,7 @@ export const BusinessJobsManager: React.FC = () => {
       setJobs((data || []) as Job[]);
     }
     setLoading(false);
-  }, [currentBusiness?.id, authSession.isAuthenticated, userId]);
+  }, [currentBusiness?.id, currentBusiness?.tenantId, authSession.isAuthenticated, userId]);
 
   useEffect(() => {
     void loadJobs();
@@ -209,30 +207,34 @@ export const BusinessJobsManager: React.FC = () => {
   };
 
   const toggleJob = async (job: Job) => {
-    if (job.owner_user_id !== userId && authSession.role !== 'admin') {
-      setError('إيقاف أو إعادة نشر الإعلان متاح لصاحب الإعلان أو مسؤول المنصة فقط.');
+    if (job.owner_user_id !== userId) {
+      setError('إيقاف أو إعادة نشر الإعلان متاح لصاحب الإعلان فقط.');
+      return;
+    }
+    if (!currentBusiness?.tenantId || !currentBusiness.id) {
+      setError('تعذر تحديد نطاق النشاط الحالي.');
       return;
     }
 
     setBusyJobId(job.id);
     setNotice('');
     setError('');
-    const { data, error: updateError } = await supabase
-      .from('jobs')
-      .update({ is_active: !job.is_active })
-      .eq('id', job.id)
-      .eq('business_id', currentBusiness?.id || '')
-      .select('id,is_active')
-      .maybeSingle();
+    const { data, error: updateError } = await supabase.rpc('set_owned_job_active_backend', {
+      p_tenant_id: currentBusiness.tenantId,
+      p_business_id: currentBusiness.id,
+      p_job_id: job.id,
+      p_is_active: !job.is_active,
+    });
+    const result = data as { ok?: boolean; is_active?: boolean } | null;
 
-    if (updateError || !data) {
-      setError('تعذر تغيير حالة الإعلان. قد لا تكون صاحب الإعلان أو قد انتهت صلاحيتك.');
+    if (updateError || !result?.ok || typeof result.is_active !== 'boolean') {
+      setError('تعذر تغيير حالة الإعلان. تأكد من أن الإعلان تابع لحسابك وأن عضويتك النشطة تشمل النشاط بالكامل.');
     } else {
       setJobs((current) => current.map((item) =>
-        item.id === job.id ? { ...item, is_active: Boolean(data.is_active) } : item
+        item.id === job.id ? { ...item, is_active: result.is_active as boolean } : item
       ));
-      setNotice(data.is_active ? 'تم إعادة نشر الوظيفة.' : 'تم إيقاف استقبال طلبات التقديم على الوظيفة.');
-      if (!data.is_active && selectedApplicantsJob === job.id) {
+      setNotice(result.is_active ? 'تم إعادة نشر الوظيفة.' : 'تم إيقاف استقبال طلبات التقديم على الوظيفة.');
+      if (!result.is_active && selectedApplicantsJob === job.id) {
         applicantsRequestRef.current += 1;
         setSelectedApplicantsJob(null);
         setApplicants([]);
@@ -243,8 +245,12 @@ export const BusinessJobsManager: React.FC = () => {
   };
 
   const openApplicants = async (job: Job) => {
-    if (job.owner_user_id !== userId && authSession.role !== 'admin') {
-      setError('عرض بيانات المتقدمين متاح لصاحب الإعلان أو مسؤول المنصة فقط.');
+    if (job.owner_user_id !== userId) {
+      setError('عرض بيانات المتقدمين متاح لصاحب الإعلان فقط.');
+      return;
+    }
+    if (!currentBusiness?.tenantId || !currentBusiness.id) {
+      setApplicantsError('تعذر تحديد نطاق النشاط الحالي.');
       return;
     }
 
@@ -254,12 +260,11 @@ export const BusinessJobsManager: React.FC = () => {
     setApplicantsError('');
     setApplicantsLoading(true);
 
-    const { data, error: queryError } = await supabase
-      .from('job_applications')
-      .select('id,job_id,applicant_name,applicant_phone,qualifications,cv_summary_text,created_at')
-      .eq('job_id', job.id)
-      .order('created_at', { ascending: false })
-      .limit(100);
+    const { data, error: queryError } = await supabase.rpc('get_owned_job_applications_backend', {
+      p_tenant_id: currentBusiness.tenantId,
+      p_business_id: currentBusiness.id,
+      p_job_id: job.id,
+    });
 
     if (requestId !== applicantsRequestRef.current) return;
     if (queryError) {
