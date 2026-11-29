@@ -271,7 +271,8 @@ BEGIN
 END
 $manager_role_profile$;
 
-GRANT USAGE ON SCHEMA public, auth TO mantiqatix_job_manager;
+GRANT USAGE, CREATE ON SCHEMA public TO mantiqatix_job_manager;
+GRANT USAGE ON SCHEMA auth TO mantiqatix_job_manager;
 GRANT EXECUTE ON FUNCTION auth.uid(), auth.jwt() TO mantiqatix_job_manager;
 GRANT SELECT (user_id, tenant_id, business_id, branch_id, role, status)
   ON public.user_memberships TO mantiqatix_job_manager;
