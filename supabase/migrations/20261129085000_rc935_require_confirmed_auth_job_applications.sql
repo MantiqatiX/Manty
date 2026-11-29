@@ -142,8 +142,8 @@ $function$;
 DO $owner$
 DECLARE
   v_applicant_role_oid oid;
-  v_member_name text;
-  v_parent_role_name text;
+  v_member_name record;
+  v_parent_role_name record;
 BEGIN
   IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_applicant', 'SET') THEN
     EXECUTE pg_catalog.format(
@@ -159,19 +159,31 @@ BEGIN
   WHERE rolname = 'mantiqatix_job_applicant';
 
   FOR v_member_name IN
-    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.member)
+    SELECT
+      pg_catalog.pg_get_userbyid(am.member) AS member_name,
+      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
     FROM pg_catalog.pg_auth_members AS am
     WHERE am.roleid = v_applicant_role_oid
   LOOP
-    EXECUTE pg_catalog.format('REVOKE mantiqatix_job_applicant FROM %I', v_member_name);
+    EXECUTE pg_catalog.format(
+      'REVOKE mantiqatix_job_applicant FROM %I GRANTED BY %I',
+      v_member_name.member_name,
+      v_member_name.grantor_name
+    );
   END LOOP;
 
   FOR v_parent_role_name IN
-    SELECT DISTINCT pg_catalog.pg_get_userbyid(am.roleid)
+    SELECT
+      pg_catalog.pg_get_userbyid(am.roleid) AS parent_role_name,
+      pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
     FROM pg_catalog.pg_auth_members AS am
     WHERE am.member = v_applicant_role_oid
   LOOP
-    EXECUTE pg_catalog.format('REVOKE %I FROM mantiqatix_job_applicant', v_parent_role_name);
+    EXECUTE pg_catalog.format(
+      'REVOKE %I FROM mantiqatix_job_applicant GRANTED BY %I',
+      v_parent_role_name.parent_role_name,
+      v_parent_role_name.grantor_name
+    );
   END LOOP;
 END
 $owner$;
