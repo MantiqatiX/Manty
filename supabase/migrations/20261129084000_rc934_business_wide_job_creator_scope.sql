@@ -184,7 +184,8 @@ DECLARE
   v_member_name record;
   v_parent_role_name record;
 BEGIN
-  IF NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_creator', 'SET') THEN
+  IF current_user <> 'postgres'
+     AND NOT pg_catalog.pg_has_role(current_user, 'mantiqatix_job_creator', 'SET') THEN
     EXECUTE pg_catalog.format(
       'GRANT mantiqatix_job_creator TO %I WITH SET TRUE',
       current_user
