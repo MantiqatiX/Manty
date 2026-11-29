@@ -180,6 +180,13 @@ for(const required of [
 ]){
   if(!rc935Sql.includes(required)) throw new Error('RC935 confirmed Auth application hardening contract missing: '+required);
 }
+const rc935Workflow=fs.readFileSync('.github/workflows/rc935-job-applicant-auth.yml','utf8');
+const rc930Concurrency=fs.readFileSync('supabase/tests/rc930_job_application_concurrency.sh','utf8');
+if(!rc935Workflow.includes('supabase/tests/rc930_job_application_concurrency.sh'))
+  throw new Error('RC935 workflow must retain the application/deactivation concurrency regression.');
+if(!rc930Concurrency.includes("jsonb_build_object('sub', '$actor_id', 'is_anonymous', false)"))
+  throw new Error('RC930 concurrency regression must exercise a confirmed Auth session.');
+
 const rc935Verifier=fs.readFileSync('scripts/verify-rc337-security-definer-hardening.sql','utf8');
 for(const required of [
   'public.submit_job_application_backend(uuid,uuid,text,text,text,text)',
