@@ -27,10 +27,14 @@ CREATE TABLE public.jobs (
   salary_range varchar,
   description text,
   requirements text,
-  is_active boolean NOT NULL DEFAULT true
+  employer_name varchar NOT NULL DEFAULT '',
+  employer_phone varchar NOT NULL DEFAULT '',
+  is_active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
 ALTER TABLE public.jobs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.jobs FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON public.jobs FROM PUBLIC, anon, authenticated;
 
 INSERT INTO public.jobs (
