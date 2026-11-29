@@ -45,7 +45,7 @@ const DASHBOARD_BUSINESS_IMAGE_FALLBACK = `${import.meta.env.BASE_URL || '/'}bus
 const DASHBOARD_BUSINESS_COVER_FALLBACK = `${import.meta.env.BASE_URL || '/'}business-cover-placeholder.svg`;
 const DASHBOARD_CATALOG_IMAGE_FALLBACK = `${import.meta.env.BASE_URL || '/'}catalog-item-placeholder.svg`;
 const isNeutralDefaultCover = (value: string): boolean =>
-  /(?:business-cover-placeholder\\.svg|business-placeholder\\.svg|catalog-item-placeholder\\.svg|\\/legacy\\/activity\\/|\\/legacy\\/mnty-cover-ad-)/i.test(value);
+  /(?:business-cover-placeholder\.svg|business-placeholder\.svg|catalog-item-placeholder\.svg|\/legacy\/activity\/|\/legacy\/mnty-cover-ad-)/i.test(value);
 
 const applyDashboardImageFallback = (
   image: HTMLImageElement,
