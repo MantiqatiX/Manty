@@ -1,0 +1,91 @@
+# Production read-only recheck — 2026-11-30
+
+**Environment:** Supabase project `MANTIQATIX FINAL` (PostgreSQL 17.6.1.155), status `ACTIVE_HEALTHY`.  
+**Method:** Supabase project inventory, migration inventory, table inventory, advisor snapshots and read-only PostgreSQL catalog queries. No application rows, secrets or customer records were selected.  
+**Mutation boundary:** No Production DDL, DML, migration, grant, Auth, RLS, Storage, Edge Function, payment, wallet or settlement change was performed.  
+**Release result:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## Migration identity and live schema
+
+- Production migration ledger: **315 rows**, latest version `20261128075604`.
+- Canonical source release contract: **89 unique required migration versions**.
+- Exact canonical IDs found in the live ledger: **0/89**. All 89 remain absent by exact version identity.
+- Five catalog-media source migrations are separately confirmed as exact SQL statement aliases of existing live ledger rows under alternate version identifiers. They must not be replayed or inserted as duplicate ledger entries.
+- Three older source aliases remain subject to their documented controlled migration-history repair procedure.
+- This is an identity mismatch, **not proof that all 89 physical effects are absent**. Do not fabricate ledger rows, rewrite historical versions, blindly replay the candidate chain or run a production migration to make the count appear complete.
+- The candidate chronological replay and isolated integration evidence are not a Production migration or a genuine Production restore.
+
+## RLS and SECURITY DEFINER catalog
+
+A read-only aggregate over `pg_class`, `pg_proc`, effective role privileges and function settings found:
+
+| Check | Live result |
+|---|---:|
+| Public tables | 138 |
+| Public tables with RLS enabled | 138 / 138 |
+| Public tables with FORCE RLS | 113 / 138 |
+| Public SECURITY DEFINER functions | 154 |
+| SECURITY DEFINER functions with a configured search_path | 154 / 154 |
+| SECURITY DEFINER functions with no function settings | 0 |
+| SECURITY DEFINER functions executable by `anon` | 1 |
+| SECURITY DEFINER functions executable by `authenticated` | 65 |
+
+The one anonymous-executable SECURITY DEFINER function is `public.get_mnty_targeted_advertisements(...)`. Its live function configuration uses an empty `search_path`; its body selects only active, approved advertisements, scopes the result by location/ad-space and returns the public creative/target fields. This appears to be an intentional public ad-delivery RPC, not a reason for a blanket revoke. Preserve its public contract while keeping its body, output and ACL in the security review.
+
+The 65 authenticated-executable SECURITY DEFINER functions are generic advisor findings. They must be reviewed against their exact function body, confirmed-identity checks, tenant/business/branch scope, effective grants and regression tests. Do not blanket-revoke them.
+
+### Platform administrator authority
+
+- `private.platform_admins` exists and has RLS enabled.
+- FORCE RLS is **not** enabled on this registry table.
+- Direct `SELECT` is not granted to `anon` or `authenticated`.
+- Live `public.is_platform_admin()` is an invoker SQL function whose body derives authority from active `public.user_memberships` rows with `ADMIN` or `SUPER_ADMIN` roles.
+- Live `public.mnty_can_platform_admin()` is SECURITY DEFINER with `search_path=public, pg_temp`; it delegates to `public.mnty_can('admin', NULL, NULL, NULL)`.
+
+The live helper definitions therefore do not yet establish a registry-only global-admin authority contract. The required forward repair and dependent policy migration sequence must remain coordinated and isolated until its exact tests, complete chronological replay, rollback and explicit production release authorization are available.
+
+## Live job RPCs versus the candidate feature migrations
+
+The live Production definitions were read directly from `pg_proc` / `pg_get_functiondef`:
+
+- `public.create_job_backend(...)` is currently owned by `postgres`, SECURITY DEFINER, with `search_path=public, pg_temp`, and is executable by `authenticated`. Its current body checks `auth.uid()` and an active membership, but does not explicitly reject an anonymous Auth claim and does not require `branch_id IS NULL` in the membership query.
+- `public.submit_job_application_backend(...)` is currently owned by `postgres`, SECURITY DEFINER, with `search_path=public, pg_temp`, and is executable by `authenticated`. Its current body does not explicitly reject an anonymous Auth claim, does not take a `FOR SHARE` lock on the job row and does not use conflict-safe insertion for concurrent duplicate applications.
+
+Candidate source migrations RC934 and RC935 contain the proposed server-side hardening (business-wide membership checks, confirmed-user guards, restricted owner roles, job-state locking and conflict-safe application idempotency). These candidate migrations are **not present in the live Production migration ledger and were not applied during this audit**. Their exact-head CI, full forward replay and release integration must complete before a coordinated deployment is considered.
+
+The public jobs reader in candidate RC933 also remains source-only until the same gates close. No claim is made that the candidate feature is already live.
+
+## Advisor snapshot
+
+### Security
+
+- 10 public tables have RLS enabled but no direct policies. This commonly means deny-by-default/backend-only access; verify the intended server-only contract before adding policies.
+- 1 anonymous-executable SECURITY DEFINER function: `get_mnty_targeted_advertisements()`, reviewed above.
+- 65 authenticated-executable SECURITY DEFINER functions: individual contract review required.
+- Auth advisor warnings include anonymous sign-in availability and leaked-password protection. The connected Supabase tools used for this recheck did not expose the underlying Auth project settings for an independent settings readback; no Auth setting was changed.
+
+### Performance
+
+- 132 foreign keys without covering indexes.
+- 375 RLS initplan findings (auth/current-setting expressions may be evaluated per row).
+- 65 unused-index findings.
+- 28 multiple-permissive-policy findings.
+
+Treat these as a prioritized optimization and policy review backlog. Do not create or drop indexes or merge RLS policies based solely on advisor output; validate workload, query plans and policy semantics first.
+
+### Health and Edge Functions
+
+- Supabase Health advisor returned no lints in this snapshot. This is not a complete external uptime or application health certification.
+- The Production project inventory returned **43 active Edge Functions**. Function status alone does not establish source parity, webhook authenticity, idempotency or business-level authorization.
+
+## Release blockers retained
+
+1. Reconcile the 89 canonical migration identities to their exact source SQL and physical effects; review the eight alias cases under the documented controlled procedure.
+2. Complete the registry-only Platform Admin authority sequence, including FORCE RLS and every dependent policy/RPC test, in disposable PostgreSQL 17.
+3. Complete RC933/RC934/RC935 integration, exact-head CI and the full ordered migration replay; compare their live contracts before any Production rollout.
+4. Complete critical Edge Function source parity, payment/Paymob/finance sandbox E2E and webhook replay/idempotency tests.
+5. Produce an actual encrypted off-site database/Storage backup, recover required Vault secrets and complete an independent PostgreSQL 17 restore/rollback rehearsal with measured RPO/RTO.
+6. Verify protected Edge health monitoring and Auth security settings through an authorized owner-accessible readback.
+7. Re-run the complete release gate against the exact release commit, then obtain the required explicit production release authorization.
+
+**Conclusion:** Production is healthy at the project-service level but is **not certified for the full platform launch**. The public schema is RLS-enabled throughout, yet migration identity, global-admin authority, the live job RPCs and disaster-recovery evidence remain incomplete. No Production mutation was performed in this recheck.
