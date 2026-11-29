@@ -99,6 +99,7 @@ export const BusinessJobsManager: React.FC = () => {
       setLoading(false);
       return;
     }
+    setJobs([]);
     setLoading(true);
     setLoadError('');
     const { data, error: queryError } = await supabase
