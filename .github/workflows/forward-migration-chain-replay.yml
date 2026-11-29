@@ -430,7 +430,7 @@ jobs:
           print("Allocated isolated Supabase host ports: " + ", ".join(map(str, sorted(reserved))))
           PY
 
-          supabase start -x studio,edge-runtime,logflare,vector
+          supabase start -x studio,edge-runtime,logflare,vector,mailpit
 
       - name: Restore checkpoint and apply every later migration in timestamp order
         shell: bash
