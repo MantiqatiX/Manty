@@ -133,7 +133,26 @@ BEGIN
     trim(p_qualifications),
     trim(p_cv_summary_text)
   )
+  ON CONFLICT (job_id, applicant_user_id) DO NOTHING
   RETURNING id INTO v_id;
+
+  -- A simultaneous request may pass the initial existence check before the
+  -- first request commits. The unique constraint arbitrates that race; return
+  -- the existing application as an idempotent success instead of leaking 23505.
+  IF NOT FOUND THEN
+    SELECT a.id
+      INTO v_id
+      FROM public.job_applications AS a
+     WHERE a.job_id = p_job_id
+       AND a.applicant_user_id = auth.uid()
+     LIMIT 1;
+
+    IF v_id IS NULL THEN
+      RAISE EXCEPTION 'JOB_APPLICATION_CONFLICT_RETRY_REQUIRED';
+    END IF;
+
+    RETURN jsonb_build_object('id', v_id, 'status', 'ALREADY_APPLIED');
+  END IF;
 
   RETURN jsonb_build_object('id', v_id, 'status', 'SUBMITTED');
 END;
