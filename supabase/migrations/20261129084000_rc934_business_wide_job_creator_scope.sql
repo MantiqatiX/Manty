@@ -203,6 +203,7 @@ BEGIN
       pg_catalog.pg_get_userbyid(am.grantor) AS grantor_name
     FROM pg_catalog.pg_auth_members AS am
     WHERE am.roleid = v_creator_role_oid
+      AND pg_catalog.pg_get_userbyid(am.member) <> 'postgres'
   LOOP
     EXECUTE pg_catalog.format(
       'REVOKE mantiqatix_job_creator FROM %I GRANTED BY %I',
