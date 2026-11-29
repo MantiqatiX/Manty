@@ -4562,3 +4562,14 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Current `main` already contains the center-aware HOME_HERO placement, global-identity fail-closed filter, area-aware platform-services dialog, and browser/source-contract coverage; the older PR #1209 branch is behind current main and is not required to reintroduce those changes.
 - Created `fix/global-home-cover-audience-label-20261129` from current `main` to correct the remaining presentation gap: true `GLOBAL-` platform-wide ads now display `إعلان عام على مستوى مصر`, while regular `COUNTRY` campaigns display `موجه على مستوى مصر بالكامل`.
 - Added regression assertions for both `GLOBAL` and `COUNTRY` audience labels. Exact-head CI and preview checks remain pending; no Production data, migrations, Auth/RLS, Storage, Edge, or paid campaign state was changed.
+
+
+## 2026-11-29 — Production source-to-live reconciliation checkpoint
+
+- Read-only current-main + Production recheck recorded in `docs/audits/PRODUCTION_SOURCE_LIVE_RECONCILIATION_20261129.md`.
+- Production ledger: 315 rows through `20261128075604`; current 89 required source version IDs have 0 exact ID matches. This is an identity mismatch, not proof all source effects are absent. Five media source/ledger aliases have separate exact SQL statement matches.
+- Exact required object inventory: 37/79 present, 42 absent or not matching the required signature/object contract. Live digital-page finalize RPC has four arguments while current required contract expects five.
+- Platform-root read-back: membership-derived `is_platform_admin()`, SECURITY DEFINER `mnty_can_platform_admin()` delegating to the unscoped membership helper, registry RLS ON / FORCE RLS OFF, 62 global-admin policy references across 27 tables.
+- Required Edge entrypoints: 4/11 exact source matches; six critical order/payment/journal entrypoints differ; directory-listings remains intentionally fail-closed. No Edge deployment was made.
+- No Production SQL/migration, Auth, RLS/GRANT, Storage, Edge, payment, settlement, or customer/business-data mutation was performed. Full platform remains BLOCKED / NOT CERTIFIED.
+- DEMO PR #1216 remains Draft; retain the DEMO-only interactive history repair, owner-approved confirmed identity, and live authenticated Super Admin acceptance test as separate gates.
