@@ -2,19 +2,43 @@ DO $checks$
 DECLARE
   v_owner text;
   v_owner_is_superuser boolean;
+  v_owner_can_login boolean;
+  v_owner_can_create_roles boolean;
+  v_owner_can_create_db boolean;
+  v_owner_inherits boolean;
   v_owner_bypasses_rls boolean;
 BEGIN
-  ALTER FUNCTION public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)
-    OWNER TO job_creator_owner;
-
-  SELECT pg_get_userbyid(p.proowner), r.rolsuper, r.rolbypassrls
-    INTO v_owner, v_owner_is_superuser, v_owner_bypasses_rls
+  SELECT pg_get_userbyid(p.proowner), r.rolsuper, r.rolcanlogin,
+         r.rolcreaterole, r.rolcreatedb, r.rolinherit, r.rolbypassrls
+    INTO v_owner, v_owner_is_superuser, v_owner_can_login,
+         v_owner_can_create_roles, v_owner_can_create_db, v_owner_inherits,
+         v_owner_bypasses_rls
   FROM pg_proc AS p
   JOIN pg_roles AS r ON r.oid = p.proowner
   WHERE p.oid = 'public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)'::regprocedure;
 
-  IF v_owner <> 'job_creator_owner' OR v_owner_is_superuser OR NOT v_owner_bypasses_rls THEN
+  IF v_owner <> 'mantiqatix_job_creator'
+     OR v_owner_is_superuser
+     OR v_owner_can_login
+     OR v_owner_can_create_roles
+     OR v_owner_can_create_db
+     OR v_owner_inherits
+     OR NOT v_owner_bypasses_rls THEN
     RAISE EXCEPTION 'RC934_DEFINER_OWNER_PROFILE_INVALID';
+  END IF;
+
+  IF NOT has_table_privilege(v_owner, 'public.user_memberships', 'SELECT')
+     OR NOT has_table_privilege(v_owner, 'public.jobs', 'INSERT')
+     OR has_table_privilege(v_owner, 'public.jobs', 'SELECT')
+     OR has_table_privilege(v_owner, 'public.jobs', 'UPDATE')
+     OR has_table_privilege(v_owner, 'public.jobs', 'DELETE')
+     OR has_table_privilege(v_owner, 'public.user_memberships', 'INSERT')
+     OR has_table_privilege(v_owner, 'public.user_memberships', 'UPDATE')
+     OR has_table_privilege(v_owner, 'public.user_memberships', 'DELETE')
+     OR has_schema_privilege(v_owner, 'public', 'CREATE')
+     OR NOT has_schema_privilege(v_owner, 'auth', 'USAGE')
+     OR NOT has_function_privilege(v_owner, 'auth.uid()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'RC934_DEFINER_PRIVILEGE_PROFILE_INVALID';
   END IF;
 
   IF has_function_privilege('anon', 'public.create_job_backend(uuid,text,varchar,uuid,text,text,text,text,text,text,text,text)', 'EXECUTE') THEN
@@ -151,12 +175,31 @@ BEGIN
     RAISE EXCEPTION 'RC934_CROSS_BUSINESS_JOB_CREATE_WAS_ALLOWED';
   END IF;
 
-  -- The supplied actor must still match the verified Auth identity.
+  -- Missing or mismatched Auth identity must fail closed.
+  PERFORM set_config('request.jwt.claim.sub', '', false);
+  v_rejected := false;
+  BEGIN
+    PERFORM public.create_job_backend(
+      v_business_actor, 'a0000000-0000-4000-8000-000000000007', 'tenant-a',
+      'd0000000-0000-4000-8000-000000000001', 'محاسب', 'شركة المثال', 'محاسبة',
+      'طنطا', 'دوام كامل', '8000 جنيه', 'وصف الوظيفة', 'المتطلبات'
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'AUTH_MISMATCH' THEN
+      v_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'RC934_NULL_AUTH_IDENTITY_WAS_ALLOWED';
+  END IF;
+
   PERFORM set_config('request.jwt.claim.sub', v_branch_actor::text, false);
   v_rejected := false;
   BEGIN
     PERFORM public.create_job_backend(
-      v_business_actor, 'a0000000-0000-4000-8000-000000000005', 'tenant-a',
+      v_business_actor, 'a0000000-0000-4000-8000-000000000008', 'tenant-a',
       'd0000000-0000-4000-8000-000000000001', 'محاسب', 'شركة المثال', 'محاسبة',
       'طنطا', 'دوام كامل', '8000 جنيه', 'وصف الوظيفة', 'المتطلبات'
     );
