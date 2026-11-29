@@ -34,10 +34,10 @@ RETURNS jsonb
 LANGUAGE sql
 STABLE
 AS $function$
-  SELECT jsonb_build_object(
-    'sub', NULLIF(current_setting('request.jwt.claim.sub', true), ''),
-    'is_anonymous', current_setting('request.jwt.claim.is_anonymous', true)
-  )
+  SELECT COALESCE(
+    NULLIF(current_setting('request.jwt.claims', true), ''),
+    '{}' 
+  )::jsonb
 $function$;
 
 CREATE TABLE public.jobs (
