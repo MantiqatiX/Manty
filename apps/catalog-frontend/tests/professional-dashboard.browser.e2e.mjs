@@ -916,7 +916,7 @@ try {
 
   // 7. Permanent storefront links and QR images must encode the deployed base path and stable business ID.
   {
-    const { context, page } = await newScenario(browser, roles.businessOwner);
+    const { context, page, jobCreationRequests } = await newScenario(browser, roles.businessOwner);
     try {
       await page.goto(baseUrl + '?view=merchant_admin&merchantTab=qr', { waitUntil: 'domcontentloaded' });
       await page.getByRole('heading', { name: /QR كود نشاط: نشاط اختبار الداشبورد/ }).waitFor({ state: 'visible', timeout: 15000 });
