@@ -14,7 +14,8 @@ $roles$;
 
 DO $roles$
 BEGIN
-  CREATE ROLE job_public_reader NOLOGIN BYPASSRLS;
+  CREATE ROLE mantiqatix_public_job_reader
+    NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END
 $roles$;
@@ -76,9 +77,7 @@ ALTER TABLE public.branches FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.jobs FORCE ROW LEVEL SECURITY;
 
-REVOKE ALL ON public.tenants, public.businesses, public.branches, public.jobs FROM PUBLIC, anon, authenticated;
-GRANT USAGE, CREATE ON SCHEMA public TO job_public_reader;
-GRANT SELECT ON public.tenants, public.businesses, public.branches, public.jobs TO job_public_reader;
+REVOKE ALL ON public.tenants, public.businesses, public.branches, public.jobs FROM PUBLIC, anon, authenticated, mantiqatix_public_job_reader;
 
 INSERT INTO public.tenants (id, name, code, status, settings) VALUES
 ('tenant-a', 'Production Tenant A', 'PROD-A', 'ACTIVE', '{"purpose":"production"}'::jsonb),
