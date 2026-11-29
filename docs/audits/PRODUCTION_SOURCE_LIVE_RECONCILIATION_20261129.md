@@ -161,3 +161,43 @@ A second read-only comparison traced current-main Edge RPC calls against live Pr
 - Current-main and deployed `order-create` and `payment-intent` both use the same primary RPC names (`create_order_backend` and `create_payment_intent_backend` respectively). This limited name comparison is not a full parameter/transaction acceptance test.
 
 These findings identify caller/ACL/signature incompatibilities; they do not authorize live mutations. The intended repair remains the reviewed, chronological database + Edge release, followed by positive and negative runtime tests.
+
+
+## Financial journal — exact RC449A → RC450 physical preflight
+
+A fresh read-only column/index/function/trigger catalog probe was run after reviewing the actual source migrations `20261010175000_rc449a_financial_journal_schema_prerequisites.sql` and `20261010180000_rc450_financial_journal_service_role_boundary.sql`.
+
+### RC449A base prerequisites
+
+All required base tables and columns checked by the RC449A preflight are present:
+- `journal_entries`: `id`, `tenant_id`, `status`, `created_at`.
+- `journal_entry_lines`: `journal_entry_id`, `debit`, `credit`.
+- `general_ledger`: `running_balance`, `posted_at`.
+
+### RC449A schema effects not present
+
+The following forward-added columns are absent from Production:
+- `journal_entries.entry_number`
+- `journal_entries.total_debit`
+- `journal_entries.total_credit`
+- `journal_entries.posted_at`
+- `journal_entries.updated_at`
+- `journal_entries.reversed_by_entry_id`
+- `journal_entry_lines.line_number`
+
+The live `journal_entries`, `journal_entry_lines`, and `general_ledger` tables currently expose only their older primary and lookup indexes in the inspected set; the RC449A `general_ledger_running_balance_lookup_idx` was not present.
+
+### RC450 function, trigger and ACL effects not present
+
+- Live `public.post_financial_journal_backend(uuid,jsonb,jsonb)` exists, is SECURITY DEFINER, has `search_path=public`, and `service_role EXECUTE=false`. The RC450 source replaces it with the actor-bound implementation, `search_path=public, pg_temp`, verifies the supplied actor's financial membership, and grants EXECUTE to `service_role` only (revoking it from public/anon/authenticated).
+- Live `public.post_financial_journal(jsonb,jsonb)` is also SECURITY DEFINER / `search_path=public` with `service_role EXECUTE=false`; this is the legacy v3 caller contract and must not be made callable as a workaround.
+- The live trigger function `trg_post_journal_to_general_ledger()` exists, but the `journal_entries.trg_post_journal_to_gl` trigger itself is absent. RC450 creates the trigger to post journal lines and calculate serialized cumulative balances.
+
+### Correct release interpretation
+
+1. RC449A (`20261010175000`) must run before RC450 (`20261010180000`). It backfills and constrains existing journal header/line rows; its source preflight is met by the older base tables, but its schema effects are not yet present.
+2. RC450 must follow RC449A. It installs the journal posting trigger, actor-bound backend function, and service-role-only EXECUTE contract.
+3. The 79-object probe's missing `post_financial_journal_atomic_backend` comes from RC436 (`20261009220000`). That is a distinct earlier candidate function and **not** a substitute for the documented RC449A → RC450 Production journal schema/service-role boundary path.
+4. Do not grant EXECUTE manually to either legacy journal function, do not deploy the financial-journal Edge function alone, and do not apply these migrations to Production as an isolated repair. The full required chronological database + Edge dependency sequence, backup/restore and sandbox journal acceptance tests remain mandatory.
+
+This additional probe was catalog-only. No journal rows, payment data or business data were read or modified; no function was invoked, grant changed, trigger created, migration applied or Edge function deployed.
