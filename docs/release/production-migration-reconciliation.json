@@ -119,7 +119,7 @@
   "required_release_migration_ledger_check": {
     "status": "VERIFIED_NOT_APPLIED",
     "checked_at": "2026-11-29",
-    "method": "Direct read-only Supabase Production migration inventory rechecked on 2026-11-29: 315 live ledger rows through 20261128075604. The canonical source contract contains 92 unique, ordered required versions. Exact-ID matches remain 0/89 and missing exact IDs remain 89/89. Separately, five media migration source files were compared to their one stored SQL statement at their alternate live versions; all five exact text comparisons and MD5 digests matched. These alias rows do not satisfy the 89 canonical version IDs. Three previously documented source aliases remain subject to their own controlled-repair procedure. This is a migration-identity gap, not proof every physical effect is absent. No Production migration or ledger write occurred.",
+    "method": "Direct read-only Supabase Production migration inventory rechecked on 2026-11-29: 315 live ledger rows through 20261128075604. The canonical source contract contains 92 unique, ordered required versions. Exact-ID matches remain 0/92 and missing exact IDs remain 92/92. Separately, five media migration source files were compared to their one stored SQL statement at their alternate live versions; all five exact text comparisons and MD5 digests matched. These alias rows do not satisfy the 89 canonical version IDs. Three previously documented source aliases remain subject to their own controlled-repair procedure. This is a migration-identity gap, not proof every physical effect is absent. No Production migration or ledger write occurred.",
     "live_ledger_count": 315,
     "latest_live_version": "20261128075604",
     "expected_migration_versions": 92,
