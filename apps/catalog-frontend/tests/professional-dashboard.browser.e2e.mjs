@@ -543,7 +543,23 @@ if (new URL(baseUrl).origin === 'https://islamnagy2022-eng.github.io') {
     const page = await context.newPage();
     await page.goto(baseUrl + '?store=' + businessId, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'الصالح مول', exact: true }).waitFor({ state: 'visible', timeout: 20000 });
-    await page.getByTestId('storefront-cover-hero').waitFor({ state: 'visible', timeout: 10000 });
+    const liveCoverHero = page.getByTestId('storefront-cover-hero');
+    await liveCoverHero.waitFor({ state: 'visible', timeout: 10000 });
+    for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      const geometry = await liveCoverHero.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return { width: rect.width, height: rect.height, ratio: rect.width / rect.height, maxWidth: Number.parseFloat(style.maxWidth) };
+      });
+      assert.ok(geometry.width <= 820.5,
+        'live storefront cover must not exceed 820px: ' + JSON.stringify(geometry));
+      assert.ok(Math.abs(geometry.ratio - (820 / 312)) < 0.02,
+        'live storefront cover must preserve the Facebook 820:312 ratio at ' + viewport.width + 'px: ' + JSON.stringify(geometry));
+      assert.ok(geometry.maxWidth <= 820.5,
+        'live storefront cover CSS max-width must remain at or below 820px: ' + JSON.stringify(geometry));
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('heading', { name: 'قائمة عروض وكتالوج الصالح مول', exact: true }).waitFor({ state: 'visible', timeout: 10000 });
     await page.getByRole('heading', { name: 'لا توجد منتجات أو خدمات مطابقة', exact: true }).waitFor({ state: 'visible', timeout: 10000 });
     assert.equal(new URL(page.url()).searchParams.get('store'), businessId, 'direct storefront URL must retain the requested activity id');
