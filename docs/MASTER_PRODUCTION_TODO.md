@@ -5620,3 +5620,10 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 - No Production migration, SQL write, permission, Auth/RLS, Edge, Storage, payment, wallet, settlement, or business/customer-data mutation was made during this checkpoint.
 
 
+
+
+### Journal trigger inventory correction — 2026-11-29
+
+- Corrected the journal preflight: `journal_entries.trg_post_journal_to_gl` exists and is enabled. The attached trigger function is stale, still uses `search_path=public`, references missing `journal_entry_lines.line_number` and `journal_entries.posted_at`, and lacks tenant/account advisory locking and tenant-scoped balance lookup.
+- The risk of failure during a journal transition is inferred from the schema/function mismatch; no live journal operation was executed.
+- Release dependency remains RC449A schema/backfill first, then RC450 trigger-body + backend RPC/ACL correction. Do not patch grants or deploy the Edge function alone.
