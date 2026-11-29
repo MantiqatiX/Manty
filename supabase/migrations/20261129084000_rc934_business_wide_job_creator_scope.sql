@@ -281,7 +281,7 @@ GRANT SELECT (
 ) ON public.jobs TO mantiqatix_job_manager;
 GRANT UPDATE (is_active) ON public.jobs TO mantiqatix_job_manager;
 GRANT SELECT (
-  id, job_id, applicant_user_id, applicant_name, applicant_phone,
+  id, job_id, applicant_name, applicant_phone,
   qualifications, cv_summary_text, created_at
 ) ON public.job_applications TO mantiqatix_job_manager;
 
