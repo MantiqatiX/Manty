@@ -33,7 +33,7 @@ const safeImageUrl = (value: unknown) => {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
-  if (origin && !allowedOrigins.has(origin)) return response(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
+  if (origin && !allowedOrigins.has(origin) && !isMantiqatiXPreviewOrigin(origin)) return response(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: headersFor(origin) });
   if (req.method !== "GET") return response(origin, { error: "METHOD_NOT_ALLOWED" }, 405);
 
