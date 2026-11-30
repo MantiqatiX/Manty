@@ -140,16 +140,30 @@ Deno.serve(async (req: Request) => {
 
   let customerMembership: any = null;
   if (!targetMembership) {
-    const { data, error: customerMembershipError } = await admin
+    // RC183: a member of the provider tenant may consume its published catalog
+    // as a customer, but this does not grant private staff catalog privileges.
+    const { data: tenantMembership, error: tenantMembershipError } = await admin
       .from("user_memberships")
-      .select("id,role,status")
+      .select("id")
       .eq("user_id", user.id)
+      .eq("tenant_id", body.tenantId)
       .eq("status", "ACTIVE")
-      .eq("role", "CUSTOMER")
       .limit(1)
       .maybeSingle();
-    if (customerMembershipError) return json({ error: "CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
-    customerMembership = data;
+    if (tenantMembershipError) return json({ error: "TENANT_MEMBERSHIP_READ_FAILED" }, 500);
+    customerMembership = tenantMembership;
+    if (!customerMembership) {
+      const { data, error: customerMembershipError } = await admin
+        .from("user_memberships")
+        .select("id,role,status")
+        .eq("user_id", user.id)
+        .eq("status", "ACTIVE")
+        .eq("role", "CUSTOMER")
+        .limit(1)
+        .maybeSingle();
+      if (customerMembershipError) return json({ error: "CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
+      customerMembership = data;
+    }
     if (!customerMembership) return json({ error: "FORBIDDEN" }, 403);
   }
   const marketplaceCustomerAccess = !targetMembership && Boolean(customerMembership);
