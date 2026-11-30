@@ -115,6 +115,6 @@ assert.ok(manifest.required_release_migration_ledger_check.missing_versions.incl
 assert.ok(backupValidator.includes("CURRENT_RELEASE_MIGRATION_COUNT=92"),
   "backup validator must use the 92-source contract");
 assert.ok(crosswalk.includes("20261125120000") && crosswalk.includes("RC927"),
-  "the 87-source source-to-live crosswalk must include RC927");
+  "the 92-source source-to-live crosswalk must include RC927");
 
 console.log("RC927 digital-page anonymous Auth isolation source contract: PASS");
