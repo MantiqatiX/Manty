@@ -318,3 +318,12 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [ ] Current CORS source fix passes the dedicated Public Catalog Contact Privacy run `46346651358` (Node CORS cases, source-contract validation, and Deno check for the 3 Edge entrypoints). This does not change currently deployed DEMO Edge versions.
 - [ ] If a DEMO Edge hotfix is later required, preserve deployed business logic and apply only a reviewed CORS delta per bundle; verify OPTIONS and GET/POST from the actual Preview origin. No Edge deployment was made.
 - Production unchanged; release remains `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-30 — CORS early-guard correction
+
+- [x] Review of all request paths found an early `ORIGIN_NOT_ALLOWED` guard ahead of OPTIONS. The header-only pass was insufficient for a working Preview.
+- [x] Updated all three branch source functions so both `Access-Control-Allow-Origin` and the preflight/request origin guard use the project-scoped Preview matcher.
+- [x] Added three validator assertions requiring the origin guard to allow only existing allowlist origins or the strict Preview matcher.
+- [ ] Fresh `Public Catalog Contact Privacy` run `46347196005` for code commit `6075286a254b7ffe4403f9b95fd11b0ee89cdb16` was queued at last check. Earlier run `46346651358` passed Node tests, source validator and Deno check for the header/helper wiring but predated the guard correction.
+- [ ] Do not claim current CORS fix validated until run `46347196005` passes its Node, source validator and Deno steps.
+- Demo live Edge bundles remain unchanged; no Production Edge function was changed.
