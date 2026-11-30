@@ -31,6 +31,6 @@ assert.match(priceBlock, /and\(branch_id\.is\.null,effective_to\.is\.null\)[\s\S
   "branch-specific prices must not be returned to sibling branches or outside their effective window");
 assert.match(restaurant, /new URLSearchParams\(\{tenantId:m\.tenant_id,businessId:m\.business_id,branchId:m\.branch_id,limit:'100'\}\)/,
   "the restaurant module must pass its selected tenant, business and branch");
-assert.match(restaurant, /scope\(\)[\s\S]*business_id&&m\.branch_id/,
-  "the restaurant module must require an explicit business and branch context");
+assert.match(restaurant, /return m\?\.tenant_id&&m\?\.business_id&&m\?\.branch_id/,
+  "the restaurant module must require an explicit tenant, business and branch context");
 console.log("API_CATALOG_BUSINESS_BRANCH_SCOPE=PASS");
