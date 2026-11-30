@@ -5593,3 +5593,20 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 - No Production migration, SQL write, permission, Auth/RLS, Edge, Storage, payment, wallet, settlement, or business/customer-data mutation was made during this checkpoint.
 
 
+
+
+## 2026-11-30 — MantiqatiX post-merge deployment and health-monitor continuation
+
+**Request:** continue the MantiqatiX build with minimal overhead and maximum safe execution.
+
+- [x] Verified PR #1230 merged to main as `050624992b5b2fbf38609ccb88d2ecda3289e918`.
+- [x] Main GitHub Pages deployment [46350564493](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564493) completed SUCCESS: public root, retained legacy rollback, V6 Preview, mixed-case catalog routes and deployed legacy/dashboard/mobile/QR browser checks passed.
+- [x] Main dashboard browser E2E, build, and employee RBAC PostgreSQL jobs passed in [46350564445](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564445).
+- [x] Main forward migration replay [46350564541](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564541) passed in isolated PostgreSQL 17, but it used a 283-row checkpoint while live Production has 315 rows. Not a current-Production replay or backup/restore proof.
+- [x] Read-only Supabase Edge read-back found deployed `health` ACTIVE v3 is runtime-only and unauthenticated; current main source is token-protected and executes a minimal service-role database read. Deployed/source parity remains open.
+- [x] Production monitor [46350564598](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564598) correctly failed closed: missing GitHub `HEALTH_MONITOR_TOKEN`; Edge endpoint not called; only legacy anon read-only probe passed.
+- [ ] Owner-side: set the same high-entropy `HEALTH_MONITOR_TOKEN` in GitHub Actions and Production Supabase Edge Function Secrets; deploy the reviewed `health` source; verify `database.mode=service_role_read_only`; rerun the monitor.
+- [ ] Continue current Production release preparation: reconcile all 89 source versions/aliases/physical effects against the 315-row live ledger; create and retrieve encrypted DB/Storage/Auth/Vault backups; complete isolated restore/rollback with measured RPO/RTO; test payment-to-journal sandbox and coordinate schema + Edge rollout.
+- [x] Opened documentation-only PR #1231 to refresh audit/continuity/runbook evidence. No Production mutation or Edge deployment was performed.
+
+**Release disposition:** public catalog deployment verified; full Enterprise Platform remains **BLOCKED / NOT CERTIFIED**. Do not deploy payment/financial Edge functions individually or replay migrations against Production.
