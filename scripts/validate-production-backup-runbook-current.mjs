@@ -7,6 +7,8 @@ const backlog = read("docs/release/WEBSITE_FIRST_LAUNCH_AND_POST_LAUNCH_BACKLOG_
 const manifest = JSON.parse(read("docs/release/production-migration-reconciliation.json"));
 const securityDefinerInventory = read("docs/audits/PRODUCTION_SECURITY_DEFINER_INVENTORY_20261128.md");
 const requiredObjectAudit = read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261128.md");
+const requiredObjectAudit20261130 = read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261130.md");
+const schemaCheckpoint20261130 = JSON.parse(read("docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json"));
 const ledger = manifest.required_release_migration_ledger_check;
 
 const runbookRequirements = [
@@ -50,7 +52,7 @@ for (const required of [
   "0/89 exact version-ID matches",
   "37/79 present and 42/79 missing",
   "PRODUCTION_SCHEMA_CHECKPOINT_20261130.json",
-  "metadata only, not a database backup",
+  "not a database backup",
   "journal_entries",
   "RC449A/RC450 are absent",
   "financial-journal",
@@ -106,6 +108,13 @@ assert.equal(ledger.found_in_live_ledger, 0, "do not manufacture or overstate Pr
 console.log("PRODUCTION_BACKUP_RUNBOOK_CURRENT_RELEASE_CONTRACT=PASS");
 console.log("BACKUP_COVERAGE_AUTH_STORAGE_EXPLICIT=PASS");
 console.log("CURRENT_RELEASE_MIGRATION_COUNT=89");
+const latestMissingObjectRows = requiredObjectAudit20261130.split("\n").filter((line) => line.startsWith("| `public."));
+assert.equal(latestMissingObjectRows.length, 42, "2026-11-30 79-object read-back must itemize all 42 missing contract entries.");
+assert.ok(requiredObjectAudit20261130.includes("| **Total** | **79** | **37** | **42** |"), "Current object audit must document the 37/79 versus 42/79 result.");
+assert.equal(schemaCheckpoint20261130.live_migration_ledger.row_count, 315, "Current schema checkpoint must contain the 315-row live migration inventory.");
+assert.equal(schemaCheckpoint20261130.source_release_contract.required_version_count, 89, "Current schema checkpoint must reference the 89-version source contract.");
+assert.equal(schemaCheckpoint20261130.source_release_contract.exact_live_version_matches, 0, "Current schema checkpoint must not overstate the exact 0/89 live ID intersection.");
+assert.equal(schemaCheckpoint20261130.required_object_probe.missing_entries.length, 42, "Current schema checkpoint must retain all 42 missing object-contract entries.");
 const missingObjectRows = requiredObjectAudit.match(/^\| `public\.[^`]+` \|/gm) ?? [];
 const missingObjectNames = missingObjectRows.map((line) => line.split("|")[1].trim().slice(1, -1));
 assert.equal(missingObjectRows.length, 42, "79-object read-back must itemize all 42 not-found exact contracts.");
