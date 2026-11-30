@@ -1,3 +1,16 @@
+## 2026-11-30 — Production Health Monitor closeout (post-deploy)
+
+- [x] Set matching `HEALTH_MONITOR_TOKEN` repository Actions and Production Supabase Edge Function secrets. Secret values are intentionally not recorded.
+- [x] Deployed the reviewed `supabase/functions/health/index.ts` source to Production Edge Function `health`; Supabase reports **ACTIVE v5**, `verify_jwt=false` because the function performs its own bearer-token authentication, and the deployed `index.ts` was read back and matches current `main` source.
+- [x] Verified GitHub Actions **Production Health Monitor #1895**, run [46354801312](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46354801312), on main commit `fc298ea2c0c569b99e3d0289b3946a7297f513b8`: SUCCESS.
+- [x] Inspected the actual workflow job logs: `health_function_mode=checked`, `database_probe_mode=service_role`, `Edge Function /health: PASS`, and `Database read probe: PASS (service_role, read-only)`. GitHub Pages, production root/legacy assets, summary and job completion also passed.
+- [x] The health endpoint authenticates the monitor bearer token before making one minimal `businesses.id` read; response contains fixed service/status metadata only. No business/customer rows or values are returned.
+- [ ] This closes the authenticated health-monitoring gap only. It does **not** certify the platform or clear the independent 315-row/89-source migration and physical-effect reconciliation, 79-object contract gaps, payment/journal coordinated release, encrypted DB + Storage export, Auth/Vault recovery, isolated PostgreSQL 17 restore/rollback, or measured RPO/RTO.
+- **Production change boundary:** the only Production change in this closeout was deploying the reviewed `health` Edge Function v5. No database migration/SQL, Auth/RLS/GRANT, Storage, payment, wallet, settlement, or customer/business data was changed.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+---
+
 ## 2026-11-29 — Production media-library and cleanup pipeline recheck
 
 - [x] Current `main` is `8ed7c529afe2310cffa28b04bc55fe8906520962`; PR #1217 main Pages deploy, Primary Catalog validation and chronological forward migration replay passed.
