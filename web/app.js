@@ -605,17 +605,20 @@ async function loadBusinessCatalog(businessId,branchId=null,tenantId=null){
 function catalogCurrentPrice(catalog,itemId,branchId=null){
  const rows=(catalog?.prices||[]).filter(p=>p.catalog_item_id===itemId);
  const eligible=rows.filter(p=>!branchId||!p.branch_id||p.branch_id===branchId);
- eligible.sort((a,b)=>Number(b.version||0)-Number(a.version||0));
+ // Branch-specific pricing overrides the shared business price, matching the
+  // server-side order-create pricing resolver.
+  eligible.sort((a,b)=>(Number(Boolean(b.branch_id))-Number(Boolean(a.branch_id)))||Number(b.version||0)-Number(a.version||0));
  return eligible[0]||null;
 }
 function closeMxModal(){document.querySelectorAll('.mx-modal').forEach(x=>x.remove())}
 async function openProviderCatalog(businessId,providerName,providerTenantId=null){
  if(!businessId)return showToast('لا يوجد نشاط تشغيلي مرتبط بهذا المقدم.','error');
  try{
-  const catalog=live.catalogByBusiness[businessId]||await loadBusinessCatalog(businessId,null,providerTenantId);
-  const activeBranches=(catalog.branches||[]).filter(b=>String(b.status||'').toUpperCase()==='ACTIVE');
+  const branchListCatalog=live.catalogByBusiness[businessId]||await loadBusinessCatalog(businessId,null,providerTenantId);
+  const activeBranches=(branchListCatalog.branches||[]).filter(b=>String(b.status||'').toUpperCase()==='ACTIVE');
   if(!activeBranches.length)return showToast('لا يوجد فرع نشط متاح لهذا النشاط بعد.','error');
   const defaultBranch=activeBranches[0];
+  const catalog=await loadBusinessCatalog(businessId,defaultBranch.id,providerTenantId);
   const cards=(catalog.items||[]).map(item=>{
    const price=catalogCurrentPrice(catalog,item.id,catalog.branchId||null);
    const amount=price?String(price.unit_price)+' '+String(price.currency||''):'السعر غير متاح';

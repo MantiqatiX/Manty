@@ -4,7 +4,8 @@ on:
     # Also validate the isolated dashboard branch on each source commit; deploy jobs below remain main-only.
     branches: [main, feat/professional-dashboard-additive-20261028]
   pull_request:
-    branches: [main]
+    # Run validation for the stacked catalog-authorization follow-up as well as main-targeted PRs.
+    branches: [main, fix/catalog-api-business-branch-scope-20261130]
   workflow_dispatch:
 permissions:
   contents: read
@@ -119,6 +120,10 @@ jobs:
         run: node scripts/validate-smart-geo-discovery.mjs
       - name: Validate existing-section directory and unverified status behavior
         run: node scripts/validate-existing-sections-unverified-directory.mjs
+      - name: Test shared catalog authorization predicates
+        run: node --test supabase/functions/_shared/catalog-authorization.test.mjs
+      - name: Validate authenticated restaurant catalog business and branch scope
+        run: node scripts/validate-api-catalog-branch-scope.mjs
       - name: Validate Egypt boundary GeoJSON structural gate
         run: node scripts/validate-egypt-geo-boundaries.mjs --self-test
       - name: Validate Facebook page import ownership and token handling
@@ -418,7 +423,7 @@ jobs:
           grep -q "MNTY_SUPPORT" web/home.js
           grep -q "mx-catalog-branch" web/app.js
           grep -q "if(!branchId)" web/app.js
-          grep -Fq 'branches: branches ?? []' supabase/functions/api/index.ts
+          grep -Fq 'branches: responseBranches ?? []' supabase/functions/api/index.ts
 
       - name: Publish the catalog as the production root; preserve /legacy rollback and V6 preview
         run: |
