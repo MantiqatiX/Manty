@@ -118,12 +118,6 @@ serve(async (req) => {
       if (permissions.account_restricted === true || permissions.catalog === false || catalog === false) return false;
       if (catalog && typeof catalog === "object" && catalog.view === false) return false;
       if (Array.isArray(catalog) && !catalog.includes("view")) return false;
-      if (role === "SALES") {
-        const orders = modules.ORDERS;
-        if (permissions.orders === false || orders === false) return false;
-        if (orders && typeof orders === "object" && orders.create === false) return false;
-        if (Array.isArray(orders) && !orders.includes("create")) return false;
-      }
       return true;
     };
     const authorizedStaffMemberships = (memberships || []).filter(canReadCatalog);
