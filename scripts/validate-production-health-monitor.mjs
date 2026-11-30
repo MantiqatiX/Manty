@@ -24,8 +24,13 @@ const summary = workflow.slice(summaryStart);
 assert.ok(summary.includes('HEALTH_FUNCTION_MODE: ${{ steps.supabase_health.outputs.health_function_mode }}'));
 assert.ok(summary.includes('DATABASE_PROBE_MODE: ${{ steps.supabase_health.outputs.database_probe_mode }}'));
 assert.ok(summary.includes('Edge Function /health: NOT CHECKED (HEALTH_MONITOR_TOKEN missing)'));
-assert.ok(summary.includes('Database read probe: PASS (legacy anon fallback, read-only)'));
+assert.ok(summary.includes('Database read probe: INCOMPLETE (legacy anon fallback, read-only)'));
 assert.ok(summary.includes('Edge Function /health: PASS'));
+assert.ok(summary.includes('if [[ "$HEALTH_FUNCTION_MODE" != "checked" ]]') || summary.includes('HEALTH_STATUS="INCOMPLETE"'));
+assert.ok(summary.includes('if [[ "$DATABASE_PROBE_MODE" != "service_role" ]]') || summary.includes('DATABASE_STATUS="INCOMPLETE"'));
+assert.ok(summary.includes('Production health monitoring is incomplete'));
+assert.ok(summary.includes('>> "$GITHUB_STEP_SUMMARY"'));
+assert.ok(summary.includes('exit 1'), 'Incomplete protected health or service-role DB checks must fail the monitor job.');
 assert.ok(!workflow.includes('Edge Function /health: runtime and database contract checked'),
   'The old unconditional success claim must not return.');
 
