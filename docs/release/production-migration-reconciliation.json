@@ -8895,9 +8895,15 @@
     "evidence_ref": "docs/audits/PRODUCTION_MEDIA_RETENTION_RECHECK_20261129.md"
   },
   "current_source_replay": {
-    "status": "PENDING",
+    "status": "PASS",
     "checked_at": "2026-11-30",
     "migration_version": "20261130010000",
-    "reason": "New catalog branding image-only RPC has been added to source. The full PR-head PostgreSQL 17 chronological replay has not yet run. Production was not changed."
+    "required_source_migration_versions": 90,
+    "forward_migrations_applied_in_disposable_postgres": 134,
+    "environment": "Disposable PostgreSQL restored from the captured Production schema checkpoint; no Production database writes.",
+    "workflow_run_id": 46340346533,
+    "workflow_url": "https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46340346533",
+    "integration": "RC928 owner profile integration passed: owner logo and cover writes update one image only, preserve gallery/profile/top-level settings and image provenance, and deny missing/anonymous Auth plus branch manager/admin.",
+    "reason": "The exact PR-head chronological forward replay and all included PostgreSQL integration checks completed successfully. The migration remains source-only and its exact version remains missing from the live Production ledger until a coordinated approved release."
   }
 }
