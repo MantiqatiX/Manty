@@ -140,8 +140,10 @@ serve(async (req) => {
       supabaseAdmin.from("catalog_item_prices")
         .select("id,catalog_item_id,branch_id,currency,unit_price,version,status,effective_from,effective_to")
         .eq("tenant_id", tenantId).in("catalog_item_id", ids).eq("status", "ACTIVE")
-        .lte("effective_from", nowIso).or("branch_id.is.null,branch_id.eq." + branchId)
-        .or("effective_to.is.null,effective_to.gte." + nowIso)
+        .lte("effective_from", nowIso)
+        .or(
+          "and(branch_id.is.null,effective_to.is.null),and(branch_id.is.null,effective_to.gte." + nowIso + "),and(branch_id.eq." + branchId + ",effective_to.is.null),and(branch_id.eq." + branchId + ",effective_to.gte." + nowIso + ")"
+        )
         .order("version", { ascending: false }),
       supabaseAdmin.from("catalog_item_options")
         .select("id,catalog_item_id,name_ar,name_en,price_delta,status,metadata")
