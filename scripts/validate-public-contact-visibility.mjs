@@ -28,6 +28,9 @@ const previewCorsChecks = [
   ["public directory accepts only the project-scoped Preview origin", directory.includes('import { isMantiqatiXPreviewOrigin }') && directory.includes("allowedOrigins.has(origin) || isMantiqatiXPreviewOrigin(origin)")],
   ["public catalog accepts only the project-scoped Preview origin", catalog.includes('import { isMantiqatiXPreviewOrigin }') && catalog.includes("allowedOrigins.has(origin) || isMantiqatiXPreviewOrigin(origin)")],
   ["platform admin accepts only the project-scoped Preview origin", platformAdmin.includes('import { isMantiqatiXPreviewOrigin }') && platformAdmin.includes("allowedOrigins.has(origin) || isMantiqatiXPreviewOrigin(origin)")],
+  ["public directory origin guard allows only legacy origins or the scoped Preview", directory.includes('if (origin && !allowedOrigins.has(origin) && !isMantiqatiXPreviewOrigin(origin))')],
+  ["public catalog origin guard allows only legacy origins or the scoped Preview", catalog.includes('if (origin && !allowedOrigins.has(origin) && !isMantiqatiXPreviewOrigin(origin))')],
+  ["platform admin origin guard allows only legacy origins or the scoped Preview", platformAdmin.includes('if (origin && !allowedOrigins.has(origin) && !isMantiqatiXPreviewOrigin(origin))')],
   ["Preview matcher tests cover allowed deployment, branch alias and hostile origins", previewOriginTests.includes("currently issued MantiqatiX Vercel Preview") && previewOriginTests.includes("project-scoped Vercel Git branch alias") && previewOriginTests.includes("arbitrary Vercel projects") && previewOriginTests.includes("credentials and non-origin URLs")],
 ];
 const checks = [
