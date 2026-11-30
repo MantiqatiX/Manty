@@ -2,7 +2,7 @@ name: Forward Migration Chain Replay from Production Schema Checkpoint
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/**']
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/rc924_agreement_participant_read_scope_fixture.sql"
@@ -262,6 +262,12 @@ on:
       - "docs/SESSION_LOG.md"
       - "docs/runbooks/PRODUCTION_BACKUP_RESTORE_RC484_20261119.md"
   workflow_dispatch: {}
+
+# Serialize the long disposable checkpoint replay across main and fix branches.
+# These runs share one captured schema checkpoint; avoid concurrent database restores.
+concurrency:
+  group: forward-migration-replay-production-checkpoint
+  cancel-in-progress: false
 
 permissions:
   contents: read
