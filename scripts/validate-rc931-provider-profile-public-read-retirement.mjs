@@ -52,6 +52,8 @@ assert.ok(providerProfileInsert >= 0 && ownerSettingsSeed > providerProfileInser
 assert.match(fixture, /SECURITY DEFINER[\s\S]*?SET search_path TO ''[\s\S]*?FROM private\.platform_admins/);
 assert.match(migration, /RC931_PLATFORM_ADMIN_REGISTRY_REQUIRED/);
 assert.match(migration, /RC931_PLATFORM_ADMIN_HELPER_ACL_MISMATCH/);
+assert.ok(migration.includes("position('pa.user_id=selectauth.uid' in v_helper_definition_normalized) = 0"),
+  "RC931 preflight must bind platform registry lookup to the current auth.uid()");
 assert.match(migration, /RC931_OWNER_PROFILE_SCOPE_POLICY_REQUIRED/);
 assert.match(migration, /create or replace function public\.mnty_guard_provider_profile_branding_only\(\)/i);
 assert.match(migration, /current_user <> 'authenticated'/i);
