@@ -11,7 +11,9 @@ const packageJson = JSON.parse(fs.readFileSync(`${frontendRoot}/package.json`, '
 const demoUrl = 'https://lkijdgqanbqjudiducjt.supabase.co';
 const productionUrl = 'https://moyhiluyhjsujhwlyeuu.supabase.co';
 
-assert.match(runtime, /import\.meta\.env\.DEV\s*===\s*true/, 'DEMO override must be restricted to Vite development mode');
+assert.match(runtime, /import\.meta\.env\.DEV\s*===\s*true/, 'Local DEMO override must remain restricted to Vite development mode');
+assert.match(runtime, /VITE_MANTIQATIX_RUNTIME/, 'Vercel Preview must opt into DEMO with an explicit branch-scoped flag');
+assert.match(runtime, /isViteDevelopment\s*\|\|\s*isDemoPreview/, 'Only local development or explicit DEMO Preview may use DEMO configuration');
 assert.ok(runtime.includes(`const DEVELOPMENT_SUPABASE_URL = '${demoUrl}'`), 'DEMO URL must be pinned to the isolated project');
 assert.match(runtime, /VITE_SUPABASE_URL/, 'DEMO URL must be configured through a local Vite environment variable');
 assert.match(runtime, /VITE_SUPABASE_PUBLISHABLE_KEY/, 'DEMO must use a public publishable key');
@@ -19,13 +21,14 @@ assert.match(runtime, /\^sb_publishable_\[A-Za-z0-9_-\]\+\$/, 'DEMO must reject 
 assert.match(runtime, /mantiqatix\.demo\.auth/, 'DEMO auth sessions must use separate browser storage');
 assert.match(runtime, /mantiqatix\.production\.auth/, 'Production auth storage key must remain unchanged');
 
-const devBlockStart = runtime.indexOf('if (isViteDevelopment) {');
-const productionBlockStart = runtime.indexOf('const browserRuntime =', devBlockStart);
-assert.ok(devBlockStart >= 0 && productionBlockStart > devBlockStart, 'DEMO block must precede the Production fallback');
-const devBlock = runtime.slice(devBlockStart, productionBlockStart);
-assert.ok(!devBlock.includes('moyhiluyhjsujhwlyeuu'), 'DEMO block must not mention the Production project');
-assert.ok(!devBlock.includes('SUPABASE_SERVICE_ROLE_KEY'), 'Browser DEMO configuration must not contain service-role credentials');
-assert.ok(devBlock.includes('بيئة التطوير يجب أن تستخدم مشروع MantiqatiX-DEMO فقط'), 'Invalid or missing DEMO configuration must fail closed');
+const demoBlockStart = runtime.indexOf('if (isDemoRuntime) {');
+const productionBlockStart = runtime.indexOf('const browserRuntime =', demoBlockStart);
+assert.ok(demoBlockStart >= 0 && productionBlockStart > demoBlockStart, 'DEMO block must precede the Production fallback');
+const demoBlock = runtime.slice(demoBlockStart, productionBlockStart);
+assert.ok(!demoBlock.includes('moyhiluyhjsujhwlyeuu'), 'DEMO block must not mention the Production project');
+assert.ok(!demoBlock.includes('SUPABASE_SERVICE_ROLE_KEY'), 'Browser DEMO configuration must not contain service-role credentials');
+assert.ok(demoBlock.includes('بيئة التطوير أو المعاينة يجب أن تستخدم مشروع MantiqatiX-DEMO فقط'), 'Invalid or missing DEMO configuration must fail closed');
+assert.ok(runtime.includes("storageKey: isDemoRuntime ? 'mantiqatix.demo.auth' : 'mantiqatix.production.auth'"), 'Vercel DEMO Preview must use isolated browser auth storage');
 
 assert.ok(envExample.includes(demoUrl), '.env.example must point to DEMO');
 assert.ok(envExample.includes('sb_publishable_REPLACE_WITH_DEMO_PROJECT_KEY'), '.env.example must use a placeholder, not a real key');
@@ -36,4 +39,4 @@ assert.ok(productionConfig.includes(productionUrl), 'Published static config mus
 assert.ok(!productionConfig.includes(demoUrl), 'Published static config must never target DEMO');
 assert.equal(packageJson.scripts?.['dev:demo'], 'vite --port=8080 --host=0.0.0.0', 'DEMO local server must use the CORS-allowlisted port 8080');
 
-console.log('Free DEMO Supabase runtime isolation: PASS (local Vite only, fail-closed, separate auth storage, production config unchanged).');
+console.log('Free DEMO Supabase runtime isolation: PASS (local Vite + explicitly flagged Vercel Preview, fail-closed, separate auth storage, production config unchanged).');
