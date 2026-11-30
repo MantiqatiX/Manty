@@ -96,3 +96,19 @@ A read-only Supabase Edge inventory and deployed-source read-back found `health`
 ### Release boundary
 
 No Production database/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement, or customer/business-data mutation was performed. Full platform remains **BLOCKED / NOT CERTIFIED** until the 315-row live checkpoint and 89-version source/ledger/physical-effect reconciliation, encrypted backup and independent restore/rollback, and coordinated payment/finance release prerequisites are complete.
+
+
+---
+
+## Post-audit addendum — 2026-11-30: authenticated health monitor verified
+
+This addendum supersedes the earlier health-function drift / monitor-not-checked statements above. The original readiness findings for migrations, physical schema, payment/journal, security review, backup/restore and RPO/RTO remain unchanged.
+
+- Production Edge Function `health` was deployed from reviewed `main` source as **ACTIVE v5**. A subsequent read-back returned the deployed `index.ts`, which matches the current repository source. `verify_jwt=false` is intentional: the handler validates the dedicated `HEALTH_MONITOR_TOKEN` bearer itself before database access.
+- GitHub Actions Production Health Monitor run [#1895 / 46354801312](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46354801312) on `fc298ea2c0c569b99e3d0289b3946a7297f513b8` completed SUCCESS.
+- The job log confirms `health_function_mode=checked`, `database_probe_mode=service_role`, `Edge Function /health: PASS`, and `Database read probe: PASS (service_role, read-only)`. GitHub Pages and production root/legacy asset checks also passed.
+- The `health` handler reads only one `businesses.id` and returns fixed status metadata; it does not return business/customer data.
+- This is a narrow monitoring recovery, not a production release certification. The 315-row live migration ledger / 89-source identity and physical-effect reconciliation, 37/79 object read-back, payment/journal dependencies, encrypted database and separate Storage exports, Auth/Vault recovery, isolated PostgreSQL 17 restore/rollback, and measured RPO/RTO remain independent blockers.
+- The earlier statement that no Edge deployment had occurred applies to the initial audit snapshot only. The only subsequent Production Edge change in this addendum is the reviewed `health` v5 deployment; no database/schema, Auth/RLS/GRANT, Storage, payment, wallet, settlement or customer/business-data mutation occurred.
+- **Current decision remains:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
