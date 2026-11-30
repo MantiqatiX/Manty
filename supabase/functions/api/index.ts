@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0"
-import { canCreateOrderAsStaff, hasExplicitPublicPricePermission, isActiveCustomerMembership, isPubliclyAvailableCatalogItem } from "../_shared/catalog-authorization.mjs";
+import { canCreateOrderAsStaff, filterAuthorizedCatalogStaffMemberships, hasExplicitPublicPricePermission, isActiveCustomerMembership, isPubliclyAvailableCatalogItem } from "../_shared/catalog-authorization.mjs";
 
 const allowedOrigin = "https://islamnagy2022-eng.github.io"
 const corsHeaders = {
