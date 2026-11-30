@@ -180,12 +180,13 @@ Deno.serve(async (req: Request) => {
       }
       if (!authorized) return reply({ error: "catalog_image_permission_denied" }, 403);
 
-      // Draft catalog media cannot be written to a public Storage bucket.
-      // Use category-aware local artwork until the catalog is explicitly published.
-      if (business.settings?.catalog_public_enabled !== true) {
+      // Media is stored in a public bucket. Only active, explicitly published catalogs
+      // may upload, generate, or browse persistent media until draft storage is private.
+      if (String(business.status || "").toUpperCase() !== "ACTIVE" ||
+          business.settings?.catalog_public_enabled !== true) {
         return reply({
-          error: "catalog_media_requires_public_catalog",
-          message: "رفع الصور غير متاح قبل نشر الكتالوج لأن مساحة الصور الحالية عامة. استخدم الصور الافتراضية مؤقتًا.",
+          error: "catalog_media_requires_active_published_catalog",
+          message: "رفع الصور غير متاح إلا لنشاط نشط وكتالوج منشور لأن مساحة الصور الحالية عامة. استخدم الصور الافتراضية مؤقتًا.",
         }, 409);
       }
 
