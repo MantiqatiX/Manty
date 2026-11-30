@@ -673,6 +673,10 @@ assert.ok(aiGeminiProxy.includes("const hasPlatformRootMembership = sameTenantMe
   aiGeminiProxy.includes('m.permissions?.scope === "PLATFORM"') &&
   aiGeminiProxy.includes("registryResult === true && hasPlatformRootMembership"),
   'Image platform-root bypass must require the strict SUPER_ADMIN global membership shape as defense in depth.');
+assert.ok(aiGeminiProxy.includes('name,status,settings') &&
+  aiGeminiProxy.includes('business.settings?.catalog_public_enabled !== true') &&
+  aiGeminiProxy.includes('catalog_media_requires_public_catalog'),
+  'Image upload, generation and library access must fail closed for unpublished catalogs while the media bucket remains public.');
 assert.ok(productionMapper.includes('export async function uploadCatalogImage') &&
   productionMapper.includes("supabase.functions.invoke('ai-gemini-proxy', { body: formData })"),
   'Browser uploads must use the authenticated Edge proxy instead of writing directly to public Storage.');
