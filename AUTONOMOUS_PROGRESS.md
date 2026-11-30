@@ -309,3 +309,12 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [ ] The matcher has not been deployed to live DEMO Edge functions; their current deployed CORS headers still exclude Vercel. Existing bundle drift requires a deliberate minimal update and post-deploy OPTIONS/GET/POST smoke before Vercel Preview can be used.
 - [ ] Vercel Preview remains unavailable because daily build quota returned HTTP 402; do not use the old stale Preview.
 - Broad 26-run snapshot for the CORS code commit: 17 success, 3 cancelled by later pushes, 3 in progress, 3 queued, zero failures. The earlier code checkpoint `633afdd` completed all 25/25 workflows successfully. Latest full-suite status should not be labelled green until the remaining runs are complete.
+
+## 2026-11-30 — DEMO Edge bundle parity and deployment gate
+
+- [x] Compared live DEMO `public-catalog-directory` v1, `public-catalog` v1 and `catalog-platform-admin` v2 entrypoints with current branch source. Directory and catalog bundles lack the newer logo/cover provenance projection fields; their package imports are rooted differently. Platform-admin has material logic drift: deployed v2 uses direct `bizcatalog_platform_settings` read/merge/upsert plus separate audit; current source uses `mnty_platform_admin_save_bizcatalog_settings(jsonb)` atomic RPC.
+- [x] Read-only DEMO catalog check confirms `bizcatalog_platform_settings` and `mnty_platform_admin_save_bizcatalog_settings(jsonb)` exist. RPC owner postgres, SECURITY DEFINER, empty search_path; anon EXECUTE false; authenticated/service_role EXECUTE true. `activity_module_settings` and `_audit` tables remain absent.
+- [x] Added bundle-drift details to the audit and DEMO runbook. Full current source must not replace existing Demo Edge bundles until DB dependencies and all action paths pass exact-schema tests.
+- [ ] Current CORS source fix passes the dedicated Public Catalog Contact Privacy run `46346651358` (Node CORS cases, source-contract validation, and Deno check for the 3 Edge entrypoints). This does not change currently deployed DEMO Edge versions.
+- [ ] If a DEMO Edge hotfix is later required, preserve deployed business logic and apply only a reviewed CORS delta per bundle; verify OPTIONS and GET/POST from the actual Preview origin. No Edge deployment was made.
+- Production unchanged; release remains `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
