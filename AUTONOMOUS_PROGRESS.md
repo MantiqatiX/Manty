@@ -253,3 +253,20 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [x] Updated Issue #98 with the full aggregate and the requirement for function-by-function caller/body/tenant/ACL review; no blanket revoke or function change was made.
 - **Safety:** read-only inspection only. No production database, function, policy, grants, Auth, Edge, Storage or business/customer data changed.
 - **Status:** the 65-function exposure surface remains IN PROGRESS / NOT VERIFIED for intended caller and behavior classification; do not equate an Advisor warning or non-empty search_path with a confirmed exploit.
+
+
+## 2026-11-30 — PR #1228 exact-head and live Production recheck
+
+- [x] Rechecked PR #1228 head `a124c7d6863bd9a141a528f3f12877de2948322d`: RC931 PostgreSQL integration, 92-version PostgreSQL 17 forward replay, and Primary Catalog Frontend Validation all completed successfully (runs 46326529251, 46326529216, 46326529241). This is disposable/exact-head CI evidence only.
+- [x] Compared the PR branch with current `main`: 36 commits ahead, 0 behind at the inspected base SHA. The PR remains Draft; no merge or Production deployment was performed.
+- [x] Fresh read-only Production inventory: project `MANTIQATIX FINAL` remains ACTIVE_HEALTHY on PostgreSQL 17.6.1.155; migration ledger has 315 rows through `20261128075604`. Current PR release contract has 92 required IDs and the direct exact-ID intersection remains 0/92. This is an identity gap, not proof that all physical effects are absent.
+- [x] Read-only provider-profile ACL/policy recheck found RLS + FORCE RLS enabled, but effective `anon` and `authenticated` table SELECT remains granted. The public ACTIVE policy still targets both roles, and `anon` still has SELECT on `owner_user_id` and `settings`. The broad CRM manager SELECT policy is not tenant/business scoped. No provider-profile rows or values were selected.
+- [x] Verified source-only PR #1228 contains RC115/RC116/RC931 and dedicated negative/positive PostgreSQL coverage. The three exact-head workflows above passed; the live Production effects remain unapplied.
+- [x] Re-ran Supabase Security Advisor: 10 RLS-enabled/no-policy INFO findings, one intentionally public targeted-ad SECURITY DEFINER function, 65 authenticated-callable SECURITY DEFINER functions requiring per-function classification, multiple anonymous-Auth policy warnings, and Leaked Password Protection disabled. No blanket revoke or policy change was made.
+- [x] Confirmed the sole anonymous-callable ad RPC is the documented public advertisement-serving boundary, has empty `search_path`, filters to active/approved/in-window ads and clamps output to 1–50. Preserve it pending its explicit public output contract.
+- [x] Rechecked the targeted-ad geographic fallback note: frontend source rejects ordinary IDs mislabeled `GLOBAL` and has a regression test; this is client-side mitigation only, not a Production SQL repair.
+- [x] Fixed the PR manifest's broken evidence pointer by adding `docs/audits/PRODUCTION_READ_ONLY_RECHECK_20261130.md` to this branch. The report records the read-only findings and their limitations.
+- [ ] Keep RC931 and all 92 required migrations source-only until exact aliases/physical effects, coordinated release dependencies, owner-controlled encrypted DB/Storage backup, restore/rollback and measured RPO/RTO are verified.
+- [ ] Vercel found no Preview deployment for PR #1228 head. Current `mnti-demo` Production deployment is READY on main commit `d037b103`; this is not evidence that the PR has reached the site.
+- **Safety:** no Production SQL/DDL/DML, migration history, Auth setting, GRANT/REVOKE, RLS/policy, Storage, Edge deployment, payment, wallet, settlement, or business/customer-row mutation occurred. `docs/SESSION_LOG.md` remains untouched.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
