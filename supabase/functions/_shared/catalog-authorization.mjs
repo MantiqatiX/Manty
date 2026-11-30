@@ -36,9 +36,9 @@ const CATALOG_READ_ROLES = new Set([
  */
 export const filterAuthorizedCatalogStaffMemberships = (
   memberships,
-  { businessId, branchId } = {},
+  { userId, tenantId, businessId, branchId } = {},
 ) => (Array.isArray(memberships) ? memberships : []).filter((membership) => {
-  if (!membership || normalizeRole(membership.status) !== "ACTIVE") return false;
+  if (!isActiveMembership(membership, { userId, tenantId })) return false;
   const role = normalizeRole(membership.role);
   if (!CATALOG_READ_ROLES.has(role)) return false;
 
