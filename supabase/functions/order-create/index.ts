@@ -113,23 +113,30 @@ Deno.serve(async (req: Request) => {
   if (!["EGP"].includes(String(body.currency).toUpperCase())) return json({ error: "UNSUPPORTED_CURRENCY" }, 400);
 
   const branchId = body.branchId ? String(body.branchId) : null;
+  if (branchId && (branchId.length > 80 || !/^[a-z0-9_-]+$/i.test(branchId))) {
+    return json({ error: "INVALID_BRANCH_ID" }, 400);
+  }
+
+  // Only roles whose shared RBAC contract grants ORDERS:create may create
+  // staff orders. Business-wide memberships can operate any active branch;
+  // branch-scoped memberships must match the exact selected branch.
   let targetMembershipQuery = admin
     .from("user_memberships")
     .select("id,role,status,branch_id")
     .eq("user_id", user.id)
     .eq("tenant_id", body.tenantId)
     .eq("business_id", body.businessId)
-    .eq("status", "ACTIVE");
-  // Staff operations must be authorized for the exact selected branch, not just
-  // any branch belonging to the same business.
-  if (branchId) targetMembershipQuery = targetMembershipQuery.eq("branch_id", branchId);
+    .eq("status", "ACTIVE")
+    .in("role", ["OWNER", "SALES"]);
+  if (branchId) targetMembershipQuery = targetMembershipQuery.or("branch_id.is.null,branch_id.eq." + branchId);
   const { data: targetMembership, error: targetMembershipError } = await targetMembershipQuery
     .limit(1)
     .maybeSingle();
   if (targetMembershipError) return json({ error: "MEMBERSHIP_READ_FAILED" }, 500);
 
+  let customerMembership: any = null;
   if (!targetMembership) {
-    const { data: customerMembership, error: customerMembershipError } = await admin
+    const { data, error: customerMembershipError } = await admin
       .from("user_memberships")
       .select("id,role,status")
       .eq("user_id", user.id)
@@ -138,17 +145,31 @@ Deno.serve(async (req: Request) => {
       .limit(1)
       .maybeSingle();
     if (customerMembershipError) return json({ error: "CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
+    customerMembership = data;
     if (!customerMembership) return json({ error: "FORBIDDEN" }, 403);
   }
+  const marketplaceCustomerAccess = !targetMembership && Boolean(customerMembership);
 
   const { data: business, error: businessError } = await admin
     .from("businesses")
-    .select("id,status")
+    .select("id,status,settings")
     .eq("id", body.businessId)
     .eq("tenant_id", body.tenantId)
     .single();
   if (businessError || !business || String(business.status).toUpperCase() !== "ACTIVE") {
     return json({ error: "BUSINESS_NOT_AVAILABLE" }, 409);
+  }
+  if (marketplaceCustomerAccess) {
+    if (business.settings?.catalog_public_enabled !== true) {
+      return json({ error: "CATALOG_NOT_PUBLISHED" }, 409);
+    }
+    const bizcatalog = business.settings?.bizcatalog && typeof business.settings.bizcatalog === "object"
+      ? business.settings.bizcatalog : {};
+    const operationalStatus = String(bizcatalog.operationalStatus || (bizcatalog.isFrozen ? "FROZEN" : "ACTIVE")).toUpperCase();
+    const operationallyActive = operationalStatus === "ACTIVE"
+      && bizcatalog.isFrozen !== true
+      && String(bizcatalog.paymentStatus || "").toLowerCase() !== "frozen";
+    if (!operationallyActive) return json({ error: "CATALOG_NOT_AVAILABLE" }, 409);
   }
 
   const normalizedItems = body.items.map((raw: any) => ({
@@ -174,14 +195,20 @@ Deno.serve(async (req: Request) => {
   }
 
   const itemIds = [...new Set(normalizedItems.map((x: any) => x.catalogItemId))];
-  const { data: catalogItems, error: itemError } = await admin
+  const { data: catalogItemsRaw, error: itemError } = await admin
     .from("catalog_items")
-    .select("id,business_id,branch_id,name_ar,name_en,tax_rate,status")
+    .select("id,business_id,branch_id,name_ar,name_en,tax_rate,status,metadata")
     .eq("tenant_id", body.tenantId)
     .eq("business_id", body.businessId)
     .in("id", itemIds)
     .eq("status", "ACTIVE");
   if (itemError) return json({ error: "CATALOG_READ_FAILED" }, 500);
+  const catalogItems = marketplaceCustomerAccess
+    ? (catalogItemsRaw || []).filter((item: any) =>
+        item.metadata?.catalog_public?.is_available === true &&
+        item.metadata?.catalog_public?.show_price === true
+      )
+    : catalogItemsRaw || [];
 
   const { data: activeBranches, error: branchReadError } = await admin
     .from("branches")
@@ -200,7 +227,9 @@ Deno.serve(async (req: Request) => {
   const itemMap = new Map((catalogItems ?? [])
     .filter((x: any) => !branchId || !x.branch_id || String(x.branch_id) === branchId)
     .map((x: any) => [String(x.id), x]));
-  if (itemMap.size !== itemIds.length) return json({ error: "CATALOG_ITEM_NOT_AVAILABLE" }, 409);
+  if (itemMap.size !== itemIds.length) {
+    return json({ error: marketplaceCustomerAccess ? "PUBLIC_CATALOG_ITEM_NOT_AVAILABLE" : "CATALOG_ITEM_NOT_AVAILABLE" }, 409);
+  }
 
   const nowIso = new Date().toISOString();
   const { data: priceRows, error: priceError } = await admin
