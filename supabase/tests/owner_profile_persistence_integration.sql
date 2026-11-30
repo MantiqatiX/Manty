@@ -100,6 +100,7 @@ BEGIN
   UPDATE public.businesses
      SET settings = coalesce(settings, '{}'::jsonb) || jsonb_build_object(
        'catalog_public_enabled', true,
+       'unrelated_settings_marker', 'keep-top-level',
        'catalog_profile', jsonb_build_object(
          'google_maps_url', 'https://maps.google.com/?q=owner-profile-test',
          'custom_preserved_key', 'keep-me',
@@ -201,8 +202,11 @@ BEGIN
      OR v_settings->'catalog_profile'->>'google_maps_url' IS DISTINCT FROM 'https://maps.google.com/?q=owner-profile-test'
      OR v_settings->'catalog_profile'->>'custom_preserved_key' IS DISTINCT FROM 'keep-me'
      OR v_settings->'catalog_profile'->'promotional_images' IS DISTINCT FROM
-       '["https://cdn.example.test/promo-1.webp","https://cdn.example.test/promo-2.webp"]'::jsonb THEN
-    RAISE EXCEPTION 'CATALOG_IMAGE_LOGO_WRITE_CHANGED_UNRELATED_PROFILE_FIELDS: %', v_settings->'catalog_profile';
+       '["https://cdn.example.test/promo-1.webp","https://cdn.example.test/promo-2.webp"]'::jsonb
+     OR v_settings->'catalog_profile'->>'logo_image_source' IS DISTINCT FROM 'owner'
+     OR v_settings->'catalog_profile'->>'cover_image_source' IS DISTINCT FROM 'auto'
+     OR v_settings->>'unrelated_settings_marker' IS DISTINCT FROM 'keep-top-level' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_LOGO_WRITE_CHANGED_UNRELATED_PROFILE_FIELDS: %', v_settings;
   END IF;
 
   v_result := public.update_catalog_business_image_backend(
@@ -220,8 +224,11 @@ BEGIN
      OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM 'https://cdn.example.test/owner-cover.webp'
      OR v_settings->'catalog_profile'->>'bio' IS DISTINCT FROM 'atomic gallery bio'
      OR v_settings->'catalog_profile'->'promotional_images' IS DISTINCT FROM
-       '["https://cdn.example.test/promo-1.webp","https://cdn.example.test/promo-2.webp"]'::jsonb THEN
-    RAISE EXCEPTION 'CATALOG_IMAGE_COVER_WRITE_CHANGED_UNRELATED_PROFILE_FIELDS: %', v_settings->'catalog_profile';
+       '["https://cdn.example.test/promo-1.webp","https://cdn.example.test/promo-2.webp"]'::jsonb
+     OR v_settings->'catalog_profile'->>'logo_image_source' IS DISTINCT FROM 'owner'
+     OR v_settings->'catalog_profile'->>'cover_image_source' IS DISTINCT FROM 'owner'
+     OR v_settings->>'unrelated_settings_marker' IS DISTINCT FROM 'keep-top-level' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_COVER_WRITE_CHANGED_UNRELATED_PROFILE_FIELDS: %', v_settings;
   END IF;
 
   -- Invalid image URLs and missing image kinds are rejected without partial writes.
