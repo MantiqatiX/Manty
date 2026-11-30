@@ -1,4 +1,5 @@
 // Supabase Edge Runtime provides Deno.serve at runtime; no runtime import is needed for its ambient type declarations.
+import { isMantiqatiXPreviewOrigin } from "../_shared/mantiqatix-preview-origin.mjs";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sanitizeActivityModuleOverrides } from "../_shared/activity-module-overrides.mjs";
 import { filterRowsToPubliclyPricedItems, getExplicitlyPublicComparePrice } from "../_shared/public-price-visibility.mjs";
@@ -31,7 +32,7 @@ type PublicDirectoryFilters = {
 const allowedOrigins = new Set(["https://islamnagy2022-eng.github.io", "http://localhost:3000", "http://localhost:5173", "http://localhost:8080", "http://127.0.0.1:3000", "http://127.0.0.1:5173", "http://127.0.0.1:8080"]);
 const headersFor = (origin: string | null) => ({
   "Content-Type": "application/json",
-  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://islamnagy2022-eng.github.io",
+  "Access-Control-Allow-Origin": origin && (allowedOrigins.has(origin) || isMantiqatiXPreviewOrigin(origin)) ? origin : "https://islamnagy2022-eng.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, OPTIONS", "Vary": "Origin", "Cache-Control": "no-store",
 });
