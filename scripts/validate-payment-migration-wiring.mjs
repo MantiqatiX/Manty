@@ -11,15 +11,38 @@ const rc425 = read("supabase/migrations/20261009120000_rc425_atomic_mantigo_paym
 const rc426 = read("supabase/migrations/20261009130000_rc426_digital_page_provider_order_binding.sql");
 const rc427 = read("supabase/migrations/20261009140000_rc427_one_active_payment_intent_per_order.sql");
 const rc427Integration = read("supabase/tests/rc426_427_payment_intent_integration.sql");
+const rc425Integration = read("supabase/tests/rc425_mantigo_paymob_integration.sql");
 const rc428 = read("supabase/migrations/20261009150000_rc428_atomic_provider_failure_webhook.sql");
 const rc429 = read("supabase/migrations/20261009160000_rc429_atomic_subscription_failure_webhook.sql");
 const rc430 = read("supabase/migrations/20261009170000_rc430_atomic_subscription_success_webhook.sql");
 const rc475 = read("supabase/migrations/20261118040000_rc475_paymob_atomic_webhook_forward_repair.sql");
 const rc475Concurrency = read("scripts/test-rc475-concurrent-replay.sh");
 const rc475Workflow = read(".github/workflows/rc428-430-paymob-webhook-atomicity.yml");
+const rc425Concurrency = read("scripts/test-rc425-concurrent-replay.sh");
+const rc425Workflow = read(".github/workflows/rc425-mantigo-paymob-atomicity.yml");
 const rc431 = read("supabase/migrations/20261009180000_rc431_harden_deployed_digital_page_payment_rpc.sql");
 const rc435 = read("supabase/migrations/20261009210000_rc435_subscription_provider_intent_claim.sql");
 const rc439 = read("supabase/migrations/20261010010000_rc439_encrypted_checkout_recovery.sql");
+
+
+assert.ok(rc425Concurrency.includes("rc425-concurrent-session-a") &&
+  rc425Concurrency.includes("rc425-concurrent-session-b") &&
+  rc425Concurrency.includes("wait_event = 'PgSleep'") &&
+  rc425Concurrency.includes("wait_event_type = 'Lock'"),
+  "RC425 must prove the second independent MantiGo callback session waits on the first session's PostgreSQL row lock");
+assert.ok(rc425Concurrency.includes('"idempotent"[[:space:]]*:[[:space:]]*false') &&
+  rc425Concurrency.includes('"idempotent"[[:space:]]*:[[:space:]]*true') &&
+  rc425Concurrency.includes('event=1, notification=1, ledger=PAID'),
+  "RC425 concurrent replay must prove one event, one notification and one paid ledger transition");
+assert.ok(rc425Workflow.includes('bash scripts/test-rc425-concurrent-replay.sh "$pg_container" mantiqatix_mantigo_paymob_test'),
+  "RC425 workflow must execute the separate-session MantiGo concurrency regression");
+
+assert.ok(rc425Integration.includes("RC425_PAYLOAD_CURRENCY_MISMATCH_ACCEPTED") &&
+  rc425Integration.includes("MANTIGO_PAYMENT_PAYLOAD_BINDING_MISMATCH"),
+  "RC425 integration must reject a callback whose payload currency differs from the processor currency");
+assert.ok(rc425Integration.includes("RC425_LEDGER_CURRENCY_MISMATCH_ACCEPTED") &&
+  rc425Integration.includes("MANTIGO_AMOUNT_CURRENCY_MISMATCH"),
+  "RC425 integration must reject a processor currency that differs from the locked MantiGO ledger currency");
 
 const mStart = webhook.indexOf('const {data:mantigo}=await admin.from("mantigo_financial_ledger")');
 const mEnd = webhook.indexOf('const {data:intentByRef}=await admin.from("payment_intents")', mStart);
