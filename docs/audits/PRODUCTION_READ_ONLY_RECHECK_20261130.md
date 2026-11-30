@@ -159,3 +159,12 @@ A separate read-only DEMO catalog check verified:
 - `activity_module_settings` and `activity_module_settings_audit` are still absent.
 
 **Decision:** do not upload the current GitHub source over any deployed DEMO Edge function yet. Keep the narrowly tested CORS fix source-only. If a DEMO-only hotfix becomes necessary, preserve the deployed business logic and make a focused, reviewed CORS-only patch to each deployed bundle, then exercise preflight and GET/POST paths from the actual Preview origin. No Demo or Production Edge deployment was performed during this comparison.
+
+
+### CORS guard correction — 2026-11-30
+
+Review of the full request path found an early `ORIGIN_NOT_ALLOWED` guard before `OPTIONS` handling. The initial source pass adjusted response headers but did not yet allow the Vercel origin through this guard. The current branch source now applies the same project-scoped matcher to both:
+1. the `Access-Control-Allow-Origin` response header; and
+2. the early request-origin rejection condition before `OPTIONS`/GET/POST.
+
+The static source validator now asserts this guard for all three entrypoints. This correction is included in code head `6075286a254b7ffe4403f9b95fd11b0ee89cdb16`. Its fresh Public Catalog Contact Privacy workflow is queued; the earlier run passing the header-only step must not be treated as validation of this guard correction.
