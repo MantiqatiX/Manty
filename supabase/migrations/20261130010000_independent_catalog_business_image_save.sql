@@ -104,24 +104,42 @@ BEGIN
          OR (upper(m.role::text) = 'OWNER' AND m.business_id IS NULL AND m.branch_id IS NULL)
        )
        AND m.branch_id IS NULL
-       -- Match catalog-admin.canUseCatalog(write=true) for direct RPC calls.
-       AND coalesce(m.permissions->'account_restricted', 'false'::jsonb) <> 'true'::jsonb
-       AND coalesce(m.permissions->'catalog', 'true'::jsonb) <> 'false'::jsonb
-       AND coalesce(m.permissions->'modules'->'CATALOG', 'true'::jsonb) <> 'false'::jsonb
-       AND coalesce(m.permissions->'modules'->'CATALOG'->'view', 'true'::jsonb) <> 'false'::jsonb
-       AND coalesce(m.permissions->'catalog_write', 'true'::jsonb) <> 'false'::jsonb
-       AND coalesce(m.permissions->'catalog_read_only', 'false'::jsonb) <> 'true'::jsonb
-       AND coalesce(m.permissions->'modules'->'CATALOG'->'write', 'true'::jsonb) <> 'false'::jsonb
-       AND (
-         jsonb_typeof(m.permissions->'modules'->'CATALOG') IS DISTINCT FROM 'array'
-         OR (m.permissions->'modules'->'CATALOG') ? 'view'
-       )
-       AND (
-         jsonb_typeof(m.permissions->'modules'->'CATALOG') IS DISTINCT FROM 'array'
-         OR (m.permissions->'modules'->'CATALOG') ?| ARRAY['create', 'update', 'approve', 'manage']
-       )
   ) THEN
     RAISE EXCEPTION 'CATALOG_PROFILE_WRITE_FORBIDDEN';
+  END IF;
+
+  -- Mirror catalog-admin.canUseCatalog(write=true) and preserve its error contract.
+  IF NOT v_is_platform_admin AND EXISTS (
+    SELECT 1
+      FROM public.user_memberships m
+     WHERE m.user_id = v_uid
+       AND m.tenant_id = p_tenant_id
+       AND m.status = 'ACTIVE'
+       AND upper(m.role::text) IN ('OWNER', 'BUSINESS_OWNER', 'ADMIN')
+       AND (
+         m.business_id = p_business_id
+         OR (upper(m.role::text) = 'OWNER' AND m.business_id IS NULL AND m.branch_id IS NULL)
+       )
+       AND m.branch_id IS NULL
+       AND (
+         coalesce(m.permissions->'account_restricted', 'false'::jsonb) = 'true'::jsonb
+         OR coalesce(m.permissions->'catalog', 'true'::jsonb) = 'false'::jsonb
+         OR coalesce(m.permissions->'modules'->'CATALOG', 'true'::jsonb) = 'false'::jsonb
+         OR coalesce(m.permissions->'modules'->'CATALOG'->'view', 'true'::jsonb) = 'false'::jsonb
+         OR coalesce(m.permissions->'catalog_write', 'true'::jsonb) = 'false'::jsonb
+         OR coalesce(m.permissions->'catalog_read_only', 'false'::jsonb) = 'true'::jsonb
+         OR coalesce(m.permissions->'modules'->'CATALOG'->'write', 'true'::jsonb) = 'false'::jsonb
+         OR (
+           jsonb_typeof(m.permissions->'modules'->'CATALOG') = 'array'
+           AND NOT (m.permissions->'modules'->'CATALOG') ? 'view'
+         )
+         OR (
+           jsonb_typeof(m.permissions->'modules'->'CATALOG') = 'array'
+           AND NOT (m.permissions->'modules'->'CATALOG') ?| ARRAY['create', 'update', 'approve', 'manage']
+         )
+       )
+  ) THEN
+    RAISE EXCEPTION 'CATALOG_READ_ONLY';
   END IF;
 
   IF NOT EXISTS (
