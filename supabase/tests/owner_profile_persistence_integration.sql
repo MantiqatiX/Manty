@@ -176,7 +176,7 @@ BEGIN
   SELECT settings INTO v_settings
     FROM public.businesses WHERE id = v_business_id AND tenant_id = v_tenant_id;
   IF v_settings->'catalog_profile'->>'logo_url' IS DISTINCT FROM 'https://cdn.example.test/owner-logo.webp'
-     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM 'https://cdn.example.test/before-cover.webp'
+     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM ''
      OR v_settings->'catalog_profile'->>'bio' IS DISTINCT FROM 'atomic gallery bio'
      OR v_settings->'catalog_profile'->>'google_maps_url' IS DISTINCT FROM 'https://maps.google.com/?q=owner-profile-test'
      OR v_settings->'catalog_profile'->>'custom_preserved_key' IS DISTINCT FROM 'keep-me'
