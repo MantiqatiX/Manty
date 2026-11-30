@@ -8,11 +8,11 @@
 ## Migration identity and live schema
 
 - Production migration ledger: **315 rows**, latest version `20261128075604`.
-- Canonical source release contract: **89 unique required migration versions**.
-- Exact canonical IDs found in the live ledger: **0/89**. All 89 remain absent by exact version identity.
+- The mainline source contract at the start of this recheck contained 89 unique migration IDs. The coordinated RC115/RC116/RC931 security candidate now expands that forward-release contract to **92 unique, chronologically ordered IDs**.
+- Exact canonical IDs found in the live ledger: **0/92**. All 92 remain absent by exact version identity; this is an identity gap, not proof all 92 effects are absent.
 - Five catalog-media source migrations are separately confirmed as exact SQL statement aliases of existing live ledger rows under alternate version identifiers. They must not be replayed or inserted as duplicate ledger entries.
 - Three older source aliases remain subject to their documented controlled migration-history repair procedure.
-- This is an identity mismatch, **not proof that all 89 physical effects are absent**. Do not fabricate ledger rows, rewrite historical versions, blindly replay the candidate chain or run a production migration to make the count appear complete.
+- This is an identity mismatch, **not proof that all 92 physical effects are absent**. Do not fabricate ledger rows, rewrite historical versions, blindly replay the candidate chain or run a production migration to make the count appear complete.
 - The candidate chronological replay and isolated integration evidence are not a Production migration or a genuine Production restore.
 
 ## RLS and SECURITY DEFINER catalog
@@ -43,6 +43,27 @@ The 65 authenticated-executable SECURITY DEFINER functions are generic advisor f
 - Live `public.mnty_can_platform_admin()` is SECURITY DEFINER with `search_path=public, pg_temp`; it delegates to `public.mnty_can('admin', NULL, NULL, NULL)`.
 
 The live helper definitions therefore do not yet establish a registry-only global-admin authority contract. The required forward repair and dependent policy migration sequence must remain coordinated and isolated until its exact tests, complete chronological replay, rollback and explicit production release authorization are available.
+
+## Live provider-profile privacy and CRM boundary
+
+A direct read-only read-back of `public.marketing_provider_profiles` found:
+
+| Check | Live result |
+|---|---|
+| RLS / FORCE RLS | ON / ON |
+| Effective table SELECT for `anon` | TRUE |
+| Effective table SELECT for `authenticated` | TRUE |
+| Effective table SELECT for `service_role` | TRUE |
+| Anonymous SELECT grant in the table ACL | Present |
+| Public policy | `Public can view active marketing providers`, SELECT to `anon, authenticated`, predicate only `status = 'ACTIVE'` |
+| CRM policy | `CRM managers view marketing providers`, accepts broad active membership roles without exact tenant/business join |
+| Owner policy | `Owners manage their marketing provider profile`, permissive `FOR ALL` with owner identity predicate |
+
+This means active provider-profile rows remain directly selectable by anonymous and authenticated roles under the current broad policy. RLS being enabled and forced does not compensate for a permissive public policy. The CRM predicate does not enforce the required profile-business-to-membership tenant/business relationship, and the owner `FOR ALL` policy is wider than branding-only self-service. The live policy list also did not contain the RC926 restrictive confirmed-Auth SELECT guard.
+
+No provider profile rows were selected. The findings come from catalog ACL/policy metadata only.
+
+Candidate RC931 removes the global active-provider policy, reconstitutes the CRM policy with exact tenant/business equality and registry-only platform-admin authority, preserves curated `service_role` Edge projections, and installs a trigger that limits owner profile settings edits to `branding.logo_path`. RC931 requires RC479, RC926, RC115 and RC116 plus the existing registry-root migration dependencies; it remains source-only and unapplied to Production. The candidate release contract has 92 IDs (mainline snapshot 89 plus RC115, RC116 and RC931), still **0/92** exact live-ledger matches.
 
 ## Live job RPCs versus the candidate feature migrations
 
@@ -108,7 +129,7 @@ The ordered dependency slice also includes its RC464B / RC465–RC470 prerequisi
 
 ## Release blockers retained
 
-1. Reconcile the 89 canonical migration identities to their exact source SQL and physical effects; review the eight alias cases under the documented controlled procedure.
+1. Reconcile the 92 canonical migration identities to their exact source SQL and physical effects; review the eight alias cases under the documented controlled procedure.
 2. Complete the registry-only Platform Admin authority sequence, including FORCE RLS and every dependent policy/RPC test, in disposable PostgreSQL 17.
 3. Complete RC933/RC934/RC935 integration, exact-head CI and the full ordered migration replay; compare their live contracts before any Production rollout.
 4. Complete critical Edge Function source parity, payment/Paymob/finance sandbox E2E and webhook replay/idempotency tests.
@@ -116,4 +137,4 @@ The ordered dependency slice also includes its RC464B / RC465–RC470 prerequisi
 6. Verify protected Edge health monitoring and Auth security settings through an authorized owner-accessible readback.
 7. Re-run the complete release gate against the exact release commit, then obtain the required explicit production release authorization.
 
-**Conclusion:** Production is healthy at the project-service level but is **not certified for the full platform launch**. The public schema is RLS-enabled throughout, yet migration identity, global-admin authority, the live job RPCs and disaster-recovery evidence remain incomplete. No Production mutation was performed in this recheck.
+**Conclusion:** Production is healthy at the project-service level but is **not certified for the full platform launch**. The public schema is RLS-enabled throughout, yet migration identity, provider-profile base-table privacy, global-admin authority, the live job RPCs and disaster-recovery evidence remain incomplete. No Production mutation was performed in this recheck.
