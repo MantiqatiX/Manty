@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 const api = fs.readFileSync("supabase/functions/api/index.ts", "utf8");
 const orderCreate = fs.readFileSync("supabase/functions/order-create/index.ts", "utf8");
+const authorization = fs.readFileSync("supabase/functions/_shared/catalog-authorization.mjs", "utf8");
 const restaurant = fs.readFileSync("web/restaurant-module.js", "utf8");
 const app = fs.readFileSync("web/app.js", "utf8");
 
@@ -17,14 +18,18 @@ assert.match(route, /\.eq\("tenant_id", tenantId\)\.eq\("business_id", businessI
   "active branches must be loaded only for the target tenant and business");
 assert.match(route, /\.eq\("user_id", user\.id\)\.eq\("tenant_id", tenantId\)[\s\S]*\.eq\("status", "ACTIVE"\)/,
   "membership lookup must bind the signed-in user to the active target tenant");
-assert.match(route, /membershipBusiness !== businessId[\s\S]*role === "OWNER" && membershipBusiness === null && membershipBranch === null/,
-  "business scope must be applied in the function, allowing only tenant-wide OWNER to cross businesses");
-assert.match(route, /membershipBranch !== null && \(!branchId \|\| membershipBranch !== branchId\)/,
-  "branch-specific staff memberships must match the selected branch; business-wide membership may access its branches");
-assert.match(route, /role === "SALES" && \(!branchId \|\| membershipBranch !== branchId\)/,
-  "SALES catalog reads must be restricted to the exact branch authorized for order creation");
-assert.match(route, /authorizedStaffMemberships = \(memberships \|\| \[\]\)\.filter\(canReadCatalog\)[\s\S]*staffCatalogAccess = Boolean\(selectedBranch\) && authorizedStaffMemberships\.length > 0/,
-  "staff access requires a selected branch and a catalog-read membership");
+assert.match(route, /filterAuthorizedCatalogStaffMemberships\(memberships, \{\s*businessId, branchId,/,
+  "the catalog endpoint must use the shared, behavior-tested staff scope predicate");
+assert.match(authorization, /membershipBusiness !== requestedBusiness && !tenantWideOwner/,
+  "only an entirely unscoped OWNER may cross business scope");
+assert.match(authorization, /membershipBranch !== requestedBranch/,
+  "branch-specific staff memberships must match the exact selected branch");
+assert.match(authorization, /role === "SALES" && \(!requestedBranch \|\| membershipBranch !== requestedBranch\)/,
+  "SALES catalog reads must be restricted to the exact selected branch");
+assert.match(authorization, /permissions\.account_restricted === true[\s\S]*catalog\.view === false/,
+  "account and catalog view restrictions must be enforced by the shared staff predicate");
+assert.match(route, /staffCatalogAccess = Boolean\(selectedBranch\) && authorizedStaffMemberships\.length > 0/,
+  "staff access requires a selected branch and at least one authorized catalog membership");
 assert.match(route, /isActive(?:Customer)?Membership\(/,
   "public catalog access must validate membership status and identity with the shared authorization helper");
 assert.match(route, /isActiveCustomerMembership\(/,
