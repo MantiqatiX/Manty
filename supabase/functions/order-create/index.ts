@@ -141,16 +141,17 @@ Deno.serve(async (req: Request) => {
   if (!targetMembership) {
     // RC183: a member of the provider tenant may consume its published catalog
     // as a customer, but this does not grant private staff catalog privileges.
-    const { data: tenantMembership, error: tenantMembershipError } = await admin
+    const { data: tenantCustomerMembership, error: tenantMembershipError } = await admin
       .from("user_memberships")
-      .select("id")
+      .select("id,role")
       .eq("user_id", user.id)
       .eq("tenant_id", body.tenantId)
       .eq("status", "ACTIVE")
+      .eq("role", "CUSTOMER")
       .limit(1)
       .maybeSingle();
-    if (tenantMembershipError) return json({ error: "TENANT_MEMBERSHIP_READ_FAILED" }, 500);
-    customerMembership = tenantMembership;
+    if (tenantMembershipError) return json({ error: "TENANT_CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
+    customerMembership = tenantCustomerMembership;
     if (!customerMembership) {
       const { data, error: customerMembershipError } = await admin
         .from("user_memberships")

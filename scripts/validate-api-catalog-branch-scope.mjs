@@ -29,8 +29,10 @@ assert.match(route, /"SALES"/,
   "the SALES role may read the branch catalog for its authorized order-create action");
 assert.match(route, /authorizedStaffMemberships = \(memberships \|\| \[\]\)\.filter\(canReadCatalog\)[\s\S]*staffCatalogAccess = Boolean\(selectedBranch\) && authorizedStaffMemberships\.length > 0/,
   "staff access requires a selected, owned branch and a catalog-read role");
-assert.match(route, /const \{ data: tenantMembership[\s\S]*\.eq\("tenant_id", tenantId\)[\s\S]*customerMembership = tenantMembership/,
-  "an active target-tenant membership may use only the published public catalog projection");
+assert.match(route, /const \{ data: tenantCustomerMembership[\s\S]*\.eq\("tenant_id", tenantId\)[\s\S]*\.eq\("role", "CUSTOMER"\)[\s\S]*customerMembership = tenantCustomerMembership/,
+  "public catalog fallback must require an explicit active CUSTOMER membership in the target tenant");
+assert.match(route, /\.eq\("role", "CUSTOMER"\)/,
+  "public catalog fallback must not authorize arbitrary tenant roles");
 assert.match(route, /role", "CUSTOMER"[\s\S]*Catalog not published/,
   "cross-tenant customer access must be a separate public-only path requiring an active CUSTOMER membership and published catalog");
 assert.match(route, /business\.settings\?\.catalog_public_enabled !== true/,
@@ -61,4 +63,30 @@ assert.match(app, /Number\(Boolean\(b\.branch_id\)\)-Number\(Boolean\(a\.branch_
   "branch-specific prices must override shared prices to match server-authoritative order totals");
 assert.match(app, /const catalog=await loadBusinessCatalog\(businessId,defaultBranch\.id,providerTenantId\)/,
   "the public marketplace must load the default selected branch before rendering branch-specific items and prices");
+const orderCreate = fs.readFileSync("supabase/functions/order-create/index.ts", "utf8");
+const legacyOrderStart = api.indexOf('if (req.method === "POST" && path === "/api/v1/orders") {');
+const legacyOrderEnd = api.indexOf('if (req.method === "POST" && path === "/api/v1/', legacyOrderStart + 10);
+assert.ok(legacyOrderStart >= 0 && legacyOrderEnd > legacyOrderStart,
+  "legacy order route must exist");
+const legacyOrder = api.slice(legacyOrderStart, legacyOrderEnd);
+assert.match(legacyOrder, /\.in\("role", \["OWNER", "SALES"\]\)/,
+  "legacy order staff writes must require an authorized staff role");
+assert.match(legacyOrder, /\.eq\("business_id", businessId\)[\s\S]*\.eq\("branch_id", branchId\)[\s\S]*\.in\("role", \["OWNER", "SALES"\]\)/,
+  "legacy order staff authorization must match exact business and branch");
+assert.match(legacyOrder, /tenantCustomerMembership[\s\S]*\.eq\("tenant_id", tenantId\)[\s\S]*\.eq\("role", "CUSTOMER"\)/,
+  "legacy order public fallback must require an active CUSTOMER role in the target tenant");
+assert.match(legacyOrder, /\.eq\("role", "CUSTOMER"\)/,
+  "legacy order public fallback must never treat arbitrary tenant membership as customer access");
+assert.match(legacyOrder, /catalog_public\?\.is_available === true[\s\S]*catalog_public\?\.show_price === true/,
+  "legacy public orders must require item availability and explicit public price permission");
+
+assert.match(orderCreate, /\.in\("role", \["OWNER", "SALES"\]\)/,
+  "canonical order staff writes must require an authorized staff role");
+assert.match(orderCreate, /targetMembershipQuery\.eq\("branch_id", branchId\)/,
+  "canonical order staff writes must be constrained to the selected branch");
+assert.match(orderCreate, /tenantCustomerMembership[\s\S]*\.eq\("tenant_id", body\.tenantId\)[\s\S]*\.eq\("role", "CUSTOMER"\)/,
+  "canonical order public fallback must require an active CUSTOMER role in the target tenant");
+assert.match(orderCreate, /catalog_public\?\.is_available === true[\s\S]*catalog_public\?\.show_price === true/,
+  "canonical public orders must require item availability and explicit public price permission");
+
 console.log("API_CATALOG_BUSINESS_BRANCH_SCOPE=PASS (staff isolation + customer public branch picker)");
