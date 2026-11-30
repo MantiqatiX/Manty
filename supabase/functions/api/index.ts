@@ -110,12 +110,12 @@ serve(async (req) => {
     if (!staffCatalogAccess) {
       // RC183 allows an authenticated member of the provider tenant to consume
       // the published public projection, without granting private staff scope.
-      const { data: tenantMembership, error: tenantMembershipError } = await supabaseAdmin.from("user_memberships")
-        .select("id,user_id,tenant_id,status").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
-        .limit(1).maybeSingle();
+      const { data: tenantCustomerMembership, error: tenantMembershipError } = await supabaseAdmin.from("user_memberships")
+        .select("id,user_id,tenant_id,role,status").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
+        .eq("role", "CUSTOMER").limit(1).maybeSingle();
       if (tenantMembershipError) return json({ error: "Failed to verify tenant membership" }, 500);
-      if (isActiveMembership(tenantMembership, { userId: user.id, tenantId })) {
-        customerMembership = tenantMembership;
+      if (isActiveCustomerMembership(tenantCustomerMembership, { userId: user.id, tenantId })) {
+        customerMembership = tenantCustomerMembership;
       } else {
         const { data, error } = await supabaseAdmin.from("user_memberships")
           .select("id,user_id,tenant_id,role,status").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
@@ -305,12 +305,12 @@ serve(async (req) => {
 
     let marketplaceCustomerAccess = false;
     if (!staffMembership) {
-      const { data: tenantMembership, error: tenantMembershipError } = await supabaseAdmin
+      const { data: tenantCustomerMembership, error: tenantMembershipError } = await supabaseAdmin
         .from("user_memberships")
-        .select("id,user_id,tenant_id,status").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
-        .limit(1).maybeSingle();
-      if (tenantMembershipError) return json({ error: "TENANT_MEMBERSHIP_READ_FAILED" }, 500);
-      let customerMembership = isActiveMembership(tenantMembership, { userId: user.id, tenantId }) ? tenantMembership : null;
+        .select("id,user_id,tenant_id,role,status").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
+        .eq("role", "CUSTOMER").limit(1).maybeSingle();
+      if (tenantMembershipError) return json({ error: "TENANT_CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
+      let customerMembership = isActiveCustomerMembership(tenantCustomerMembership, { userId: user.id, tenantId }) ? tenantCustomerMembership : null;
       if (!customerMembership) {
         const { data, error: customerMembershipError } = await supabaseAdmin
           .from("user_memberships")
