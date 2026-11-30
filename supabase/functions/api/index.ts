@@ -59,11 +59,14 @@ serve(async (req) => {
 
   if (req.method === "GET" && path === "/api/v1/catalog") {
     const requestedTenantId = url.searchParams.get("tenantId");
-    const businessId = url.searchParams.get("businessId");
-    const branchId = url.searchParams.get("branchId");
+    const businessId = (url.searchParams.get("businessId") || "").trim();
+    const branchId = (url.searchParams.get("branchId") || "").trim();
     const parsedLimit = Number(url.searchParams.get("limit") ?? "100");
     const limit = Math.min(Math.max(Number.isFinite(parsedLimit) ? parsedLimit : 100, 1), 100);
     if (!businessId) return json({ error: "businessId is required" }, 400);
+    if (!branchId || branchId.length > 80 || !/^[a-z0-9_-]+$/i.test(branchId)) {
+      return json({ error: "A valid branchId is required" }, 400);
+    }
 
     const { data: business, error: businessError } = await supabaseAdmin.from("businesses")
       .select("id,tenant_id,status").eq("id", businessId).single();
@@ -72,42 +75,73 @@ serve(async (req) => {
     const tenantId = String(business.tenant_id);
     if (requestedTenantId && requestedTenantId !== tenantId) return json({ error: "Business tenant mismatch" }, 403);
 
-    const { data: membership } = await supabaseAdmin.from("user_memberships")
-      .select("id,role").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
+    // The restaurant workspace always submits its selected branch. Verify that
+    // branch belongs to this exact active business before returning any catalog data.
+    const { data: branch, error: branchError } = await supabaseAdmin.from("branches")
+      .select("id,business_id,name,code,status,address,phone")
+      .eq("id", branchId).eq("tenant_id", tenantId).eq("business_id", businessId)
+      .eq("status", "ACTIVE").maybeSingle();
+    if (branchError) return json({ error: "Failed to verify branch" }, 500);
+    if (!branch) return json({ error: "Branch not available" }, 404);
+
+    // A tenant membership or a CUSTOMER membership in another tenant is not
+    // sufficient for the private restaurant workspace. Require a catalog-read
+    // role on this exact business and either this branch or the whole business.
+    const { data: memberships, error: membershipError } = await supabaseAdmin.from("user_memberships")
+      .select("id,role,permissions,business_id,branch_id")
+      .eq("user_id", user.id).eq("tenant_id", tenantId).eq("business_id", businessId)
+      .eq("status", "ACTIVE")
+      .or("branch_id.is.null,branch_id.eq." + branchId)
+      .limit(250);
+    if (membershipError) return json({ error: "Failed to verify catalog access" }, 500);
+
+    const catalogReadRoles = new Set([
+      "OWNER", "BUSINESS_OWNER", "ADMIN", "MANAGER", "EMPLOYEE", "STAFF",
+      "SERVICE_PROVIDER", "PROVIDER_OWNER", "PROVIDER_ADMIN", "BRANCH_MANAGER",
+    ]);
+    const canReadCatalog = (membership: any) => {
+      const role = String(membership?.role || "").toUpperCase();
+      if (!catalogReadRoles.has(role)) return false;
+      const permissions = membership?.permissions && typeof membership.permissions === "object" && !Array.isArray(membership.permissions)
+        ? membership.permissions : {};
+      const modules = permissions.modules && typeof permissions.modules === "object" && !Array.isArray(permissions.modules)
+        ? permissions.modules : {};
+      const catalog = modules.CATALOG;
+      if (permissions.account_restricted === true || permissions.catalog === false || catalog === false) return false;
+      if (catalog && typeof catalog === "object" && catalog.view === false) return false;
+      if (Array.isArray(catalog) && !catalog.includes("view")) return false;
+      return true;
+    };
+    if (!(memberships || []).some(canReadCatalog)) return json({ error: "Catalog access forbidden for this business/branch" }, 403);
+
+    const { data: provider, error: providerError } = await supabaseAdmin.from("marketing_provider_profiles")
+      .select("id").eq("business_id", businessId).eq("status", "ACTIVE")
       .limit(1).maybeSingle();
-    if (!membership) {
-      const { data: customerMembership } = await supabaseAdmin.from("user_memberships")
-        .select("id,role").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
-        .limit(1).maybeSingle();
-      if (!customerMembership) return json({ error: "Forbidden" }, 403);
-    }
-    const { data: provider } = await supabaseAdmin.from("marketing_provider_profiles")
-      .select("id").eq("business_id", businessId).eq("status", "ACTIVE").limit(1).maybeSingle();
+    if (providerError) return json({ error: "Provider lookup failed" }, 500);
     if (!provider) return json({ error: "Provider not available" }, 404);
 
-    const { data: branches, error: branchesError } = await supabaseAdmin.from("branches")
-      .select("id,business_id,name,code,status,address,phone")
-      .eq("business_id", businessId).eq("status", "ACTIVE")
-      .order("name", { ascending: true }).limit(100);
-    if (branchesError) return json({ error: "Failed to load branches" }, 500);
-
+    // Only the selected branch is disclosed, even when a business-wide user is
+    // authorized to work across multiple branches.
     let itemQuery = supabaseAdmin.from("catalog_items")
       .select("id,tenant_id,business_id,branch_id,legacy_ref,item_type,name_ar,name_en,description,sku,status,tax_rate,metadata")
       .eq("tenant_id", tenantId).eq("business_id", businessId).eq("status", "ACTIVE")
-      .order("name_ar", { ascending: true }).limit(limit);
-    if (branchId) itemQuery = itemQuery.or(`branch_id.is.null,branch_id.eq.${branchId}`);
+      .order("name_ar", { ascending: true }).limit(limit)
+      .or("branch_id.is.null,branch_id.eq." + branchId);
     const { data: items, error: itemError } = await itemQuery;
     if (itemError) return json({ error: "Failed to load catalog" }, 500);
 
     const ids = (items ?? []).map((x: any) => x.id);
-    if (!ids.length) return json({ tenantId, businessId, branchId: branchId ?? null, items: [], prices: [], options: [] });
+    if (!ids.length) return json({
+      tenantId, businessId, branchId, branches: [branch], items: [], prices: [], options: [],
+    });
 
     const nowIso = new Date().toISOString();
     const [pricesRes, optionsRes] = await Promise.all([
       supabaseAdmin.from("catalog_item_prices")
         .select("id,catalog_item_id,branch_id,currency,unit_price,version,status,effective_from,effective_to")
         .eq("tenant_id", tenantId).in("catalog_item_id", ids).eq("status", "ACTIVE")
-        .lte("effective_from", nowIso).or(`effective_to.is.null,effective_to.gte.${nowIso}`)
+        .lte("effective_from", nowIso).or("branch_id.is.null,branch_id.eq." + branchId)
+        .or("effective_to.is.null,effective_to.gte." + nowIso)
         .order("version", { ascending: false }),
       supabaseAdmin.from("catalog_item_options")
         .select("id,catalog_item_id,name_ar,name_en,price_delta,status,metadata")
@@ -117,9 +151,9 @@ serve(async (req) => {
     if (pricesRes.error || optionsRes.error) return json({ error: "Failed to load catalog pricing" }, 500);
 
     return json({
-      tenantId, businessId, branchId: branchId ?? null,
+      tenantId, businessId, branchId,
       pricingAuthority: "catalog_v1",
-      branches: branches ?? [],
+      branches: [branch],
       items: items ?? [],
       prices: pricesRes.data ?? [],
       options: optionsRes.data ?? []
