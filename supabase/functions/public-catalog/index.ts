@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { isMantiqatiXPreviewOrigin } from "../_shared/mantiqatix-preview-origin.mjs";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { filterRowsToPubliclyPricedItems, getExplicitlyPublicComparePrice, requiresPublicQuote } from "../_shared/public-price-visibility.mjs";
 import { getExplicitPublicContact } from "../_shared/public-contact-visibility.mjs";
@@ -11,7 +12,7 @@ const allowedOrigins = new Set([
 ]);
 const headersFor = (origin: string | null) => ({
   "Content-Type": "application/json",
-  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://islamnagy2022-eng.github.io",
+  "Access-Control-Allow-Origin": origin && (allowedOrigins.has(origin) || isMantiqatiXPreviewOrigin(origin)) ? origin : "https://islamnagy2022-eng.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Vary": "Origin",
@@ -32,7 +33,7 @@ const safeImageUrl = (value: unknown) => {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
-  if (origin && !allowedOrigins.has(origin)) return response(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
+  if (origin && !allowedOrigins.has(origin) && !isMantiqatiXPreviewOrigin(origin)) return response(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: headersFor(origin) });
   if (req.method !== "GET") return response(origin, { error: "METHOD_NOT_ALLOWED" }, 405);
 

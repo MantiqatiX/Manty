@@ -4,9 +4,12 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const helper = read("../supabase/functions/_shared/public-contact-visibility.mjs");
 const helperTests = read("../supabase/functions/_shared/public-contact-visibility.test.mjs");
+const previewOrigin = read("../supabase/functions/_shared/mantiqatix-preview-origin.mjs");
+const previewOriginTests = read("../supabase/functions/_shared/mantiqatix-preview-origin.test.mjs");
 const directory = read("../supabase/functions/public-catalog-directory/index.ts");
 const catalog = read("../supabase/functions/public-catalog/index.ts");
 const admin = read("../supabase/functions/catalog-admin/index.ts");
+const platformAdmin = read("../supabase/functions/catalog-platform-admin/index.ts");
 const merchant = read("../apps/catalog-frontend/src/components/merchant/MerchantDashboard.tsx");
 const appContext = read("../apps/catalog-frontend/src/context/AppContext.tsx");
 const production = read("../apps/catalog-frontend/src/lib/production.ts");
@@ -20,6 +23,16 @@ const responseBlock = (source, expression) => {
   return source.slice(start, end < 0 ? start + 1800 : end + 10);
 };
 
+const previewCorsChecks = [
+  ["Preview origin matcher is project-scoped and HTTPS-only", previewOrigin.includes("url.protocol !== \"https:\"") && previewOrigin.includes("url.origin !== origin") && previewOrigin.includes("mnti-demo-") && previewOrigin.includes("islamnagy2022-6503\\.vercel\\.app") && !previewOrigin.includes("vercel.app$")],
+  ["public directory accepts only the project-scoped Preview origin", directory.includes('import { isMantiqatiXPreviewOrigin }') && directory.includes("allowedOrigins.has(origin) || isMantiqatiXPreviewOrigin(origin)")],
+  ["public catalog accepts only the project-scoped Preview origin", catalog.includes('import { isMantiqatiXPreviewOrigin }') && catalog.includes("allowedOrigins.has(origin) || isMantiqatiXPreviewOrigin(origin)")],
+  ["platform admin accepts only the project-scoped Preview origin", platformAdmin.includes('import { isMantiqatiXPreviewOrigin }') && platformAdmin.includes("allowedOrigins.has(origin) || isMantiqatiXPreviewOrigin(origin)")],
+  ["public directory origin guard allows only legacy origins or the scoped Preview", directory.includes('if (origin && !allowedOrigins.has(origin) && !isMantiqatiXPreviewOrigin(origin))')],
+  ["public catalog origin guard allows only legacy origins or the scoped Preview", catalog.includes('if (origin && !allowedOrigins.has(origin) && !isMantiqatiXPreviewOrigin(origin))')],
+  ["platform admin origin guard allows only legacy origins or the scoped Preview", platformAdmin.includes('if (origin && !allowedOrigins.has(origin) && !isMantiqatiXPreviewOrigin(origin))')],
+  ["Preview matcher tests cover allowed deployment, branch alias and hostile origins", previewOriginTests.includes("currently issued MantiqatiX Vercel Preview") && previewOriginTests.includes("project-scoped Vercel Git branch alias") && previewOriginTests.includes("arbitrary Vercel projects") && previewOriginTests.includes("credentials and non-origin URLs")],
+];
 const checks = [
   ["shared projection is valid plain JavaScript", !helper.includes("value: unknown") && !helper.includes("branchValue: unknown") && !helper.includes("as Record<")],
   ["empty public projection is fully blank by default", /phoneDisplay: ""/.test(helper) && /whatsappNumber: ""/.test(helper) && /whatsappUrl: ""/.test(helper) && /address: ""/.test(helper) && /additionalContactPhones: \[\]/.test(helper) && /googleMapsUrl: ""/.test(helper)],
@@ -51,6 +64,6 @@ const checks = [
   ].every((text) => helperTests.includes(text))],
 ];
 
-for (const [name, ok] of checks) console.log((ok ? "PASS " : "FAIL ") + name);
-assert.equal(checks.every(([, ok]) => ok), true, "Public contact privacy contract failed");
-console.log("\\n" + checks.length + "/" + checks.length + " public contact privacy source checks passed.");
+for (const [name, ok] of [...checks, ...previewCorsChecks]) console.log((ok ? "PASS " : "FAIL ") + name);
+assert.equal([...checks, ...previewCorsChecks].every(([, ok]) => ok), true, "Public contact and scoped Preview CORS contract failed");
+console.log("\\n" + (checks.length + previewCorsChecks.length) + "/" + (checks.length + previewCorsChecks.length) + " public contact and scoped Preview CORS source checks passed.");

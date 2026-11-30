@@ -253,3 +253,77 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [x] Updated Issue #98 with the full aggregate and the requirement for function-by-function caller/body/tenant/ACL review; no blanket revoke or function change was made.
 - **Safety:** read-only inspection only. No production database, function, policy, grants, Auth, Edge, Storage or business/customer data changed.
 - **Status:** the 65-function exposure surface remains IN PROGRESS / NOT VERIFIED for intended caller and behavior classification; do not equate an Advisor warning or non-empty search_path with a confirmed exploit.
+
+
+## 2026-11-30 — PR #1228 exact-head and live Production recheck
+
+- [x] Rechecked PR #1228 head `a124c7d6863bd9a141a528f3f12877de2948322d`: RC931 PostgreSQL integration, 92-version PostgreSQL 17 forward replay, and Primary Catalog Frontend Validation all completed successfully (runs 46326529251, 46326529216, 46326529241). This is disposable/exact-head CI evidence only.
+- [x] Compared the PR branch with current `main`: 36 commits ahead, 0 behind at the inspected base SHA. The PR remains Draft; no merge or Production deployment was performed.
+- [x] Fresh read-only Production inventory: project `MANTIQATIX FINAL` remains ACTIVE_HEALTHY on PostgreSQL 17.6.1.155; migration ledger has 315 rows through `20261128075604`. Current PR release contract has 92 required IDs and the direct exact-ID intersection remains 0/92. This is an identity gap, not proof that all physical effects are absent.
+- [x] Read-only provider-profile ACL/policy recheck found RLS + FORCE RLS enabled, but effective `anon` and `authenticated` table SELECT remains granted. The public ACTIVE policy still targets both roles, and `anon` still has SELECT on `owner_user_id` and `settings`. The broad CRM manager SELECT policy is not tenant/business scoped. No provider-profile rows or values were selected.
+- [x] Verified source-only PR #1228 contains RC115/RC116/RC931 and dedicated negative/positive PostgreSQL coverage. The three exact-head workflows above passed; the live Production effects remain unapplied.
+- [x] Re-ran Supabase Security Advisor: 10 RLS-enabled/no-policy INFO findings, one intentionally public targeted-ad SECURITY DEFINER function, 65 authenticated-callable SECURITY DEFINER functions requiring per-function classification, multiple anonymous-Auth policy warnings, and Leaked Password Protection disabled. No blanket revoke or policy change was made.
+- [x] Confirmed the sole anonymous-callable ad RPC is the documented public advertisement-serving boundary, has empty `search_path`, filters to active/approved/in-window ads and clamps output to 1–50. Preserve it pending its explicit public output contract.
+- [x] Rechecked the targeted-ad geographic fallback note: frontend source rejects ordinary IDs mislabeled `GLOBAL` and has a regression test; this is client-side mitigation only, not a Production SQL repair.
+- [x] Fixed the PR manifest's broken evidence pointer by adding `docs/audits/PRODUCTION_READ_ONLY_RECHECK_20261130.md` to this branch. The report records the read-only findings and their limitations.
+- [ ] Keep RC931 and all 92 required migrations source-only until exact aliases/physical effects, coordinated release dependencies, owner-controlled encrypted DB/Storage backup, restore/rollback and measured RPO/RTO are verified.
+- [x] Vercel Preview follow-up: branch-only env vars are now configured for `/` base path and `VITE_MANTIQATIX_RUNTIME=demo`; the Demo URL and encrypted Publishable key are branch-scoped and the key matches the active key issued by `MantiqatiX-DEMO`. The older Preview at commit `8d678d7` has broken `/MantiqatiX/assets/*` links and predates the isolation code; do not use it. Creating a new Preview for code commit `633afdd` was rate-limited by Vercel HTTP 402 (`api-deployments-free-per-day`, retry after 24h). Production deployment remains unchanged.
+- **Safety:** no Production SQL/DDL/DML, migration history, Auth setting, GRANT/REVOKE, RLS/policy, Storage, Edge deployment, payment, wallet, settlement, or business/customer-row mutation occurred. `docs/SESSION_LOG.md` remains untouched.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-11-30 — Demo Preview isolation, current schema and final CI checkpoint
+
+- [x] Updated `apps/catalog-frontend/src/lib/production.ts`: local Vite and an explicitly flagged Vercel Preview both use the isolated `MantiqatiX-DEMO` project; missing/mismatched DEMO URL or non-Publishable key fails closed. Demo auth storage is separate; normal Production/GitHub Pages remains bound to `public/config.js`.
+- [x] Updated `scripts/validate-development-supabase-isolation.mjs` to test the explicit Preview flag, DEMO block ordering, fail-closed URL/key checks and separate auth storage.
+- [x] Added Vercel Preview-only environment variables on `fix/rc931-provider-profile-boundary-main-20261130`: `VITE_BASE_PATH=/`, `VITE_MANTIQATIX_RUNTIME=demo`, DEMO `VITE_SUPABASE_URL`, and encrypted DEMO `VITE_SUPABASE_PUBLISHABLE_KEY`. Verified the encrypted value matches the active Publishable key issued by project `lkijdgqanbqjudiducjt`; the value was not printed.
+- [x] Verified `MantiqatiX-DEMO` remains ACTIVE_HEALTHY on PostgreSQL 17.11.0.003. Its current Edge list contains `catalog-platform-admin` v2 ACTIVE, `public-catalog` v1 and `public-catalog-directory` v1 plus demo-only endpoints. `catalog-admin` and `ai-gemini-proxy` are absent.
+- [x] Read-only Demo schema check: `platform_custom_roles`, `platform_role_assignments` and `mnty_platform_has_permission` exist; `platform_role_permissions`, `platform_permission_definitions`, `activity_module_settings` and `activity_module_settings_audit` remain absent. Do not mark the full Super Admin workspace ready from Edge ACTIVE status alone.
+- [x] Reclassified the 10 current Security Advisor RLS-enabled/no-policy INFO findings: all ten tables deny direct table privileges to `anon` and `authenticated`; they are fail-closed at the direct table API layer, not confirmed public leaks. Keep per-function SECURITY DEFINER review separate.
+- [x] The backup runbook's live release criteria now consistently say 92 migrations; its validator explicitly rejects stale 87-/89-source deployment gates.
+- [x] Added current Preview isolation and schema status to `docs/runbooks/FREE_SUPABASE_DEMO_ENVIRONMENT.md`; refreshed `docs/audits/PRODUCTION_READ_ONLY_RECHECK_20261130.md` with no-policy ACL classification, current Demo state, Vercel quota and CI evidence.
+- [x] Code-bearing commit `633afdda8ae05fa3f4fcf0fbfa47fbf6dc9cab5e`: **25/25 GitHub Actions workflow groups passed**, including TypeScript, DEMO isolation validator, Primary Catalog build, employee RBAC, browser Playwright E2E, RC931 provider-profile tests and chronological 92-version PostgreSQL 17 replay. This is code validation on an isolated DB, not Production release approval.
+- [ ] Latest documentation/validator head `58a9acac5e8fc14e96eec2d445348efc73ab06bb` has a fresh 25-workflow rerun queued; only claim completion after that exact head finishes.
+- [ ] Rebuild the current Vercel Preview only after the daily deployment limit resets. The existing Preview deployment `dpl_u8KLeDtNW8T4tUsTjhs5Qaji48YN` is stale, its asset paths return 404, and its code predates the DEMO isolation fix. Do not use it for login or interactive tests.
+- **Production release remains:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. Live provider-profile direct SELECT is still present; RC115/RC116/RC931 remain unapplied. The ledger is still 315 rows / 0-of-92 exact IDs; owner-controlled encrypted DB/Storage backup, Auth/Vault recovery, restore, rollback and measured RPO/RTO remain unverified.
+- **Safety:** no Production SQL/DDL/DML, migration history, Auth setting, GRANT/REVOKE, RLS policy, Storage, Edge deploy, payment, wallet, settlement, or business/customer-row mutation. `docs/SESSION_LOG.md` remains untouched.
+
+## 2026-11-30 — Preview CORS source repair
+
+- [x] Read deployed DEMO Edge source for `public-catalog-directory` v1, `public-catalog` v1 and `catalog-platform-admin` v2. All three still allow GitHub Pages and listed localhost origins only; the Vercel Preview is not permitted by their live CORS headers.
+- [x] Added shared `supabase/functions/_shared/mantiqatix-preview-origin.mjs`: allows HTTPS only for hostnames under the exact `mnti-demo-*-islamnagy2022-6503.vercel.app` project/workspace pattern. Rejects arbitrary Vercel projects, other workspace suffixes, HTTP, ports, credentials and URLs containing paths/query.
+- [x] Wired the helper into source headers for `public-catalog-directory`, `public-catalog` and `catalog-platform-admin`. Existing GitHub Pages and localhost origins are preserved.
+- [x] Added Node tests for the currently issued deployment hostname, project branch alias and hostile origins; extended `scripts/validate-public-contact-visibility.mjs`; extended `.github/workflows/public-catalog-contact-privacy.yml` to run the tests and Deno-check all three Edge entrypoints.
+- [x] Added CORS findings and deployment limitations to `docs/audits/PRODUCTION_READ_ONLY_RECHECK_20261130.md` and `docs/runbooks/FREE_SUPABASE_DEMO_ENVIRONMENT.md`.
+- [ ] Public Catalog Contact Privacy workflow run for code head `fc49bfb348acf6d8a637b49df8ff55188ffb7eee` remains queued at the last read. Latest docs head `e8cb77ca5970dab04862866a0704d2b762ae376c` has a newly triggered 26-workflow rerun queued; do not state these checks passed until complete.
+- [ ] Do not interactively test Vercel until a new Preview is built after the Vercel daily quota resets. The old preview has broken `/MantiqatiX/assets/*` paths and predates DEMO runtime isolation.
+- [ ] The CORS fix is **source-only**. The DEMO Edge bundles have known entrypoint differences from current GitHub source; do not overwrite/deploy them until exact per-file dependency/package review and focused Edge tests pass. No DEMO Edge deployment or Production Edge deployment was performed.
+- **Production remains untouched.** No migrations, SQL writes, Auth settings, grants, RLS policies, Storage, Edge functions, payment or business/customer data were changed in Production. `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-30 — CORS validation completion
+
+- [x] GitHub Actions run `46346651358` (`Public Catalog Contact Privacy`) completed successfully on source commit `fc49bfb348acf6d8a637b49df8ff55188ffb7eee`.
+- [x] Node CORS allowlist tests passed for current project Preview host, branch alias, unrelated Vercel projects, spoofed suffixes, HTTP, ports, credentials, paths, query, empty and malformed origins.
+- [x] Public-contact/source validator passed, including validation that all three Edge entrypoints use the shared origin matcher.
+- [x] Deno type-check passed for `public-catalog-directory`, `public-catalog`, `catalog-admin` and `catalog-platform-admin`.
+- [ ] The matcher has not been deployed to live DEMO Edge functions; their current deployed CORS headers still exclude Vercel. Existing bundle drift requires a deliberate minimal update and post-deploy OPTIONS/GET/POST smoke before Vercel Preview can be used.
+- [ ] Vercel Preview remains unavailable because daily build quota returned HTTP 402; do not use the old stale Preview.
+- Broad 26-run snapshot for the CORS code commit: 17 success, 3 cancelled by later pushes, 3 in progress, 3 queued, zero failures. The earlier code checkpoint `633afdd` completed all 25/25 workflows successfully. Latest full-suite status should not be labelled green until the remaining runs are complete.
+
+## 2026-11-30 — DEMO Edge bundle parity and deployment gate
+
+- [x] Compared live DEMO `public-catalog-directory` v1, `public-catalog` v1 and `catalog-platform-admin` v2 entrypoints with current branch source. Directory and catalog bundles lack the newer logo/cover provenance projection fields; their package imports are rooted differently. Platform-admin has material logic drift: deployed v2 uses direct `bizcatalog_platform_settings` read/merge/upsert plus separate audit; current source uses `mnty_platform_admin_save_bizcatalog_settings(jsonb)` atomic RPC.
+- [x] Read-only DEMO catalog check confirms `bizcatalog_platform_settings` and `mnty_platform_admin_save_bizcatalog_settings(jsonb)` exist. RPC owner postgres, SECURITY DEFINER, empty search_path; anon EXECUTE false; authenticated/service_role EXECUTE true. `activity_module_settings` and `_audit` tables remain absent.
+- [x] Added bundle-drift details to the audit and DEMO runbook. Full current source must not replace existing Demo Edge bundles until DB dependencies and all action paths pass exact-schema tests.
+- [ ] Current CORS source fix passes the dedicated Public Catalog Contact Privacy run `46346651358` (Node CORS cases, source-contract validation, and Deno check for the 3 Edge entrypoints). This does not change currently deployed DEMO Edge versions.
+- [ ] If a DEMO Edge hotfix is later required, preserve deployed business logic and apply only a reviewed CORS delta per bundle; verify OPTIONS and GET/POST from the actual Preview origin. No Edge deployment was made.
+- Production unchanged; release remains `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-30 — CORS early-guard correction
+
+- [x] Review of all request paths found an early `ORIGIN_NOT_ALLOWED` guard ahead of OPTIONS. The header-only pass was insufficient for a working Preview.
+- [x] Updated all three branch source functions so both `Access-Control-Allow-Origin` and the preflight/request origin guard use the project-scoped Preview matcher.
+- [x] Added three validator assertions requiring the origin guard to allow only existing allowlist origins or the strict Preview matcher.
+- [ ] Fresh `Public Catalog Contact Privacy` run `46347196005` for code commit `6075286a254b7ffe4403f9b95fd11b0ee89cdb16` was queued at last check. Earlier run `46346651358` passed Node tests, source validator and Deno check for the header/helper wiring but predated the guard correction.
+- [ ] Do not claim current CORS fix validated until run `46347196005` passes its Node, source validator and Deno steps.
+- Demo live Edge bundles remain unchanged; no Production Edge function was changed.
