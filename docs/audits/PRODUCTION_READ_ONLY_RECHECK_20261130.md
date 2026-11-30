@@ -130,3 +130,16 @@ A source-only repair was added on the PR branch:
 - Added `mantiqatix-preview-origin.test.mjs`, extended `validate-public-contact-visibility.mjs`, and added Node test + Deno type-check coverage for all three Edge entrypoints to the Public Catalog Contact Privacy workflow.
 
 **Deployment state:** this fix is source-only. It has not been deployed to the DEMO Edge Functions, and no Production Edge Function was deployed. The current public Edge bundles remain unchanged and will still reject the Vercel Preview origin until the isolated DEMO deployment is explicitly reviewed and updated. Exact bundle parity must be resolved before replacing the deployed functions. The Vercel build quota remains a separate blocker.
+
+
+### Exact CORS source validation result — 2026-11-30
+
+The updated `Public Catalog Contact Privacy` GitHub Actions run **46346651358** completed successfully on code commit `fc49bfb348acf6d8a637b49df8ff55188ffb7eee`. All steps passed:
+- explicit public-contact projection tests;
+- MantiqatiX Vercel Preview CORS allowlist Node tests;
+- public-contact source contract validator, including all three CORS entrypoint bindings;
+- Deno type-check of `public-catalog-directory`, `public-catalog`, `catalog-admin` and `catalog-platform-admin`.
+
+A separate local execution of the 14 origin acceptance/rejection cases also passed. This validates the **source** helper only. The deployed DEMO Edge functions still have their old CORS allowlists and have not been redeployed. No Production Edge deployment occurred.
+
+For the same code commit, the latest broad 26-run workflow snapshot had 17 success, 3 cancelled, 3 in progress, 3 queued, and zero failures. The three cancellations include Primary Catalog Frontend Validation and deployment workflows superseded by rapid branch pushes; the earlier complete code checkpoint `633afdd` remains 25/25 passed. Do not describe the entire later 26-run set as all green.
