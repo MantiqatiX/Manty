@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0"
+import { canCreateOrderAsStaff, hasExplicitPublicPricePermission, isActiveCustomerMembership, isActiveMembership, isPubliclyAvailableCatalogItem } from "../_shared/catalog-authorization.mjs";
 
 const allowedOrigin = "https://islamnagy2022-eng.github.io"
 const corsHeaders = {
@@ -133,17 +134,17 @@ serve(async (req) => {
       // RC183 allows an authenticated member of the provider tenant to consume
       // the published public projection, without granting private staff scope.
       const { data: tenantMembership, error: tenantMembershipError } = await supabaseAdmin.from("user_memberships")
-        .select("id").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
+        .select("id,user_id,tenant_id,status").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
         .limit(1).maybeSingle();
       if (tenantMembershipError) return json({ error: "Failed to verify tenant membership" }, 500);
-      if (tenantMembership) {
+      if (isActiveMembership(tenantMembership, { userId: user.id, tenantId })) {
         customerMembership = tenantMembership;
       } else {
         const { data, error } = await supabaseAdmin.from("user_memberships")
-          .select("id").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
+          .select("id,user_id,tenant_id,role,status").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
           .limit(1).maybeSingle();
         if (error) return json({ error: "Failed to verify customer access" }, 500);
-        customerMembership = data;
+        customerMembership = isActiveCustomerMembership(data, { userId: user.id }) ? data : null;
       }
     }
     const publicCustomerAccess = !staffCatalogAccess && Boolean(customerMembership);
@@ -189,7 +190,7 @@ serve(async (req) => {
       if (itemError) return json({ error: "Failed to load catalog" }, 500);
       rawItems = items || [];
       if (publicCustomerAccess) {
-        rawItems = rawItems.filter((item: any) => item.metadata?.catalog_public?.is_available === true);
+        rawItems = rawItems.filter(isPubliclyAvailableCatalogItem);
       }
     }
 
@@ -226,7 +227,7 @@ serve(async (req) => {
 
     if (publicCustomerAccess) {
       const publicPriceItemIds = new Set(rawItems
-        .filter((item: any) => item.metadata?.catalog_public?.show_price === true)
+        .filter(hasExplicitPublicPricePermission)
         .map((item: any) => String(item.id)));
       priceRows = priceRows.filter((row: any) => publicPriceItemIds.has(String(row.catalog_item_id)));
       optionRows = optionRows.filter((row: any) => publicPriceItemIds.has(String(row.catalog_item_id)));
@@ -240,9 +241,9 @@ serve(async (req) => {
             unit: String(source.unit || "").slice(0, 40),
             image_url: safeImage.length <= 1500 && /^https:\/\//i.test(safeImage) && !/^https:\/\/images\.unsplash\.com\//i.test(safeImage)
               ? safeImage : "",
-            compare_price: source.show_price === true && source.compare_price != null && Number.isFinite(Number(source.compare_price)) && Number(source.compare_price) >= 0
+            compare_price: hasExplicitPublicPricePermission(item) && source.compare_price != null && Number.isFinite(Number(source.compare_price)) && Number(source.compare_price) >= 0
               ? Number(source.compare_price) : null,
-            show_price: source.show_price === true,
+            show_price: hasExplicitPublicPricePermission(item),
             track_stock: source.track_stock === true,
             is_available: source.is_available === true,
           },
