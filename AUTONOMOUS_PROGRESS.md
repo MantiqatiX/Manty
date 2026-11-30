@@ -299,3 +299,13 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [ ] Do not interactively test Vercel until a new Preview is built after the Vercel daily quota resets. The old preview has broken `/MantiqatiX/assets/*` paths and predates DEMO runtime isolation.
 - [ ] The CORS fix is **source-only**. The DEMO Edge bundles have known entrypoint differences from current GitHub source; do not overwrite/deploy them until exact per-file dependency/package review and focused Edge tests pass. No DEMO Edge deployment or Production Edge deployment was performed.
 - **Production remains untouched.** No migrations, SQL writes, Auth settings, grants, RLS policies, Storage, Edge functions, payment or business/customer data were changed in Production. `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+## 2026-11-30 — CORS validation completion
+
+- [x] GitHub Actions run `46346651358` (`Public Catalog Contact Privacy`) completed successfully on source commit `fc49bfb348acf6d8a637b49df8ff55188ffb7eee`.
+- [x] Node CORS allowlist tests passed for current project Preview host, branch alias, unrelated Vercel projects, spoofed suffixes, HTTP, ports, credentials, paths, query, empty and malformed origins.
+- [x] Public-contact/source validator passed, including validation that all three Edge entrypoints use the shared origin matcher.
+- [x] Deno type-check passed for `public-catalog-directory`, `public-catalog`, `catalog-admin` and `catalog-platform-admin`.
+- [ ] The matcher has not been deployed to live DEMO Edge functions; their current deployed CORS headers still exclude Vercel. Existing bundle drift requires a deliberate minimal update and post-deploy OPTIONS/GET/POST smoke before Vercel Preview can be used.
+- [ ] Vercel Preview remains unavailable because daily build quota returned HTTP 402; do not use the old stale Preview.
+- Broad 26-run snapshot for the CORS code commit: 17 success, 3 cancelled by later pushes, 3 in progress, 3 queued, zero failures. The earlier code checkpoint `633afdd` completed all 25/25 workflows successfully. Latest full-suite status should not be labelled green until the remaining runs are complete.
