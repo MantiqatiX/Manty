@@ -668,6 +668,11 @@ assert.ok(aiGeminiProxy.includes('CATALOG_IMAGE_UPLOAD_REQUESTED') && aiGeminiPr
   'Owner uploads must be rate-limited and represented in the audit log.');
 assert.ok(aiGeminiProxy.includes('action === "upload_catalog_image" || action === "list_catalog_images") && user.is_anonymous'),
   'Image upload and image-library listing must reject anonymous Auth sessions.');
+assert.ok(aiGeminiProxy.includes("const hasPlatformRootMembership = sameTenantMemberships.some") &&
+  aiGeminiProxy.includes('String(m.role || "").toUpperCase() === "SUPER_ADMIN"') &&
+  aiGeminiProxy.includes('m.permissions?.scope === "PLATFORM"') &&
+  aiGeminiProxy.includes("registryResult === true && hasPlatformRootMembership"),
+  'Image platform-root bypass must require the strict SUPER_ADMIN global membership shape as defense in depth.');
 assert.ok(productionMapper.includes('export async function uploadCatalogImage') &&
   productionMapper.includes("supabase.functions.invoke('ai-gemini-proxy', { body: formData })"),
   'Browser uploads must use the authenticated Edge proxy instead of writing directly to public Storage.');
