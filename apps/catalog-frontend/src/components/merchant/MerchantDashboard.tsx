@@ -702,6 +702,10 @@ export const MerchantDashboard: React.FC = () => {
       setFormError('يرجى إدخال اسم المنتج أو الخدمة.');
       return;
     }
+    if (formImageSource === 'owner' && formImageUrl.trim() && !/^https:\\/\\//i.test(formImageUrl.trim())) {
+      setFormError('رابط الصورة المخصص يجب أن يبدأ بـ HTTPS. يمكنك استخدام الصورة التلقائية من المنصة بدلًا منه.');
+      return;
+    }
     const requiresQuote = formType === 'service' && formRequiresQuote;
     const priceValue = requiresQuote ? 0 : formPrice.trim() === '' ? Number.NaN : Number(formPrice);
     if (!requiresQuote && (!Number.isFinite(priceValue) || priceValue < 0)) {
@@ -1989,7 +1993,9 @@ export const MerchantDashboard: React.FC = () => {
                   رابط صورة الصنف (URL)
                 </label>
                 <input
-                  type="url"
+                  type="text"
+                  inputMode="url"
+                  autoComplete="off"
                   value={formImageUrl}
                   onChange={(e) => { setFormImageSource('owner'); setFormImageUrl(e.target.value); }}
                   placeholder="الصورة الافتراضية ستتغير تلقائياً حسب الاسم والوصف"
