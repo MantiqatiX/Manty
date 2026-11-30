@@ -75,7 +75,7 @@ test("business-wide staff memberships and tenant-wide unscoped OWNER follow expl
   );
   assert.deepEqual(
     filterAuthorizedCatalogStaffMemberships(rows, { userId: "user-a", tenantId: "tenant-a", businessId: "business-a", branchId: null }).map((row) => row.id),
-    ["business-wide", "business-wide-admin", "tenant-wide"],
+    ["business-wide", "tenant-wide", "business-wide-admin"],
   );
 });
 
