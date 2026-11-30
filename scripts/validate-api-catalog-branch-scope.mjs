@@ -17,6 +17,8 @@ assert.match(route, /\.eq\("user_id", user\.id\)\.eq\("tenant_id", tenantId\)\.e
   "staff authorization must bind the signed-in user to the exact business");
 assert.match(route, /membershipBranch !== null && \(!branchId \|\| membershipBranch !== branchId\)/,
   "branch-specific staff memberships must match the selected branch; business-wide membership may access its branches");
+assert.match(route, /"SALES"/,
+  "the SALES role may read the branch catalog for its authorized order-create action");
 assert.match(route, /staffCatalogAccess = Boolean\(selectedBranch\)[\s\S]*some\(canReadCatalog\)/,
   "staff access requires a selected, owned branch and a catalog-read role");
 assert.match(route, /role", "CUSTOMER"[\s\S]*Catalog not published/,
