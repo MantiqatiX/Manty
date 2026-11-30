@@ -123,7 +123,7 @@ Deno.serve(async (req: Request) => {
   // branch-scoped memberships must match the exact selected branch.
   let targetMembershipQuery = admin
     .from("user_memberships")
-    .select("id,user_id,tenant_id,business_id,branch_id,role,status")
+    .select("id,user_id,tenant_id,business_id,role,status,branch_id")
     .eq("user_id", user.id)
     .eq("tenant_id", body.tenantId)
     .eq("business_id", body.businessId)
@@ -145,16 +145,17 @@ Deno.serve(async (req: Request) => {
   if (!targetMembership) {
     // RC183: a member of the provider tenant may consume its published catalog
     // as a customer, but this does not grant private staff catalog privileges.
-    const { data: tenantMembership, error: tenantMembershipError } = await admin
+    const { data: tenantCustomerMembership, error: tenantMembershipError } = await admin
       .from("user_memberships")
-      .select("id,user_id,tenant_id,status")
+      .select("id,user_id,tenant_id,role,status")
       .eq("user_id", user.id)
       .eq("tenant_id", body.tenantId)
       .eq("status", "ACTIVE")
+      .eq("role", "CUSTOMER")
       .limit(1)
       .maybeSingle();
-    if (tenantMembershipError) return json({ error: "TENANT_MEMBERSHIP_READ_FAILED" }, 500);
-    customerMembership = isActiveMembership(tenantMembership, { userId: user.id, tenantId: body.tenantId }) ? tenantMembership : null;
+    if (tenantMembershipError) return json({ error: "TENANT_CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
+    customerMembership = isActiveCustomerMembership(tenantCustomerMembership, { userId: user.id, tenantId: body.tenantId }) ? tenantCustomerMembership : null;
     if (!customerMembership) {
       const { data, error: customerMembershipError } = await admin
         .from("user_memberships")
