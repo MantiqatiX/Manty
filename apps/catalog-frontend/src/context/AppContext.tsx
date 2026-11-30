@@ -991,6 +991,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addProduct = async (data: Omit<Product, 'id'> & { deferAiImageGeneration?: boolean }): Promise<{ success: boolean; message?: string }> => {
     const business = businesses.find((b) => b.id === data.businessId);
     if (!business?.tenantId || !business.branchId) return { success: false, message: 'النشاط أو الفرع غير مرتبط ببيانات الإنتاج.' };
+    const requiresQuote = data.type === 'service' && data.requiresQuote === true;
     // Preserve a user-reviewed AI suggestion or an owner-supplied image URL.
     // Bulk import can defer automatic generation without discarding an explicitly approved suggestion.
     let imageSource: 'auto' | 'owner' | 'ai' =
@@ -1014,9 +1015,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         imageSource = 'ai';
       }
     }
-    const metadata = { catalog_public: { category: data.category, unit: data.unit || '', image_url: imageUrl, image_source: imageSource, compare_price: data.comparePrice ?? null, is_available: data.isAvailable, track_stock: false, ...(data.requiresQuote ? { show_price: false } : {}) } };
+    const metadata = { catalog_public: { category: data.category, unit: data.unit || '', image_url: imageUrl, image_source: imageSource, compare_price: data.comparePrice ?? null, is_available: data.isAvailable, track_stock: false, ...(requiresQuote ? { show_price: false } : {}) } };
     try {
-      if (data.requiresQuote) {
+      if (requiresQuote) {
         await callCatalogAdmin({ action: 'ITEM_UPSERT', tenantId: business.tenantId, businessId: business.id, branchId: business.branchId, nameAr: data.name, itemType: 'SERVICE', description: data.description, taxRate: 0, metadata });
       } else {
         await callCatalogAdmin({ action: 'ITEM_PRICE_UPSERT', tenantId: business.tenantId, businessId: business.id, branchId: business.branchId, nameAr: data.name, itemType: data.type === 'service' ? 'SERVICE' : 'PRODUCT', description: data.description, unitPrice: data.price, currency: 'EGP', metadata });
@@ -1028,6 +1029,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const business = businesses.find((b) => b.id === updated.businessId);
     if (!business?.tenantId || !business.branchId) throw new Error('النشاط أو الفرع غير مرتبط ببيانات الإنتاج.');
     const previous = products.find((product) => product.id === updated.id);
+    const requiresQuote = updated.type === 'service' && updated.requiresQuote === true;
     let imageSource: 'auto' | 'owner' | 'ai' = updated.imageSource === 'ai' && Boolean(updated.imageUrl?.trim())
       ? 'ai'
       : updated.imageSource === 'owner' && Boolean(updated.imageUrl?.trim()) ? 'owner' : 'auto';
@@ -1058,8 +1060,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         imageSource = 'ai';
       }
     }
-    const metadata = { catalog_public: { category: updated.category, unit: updated.unit || '', image_url: imageUrl, image_source: imageSource, compare_price: updated.comparePrice ?? null, is_available: updated.isAvailable, track_stock: false, ...(updated.requiresQuote ? { show_price: false } : {}) } };
-    if (updated.requiresQuote) {
+    const metadata = { catalog_public: { category: updated.category, unit: updated.unit || '', image_url: imageUrl, image_source: imageSource, compare_price: updated.comparePrice ?? null, is_available: updated.isAvailable, track_stock: false, ...(requiresQuote ? { show_price: false } : {}) } };
+    if (requiresQuote) {
       await callCatalogAdmin({ action: 'ITEM_UPSERT', tenantId: business.tenantId, businessId: business.id, branchId: business.branchId, id: updated.id, nameAr: updated.name, itemType: 'SERVICE', description: updated.description, taxRate: 0, metadata });
     } else {
       await callCatalogAdmin({ action: 'ITEM_PRICE_UPSERT', tenantId: business.tenantId, businessId: business.id, branchId: business.branchId, id: updated.id, nameAr: updated.name, itemType: updated.type === 'service' ? 'SERVICE' : 'PRODUCT', description: updated.description, unitPrice: updated.price, currency: 'EGP', metadata });
