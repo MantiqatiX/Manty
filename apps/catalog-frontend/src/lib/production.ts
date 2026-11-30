@@ -6,20 +6,24 @@ import { resolvePublicCatalogAvailability } from './catalogPricing';
 import { normalizePromotionalImageLines } from '../utils/promotionalImages';
 
 const isViteDevelopment = import.meta.env.DEV === true;
+// Vercel Preview may opt into the same isolated DEMO runtime explicitly.
+// Production and GitHub Pages never set this flag and keep public/config.js.
+const isDemoPreview = import.meta.env.VITE_MANTIQATIX_RUNTIME === 'demo';
+const isDemoRuntime = isViteDevelopment || isDemoPreview;
 const DEVELOPMENT_SUPABASE_URL = 'https://lkijdgqanbqjudiducjt.supabase.co';
 
 const runtime = (() => {
-  if (isViteDevelopment) {
+  if (isDemoRuntime) {
     const configuredUrl = String(import.meta.env.VITE_SUPABASE_URL || '').trim();
     const configuredKey = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim();
 
-    // Local Vite sessions are pinned to the isolated Free DEMO project.
+    // Local Vite and explicitly flagged Vercel Preview sessions use the isolated Free DEMO project.
     // Missing or mismatched values must never fall back to Production.
     if (configuredUrl !== DEVELOPMENT_SUPABASE_URL) {
-      throw new Error('بيئة التطوير يجب أن تستخدم مشروع MantiqatiX-DEMO فقط.');
+      throw new Error('بيئة التطوير أو المعاينة يجب أن تستخدم مشروع MantiqatiX-DEMO فقط.');
     }
     if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(configuredKey)) {
-      throw new Error('أضف مفتاح Supabase Publishable الخاص بمشروع MantiqatiX-DEMO إلى .env.development.local.');
+      throw new Error('أضف مفتاح Supabase Publishable الخاص بمشروع MantiqatiX-DEMO إلى إعدادات بيئة التطوير أو المعاينة.');
     }
 
     const demoRuntime = {
@@ -80,7 +84,7 @@ export const supabase = createClient(runtime.supabaseUrl, runtime.supabaseKey, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: isViteDevelopment ? 'mantiqatix.demo.auth' : 'mantiqatix.production.auth',
+    storageKey: isDemoRuntime ? 'mantiqatix.demo.auth' : 'mantiqatix.production.auth',
   },
 });
 
