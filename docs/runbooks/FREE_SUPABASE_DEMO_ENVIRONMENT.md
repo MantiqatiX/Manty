@@ -57,6 +57,14 @@ npm run dev:demo
 
 ملاحظة تشغيلية بتاريخ 2026-11-30: المعاينة الحالية بُنيت قبل تصحيح base path وعزل DEMO؛ ملفاتها الثابتة تحت `/MantiqatiX/assets/` لا تعمل على جذر Vercel، كما أن شيفرتها المترجمة أقدم من علامة DEMO الجديدة. لا تستخدمها لتسجيل الدخول أو الاختبارات. تم حفظ المتغيرات الصحيحة للفرع، لكن إعادة البناء اصطدمت بحد Vercel اليومي (HTTP 402 مع نافذة 24 ساعة). يلزم نشر Preview جديد ثم التحقق من أن ملفات JS/CSS و`/config.js` تعمل على الجذر قبل اختبار أي مسار.
 
+### Vercel Preview CORS — تحديث 2026-11-30
+
+الوظائف المنشورة في DEMO (`public-catalog-directory` v1 و`public-catalog` v1 و`catalog-platform-admin` v2) لا تسمح حاليًا بأصل Vercel Preview؛ قوائم CORS المنشورة تقتصر على GitHub Pages وlocalhost. لذلك لا يكفي إعداد `VITE_BASE_PATH=/` و`VITE_MANTIQATIX_RUNTIME=demo` وحدهما لتشغيل طلبات المتصفح من Vercel.
+
+أُضيف إصلاح مصدر فقط في فرع PR #1228 عبر `mantiqatix-preview-origin.mjs`. السماح محدود بنطاق مشروع `mnti-demo` ومساحة العمل `islamnagy2022-6503` على HTTPS، مع اختبارات لرفض نطاقات Vercel الأخرى والمنافذ والاعتمادات والمسارات. الإصلاح مرتبط بمصادر الدليل والكتالوج ولوحة المنصة، ومضاف إلى اختبار Node وDeno CI.
+
+**لم يُنشر هذا التغيير إلى Edge Functions الحية في DEMO بعد**؛ لا تختبر Preview على أساس أن CORS اتصلح حتى يتم نشر نسخة DEMO معتمدة وفحص استجابة OPTIONS وGET/POST على الأصل الفعلي. لم يتغير أي Edge Function في Production.
+
 ## حدود التكامل الحالية — آخر فحص 2026-11-30
 
 قائمة Edge Functions الحية في مشروع DEMO أظهرت هذه الوظائف بحالة ACTIVE:
