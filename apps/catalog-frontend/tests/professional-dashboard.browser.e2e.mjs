@@ -382,6 +382,7 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
           prices: [],
         });
       }
+
       if (body.action === 'BUSINESS_IMAGE_UPDATE') {
         catalogAdminRequests.push({ ...body });
         if (body.imageKind === 'logo') catalogProfileState.logoUrl = String(body.imageUrl || '');
@@ -554,7 +555,23 @@ if (new URL(baseUrl).origin === 'https://islamnagy2022-eng.github.io') {
     const page = await context.newPage();
     await page.goto(baseUrl + '?store=' + businessId, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'الصالح مول', exact: true }).waitFor({ state: 'visible', timeout: 20000 });
-    await page.getByTestId('storefront-cover-hero').waitFor({ state: 'visible', timeout: 10000 });
+    const liveCoverHero = page.getByTestId('storefront-cover-hero');
+    await liveCoverHero.waitFor({ state: 'visible', timeout: 10000 });
+    for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      const geometry = await liveCoverHero.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return { width: rect.width, height: rect.height, ratio: rect.width / rect.height, maxWidth: Number.parseFloat(style.maxWidth) };
+      });
+      assert.ok(geometry.width <= 820.5,
+        'live storefront cover must not exceed 820px: ' + JSON.stringify(geometry));
+      assert.ok(Math.abs(geometry.ratio - (820 / 312)) < 0.02,
+        'live storefront cover must preserve the Facebook 820:312 ratio at ' + viewport.width + 'px: ' + JSON.stringify(geometry));
+      assert.ok(geometry.maxWidth <= 820.5,
+        'live storefront cover CSS max-width must remain at or below 820px: ' + JSON.stringify(geometry));
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('heading', { name: 'قائمة عروض وكتالوج الصالح مول', exact: true }).waitFor({ state: 'visible', timeout: 10000 });
     await page.getByRole('heading', { name: 'لا توجد منتجات أو خدمات مطابقة', exact: true }).waitFor({ state: 'visible', timeout: 10000 });
     assert.equal(new URL(page.url()).searchParams.get('store'), businessId, 'direct storefront URL must retain the requested activity id');
@@ -1054,6 +1071,7 @@ try {
       assert.equal(catalogProfileState.coverUrl, 'https://cdn.example.test/mantiqatix-owner-cover.webp');
       assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp',
         'saving only the cover must leave the saved logo unchanged');
+
       const imageWrites = catalogAdminRequests.filter((request) => request.action === 'BUSINESS_IMAGE_UPDATE');
       assert.deepEqual(imageWrites.map(({ imageKind, imageUrl }) => ({ imageKind, imageUrl })), [
         { imageKind: 'logo', imageUrl: 'https://cdn.example.test/mantiqatix-owner-logo.webp' },
@@ -1206,6 +1224,30 @@ try {
       assert.equal(await coverHero.getAttribute('aria-label'), 'غلاف نشاط نشاط رابطين خارجيين');
       assert.equal(await coverHero.locator('img').count(), 1, 'storefront must display exactly one fixed cover image');
       assert.equal(await coverHero.locator('img').getAttribute('src'), displayCover, 'the fixed cover must use the business cover URL');
+
+      // Facebook cover geometry must remain consistent on phones, tablets and desktop.
+      for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+        await page.setViewportSize(viewport);
+        const coverGeometry = await coverHero.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            width: rect.width,
+            height: rect.height,
+            ratio: rect.width / rect.height,
+            maxWidth: Number.parseFloat(style.maxWidth),
+          };
+        });
+        assert.ok(coverGeometry.width > 0 && coverGeometry.height > 0,
+          'storefront cover must have non-zero dimensions at ' + viewport.width + 'px');
+        assert.ok(coverGeometry.width <= 820.5,
+          'storefront cover must never exceed the 820px Facebook width cap: ' + JSON.stringify(coverGeometry));
+        assert.ok(Math.abs(coverGeometry.ratio - (820 / 312)) < 0.02,
+          'storefront cover must preserve the Facebook 820:312 aspect ratio at ' + viewport.width + 'px: ' + JSON.stringify(coverGeometry));
+        assert.ok(coverGeometry.maxWidth <= 820.5,
+          'storefront cover CSS max-width must remain at or below 820px: ' + JSON.stringify(coverGeometry));
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
       assert.equal(await coverHero.getByRole('group', { name: 'التنقل بين صور الغلاف' }).count(), 0, 'the cover must not render legacy multi-cover navigation');
       const promotionalGallery = page.getByTestId('storefront-promotional-gallery');
       await promotionalGallery.waitFor({ state: 'visible' });
