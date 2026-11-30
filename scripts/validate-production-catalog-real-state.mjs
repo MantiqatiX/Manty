@@ -673,6 +673,9 @@ assert.ok(merchantDashboard.includes("if (nextType !== 'service') setFormRequire
 assert.ok(merchantDashboard.includes("const comparePriceVal = requiresQuote ? undefined :") &&
   merchantDashboard.includes('formRequiresQuote && formType === \'service\''),
   'Quote-only services must not retain compare-price disclosure.');
+assert.ok(merchantDashboard.includes("{p.requiresQuote ? (") &&
+  merchantDashboard.includes('text-amber-800">السعر عند الطلب</span>'),
+  'Merchant catalog rows must show quote-only state instead of displaying a zero price.');
 assert.ok(context.includes("const requiresQuote = data.type === 'service' && data.requiresQuote === true;") &&
   context.includes("const requiresQuote = updated.type === 'service' && updated.requiresQuote === true;"),
   'The application context must independently constrain quote-only writes to services.');
