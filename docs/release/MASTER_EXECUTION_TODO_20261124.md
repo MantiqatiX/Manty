@@ -1,3 +1,17 @@
+# Latest continuation — 2026-11-30 — PR #1229 branding image isolation
+
+This overlay records the current branch work; it does not replace the separate Production release gate or any older audit evidence.
+
+- **Source branch:** `fix/branding-image-independent-save-20261129`; current checkpoint before this documentation update: `e308cf77f10ae8aa4521f3f1517eaf3cb4bb7541`. PR #1229 remains Draft, open and unmerged.
+- **Branding persistence fix:** the merchant dashboard now sends a dedicated `BUSINESS_IMAGE_UPDATE` request for either logo or cover. It no longer submits a full, potentially stale business-profile snapshot for an image-only edit.
+- **Backend contract:** new source migration `20261130010000_independent_catalog_business_image_save.sql` adds a SECURITY DEFINER RPC. It requires explicitly confirmed Auth, an active business/branch/provider profile, business-wide owner/admin or registered platform-root authority, an HTTPS image URL and a locked business row; it patches only the selected image URL and its provenance. Anonymous and branch-manager writes are denied.
+- **Regression coverage:** `supabase/tests/owner_profile_persistence_integration.sql` now checks logo-only and cover-only persistence, unrelated profile/gallery preservation, invalid URL and missing-kind rejection, missing/anonymous identity denial, and branch-manager denial. Static validator `scripts/validate-independent-catalog-business-image-save.mjs` is wired into frontend validation and migration replay.
+- **Release accounting:** the source migration contract is now 90 ordered versions; `20261130010000` is included as required and missing in the Production manifest. This does not assert application to Production. No Production migration, Edge deployment, or merge was performed.
+- **CI:** PR-head validation was enabled for `fix/**` branches. Primary Catalog validation run [46339324909](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46339324909) and full migration replay run [46339329760](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46339329760) were queued at the checkpoint. Do not mark this work complete until both finish successfully and the exact-head results are checked.
+- **Deployment gate:** the earlier Vercel preview attempt remains constrained by the account's daily deployment limit; a fresh READY preview and browser verification are still required before merge. Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+---
+
 # Current verified checkpoint — 2026-11-29
 
 This dated overlay supersedes older "latest" snapshots below. Historical audit entries are retained as evidence and are not current instructions.
