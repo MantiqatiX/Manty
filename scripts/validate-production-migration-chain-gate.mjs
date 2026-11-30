@@ -6,6 +6,7 @@ import { isLiveReconciliationVerified, REQUIRED_RELEASE_MIGRATION_VERSIONS, REQU
 const source = fs.readFileSync("scripts/production/verify-production.mjs", "utf8");
 const rc117ImageRepairValidator = fs.readFileSync("scripts/validate-rc117-image-provenance-forward-repair.mjs", "utf8");
 const rc932Validator = fs.readFileSync("scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs", "utf8");
+const independentImageSaveValidator = fs.readFileSync("scripts/validate-independent-catalog-business-image-save.mjs", "utf8");
 const mediaCleanupVaultFixture = fs.readFileSync("supabase/tests/baselines/production_replay_catalog_media_cleanup_vault_fixture.sql", "utf8");
 const mediaRetentionIntegration = fs.readFileSync("supabase/tests/catalog_media_unreferenced_five_day_window_integration.sql", "utf8");
 const mediaRetentionResumeMigration = fs.readFileSync("supabase/migrations/20261128081000_resume_catalog_media_cleanup_after_safe_retention.sql", "utf8");
@@ -20,11 +21,12 @@ const dependentReleaseCountValidators = [
   "scripts/validate-rc927-digital-page-authenticated-identity-scope.mjs",
   "scripts/validate-rc928-catalog-profile-promotional-gallery-atomic-write.mjs",
   "scripts/validate-rc929-orders-confirmed-auth-guard.mjs",
+  "scripts/validate-independent-catalog-business-image-save.mjs",
 ];
 for (const validatorPath of dependentReleaseCountValidators) {
   const validatorSource = fs.readFileSync(validatorPath, "utf8");
   assert.ok(!validatorSource.includes("expected_migration_versions, 88"),
-    validatorPath + " must use the current 89-version migration manifest");
+    validatorPath + " must use the current 90-version migration manifest");
   assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=88"),
     validatorPath + " must not pin the superseded 88-version backup contract");
   assert.ok(!validatorSource.includes("88-version contract") && !validatorSource.includes("88 exact source migrations"),
@@ -129,9 +131,10 @@ const required = [
   "20261126020000_preserve_marketing_service_image_provenance.sql",
   "20261126030000_rc929_orders_confirmed_auth_claim_guard.sql",
   "20261127010000_rc930_serialize_job_deactivation_and_application.sql",
-  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql"
+  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql",
+  "20261130010000_independent_catalog_business_image_save.sql"
 ];
-assert.equal(required.length, 89, "release gate must track all distinct required post-RC424 migration effects, including RC464B, both RC479 migrations, RC476–RC496, RC921–RC932 and the RC117 image-provenance forward repair");
+assert.equal(required.length, 90, "release gate must track all distinct required post-RC424 migration effects, including RC464B, both RC479 migrations, RC476–RC496, RC921–RC932, the RC117 image-provenance repair and isolated catalog branding image writes");
 const requiredTimestamps = required.map(name => name.slice(0, 14));
 assert.deepEqual(requiredTimestamps, [...requiredTimestamps].sort(), "required migration list must be ordered by immutable timestamp, not RC number");
 assert.deepEqual(requiredTimestamps, REQUIRED_RELEASE_MIGRATION_VERSIONS, "live ledger contract must cover the exact migration versions enforced by the verifier");
@@ -145,6 +148,9 @@ assert.ok(forwardReplayWorkflow.includes("supabase/tests/rc117_marketing_service
 assert.ok(rc117ImageRepairValidator.includes("20261126020000_preserve_marketing_service_image_provenance.sql"), "RC117 repair validator must be present and bound to the exact migration");
 assert.ok(rc932Validator.includes("(auth.jwt()->>'is_anonymous') IS DISTINCT FROM 'false'"), "RC932 must strictly reject missing/null/anonymous JWT claims");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs"), "full forward replay must run the RC932 source validator");
+assert.ok(independentImageSaveValidator.includes("update_catalog_business_image_backend"), "independent catalog image-save validator must bind to the exact image-only database RPC");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-independent-catalog-business-image-save.mjs"), "full forward replay must run the independent catalog image-save source validator");
+assert.ok(forwardReplayWorkflow.includes("supabase/tests/owner_profile_persistence_integration.sql"), "full forward replay must execute the image-only RPC integration assertions in the owner profile test");
 assert.ok(forwardReplayWorkflow.includes("supabase/tests/rc932_mantigo_open_ride_explicit_confirmed_auth_integration.sql"), "full forward replay must execute RC932 missing/null-claim regression tests");
 assert.ok(forwardReplayWorkflow.includes("RESTORE_TEST_ONLY_CATALOG_MEDIA_CLEANUP_VAULT_PLACEHOLDERS") &&
   forwardReplayWorkflow.includes("supabase/tests/baselines/production_replay_catalog_media_cleanup_vault_fixture.sql"),
