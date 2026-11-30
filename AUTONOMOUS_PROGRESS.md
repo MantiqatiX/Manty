@@ -1,3 +1,14 @@
+## 2026-11-30 — GitHub Pages deployed-origin closeout
+
+- [x] Deployment workflow [run 46369832471](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46369832471) completed **SUCCESS** on main commit `5ff8820d1f8f1c60fc7e21e407cfd0463e50ec40`.
+- [x] GitHub Pages deployment step succeeded.
+- [x] Post-deploy checks passed for V6 production root, legacy catalog rollback and Preview alias, case-insensitive catalog URLs, and legacy catalog root plus dashboard/mobile/QR routes.
+- [x] Validation/build and public V6 Preview checks passed in the same workflow.
+- **Scope:** confirms this web deployment only. It does not clear the independent backup/restore, migration reconciliation, payment/journal, or full-platform release gates. Current overall gate remains `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+- **Production change boundary:** this workflow deployed the website to GitHub Pages. No database migration/SQL, Auth/RLS/GRANT, Storage, payment, wallet, settlement, or customer/business-data mutation occurred in this closeout.
+
+---
+
 ## 2026-11-30 — Production Health Monitor closeout (post-deploy)
 
 - [x] Set matching `HEALTH_MONITOR_TOKEN` repository Actions and Production Supabase Edge Function secrets. Secret values are intentionally not recorded.
