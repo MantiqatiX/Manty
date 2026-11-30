@@ -41,7 +41,7 @@ test("public customer access requires an ACTIVE CUSTOMER role and matching ident
 });
 
 test("private catalog read access is limited to allowed roles and the exact business/branch", () => {
-  const scope = { businessId: "business-a", branchId: "branch-a" };
+  const scope = { userId: "user-a", tenantId: "tenant-a", businessId: "business-a", branchId: "branch-a" };
   const rows = [
     membership({ id: "owner-branch", role: "OWNER" }),
     membership({ id: "manager-branch", role: "MANAGER" }),
@@ -53,6 +53,8 @@ test("private catalog read access is limited to allowed roles and the exact busi
     membership({ id: "suspended", role: "OWNER", status: "SUSPENDED" }),
     membership({ id: "restricted", role: "OWNER", permissions: { account_restricted: true } }),
     membership({ id: "catalog-hidden", role: "MANAGER", permissions: { modules: { CATALOG: { view: false } } } }),
+    membership({ id: "wrong-user", user_id: "user-b", role: "OWNER" }),
+    membership({ id: "wrong-tenant", tenant_id: "tenant-b", role: "OWNER" }),
   ];
   assert.deepEqual(
     filterAuthorizedCatalogStaffMemberships(rows, scope).map((row) => row.id),
@@ -64,7 +66,7 @@ test("business-wide OWNER and tenant-wide unscoped OWNER follow explicit excepti
   const rows = [
     membership({ id: "business-wide", role: "OWNER", branch_id: null }),
     membership({ id: "tenant-wide", role: "OWNER", business_id: null, branch_id: null }),
-    membership({ id: "tenant-wide-admin", role: "ADMIN", business_id: null, branch_id: null }),
+    membership({ id: "business-wide-admin", role: "ADMIN", business_id: "business-a", branch_id: null }),
     membership({ id: "business-wide-sales", role: "SALES", branch_id: null }),
   ];
   assert.deepEqual(
@@ -73,7 +75,7 @@ test("business-wide OWNER and tenant-wide unscoped OWNER follow explicit excepti
   );
   assert.deepEqual(
     filterAuthorizedCatalogStaffMemberships(rows, { businessId: "business-a", branchId: null }).map((row) => row.id),
-    ["business-wide", "tenant-wide", "tenant-wide-admin"],
+    ["business-wide", "business-wide-admin", "tenant-wide"],
   );
 });
 
