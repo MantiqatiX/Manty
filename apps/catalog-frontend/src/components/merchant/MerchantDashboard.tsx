@@ -166,6 +166,7 @@ export const MerchantDashboard: React.FC = () => {
   const {
     currentBusiness,
     updateBusiness,
+    updateBusinessImage,
     businessProducts,
     addProduct,
     updateProduct,
@@ -523,12 +524,9 @@ export const MerchantDashboard: React.FC = () => {
     setSaveSuccess(false);
     setMediaUploadNotice('');
     try {
-      // Patch only the requested image. The other image and all other saved
-      // business fields are taken from the last canonical business snapshot.
-      const update = kind === 'logo'
-        ? { ...currentBusiness, logoUrl: imageUrl }
-        : { ...currentBusiness, coverUrl: imageUrl };
-      await updateBusiness(update);
+      // Use the dedicated image-only server action. Never serialize a stale
+      // business snapshot for a branding-only change.
+      await updateBusinessImage(currentBusiness.id, kind, imageUrl);
       if (kind === 'logo') setBizLogoUrl(imageUrl);
       else setBizCoverUrl(imageUrl);
       setMediaUploadNotice(kind === 'logo'
