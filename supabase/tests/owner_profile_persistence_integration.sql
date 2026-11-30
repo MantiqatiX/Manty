@@ -14,6 +14,7 @@ DECLARE
   v_provider_id uuid;
   v_result jsonb;
   v_settings jsonb;
+  v_original_cover_url text;
   v_error text;
 BEGIN
   SELECT b.id INTO v_business_id
@@ -180,6 +181,7 @@ BEGIN
      OR v_settings->'catalog_profile'->>'public_contact_consent_audit_verified' IS DISTINCT FROM 'false' THEN
     RAISE EXCEPTION 'RC928_ATOMIC_PROFILE_MERGE_OR_GALLERY_FAILED: %', v_settings->'catalog_profile';
   END IF;
+  v_original_cover_url := v_settings->'catalog_profile'->>'cover_url';
 
   -- Dedicated branding writes update exactly one image and preserve the current profile.
   v_result := public.update_catalog_business_image_backend(
@@ -194,7 +196,7 @@ BEGIN
   SELECT settings INTO v_settings
     FROM public.businesses WHERE id = v_business_id AND tenant_id = v_tenant_id;
   IF v_settings->'catalog_profile'->>'logo_url' IS DISTINCT FROM 'https://cdn.example.test/owner-logo.webp'
-     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM ''
+     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM v_original_cover_url
      OR v_settings->'catalog_profile'->>'bio' IS DISTINCT FROM 'atomic gallery bio'
      OR v_settings->'catalog_profile'->>'google_maps_url' IS DISTINCT FROM 'https://maps.google.com/?q=owner-profile-test'
      OR v_settings->'catalog_profile'->>'custom_preserved_key' IS DISTINCT FROM 'keep-me'
