@@ -1,3 +1,12 @@
+## 2026-11-30 — Branding image-save PR checkpoint
+
+- Read-only review of [PR #1229](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1229): latest head `de1160a04c17316e2753d73dd168e8420de475c9` has successful workflow runs, including catalog build/browser tests, chronological PostgreSQL 17 replay, and deployed-origin route checks.
+- The branch is **diverged from main** (102 commits ahead, 6 behind) and remains Draft. The PR explicitly requires a fresh Vercel Preview deployment and live verification; the prior Preview quota block has not been cleared in evidence reviewed here.
+- The branding save migration is source-only. Do not merge or apply it independently of the coordinated release, and do not deploy Production database/Edge changes based only on CI.
+- Next safe step: reconcile the six mainline commits into the PR branch and rerun exact-head CI; keep Draft until the Preview requirement is met. No branch rewrite or merge was performed in this check.
+
+---
+
 ## 2026-11-30 — GitHub Pages deployed-origin closeout
 
 - [x] Deployment workflow [run 46369832471](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46369832471) completed **SUCCESS** on main commit `5ff8820d1f8f1c60fc7e21e407cfd0463e50ec40`.
