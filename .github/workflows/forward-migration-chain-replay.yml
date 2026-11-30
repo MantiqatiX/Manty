@@ -18,6 +18,7 @@ on:
       - "supabase/tests/rc927_digital_page_authenticated_identity_scope_integration.sql"
       - "scripts/validate-rc927-digital-page-authenticated-identity-scope.mjs"
       - "scripts/validate-rc928-catalog-profile-promotional-gallery-atomic-write.mjs"
+      - "scripts/validate-independent-catalog-business-image-save.mjs"
       - "supabase/migrations/20261126030000_rc929_orders_confirmed_auth_claim_guard.sql"
       - "supabase/tests/rc929_orders_missing_claim_baseline.sql"
       - "supabase/tests/rc929_orders_confirmed_auth_claim_integration.sql"
@@ -163,6 +164,7 @@ on:
       - "supabase/tests/rc927_digital_page_authenticated_identity_scope_integration.sql"
       - "scripts/validate-rc927-digital-page-authenticated-identity-scope.mjs"
       - "scripts/validate-rc928-catalog-profile-promotional-gallery-atomic-write.mjs"
+      - "scripts/validate-independent-catalog-business-image-save.mjs"
       - "supabase/migrations/20261126030000_rc929_orders_confirmed_auth_claim_guard.sql"
       - "supabase/tests/rc929_orders_missing_claim_baseline.sql"
       - "supabase/tests/rc929_orders_confirmed_auth_claim_integration.sql"
@@ -314,6 +316,8 @@ jobs:
         run: node scripts/validate-rc927-digital-page-authenticated-identity-scope.mjs
       - name: Validate RC928 atomic catalog profile metadata and promotional gallery
         run: node scripts/validate-rc928-catalog-profile-promotional-gallery-atomic-write.mjs
+      - name: Validate independent catalog business image write
+        run: node scripts/validate-independent-catalog-business-image-save.mjs
       - name: Validate RC929 explicit confirmed-Auth claim for order resources
         run: node scripts/validate-rc929-orders-confirmed-auth-guard.mjs
       - name: Validate RC932 strict confirmed-Auth claim for MantiGO open rides
