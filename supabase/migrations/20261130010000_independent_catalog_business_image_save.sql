@@ -131,11 +131,11 @@ BEGIN
          OR coalesce(m.permissions->'modules'->'CATALOG'->'write', 'true'::jsonb) = 'false'::jsonb
          OR (
            jsonb_typeof(m.permissions->'modules'->'CATALOG') = 'array'
-           AND NOT (m.permissions->'modules'->'CATALOG') ? 'view'
+           AND NOT ((m.permissions->'modules'->'CATALOG') ? 'view')
          )
          OR (
            jsonb_typeof(m.permissions->'modules'->'CATALOG') = 'array'
-           AND NOT (m.permissions->'modules'->'CATALOG') ?| ARRAY['create', 'update', 'approve', 'manage']
+           AND NOT ((m.permissions->'modules'->'CATALOG') ?| ARRAY['create', 'update', 'approve', 'manage'])
          )
        )
   ) THEN
