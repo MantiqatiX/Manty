@@ -59,6 +59,8 @@ npm run dev:demo
 
 ### Vercel Preview CORS — تحديث 2026-11-30
 
+ملاحظة تصحيح: لا يكفي ضبط `Access-Control-Allow-Origin` وحده. يجب أن يسمح فحص `ORIGIN_NOT_ALLOWED` المبكر بنفس نطاق Preview قبل معالجة `OPTIONS`. تم تعديل الحالتين في مصدر الفرع وإضافة assertions للوظائف الثلاث؛ تحقق GitHub Actions من هذا التصحيح ما زال قيد التنفيذ. الوظائف المنشورة في DEMO لم تتغير.
+
 الوظائف المنشورة في DEMO (`public-catalog-directory` v1 و`public-catalog` v1 و`catalog-platform-admin` v2) لا تسمح حاليًا بأصل Vercel Preview؛ قوائم CORS المنشورة تقتصر على GitHub Pages وlocalhost. لذلك لا يكفي إعداد `VITE_BASE_PATH=/` و`VITE_MANTIQATIX_RUNTIME=demo` وحدهما لتشغيل طلبات المتصفح من Vercel.
 
 أُضيف إصلاح مصدر فقط في فرع PR #1228 عبر `mantiqatix-preview-origin.mjs`. السماح محدود بنطاق مشروع `mnti-demo` ومساحة العمل `islamnagy2022-6503` على HTTPS، مع اختبارات لرفض نطاقات Vercel الأخرى والمنافذ والاعتمادات والمسارات. الإصلاح مرتبط بمصادر الدليل والكتالوج ولوحة المنصة، ومضاف إلى اختبار Node وDeno CI.
