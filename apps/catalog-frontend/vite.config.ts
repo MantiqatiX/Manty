@@ -1,15 +1,37 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {defineConfig} from 'vite';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const supabaseUrl = process.env.VITE_SUPABASE_URL;
+const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
+
+if (process.env.VERCEL_ENV === 'preview' && (!supabaseUrl || !supabaseKey)) {
+  throw new Error('Preview builds require VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY; refusing to bundle the production browser config.');
+}
+
+const runtimeConfigPlugin = {
+  name: 'mantiqatix-runtime-config',
+  closeBundle() {
+    if (!supabaseUrl || !supabaseKey) return;
+    const config = {
+      supabaseUrl,
+      supabaseKey,
+      referralSharingEnabled: false,
+      facebookAppId: '',
+    };
+    const output = `window.MANTIQATIX_CONFIG = ${JSON.stringify(config)};\nwindow.MNTY_CONFIG = window.MANTIQATIX_CONFIG;\nwindow.MNTY_SUPPORT = { whatsapp: '' };\n`;
+    writeFileSync(path.resolve(projectRoot, 'dist/config.js'), output, 'utf8');
+  },
+};
 
 export default defineConfig(() => {
   return {
     base: process.env.VITE_BASE_PATH || '/MantiqatiX/',
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), runtimeConfigPlugin],
     resolve: {
       alias: {
         '@': path.resolve(projectRoot, '.'),
