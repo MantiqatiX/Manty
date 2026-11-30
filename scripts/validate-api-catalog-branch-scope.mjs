@@ -27,7 +27,7 @@ assert.match(route, /role === "SALES" && \(!branchId \|\| membershipBranch !== b
   "SALES catalog reads must be restricted to the exact branch authorized for order creation");
 assert.match(route, /"SALES"/,
   "the SALES role may read the branch catalog for its authorized order-create action");
-assert.match(route, /staffCatalogAccess = Boolean\(selectedBranch\)[\s\S]*some\(canReadCatalog\)/,
+assert.match(route, /authorizedStaffMemberships = \(memberships \|\| \[\]\)\.filter\(canReadCatalog\)[\s\S]*staffCatalogAccess = Boolean\(selectedBranch\) && authorizedStaffMemberships\.length > 0/,
   "staff access requires a selected, owned branch and a catalog-read role");
 assert.match(route, /const \{ data: tenantMembership[\s\S]*\.eq\("tenant_id", tenantId\)[\s\S]*customerMembership = tenantMembership/,
   "an active target-tenant membership may use only the published public catalog projection");
