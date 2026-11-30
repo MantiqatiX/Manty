@@ -45,6 +45,8 @@ assert.match(app, /loadBusinessCatalog\(businessId,null,providerTenantId\)/,
   "the public marketplace must perform its initial branch-picker request without a branch");
 assert.match(app, /loadBusinessCatalog\(businessId,branchId,providerTenantId\)/,
   "the public marketplace must reload items and prices for the selected branch");
+assert.match(app, /Number\(Boolean\(b\.branch_id\)\)-Number\(Boolean\(a\.branch_id\)\)/,
+  "branch-specific prices must override shared prices to match server-authoritative order totals");
 assert.match(app, /const catalog=await loadBusinessCatalog\(businessId,defaultBranch\.id,providerTenantId\)/,
   "the public marketplace must load the default selected branch before rendering branch-specific items and prices");
 console.log("API_CATALOG_BUSINESS_BRANCH_SCOPE=PASS (staff isolation + customer public branch picker)");
