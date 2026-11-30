@@ -80,3 +80,40 @@ The public ad RPC is intentionally anonymous-readable. A separate read-only revi
 Do not apply RC931 independently, repair migration history by fabricating rows, replay the 92 migrations blindly, deploy critical Edge functions individually, or perform direct Production policy/ACL changes. Resolve exact migration aliases and physical effects, run the approved full chronological release, and complete owner-controlled backup/restore and rollback evidence before a coordinated Production window.
 
 **No Production migration, SQL write, Auth-setting mutation, GRANT/REVOKE, RLS/policy change, Storage mutation, Edge Function deployment, payment, wallet, settlement, or business/customer-row mutation was performed for this recheck.**
+
+
+## 7. Follow-up verification — 2026-11-30
+
+### RLS Advisor no-policy classification
+
+The current Security Advisor's 10 RLS-enabled/no-policy INFO findings were checked against live table ACLs. For all ten below, effective direct table SELECT/INSERT/UPDATE/DELETE for `anon` and `authenticated` is false:
+
+- `business_employees`
+- `business_job_positions`
+- `commission_rule_audit`
+- `digital_page_payment_events`
+- `directory_listing_claim_requests`
+- `directory_source_permission_evidence`
+- `mnty_catalog_media_retention_state`
+- `platform_custom_roles`
+- `platform_role_assignments`
+- `public_directory_listings`
+
+RLS is enabled on all ten; FORCE RLS is false on `digital_page_payment_events` and `mnty_catalog_media_retention_state`, and true on the other eight. Three tables have service-role SELECT/INSERT/UPDATE grants (`directory_listing_claim_requests`, `directory_source_permission_evidence`, `mnty_catalog_media_retention_state`); the remaining seven do not. These ten Advisor findings are informational/fail-closed for the browser API roles based on direct table ACLs. They are not the same as the confirmed `marketing_provider_profiles` direct-read issue. No grants, policies or table rows were changed/read.
+
+### DEMO project and Vercel Preview isolation
+
+- Live `MantiqatiX-DEMO` project state: `ACTIVE_HEALTHY`, PostgreSQL `17.11.0.003`.
+- Live Demo Edge inventory now includes `catalog-platform-admin` v2 ACTIVE, `public-catalog` v1 ACTIVE, `public-catalog-directory` v1 ACTIVE, and the listed demo-only membership/order/catalog/appointment functions. `catalog-admin` and `ai-gemini-proxy` were not present in the current Edge inventory.
+- Read-only schema presence check: `platform_custom_roles`, `platform_role_assignments` and `mnty_platform_has_permission` exist; `platform_role_permissions`, `platform_permission_definitions`, `activity_module_settings` and `activity_module_settings_audit` do not. An ACTIVE Edge version does not prove full Super Admin or merchant workflow readiness. No Demo rows or write actions were used for this inventory.
+- PR branch `fix/rc931-provider-profile-boundary-main-20261130` now has Preview-only `VITE_BASE_PATH=/`, `VITE_MANTIQATIX_RUNTIME=demo`, `VITE_SUPABASE_URL` set to the Demo project URL, and an encrypted `VITE_SUPABASE_PUBLISHABLE_KEY`. The latter was compared to the active Publishable key returned by the Demo Supabase project and matched. The production application source now selects Demo only when the explicit flag is present, rejects wrong/missing URL/key, and uses `mantiqatix.demo.auth`; the published `public/config.js` and Production target remain unchanged.
+- Vercel project SSO protection is enabled. The extant Preview deployment `dpl_u8KLeDtNW8T4tUsTjhs5Qaji48YN` was built on older commit `8d678d7` before the isolation changes. Its HTML returned 200 but referenced `/MantiqatiX/assets/*`, which returned 404; the corresponding root `/assets/*` files returned 200. **Do not use this older Preview for interactive tests.**
+- Vercel deployment creation for the later code commit was blocked by the Hobby daily deployment quota (HTTP 402, `api-deployments-free-per-day`, 24-hour retry window). No newer Preview exists for the branch's isolation code yet. The branch-scoped environment variables are prepared for the next permitted Preview build; build-and-asset smoke must be repeated then.
+- The existing Vercel Production deployment remains on `main`; no Production Vercel environment variable or alias was changed.
+
+### Exact-head CI checkpoint
+
+- Code-bearing commit `633afdda8ae05fa3f4fcf0fbfa47fbf6dc9cab5e`: **25/25 GitHub Actions workflow groups completed successfully**, including Primary Catalog Frontend Validation (TypeScript, DEMO runtime validator, catalog build, employee RBAC PostgreSQL and browser Playwright E2E), RC931 provider-profile privacy tests, and the full chronological 92-version PostgreSQL 17 disposable replay. The forward replay completed every source-contract check, restored the captured schema checkpoint, and applied every later migration in timestamp order to the isolated database.
+- Subsequent branch commits `6c45bb5`, `4ca2ea3`, `9922dc9` and `b24bd7f` update runbooks/validators only. The fresh 25-workflow rerun for the latest documentation head `b24bd7f3e1056028251366fb1a0a872394ce3aad` has been queued but had not completed at this report's timestamp. Do not claim those follow-up runs passed until the current run set finishes.
+
+**Production boundary:** No Production database, migration history, Auth setting, grant, RLS policy, Storage, Edge Function, payment, wallet, settlement or business/customer row was changed in these follow-up checks.
