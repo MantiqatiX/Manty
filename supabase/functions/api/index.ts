@@ -334,11 +334,20 @@ serve(async (req) => {
 
     let marketplaceCustomerAccess = false;
     if (!staffMembership) {
-      const { data: customerMembership, error: customerMembershipError } = await supabaseAdmin
+      const { data: tenantMembership, error: tenantMembershipError } = await supabaseAdmin
         .from("user_memberships")
-        .select("id").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
+        .select("id").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
         .limit(1).maybeSingle();
-      if (customerMembershipError) return json({ error: "CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
+      if (tenantMembershipError) return json({ error: "TENANT_MEMBERSHIP_READ_FAILED" }, 500);
+      let customerMembership = tenantMembership;
+      if (!customerMembership) {
+        const { data, error: customerMembershipError } = await supabaseAdmin
+          .from("user_memberships")
+          .select("id").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
+          .limit(1).maybeSingle();
+        if (customerMembershipError) return json({ error: "CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
+        customerMembership = data;
+      }
       if (!customerMembership) return json({ error: "FORBIDDEN" }, 403);
       marketplaceCustomerAccess = true;
 
