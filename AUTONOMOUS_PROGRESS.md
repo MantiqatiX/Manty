@@ -1,3 +1,16 @@
+## 2026-11-30 — Independent catalog branding image persistence
+
+- [x] Added `BUSINESS_IMAGE_UPDATE` in `catalog-admin`, protected by the existing catalog mutation/subscription gates and owner/admin check.
+- [x] Added `update_catalog_business_image_backend` as a source-only, row-locked RPC with explicit confirmed-Auth, business/branch/provider checks, HTTPS URL validation and a minimal JSONB patch of only the requested image and provenance keys.
+- [x] Changed the merchant dashboard and AppContext to persist logo and cover through the dedicated action rather than the full-profile upsert.
+- [x] Added PostgreSQL integration assertions for logo/cover independence, metadata/gallery preservation, bad URL/missing kind denial, missing/anonymous identity denial and branch-manager denial.
+- [x] Added static contract validation to the primary frontend and forward-migration workflows, and enabled both workflows on `fix/**` branches.
+- [x] Registered source migration `20261130010000` as the 90th ordered source release requirement. The manifest continues to list it as missing from Production; no Production SQL or Edge write was made.
+- [ ] Exact-head Primary Catalog validation and the PostgreSQL 17 chronological migration replay were queued in runs [46339324909](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46339324909) and [46339329760](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46339329760); verify both before closing this task.
+- **Release status:** PR #1229 remains Draft / unmerged. Vercel READY preview and browser confirmation remain outstanding. Production release remains BLOCKED / NOT CERTIFIED.
+
+---
+
 ## 2026-11-29 — Production media-library and cleanup pipeline recheck
 
 - [x] Current `main` is `8ed7c529afe2310cffa28b04bc55fe8906520962`; PR #1217 main Pages deploy, Primary Catalog validation and chronological forward migration replay passed.
