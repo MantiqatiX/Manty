@@ -4,7 +4,8 @@ on:
     # Also validate the isolated dashboard branch on each source commit; deploy jobs below remain main-only.
     branches: [main, feat/professional-dashboard-additive-20261028]
   pull_request:
-    branches: [main]
+    # Run validation for the stacked catalog-authorization follow-up as well as main-targeted PRs.
+    branches: [main, fix/catalog-api-business-branch-scope-20261130]
   workflow_dispatch:
 permissions:
   contents: read
