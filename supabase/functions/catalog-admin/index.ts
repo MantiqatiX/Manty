@@ -376,6 +376,8 @@ Deno.serve(async (req: Request) => {
               workingHours: String(profile.working_hours || ""),
               logoUrl: String(profile.logo_url || ""),
               coverUrl: String(profile.cover_url || ""),
+              logo_image_source: String(profile.logo_image_source || ""),
+              cover_image_source: String(profile.cover_image_source || ""),
                promotionalImages: sanitizePublicPromotionalImages(profile.promotional_images),
               google_maps_url: String(profile.google_maps_url || ""),
               facebookUrl: String(profile.facebook_url || ""),
@@ -484,6 +486,8 @@ Deno.serve(async (req: Request) => {
             workingHours: String(profile.working_hours || ""),
             logoUrl: String(profile.logo_url || ""),
             coverUrl: String(profile.cover_url || ""),
+            logo_image_source: String(profile.logo_image_source || ""),
+            cover_image_source: String(profile.cover_image_source || ""),
                promotionalImages: sanitizePublicPromotionalImages(profile.promotional_images),
             google_maps_url: String(profile.google_maps_url || ""),
             facebookUrl: String(profile.facebook_url || ""),
@@ -519,6 +523,7 @@ Deno.serve(async (req: Request) => {
         paymentsEnabled: false,
       });
     }
+
 
     if (action === "BUSINESS_IMAGE_UPDATE") {
       const roleForBusiness = businessMemberships.find((m: any) =>
@@ -558,7 +563,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "BUSINESS_PROFILE_UPSERT") {
       const roleForBusiness = businessMemberships.find((m: any) =>
-        ["OWNER", "BUSINESS_OWNER", "ADMIN"].includes(String(m.role).toUpperCase())
+        ["OWNER", "BUSINESS_OWNER", "ADMIN"].includes(String(m.role).toUpperCase()) && !m.branch_id
       );
       if (!roleForBusiness && !scopedPlatformMembership) {
         return out(origin, { error: "CATALOG_PROFILE_WRITE_FORBIDDEN" }, 403);
