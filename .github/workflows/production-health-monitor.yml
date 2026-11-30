@@ -105,16 +105,31 @@ jobs:
           HEALTH_FUNCTION_MODE: ${{ steps.supabase_health.outputs.health_function_mode }}
           DATABASE_PROBE_MODE: ${{ steps.supabase_health.outputs.database_probe_mode }}
         run: |
+          set -euo pipefail
           echo "Production endpoint checks completed."
           echo "Pages: reachable"
           if [[ "$HEALTH_FUNCTION_MODE" == "checked" ]]; then
+            HEALTH_STATUS="PASS"
             echo "Edge Function /health: PASS"
           else
+            HEALTH_STATUS="INCOMPLETE"
             echo "Edge Function /health: NOT CHECKED (HEALTH_MONITOR_TOKEN missing)"
           fi
           if [[ "$DATABASE_PROBE_MODE" == "service_role" ]]; then
+            DATABASE_STATUS="PASS"
             echo "Database read probe: PASS (service_role, read-only)"
           else
-            echo "Database read probe: PASS (legacy anon fallback, read-only)"
+            DATABASE_STATUS="INCOMPLETE"
+            echo "Database read probe: INCOMPLETE (legacy anon fallback, read-only)"
           fi
           echo "Core web assets: reachable"
+          {
+            echo "## Production health monitor"
+            echo "- GitHub Pages: PASS (reachable)"
+            echo "- Supabase Edge /health: ${HEALTH_STATUS}"
+            echo "- Supabase database probe: ${DATABASE_STATUS}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$HEALTH_STATUS" != "PASS" || "$DATABASE_STATUS" != "PASS" ]]; then
+            echo "::error::Production health monitoring is incomplete. Configure matching HEALTH_MONITOR_TOKEN values in GitHub Actions and the Supabase health Edge Function, then require the service-role read-only database probe."
+            exit 1
+          fi
