@@ -14,6 +14,11 @@ assert.match(migration, /SECURITY DEFINER[\s\S]*?SET search_path TO ''/);
 assert.match(migration, /auth\.uid\(\)/);
 assert.match(migration, /\(auth\.jwt\(\)->>'is_anonymous'\) IS DISTINCT FROM 'false'/);
 assert.match(migration, /public\.is_platform_admin\(\)/);
+assert.match(migration, /position\('pa\.user_id=selectauth\.uid' in v_helper_definition_normalized\) = 0/,
+  "image RPC preflight must bind platform authority to the current authenticated user");
+assert.match(migration, /catalog_read_only/);
+assert.match(migration, /account_restricted/);
+assert.match(migration, /SUBSCRIPTION_FROZEN/);
 assert.match(migration, /upper\(m\.role::text\) IN \('OWNER', 'BUSINESS_OWNER', 'ADMIN'\)/);
 assert.match(migration, /m\.branch_id IS NULL/);
 assert.match(migration, /BRANCH_BUSINESS_MISMATCH/);
@@ -66,6 +71,9 @@ for (const marker of [
   "CATALOG_IMAGE_ANONYMOUS_AUTH_WRITE_WAS_ALLOWED",
   "CATALOG_IMAGE_BRANCH_MANAGER_WRITE_WAS_ALLOWED",
   "CATALOG_IMAGE_BRANCH_ADMIN_WRITE_WAS_ALLOWED",
+  "CATALOG_IMAGE_CATALOG_READ_ONLY_WAS_BYPASSED",
+  "CATALOG_IMAGE_SUBSCRIPTION_FREEZE_WAS_BYPASSED",
+  "CATALOG_IMAGE_PAYMENT_STATUS_FREEZE_WAS_BYPASSED",
 ]) assert.ok(integration.includes(marker), "PostgreSQL integration missing marker: " + marker);
 
 console.log("INDEPENDENT_CATALOG_BUSINESS_IMAGE_SAVE=PASS");
