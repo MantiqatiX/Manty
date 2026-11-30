@@ -1005,7 +1005,16 @@ try {
         'quote-only service mode must hide numeric price and compare-price fields');
       await form.locator('input[type="text"]').first().fill('خدمة تصميم جرافيك');
       await form.getByRole('button', { name: 'إضافة للكتالوج', exact: true }).click();
-      await modalHeading.waitFor({ state: 'detached', timeout: 10000 });
+      try {
+        await modalHeading.waitFor({ state: 'detached', timeout: 10000 });
+      } catch {
+        const formError = await form.locator('.bg-rose-50').first().textContent().catch(() => '');
+        throw new Error(
+          'Quote-only service did not save and close the editor. Form error: ' +
+          String(formError || 'none') + '; catalog actions: ' +
+          JSON.stringify(catalogAdminRequests.map((entry) => ({ action: entry.action, itemType: entry.itemType, metadata: entry.metadata }))),
+        );
+      }
 
       const quoteWrite = catalogAdminRequests.find((entry) => entry.action === 'ITEM_UPSERT');
       assert.ok(quoteWrite, 'quote-only service must use the item-only upsert action');
