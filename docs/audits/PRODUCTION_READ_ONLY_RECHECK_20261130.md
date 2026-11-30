@@ -117,3 +117,16 @@ RLS is enabled on all ten; FORCE RLS is false on `digital_page_payment_events` a
 - Subsequent branch commits `6c45bb5`, `4ca2ea3`, `9922dc9` and `b24bd7f` update runbooks/validators only. The fresh 25-workflow rerun for the latest documentation head `b24bd7f3e1056028251366fb1a0a872394ce3aad` has been queued but had not completed at this report's timestamp. Do not claim those follow-up runs passed until the current run set finishes.
 
 **Production boundary:** No Production database, migration history, Auth setting, grant, RLS policy, Storage, Edge Function, payment, wallet, settlement or business/customer row was changed in these follow-up checks.
+
+
+## 8. Preview CORS verification — 2026-11-30
+
+Read-only deployed Edge source inspection of the isolated DEMO project found that `public-catalog-directory` v1, `public-catalog` v1 and `catalog-platform-admin` v2 only allow the GitHub Pages origin and listed localhost origins. All three currently omit the Vercel Preview host, so browser calls from the Vercel Preview origin will fail CORS even after static asset routing and DEMO runtime configuration are corrected.
+
+A source-only repair was added on the PR branch:
+- Shared helper: `supabase/functions/_shared/mantiqatix-preview-origin.mjs`.
+- Only accepts HTTPS origins on the project-specific host pattern `mnti-demo-*-islamnagy2022-6503.vercel.app`; rejects other Vercel projects/workspaces, HTTP, non-default ports, credentials and non-origin URLs.
+- Wired into `public-catalog-directory`, `public-catalog` and `catalog-platform-admin` response headers without changing the existing GitHub Pages/localhost allowlist.
+- Added `mantiqatix-preview-origin.test.mjs`, extended `validate-public-contact-visibility.mjs`, and added Node test + Deno type-check coverage for all three Edge entrypoints to the Public Catalog Contact Privacy workflow.
+
+**Deployment state:** this fix is source-only. It has not been deployed to the DEMO Edge Functions, and no Production Edge Function was deployed. The current public Edge bundles remain unchanged and will still reject the Vercel Preview origin until the isolated DEMO deployment is explicitly reviewed and updated. Exact bundle parity must be resolved before replacing the deployed functions. The Vercel build quota remains a separate blocker.
