@@ -3,34 +3,46 @@ import assert from "node:assert/strict";
 
 const api = fs.readFileSync("supabase/functions/api/index.ts", "utf8");
 const restaurant = fs.readFileSync("web/restaurant-module.js", "utf8");
+const app = fs.readFileSync("web/app.js", "utf8");
 const start = api.indexOf('if (req.method === "GET" && path === "/api/v1/catalog") {');
 const end = api.indexOf('if (req.method === "POST" && path === "/api/v1/orders") {', start);
 assert.ok(start >= 0 && end > start, "authenticated catalog route must exist");
 const route = api.slice(start, end);
 
-assert.match(route, /branchId = \(url\.searchParams\.get\("branchId"\)[\s\S]*A valid branchId is required/,
-  "the route must require a validated branch");
-assert.match(route, /\.eq\("id", branchId\)\.eq\("tenant_id", tenantId\)\.eq\("business_id", businessId\)[\s\S]*\.eq\("status", "ACTIVE"\)/,
-  "the branch must be active and belong to the exact business and tenant");
+assert.match(route, /branchId && \(branchId\.length > 80[\s\S]*Invalid branchId/,
+  "a supplied branch must be validated without blocking the public branch-picker request");
+assert.match(route, /\.eq\("tenant_id", tenantId\)\.eq\("business_id", businessId\)\.eq\("status", "ACTIVE"\)/,
+  "active branches must be loaded only for the target tenant and business");
 assert.match(route, /\.eq\("user_id", user\.id\)\.eq\("tenant_id", tenantId\)\.eq\("business_id", businessId\)[\s\S]*\.eq\("status", "ACTIVE"\)/,
-  "membership authorization must bind the signed-in user to the exact business");
-assert.match(route, /\.or\("branch_id\.is\.null,branch_id\.eq\." \+ branchId\)/,
-  "branch-wide users and the exact branch may read; sibling branch memberships may not");
-assert.match(route, /catalogReadRoles[\s\S]*"OWNER"[\s\S]*"BRANCH_MANAGER"/,
-  "only catalog-capable business roles may read");
-assert.match(route, /permissions\.account_restricted[\s\S]*permissions\.catalog === false[\s\S]*catalog\.view === false/,
-  "explicit catalog restrictions must be enforced server-side");
-assert.doesNotMatch(route, /customerMembership|\.eq\("tenant_id", tenantId\)\.eq\("status", "ACTIVE"\)\.limit\(1\)/,
-  "tenant-only and unrelated CUSTOMER membership fallbacks must be absent");
-assert.match(route, /branches: \[branch\]/,
-  "the endpoint must return only the authorized selected branch");
-const priceBlock = route.slice(route.indexOf('from("catalog_item_prices")'), route.indexOf('from("catalog_item_options")'));
-assert.equal((priceBlock.match(/\.or\(/g) || []).length, 1,
-  "branch and effective-date predicates must be combined into one PostgREST OR expression");
-assert.match(priceBlock, /and\(branch_id\.is\.null,effective_to\.is\.null\)[\s\S]*branch_id\.eq\." \+ branchId/,
-  "branch-specific prices must not be returned to sibling branches or outside their effective window");
+  "staff authorization must bind the signed-in user to the exact business");
+assert.match(route, /membershipBranch !== null && \(!branchId \|\| membershipBranch !== branchId\)/,
+  "branch-specific staff memberships must match the selected branch; business-wide membership may access its branches");
+assert.match(route, /staffCatalogAccess = Boolean\(selectedBranch\)[\s\S]*some\(canReadCatalog\)/,
+  "staff access requires a selected, owned branch and a catalog-read role");
+assert.match(route, /role", "CUSTOMER"[\s\S]*Catalog not published/,
+  "cross-tenant customer access must be a separate public-only path requiring an active CUSTOMER membership and published catalog");
+assert.match(route, /business\.settings\?\.catalog_public_enabled !== true/,
+  "customer access must not expose private/unpublished catalogues");
+assert.match(route, /rawItems = rawItems\.filter\(\(item: any\) => item\.metadata\?\.catalog_public\?\.is_available === true\)/,
+  "public customers must only see explicitly available items");
+assert.match(route, /show_price === true[\s\S]*publicPriceItemIds/,
+  "stored prices and option deltas must be disclosed only with explicit public price permission");
+assert.match(route, /branches: responseBranches \?\? \[\]/,
+  "public customers retain the active branch picker while staff receive their selected branch only");
+assert.match(route, /branch_id\.is\.null[\s\S]*branch_id\.eq\." \+ branchId/,
+  "selected branch reads may include shared items and the exact branch only");
+assert.match(route, /query\.is\("branch_id", null\)/,
+  "the initial customer branch-picker request must not leak sibling-branch item rows");
+assert.match(route, /and\(branch_id\.is\.null,effective_to\.is\.null\)[\s\S]*branch_id\.eq\." \+ branchId/,
+  "selected-branch price queries must include only shared/current or exact-branch/current rows");
+assert.match(route, /query\.is\("branch_id", null\)\.or\("effective_to\.is\.null,effective_to\.gte\." \+ nowIso\)/,
+  "initial branch-picker prices must be global and currently effective only");
 assert.match(restaurant, /new URLSearchParams\(\{tenantId:m\.tenant_id,businessId:m\.business_id,branchId:m\.branch_id,limit:'100'\}\)/,
-  "the restaurant module must pass its selected tenant, business and branch");
+  "the restaurant workspace must pass its selected tenant, business and branch");
 assert.match(restaurant, /return m\?\.tenant_id&&m\?\.business_id&&m\?\.branch_id/,
-  "the restaurant module must require an explicit tenant, business and branch context");
-console.log("API_CATALOG_BUSINESS_BRANCH_SCOPE=PASS");
+  "the restaurant workspace must require an explicit tenant, business and branch context");
+assert.match(app, /loadBusinessCatalog\(businessId,null,providerTenantId\)/,
+  "the public marketplace must perform its initial branch-picker request without a branch");
+assert.match(app, /loadBusinessCatalog\(businessId,branchId,providerTenantId\)/,
+  "the public marketplace must reload items and prices for the selected branch");
+console.log("API_CATALOG_BUSINESS_BRANCH_SCOPE=PASS (staff isolation + customer public branch picker)");
