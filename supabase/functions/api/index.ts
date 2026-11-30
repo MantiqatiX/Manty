@@ -108,6 +108,8 @@ serve(async (req) => {
       // administer/read catalog data across businesses in the tenant.
       if (membershipBusiness !== businessId && !(role === "OWNER" && membershipBusiness === null && membershipBranch === null)) return false;
       if (membershipBranch !== null && (!branchId || membershipBranch !== branchId)) return false;
+      // SALES may read only the exact selected branch for its order-create action.
+      if (role === "SALES" && (!branchId || membershipBranch !== branchId)) return false;
       const permissions = membership?.permissions && typeof membership.permissions === "object" && !Array.isArray(membership.permissions)
         ? membership.permissions : {};
       const modules = permissions.modules && typeof permissions.modules === "object" && !Array.isArray(permissions.modules)
