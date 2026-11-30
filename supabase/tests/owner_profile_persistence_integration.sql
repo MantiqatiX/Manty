@@ -315,6 +315,20 @@ BEGIN
     END IF;
   END;
 
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'logo',
+      'https://cdn.example.test/missing-claim-logo.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_MISSING_IDENTITY_CLAIM_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_MISSING_IDENTITY_CLAIM_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%UNAUTHENTICATED%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_MISSING_CLAIM_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
   -- Anonymous Auth is denied even when auth.uid() is the actual owner.
   PERFORM set_config('request.jwt.claim.sub', v_owner_id::text, true);
   PERFORM set_config('request.jwt.claims',
@@ -332,6 +346,20 @@ BEGIN
     IF v_error = 'RC928_ANONYMOUS_AUTH_WRITE_WAS_ALLOWED' THEN RAISE; END IF;
     IF v_error NOT LIKE '%UNAUTHENTICATED%' THEN
       RAISE EXCEPTION 'RC928_EXPECTED_ANONYMOUS_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'cover',
+      'https://cdn.example.test/anonymous-cover.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_ANONYMOUS_AUTH_WRITE_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_ANONYMOUS_AUTH_WRITE_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%UNAUTHENTICATED%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_ANONYMOUS_DENIAL_BUT_GOT: %', v_error;
     END IF;
   END;
 
