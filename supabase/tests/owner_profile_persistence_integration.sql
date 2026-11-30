@@ -9,6 +9,9 @@ DECLARE
   v_business_id uuid;
   v_branch_id varchar := 'MNTY-HOMEWARES-QADAM-ALSAAD-MAIN';
   v_owner_id uuid := 'f7914ac7-4b03-4456-afdd-e386f2ac6a5b';
+  v_owner_membership_id text;
+  v_owner_permissions jsonb;
+  v_original_bizcatalog jsonb;
   v_manager_id uuid := 'a631baef-8347-4dd2-a8c5-6d5b5e3e0f44';
   v_branch_admin_id uuid := 'b742c5ff-9458-4ee3-b9d6-7e6c6f4f1a55';
   v_provider_id uuid;
@@ -230,6 +233,95 @@ BEGIN
      OR v_settings->>'unrelated_settings_marker' IS DISTINCT FROM 'keep-top-level' THEN
     RAISE EXCEPTION 'CATALOG_IMAGE_COVER_WRITE_CHANGED_UNRELATED_PROFILE_FIELDS: %', v_settings;
   END IF;
+
+  -- Direct RPC calls must retain the same catalog write permission gate as Edge.
+  SELECT m.id, m.permissions
+    INTO v_owner_membership_id, v_owner_permissions
+    FROM public.user_memberships m
+   WHERE m.user_id = v_owner_id
+     AND m.tenant_id = v_tenant_id
+     AND m.business_id = v_business_id
+     AND m.branch_id IS NULL
+     AND upper(m.role::text) = 'OWNER'
+   LIMIT 1;
+  IF v_owner_membership_id IS NULL THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_OWNER_MEMBERSHIP_FIXTURE_MISSING';
+  END IF;
+  UPDATE public.user_memberships
+     SET permissions = '{"catalog_read_only":true}'::jsonb
+   WHERE id = v_owner_membership_id;
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'logo',
+      'https://cdn.example.test/read-only-bypass.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_CATALOG_READ_ONLY_WAS_BYPASSED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_CATALOG_READ_ONLY_WAS_BYPASSED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%CATALOG_READ_ONLY%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_READ_ONLY_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+  UPDATE public.user_memberships
+     SET permissions = v_owner_permissions
+   WHERE id = v_owner_membership_id;
+
+  -- Direct RPC calls must enforce both subscription freeze indicators inside the DB.
+  SELECT coalesce(settings->'bizcatalog', '{}'::jsonb)
+    INTO v_original_bizcatalog
+    FROM public.businesses
+   WHERE id = v_business_id AND tenant_id = v_tenant_id;
+
+  UPDATE public.businesses
+     SET settings = pg_catalog.jsonb_set(
+       coalesce(settings, '{}'::jsonb), '{bizcatalog}',
+       v_original_bizcatalog || '{"isFrozen":true}'::jsonb, true
+     )
+   WHERE id = v_business_id AND tenant_id = v_tenant_id;
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'logo',
+      'https://cdn.example.test/frozen-bypass.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_SUBSCRIPTION_FREEZE_WAS_BYPASSED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_SUBSCRIPTION_FREEZE_WAS_BYPASSED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%SUBSCRIPTION_FROZEN%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_SUBSCRIPTION_FREEZE_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  UPDATE public.businesses
+     SET settings = pg_catalog.jsonb_set(
+       coalesce(settings, '{}'::jsonb), '{bizcatalog}', v_original_bizcatalog, true
+     )
+   WHERE id = v_business_id AND tenant_id = v_tenant_id;
+  UPDATE public.businesses
+     SET settings = pg_catalog.jsonb_set(
+       coalesce(settings, '{}'::jsonb), '{bizcatalog}',
+       v_original_bizcatalog || '{"paymentStatus":"frozen"}'::jsonb, true
+     )
+   WHERE id = v_business_id AND tenant_id = v_tenant_id;
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'cover',
+      'https://cdn.example.test/payment-frozen-bypass.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_PAYMENT_STATUS_FREEZE_WAS_BYPASSED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_PAYMENT_STATUS_FREEZE_WAS_BYPASSED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%SUBSCRIPTION_FROZEN%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_PAYMENT_FREEZE_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+  UPDATE public.businesses
+     SET settings = pg_catalog.jsonb_set(
+       coalesce(settings, '{}'::jsonb), '{bizcatalog}', v_original_bizcatalog, true
+     )
+   WHERE id = v_business_id AND tenant_id = v_tenant_id;
 
   -- Invalid image URLs and missing image kinds are rejected without partial writes.
   BEGIN
