@@ -7,6 +7,15 @@
 - Set Preview-only `VITE_BASE_PATH=/` for that branch. The existing public `apps/catalog-frontend/public/config.js` remains unchanged for the established GitHub Pages/production build.
 - First redeployment after the build-plugin change failed closed because it started before the DEMO variables had finished being configured. Vercel then rejected a second API redeploy with `api-deployments-free-per-day` (retry after 24 hours). The branch's next Git-triggered build must be verified before asking the owner to test the page; do not claim the preview is fixed until `/assets/*` and `/config.js` are HTTP 200 and `config.js` references the DEMO project.
 
+## 2026-11-29 — RC425 MantiGO Paymob concurrent replay coverage
+
+- Added `scripts/test-rc425-concurrent-replay.sh`: two independent PostgreSQL sessions send the same verified MantiGO Paymob event while the first holds the ledger row lock. The regression asserts one initial execution, one idempotent replay, one provider event, one notification, and the final PAID state.
+- Wired the test into `.github/workflows/rc425-mantigo-paymob-atomicity.yml` and made `scripts/validate-payment-migration-wiring.mjs` require both the runner and its result assertions.
+- Exact-head RC425 workflow [46273246237](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46273246237) passed. Its logs explicitly report `RC425 concurrent MantiGo Paymob replay: PASS (first=false, replay=true, event=1, notification=1, ledger=PAID)`. Companion RC475 Paymob atomicity [46273246262](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46273246262), MantiGO open-ride privacy [46273246209](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46273246209), Backend-only Module Boundary [46273246332](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46273246332), and Module Professionalization [46273246170](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46273246170) passed.
+- Fresh read-only Production catalog query: RC425 event table and exact atomic processor are absent; the expected MantiGO ledger and notification columns exist. Production Edge read-back: `paymob-webhook` v10 (updated 2026-10-08) is not byte-identical to current main and lacks the atomic MantiGO RPC path; it still uses a direct ledger update. `mantigo-payment-intent` v5 is byte-identical to current main.
+- PR [#1226](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1226) is test/CI-only, open, and unmerged. Vercel status is still failing due to the account's build rate limit; this is separate from the successful GitHub Actions checks.
+- **Safety:** no Production database, migration, Auth, RLS/GRANT, Storage, Edge Function, payment, wallet, settlement, or customer/business data was changed. `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
 ---
 
 ## 2026-11-29 — Production media-library and cleanup pipeline recheck
