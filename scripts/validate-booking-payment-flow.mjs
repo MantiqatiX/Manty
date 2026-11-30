@@ -37,7 +37,12 @@ const required=[
   ["Order pricing rejects non-finite final totals", "if (!Number.isFinite(totalAmount))", order],
   ["Server requires branch when active branches exist", "BRANCH_REQUIRED", order],
   ["Server validates selected branch", "BRANCH_NOT_AVAILABLE", order],
-  ["Staff order creation is authorized for the exact selected branch", 'targetMembershipQuery.eq("branch_id", branchId)', order],
+  ["Staff order creation accepts only OWNER/SALES and exact-business membership", '.in("role", ["OWNER", "SALES"])', order],
+  ["Business-wide staff membership may operate the selected branch", 'targetMembershipQuery.or("branch_id.is.null,branch_id.eq." + branchId)', order],
+  ["Marketplace order requires public catalog publication", "CATALOG_NOT_PUBLISHED", order],
+  ["Marketplace order requires active catalog operations", "CATALOG_NOT_AVAILABLE", order],
+  ["Marketplace orders require explicit item availability and public price consent", "item.metadata?.catalog_public?.show_price === true", order],
+  ["Marketplace order denies hidden or non-public catalog items", "PUBLIC_CATALOG_ITEM_NOT_AVAILABLE", order],
   ["Order creation resolves branch scope before membership authorization", 'const branchId = body.branchId ? String(body.branchId) : null;', order],
   ["Customer catalog API exposes the public active-branch picker", "branches: responseBranches ?? []", api],
   ["Customer catalog requires branch selection", "mx-catalog-branch", app],
@@ -95,7 +100,7 @@ const additionalRequired=[
 const failures=[];
 for(const [name,marker,source] of required) if(!source.includes(marker)) failures.push(name);
 for(const [name,marker,source] of additionalRequired) if(!source.includes(marker)) failures.push(name);
-const branchScopeIndex=order.indexOf('if (branchId) targetMembershipQuery = targetMembershipQuery.eq("branch_id", branchId);');
+const branchScopeIndex=order.indexOf('targetMembershipQuery.or("branch_id.is.null,branch_id.eq." + branchId)');
 const customerFallbackIndex=order.indexOf("if (!targetMembership)");
 if(branchScopeIndex<0||customerFallbackIndex<0||branchScopeIndex>customerFallbackIndex) failures.push("Staff branch scope must be checked before customer fallback authorization");
 if(order.split("const branchId = body.branchId").length-1!==1) failures.push("Order creation must define branch scope exactly once before membership authorization");
