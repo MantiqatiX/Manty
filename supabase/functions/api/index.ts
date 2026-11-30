@@ -318,19 +318,13 @@ serve(async (req) => {
 
     // Retain the legacy compatibility route, but use the same exact-business,
     // exact-branch staff grant as the current order-create function.
-    const { data: staffMemberships, error: staffMembershipError } = await supabaseAdmin
+    const { data: staffMembership, error: staffMembershipError } = await supabaseAdmin
       .from("user_memberships")
-      .select("id,role,business_id,branch_id")
-      .eq("user_id", user.id).eq("tenant_id", tenantId)
-      .eq("status", "ACTIVE").in("role", ["OWNER", "SALES"]).limit(250);
+      .select("id,role")
+      .eq("user_id", user.id).eq("tenant_id", tenantId).eq("business_id", businessId)
+      .eq("branch_id", branchId).eq("status", "ACTIVE")
+      .in("role", ["OWNER", "SALES"]).limit(1).maybeSingle();
     if (staffMembershipError) return json({ error: "MEMBERSHIP_READ_FAILED" }, 500);
-    const staffMembership = (staffMemberships || []).find((membership: any) => {
-      const role = String(membership.role || "").toUpperCase();
-      const scopedBusiness = membership.business_id == null ? null : String(membership.business_id);
-      const scopedBranch = membership.branch_id == null ? null : String(membership.branch_id);
-      const businessAllowed = scopedBusiness === businessId || (role === "OWNER" && scopedBusiness === null && scopedBranch === null);
-      return businessAllowed && (scopedBranch === null || scopedBranch === branchId);
-    }) || null;
 
     let marketplaceCustomerAccess = false;
     if (!staffMembership) {
