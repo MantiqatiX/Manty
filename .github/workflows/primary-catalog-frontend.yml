@@ -2,7 +2,7 @@ name: Primary Catalog Frontend Validation
 
 on:
   push:
-    branches: [main, production/new-catalog-frontend]
+    branches: [main, production/new-catalog-frontend, 'fix/**']
     paths:
       - ".release-transfer/parts/**"
       - "apps/catalog-frontend/**"
