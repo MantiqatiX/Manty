@@ -97,7 +97,7 @@ serve(async (req) => {
     if (membershipError) return json({ error: "Failed to verify catalog access" }, 500);
 
     const authorizedStaffMemberships = filterAuthorizedCatalogStaffMemberships(memberships, {
-      businessId, branchId,
+      userId: user.id, tenantId, businessId, branchId,
     });
     const staffCatalogAccess = Boolean(selectedBranch) && authorizedStaffMemberships.length > 0;
     const salesOrderOnlyAccess = staffCatalogAccess && authorizedStaffMemberships.every(
