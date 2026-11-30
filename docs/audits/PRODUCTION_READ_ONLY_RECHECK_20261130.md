@@ -143,3 +143,19 @@ The updated `Public Catalog Contact Privacy` GitHub Actions run **46346651358** 
 A separate local execution of the 14 origin acceptance/rejection cases also passed. This validates the **source** helper only. The deployed DEMO Edge functions still have their old CORS allowlists and have not been redeployed. No Production Edge deployment occurred.
 
 For the same code commit, the latest broad 26-run workflow snapshot had 17 success, 3 cancelled, 3 in progress, 3 queued, and zero failures. The three cancellations include Primary Catalog Frontend Validation and deployment workflows superseded by rapid branch pushes; the earlier complete code checkpoint `633afdd` remains 25/25 passed. Do not describe the entire later 26-run set as all green.
+
+
+### DEMO Edge bundle parity check — 2026-11-30
+
+A read-only comparison of deployed DEMO Edge files against the current PR source shows why a whole-function redeploy is not safe:
+
+- `public-catalog-directory` v1: deployed entrypoint is 400 lines; current source is 401. The deployed code lacks `logo_image_source` and `cover_image_source` in the public profile projection, uses its deployment package's `./_shared` import paths, and has no Vercel-origin matcher.
+- `public-catalog` v1: deployed entrypoint is 270 lines; current source is 273. It lacks the new image provenance fields, uses package-local `./_shared` imports, and has no Vercel-origin matcher.
+- `catalog-platform-admin` v2: deployed entrypoint is 1,036 lines; current source is 1,049. Beyond the package import path and CORS difference, the deployed `SAVE_SETTINGS` path performs a direct read/merge/upsert and separate audit write, while current source delegates to `mnty_platform_admin_save_bizcatalog_settings(jsonb)` for atomic settings + audit. These are materially different behavior, not a formatting-only drift.
+
+A separate read-only DEMO catalog check verified:
+- `public.bizcatalog_platform_settings` exists.
+- `public.mnty_platform_admin_save_bizcatalog_settings(jsonb)` exists, owner `postgres`, SECURITY DEFINER, empty `search_path`, EXECUTE denied to `anon` and granted to `authenticated`/ `service_role`.
+- `activity_module_settings` and `activity_module_settings_audit` are still absent.
+
+**Decision:** do not upload the current GitHub source over any deployed DEMO Edge function yet. Keep the narrowly tested CORS fix source-only. If a DEMO-only hotfix becomes necessary, preserve the deployed business logic and make a focused, reviewed CORS-only patch to each deployed bundle, then exercise preflight and GET/POST paths from the actual Preview origin. No Demo or Production Edge deployment was performed during this comparison.
