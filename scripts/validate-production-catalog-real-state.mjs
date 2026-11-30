@@ -674,13 +674,14 @@ assert.ok(aiGeminiProxy.includes("const hasPlatformRootMembership = sameTenantMe
   aiGeminiProxy.includes("registryResult === true && hasPlatformRootMembership"),
   'Image platform-root bypass must require the strict SUPER_ADMIN global membership shape as defense in depth.');
 assert.ok(aiGeminiProxy.includes('name,status,settings') &&
+  aiGeminiProxy.includes('String(business.status || "").toUpperCase() !== "ACTIVE"') &&
   aiGeminiProxy.includes('business.settings?.catalog_public_enabled !== true') &&
-  aiGeminiProxy.includes('catalog_media_requires_public_catalog'),
-  'Image upload, generation and library access must fail closed for unpublished catalogs while the media bucket remains public.');
+  aiGeminiProxy.includes('catalog_media_requires_active_published_catalog'),
+  'Image upload, generation and library access must fail closed unless the business is active and its catalog is explicitly published.');
 const imageAuthorizationGate = aiGeminiProxy.indexOf('if (!authorized) return reply({ error: "catalog_image_permission_denied" }, 403);');
-const unpublishedMediaGate = aiGeminiProxy.indexOf('if (business.settings?.catalog_public_enabled !== true)');
-assert.ok(imageAuthorizationGate >= 0 && unpublishedMediaGate > imageAuthorizationGate,
-  'Unpublished-catalog status must not be disclosed before exact business authorization succeeds.');
+const activePublishedMediaGate = aiGeminiProxy.indexOf('if (String(business.status || "").toUpperCase() !== "ACTIVE"');
+assert.ok(imageAuthorizationGate >= 0 && activePublishedMediaGate > imageAuthorizationGate,
+  'Business authorization must succeed before inactive/unpublished catalog state is disclosed.');
 assert.ok(productionMapper.includes('export async function uploadCatalogImage') &&
   productionMapper.includes("supabase.functions.invoke('ai-gemini-proxy', { body: formData })"),
   'Browser uploads must use the authenticated Edge proxy instead of writing directly to public Storage.');
