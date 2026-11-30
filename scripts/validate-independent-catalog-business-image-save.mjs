@@ -18,6 +18,7 @@ assert.match(migration, /position\('pa\.user_id=selectauth\.uid' in v_helper_def
   "image RPC preflight must bind platform authority to the current authenticated user");
 assert.match(migration, /catalog_read_only/);
 assert.match(migration, /account_restricted/);
+assert.match(migration, /RAISE EXCEPTION 'CATALOG_READ_ONLY'/);
 assert.match(migration, /SUBSCRIPTION_FROZEN/);
 assert.match(migration, /upper\(m\.role::text\) IN \('OWNER', 'BUSINESS_OWNER', 'ADMIN'\)/);
 assert.match(migration, /m\.branch_id IS NULL/);
