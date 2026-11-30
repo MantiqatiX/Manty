@@ -31,6 +31,7 @@ const imageActionEnd = edge.indexOf('if (action === "BUSINESS_PROFILE_UPSERT")',
 assert.ok(imageActionStart >= 0 && imageActionEnd > imageActionStart, "dedicated Edge image action must exist before profile upsert");
 const imageAction = edge.slice(imageActionStart, imageActionEnd);
 assert.match(imageAction, /\["OWNER", "BUSINESS_OWNER", "ADMIN"\]/);
+assert.match(imageAction, /&& !m\.branch_id/, "branch-scoped administrator memberships must not pass the Edge owner check");
 assert.match(imageAction, /imageKind !== "logo" && imageKind !== "cover"/);
 assert.match(imageAction, /parsedUrl\.protocol !== "https:"/);
 assert.match(imageAction, /userClient\.rpc\("update_catalog_business_image_backend"/);
@@ -64,6 +65,7 @@ for (const marker of [
   "CATALOG_IMAGE_MISSING_IDENTITY_CLAIM_WAS_ALLOWED",
   "CATALOG_IMAGE_ANONYMOUS_AUTH_WRITE_WAS_ALLOWED",
   "CATALOG_IMAGE_BRANCH_MANAGER_WRITE_WAS_ALLOWED",
+  "CATALOG_IMAGE_BRANCH_ADMIN_WRITE_WAS_ALLOWED",
 ]) assert.ok(integration.includes(marker), "PostgreSQL integration missing marker: " + marker);
 
 console.log("INDEPENDENT_CATALOG_BUSINESS_IMAGE_SAVE=PASS");
