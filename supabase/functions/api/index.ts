@@ -315,29 +315,32 @@ serve(async (req) => {
 
     // Retain the legacy compatibility route, but use the same exact-business,
     // exact-branch staff grant as the current order-create function.
-    const { data: staffMembership, error: staffMembershipError } = await supabaseAdmin
+    const { data: staffMembershipCandidate, error: staffMembershipError } = await supabaseAdmin
       .from("user_memberships")
-      .select("id,role")
+      .select("id,user_id,tenant_id,business_id,branch_id,role,status")
       .eq("user_id", user.id).eq("tenant_id", tenantId).eq("business_id", businessId)
       .eq("branch_id", branchId).eq("status", "ACTIVE")
       .in("role", ["OWNER", "SALES"]).limit(1).maybeSingle();
     if (staffMembershipError) return json({ error: "MEMBERSHIP_READ_FAILED" }, 500);
+    const staffMembership = canCreateOrderAsStaff(staffMembershipCandidate, {
+      userId: user.id, tenantId, businessId, branchId,
+    }) ? staffMembershipCandidate : null;
 
     let marketplaceCustomerAccess = false;
     if (!staffMembership) {
       const { data: tenantMembership, error: tenantMembershipError } = await supabaseAdmin
         .from("user_memberships")
-        .select("id").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
+        .select("id,user_id,tenant_id,status").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
         .limit(1).maybeSingle();
       if (tenantMembershipError) return json({ error: "TENANT_MEMBERSHIP_READ_FAILED" }, 500);
-      let customerMembership = tenantMembership;
+      let customerMembership = isActiveMembership(tenantMembership, { userId: user.id, tenantId }) ? tenantMembership : null;
       if (!customerMembership) {
         const { data, error: customerMembershipError } = await supabaseAdmin
           .from("user_memberships")
-          .select("id").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
+          .select("id,user_id,tenant_id,role,status").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
           .limit(1).maybeSingle();
         if (customerMembershipError) return json({ error: "CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
-        customerMembership = data;
+        customerMembership = isActiveCustomerMembership(data, { userId: user.id }) ? data : null;
       }
       if (!customerMembership) return json({ error: "FORBIDDEN" }, 403);
       marketplaceCustomerAccess = true;
@@ -368,8 +371,8 @@ serve(async (req) => {
     const allowedItems = (catalogItems || []).filter((item: any) =>
       (!item.branch_id || String(item.branch_id) === branchId) &&
       (!marketplaceCustomerAccess || (
-        item.metadata?.catalog_public?.is_available === true &&
-        item.metadata?.catalog_public?.show_price === true
+        isPubliclyAvailableCatalogItem(item) &&
+        hasExplicitPublicPricePermission(item)
       ))
     );
     if (allowedItems.length !== itemIds.length) {
