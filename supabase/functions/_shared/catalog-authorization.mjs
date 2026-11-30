@@ -17,7 +17,6 @@ export const canCreateOrderAsStaff = (
   if (!isActiveMembership(membership, { userId, tenantId })) return false;
   if (![ "OWNER", "SALES" ].includes(normalizeRole(membership.role))) return false;
   if (businessId == null || String(membership.business_id ?? "") !== String(businessId)) return false;
-
   const membershipBranch = membership.branch_id == null ? null : String(membership.branch_id);
   const requestedBranch = branchId == null || branchId === "" ? null : String(branchId);
   return membershipBranch === requestedBranch;

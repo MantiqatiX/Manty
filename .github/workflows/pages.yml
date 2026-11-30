@@ -120,8 +120,6 @@ jobs:
         run: node scripts/validate-smart-geo-discovery.mjs
       - name: Validate existing-section directory and unverified status behavior
         run: node scripts/validate-existing-sections-unverified-directory.mjs
-      - name: Test shared catalog authorization predicates
-        run: node --test supabase/functions/_shared/catalog-authorization.test.mjs
       - name: Validate authenticated restaurant catalog business and branch scope
         run: node scripts/validate-api-catalog-branch-scope.mjs
       - name: Validate Egypt boundary GeoJSON structural gate

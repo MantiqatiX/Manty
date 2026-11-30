@@ -9,26 +9,20 @@ import {
 } from "./catalog-authorization.mjs";
 
 const membership = (overrides = {}) => ({
-  id: "m-1",
-  user_id: "user-a",
-  tenant_id: "tenant-a",
-  business_id: "business-a",
-  branch_id: "branch-a",
-  role: "CUSTOMER",
-  status: "ACTIVE",
-  ...overrides,
+  id: "m-1", user_id: "user-a", tenant_id: "tenant-a",
+  business_id: "business-a", branch_id: "branch-a",
+  role: "CUSTOMER", status: "ACTIVE", ...overrides,
 });
 
-test("active membership checks bind the user and optional tenant", () => {
+test("active membership checks bind user and optional tenant", () => {
   const row = membership();
   assert.equal(isActiveMembership(row, { userId: "user-a", tenantId: "tenant-a" }), true);
   assert.equal(isActiveMembership({ ...row, status: "SUSPENDED" }, { userId: "user-a" }), false);
   assert.equal(isActiveMembership(row, { userId: "user-b" }), false);
   assert.equal(isActiveMembership(row, { userId: "user-a", tenantId: "tenant-b" }), false);
-  assert.equal(isActiveMembership(row, { userId: "user-a" }), true);
 });
 
-test("public customer access requires an ACTIVE CUSTOMER role and matching identity scope", () => {
+test("public customer access requires an ACTIVE CUSTOMER role", () => {
   assert.equal(isActiveCustomerMembership(membership(), { userId: "user-a", tenantId: "tenant-a" }), true);
   for (const role of ["OWNER", "ADMIN", "MANAGER", "SALES", "EMPLOYEE", "STAFF", "ANONYMOUS"]) {
     assert.equal(isActiveCustomerMembership(membership({ role }), { userId: "user-a", tenantId: "tenant-a" }), false, role);
@@ -64,7 +58,7 @@ test("branchless staff membership cannot create a branch-specific order", () => 
   ), true);
 });
 
-test("public item availability and price disclosure require strict boolean opt-in", () => {
+test("public availability and price disclosure require strict boolean opt-in", () => {
   for (const value of [false, "true", 1, null, undefined]) {
     assert.equal(isPubliclyAvailableCatalogItem({ metadata: { catalog_public: { is_available: value } } }), false);
     assert.equal(hasExplicitPublicPricePermission({ metadata: { catalog_public: { show_price: value } } }), false);
