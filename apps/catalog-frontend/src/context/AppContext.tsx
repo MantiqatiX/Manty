@@ -789,7 +789,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       'catalog-item-placeholder.svg',
       '/legacy/activity/',
       '/legacy/mnty-cover-ad-',
-    ].some((marker) => storedCoverUrl.includes(marker));
+    ].some((marker) => storedCoverUrl.toLowerCase().includes(marker));
     const coverUrl = isAutomaticCover
       ? storedCoverUrl
       : storedCoverUrl || resolveDefaultImage({
