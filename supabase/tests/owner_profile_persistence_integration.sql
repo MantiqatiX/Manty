@@ -10,9 +10,11 @@ DECLARE
   v_branch_id varchar := 'MNTY-HOMEWARES-QADAM-ALSAAD-MAIN';
   v_owner_id uuid := 'f7914ac7-4b03-4456-afdd-e386f2ac6a5b';
   v_manager_id uuid := 'a631baef-8347-4dd2-a8c5-6d5b5e3e0f44';
+  v_branch_admin_id uuid := 'b742c5ff-9458-4ee3-b9d6-7e6c6f4f1a55';
   v_provider_id uuid;
   v_result jsonb;
   v_settings jsonb;
+  v_original_cover_url text;
   v_error text;
 BEGIN
   SELECT b.id INTO v_business_id
@@ -41,6 +43,10 @@ BEGIN
   VALUES
     (v_manager_id, 'authenticated', 'authenticated',
      'owner-profile-manager-fixture@example.invalid', '',
+     now(), '{"provider":"email","providers":["email"]}'::jsonb,
+     '{"test_fixture":true}'::jsonb, now(), now(), false, false),
+    (v_branch_admin_id, 'authenticated', 'authenticated',
+     'owner-profile-branch-admin-fixture@example.invalid', '',
      now(), '{"provider":"email","providers":["email"]}'::jsonb,
      '{"test_fixture":true}'::jsonb, now(), now(), false, false)
   ON CONFLICT (id) DO NOTHING;
@@ -71,6 +77,19 @@ BEGIN
        v_branch_id, 'MANAGER', '[]'::jsonb, 'ACTIVE');
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1 FROM public.user_memberships m
+     WHERE m.user_id = v_branch_admin_id AND m.tenant_id = v_tenant_id
+       AND m.business_id = v_business_id AND m.branch_id = v_branch_id
+       AND upper(m.role::text) = 'ADMIN'
+  ) THEN
+    INSERT INTO public.user_memberships
+      (id, user_id, tenant_id, business_id, branch_id, role, permissions, status)
+    VALUES
+      ('OWNER-PROFILE-TEST-BRANCH-ADMIN', v_branch_admin_id, v_tenant_id, v_business_id,
+       v_branch_id, 'ADMIN', '["*"]'::jsonb, 'ACTIVE');
+  END IF;
+
   INSERT INTO public.marketing_provider_profiles
     (provider_kind, business_id, owner_user_id, name_ar, slug, status)
   VALUES
@@ -81,9 +100,12 @@ BEGIN
   UPDATE public.businesses
      SET settings = coalesce(settings, '{}'::jsonb) || jsonb_build_object(
        'catalog_public_enabled', true,
+       'unrelated_settings_marker', 'keep-top-level',
        'catalog_profile', jsonb_build_object(
          'google_maps_url', 'https://maps.google.com/?q=owner-profile-test',
          'custom_preserved_key', 'keep-me',
+         'logo_url', 'https://cdn.example.test/before-logo.webp',
+         'cover_url', 'https://cdn.example.test/before-cover.webp',
          'bio', 'before'
        )
      )
@@ -159,6 +181,90 @@ BEGIN
      OR v_settings->'catalog_profile'->>'public_contact_enabled' IS DISTINCT FROM 'false'
      OR v_settings->'catalog_profile'->>'public_contact_consent_audit_verified' IS DISTINCT FROM 'false' THEN
     RAISE EXCEPTION 'RC928_ATOMIC_PROFILE_MERGE_OR_GALLERY_FAILED: %', v_settings->'catalog_profile';
+  END IF;
+  v_original_cover_url := v_settings->'catalog_profile'->>'cover_url';
+
+  -- Dedicated branding writes update exactly one image and preserve the current profile.
+  v_result := public.update_catalog_business_image_backend(
+    v_tenant_id, v_business_id, v_branch_id, 'logo',
+    'https://cdn.example.test/owner-logo.webp'
+  );
+  IF v_result->>'success' IS DISTINCT FROM 'true'
+     OR v_result->>'imageKind' IS DISTINCT FROM 'logo' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_LOGO_RPC_DID_NOT_SUCCEED: %', v_result;
+  END IF;
+
+  SELECT settings INTO v_settings
+    FROM public.businesses WHERE id = v_business_id AND tenant_id = v_tenant_id;
+  IF v_settings->'catalog_profile'->>'logo_url' IS DISTINCT FROM 'https://cdn.example.test/owner-logo.webp'
+     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM v_original_cover_url
+     OR v_settings->'catalog_profile'->>'bio' IS DISTINCT FROM 'atomic gallery bio'
+     OR v_settings->'catalog_profile'->>'google_maps_url' IS DISTINCT FROM 'https://maps.google.com/?q=owner-profile-test'
+     OR v_settings->'catalog_profile'->>'custom_preserved_key' IS DISTINCT FROM 'keep-me'
+     OR v_settings->'catalog_profile'->'promotional_images' IS DISTINCT FROM
+       '["https://cdn.example.test/promo-1.webp","https://cdn.example.test/promo-2.webp"]'::jsonb
+     OR v_settings->'catalog_profile'->>'logo_image_source' IS DISTINCT FROM 'owner'
+     OR v_settings->'catalog_profile'->>'cover_image_source' IS DISTINCT FROM 'auto'
+     OR v_settings->>'unrelated_settings_marker' IS DISTINCT FROM 'keep-top-level' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_LOGO_WRITE_CHANGED_UNRELATED_PROFILE_FIELDS: %', v_settings;
+  END IF;
+
+  v_result := public.update_catalog_business_image_backend(
+    v_tenant_id, v_business_id, v_branch_id, 'cover',
+    'https://cdn.example.test/owner-cover.webp'
+  );
+  IF v_result->>'success' IS DISTINCT FROM 'true'
+     OR v_result->>'imageKind' IS DISTINCT FROM 'cover' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_COVER_RPC_DID_NOT_SUCCEED: %', v_result;
+  END IF;
+
+  SELECT settings INTO v_settings
+    FROM public.businesses WHERE id = v_business_id AND tenant_id = v_tenant_id;
+  IF v_settings->'catalog_profile'->>'logo_url' IS DISTINCT FROM 'https://cdn.example.test/owner-logo.webp'
+     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM 'https://cdn.example.test/owner-cover.webp'
+     OR v_settings->'catalog_profile'->>'bio' IS DISTINCT FROM 'atomic gallery bio'
+     OR v_settings->'catalog_profile'->'promotional_images' IS DISTINCT FROM
+       '["https://cdn.example.test/promo-1.webp","https://cdn.example.test/promo-2.webp"]'::jsonb
+     OR v_settings->'catalog_profile'->>'logo_image_source' IS DISTINCT FROM 'owner'
+     OR v_settings->'catalog_profile'->>'cover_image_source' IS DISTINCT FROM 'owner'
+     OR v_settings->>'unrelated_settings_marker' IS DISTINCT FROM 'keep-top-level' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_COVER_WRITE_CHANGED_UNRELATED_PROFILE_FIELDS: %', v_settings;
+  END IF;
+
+  -- Invalid image URLs and missing image kinds are rejected without partial writes.
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'cover',
+      'http://not-https.example.test/invalid.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_INVALID_URL_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_INVALID_URL_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%INVALID_BUSINESS_IMAGE_URL%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_INVALID_URL_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, NULL,
+      'https://cdn.example.test/should-not-write.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_MISSING_KIND_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_MISSING_KIND_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%INVALID_BUSINESS_IMAGE_INPUT%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_MISSING_KIND_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  SELECT settings INTO v_settings
+    FROM public.businesses WHERE id = v_business_id AND tenant_id = v_tenant_id;
+  IF v_settings->'catalog_profile'->>'logo_url' IS DISTINCT FROM 'https://cdn.example.test/owner-logo.webp'
+     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM 'https://cdn.example.test/owner-cover.webp' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_INVALID_WRITE_PARTIALLY_CHANGED_PROFILE: %', v_settings->'catalog_profile';
   END IF;
 
   -- Invalid gallery URLs are rejected before the canonical profile RPC runs.
@@ -236,6 +342,20 @@ BEGIN
     END IF;
   END;
 
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'logo',
+      'https://cdn.example.test/missing-claim-logo.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_MISSING_IDENTITY_CLAIM_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_MISSING_IDENTITY_CLAIM_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%UNAUTHENTICATED%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_MISSING_CLAIM_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
   -- Anonymous Auth is denied even when auth.uid() is the actual owner.
   PERFORM set_config('request.jwt.claim.sub', v_owner_id::text, true);
   PERFORM set_config('request.jwt.claims',
@@ -253,6 +373,20 @@ BEGIN
     IF v_error = 'RC928_ANONYMOUS_AUTH_WRITE_WAS_ALLOWED' THEN RAISE; END IF;
     IF v_error NOT LIKE '%UNAUTHENTICATED%' THEN
       RAISE EXCEPTION 'RC928_EXPECTED_ANONYMOUS_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'cover',
+      'https://cdn.example.test/anonymous-cover.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_ANONYMOUS_AUTH_WRITE_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_ANONYMOUS_AUTH_WRITE_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%UNAUTHENTICATED%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_ANONYMOUS_DENIAL_BUT_GOT: %', v_error;
     END IF;
   END;
 
@@ -287,7 +421,40 @@ BEGIN
     END IF;
   END;
 
-  RAISE NOTICE 'PASS: owner profile merge preserves metadata and publication state; branch manager is denied';
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'logo',
+      'https://cdn.example.test/manager-logo-spoof.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_BRANCH_MANAGER_WRITE_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_BRANCH_MANAGER_WRITE_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%CATALOG_PROFILE_WRITE_FORBIDDEN%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_MANAGER_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  -- A branch-scoped ADMIN is not a business-wide profile owner either.
+  PERFORM set_config('request.jwt.claim.sub', v_branch_admin_id::text, true);
+  PERFORM set_config('request.jwt.claims',
+    jsonb_build_object('sub', v_branch_admin_id::text, 'role', 'authenticated', 'is_anonymous', false)::text,
+    true);
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'logo',
+      'https://cdn.example.test/branch-admin-logo-spoof.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_BRANCH_ADMIN_WRITE_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_BRANCH_ADMIN_WRITE_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%CATALOG_PROFILE_WRITE_FORBIDDEN%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_BRANCH_ADMIN_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  RAISE NOTICE 'PASS: owner profile merge preserves metadata and publication state; independent branding writes change one image only; branch manager/admin are denied';
 END
 $test$;
 

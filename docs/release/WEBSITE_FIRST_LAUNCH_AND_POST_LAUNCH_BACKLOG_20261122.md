@@ -1,10 +1,11 @@
-# CURRENT RELEASE GATE — 2026-11-28 — RC932
+# CURRENT RELEASE GATE — 2026-11-30 — catalog branding image RPC
 
 This overlay supersedes older migration-count and Production-state summaries below; historical entries remain unchanged.
 
-- Current canonical source contract: **89 required migration IDs**, chronologically ordered.
-- Latest direct read-only Production ledger: 310 rows through `20261110150618`; **0/89 exact required identifiers** are recorded. This is an identity gap, not proof every physical effect is absent.
-- RC930 remains source-only; new RC932 (`20261127235334`) is the 89th candidate and requires `is_anonymous=false` explicitly for MantiGO open-ride location disclosure.
+- Current canonical source contract: **90 required migration IDs**, chronologically ordered.
+- Latest direct read-only Production ledger: 310 rows through `20261110150618`; **0/90 exact required identifiers** are recorded. This is an identity gap, not proof every physical effect is absent.
+- RC930 remains source-only; RC932 (`20261127235334`) remains the 89th candidate and requires `is_anonymous=false` explicitly for MantiGO open-ride location disclosure.
+- New 90th source-only candidate `20261130010000_independent_catalog_business_image_save.sql` isolates activity logo/cover writes behind a row-locked, owner/admin-scoped RPC. It is not applied to Production; PostgreSQL 17 integration and full chronological replay remain pending.
 - RC932 regression cases: missing claim, JSON null and true denied; explicit false preserves verified/available captain access. The timestamped file was generated using pinned Supabase CLI 2.122.0 and is pending exact-head/full replay CI.
 - RC932 is not applied to Production. Do not apply or deploy any migration/function separately. Backup/restore, global authorization, full DB/Edge parity, payment/finance sandbox and release approvals remain blocked.
 - `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.

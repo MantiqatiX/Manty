@@ -90,7 +90,7 @@ const normalizeSocialUrl = (value: unknown, _platform: SocialPlatform): string |
 };
 
 const mutationActions = new Set([
-  "BUSINESS_PROFILE_UPSERT", "ITEM_PRICE_UPSERT", "ITEM_STATUS_UPDATE",
+  "BUSINESS_PROFILE_UPSERT", "BUSINESS_IMAGE_UPDATE", "ITEM_PRICE_UPSERT", "ITEM_STATUS_UPDATE",
   "WAREHOUSE_CREATE", "STOCK_ADJUST", "ITEM_UPSERT", "PRICE_UPSERT", "SETTINGS_UPSERT",
 ]);
 
@@ -524,9 +524,46 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+
+    if (action === "BUSINESS_IMAGE_UPDATE") {
+      const roleForBusiness = businessMemberships.find((m: any) =>
+        ["OWNER", "BUSINESS_OWNER", "ADMIN"].includes(String(m.role).toUpperCase()) && !m.branch_id
+      );
+      if (!roleForBusiness && !scopedPlatformMembership) {
+        return out(origin, { error: "CATALOG_PROFILE_WRITE_FORBIDDEN" }, 403);
+      }
+
+      const imageKind = String(body.imageKind || "").toLowerCase();
+      const imageUrl = body.imageUrl;
+      if (imageKind !== "logo" && imageKind !== "cover") {
+        return out(origin, { error: "INVALID_BUSINESS_IMAGE_KIND" }, 400);
+      }
+      if (typeof imageUrl !== "string" || !imageUrl || imageUrl !== imageUrl.trim() || imageUrl.length > 1500 || /\s/.test(imageUrl)) {
+        return out(origin, { error: "INVALID_BUSINESS_IMAGE_URL" }, 400);
+      }
+      try {
+        const parsedUrl = new URL(imageUrl);
+        if (parsedUrl.protocol !== "https:" || !parsedUrl.hostname || parsedUrl.username || parsedUrl.password || parsedUrl.port) {
+          return out(origin, { error: "INVALID_BUSINESS_IMAGE_URL" }, 400);
+        }
+      } catch {
+        return out(origin, { error: "INVALID_BUSINESS_IMAGE_URL" }, 400);
+      }
+
+      const { data, error } = await userClient.rpc("update_catalog_business_image_backend", {
+        p_tenant_id: tenantId,
+        p_business_id: businessId,
+        p_branch_id: branchId,
+        p_image_kind: imageKind,
+        p_image_url: imageUrl,
+      });
+      if (error) throw error;
+      return out(origin, data);
+    }
+
     if (action === "BUSINESS_PROFILE_UPSERT") {
       const roleForBusiness = businessMemberships.find((m: any) =>
-        ["OWNER", "BUSINESS_OWNER", "ADMIN"].includes(String(m.role).toUpperCase())
+        ["OWNER", "BUSINESS_OWNER", "ADMIN"].includes(String(m.role).toUpperCase()) && !m.branch_id
       );
       if (!roleForBusiness && !scopedPlatformMembership) {
         return out(origin, { error: "CATALOG_PROFILE_WRITE_FORBIDDEN" }, 403);

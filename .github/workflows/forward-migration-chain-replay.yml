@@ -2,7 +2,7 @@ name: Forward Migration Chain Replay from Production Schema Checkpoint
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/**']
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/rc924_agreement_participant_read_scope_fixture.sql"
@@ -18,6 +18,7 @@ on:
       - "supabase/tests/rc927_digital_page_authenticated_identity_scope_integration.sql"
       - "scripts/validate-rc927-digital-page-authenticated-identity-scope.mjs"
       - "scripts/validate-rc928-catalog-profile-promotional-gallery-atomic-write.mjs"
+      - "scripts/validate-independent-catalog-business-image-save.mjs"
       - "supabase/migrations/20261126030000_rc929_orders_confirmed_auth_claim_guard.sql"
       - "supabase/tests/rc929_orders_missing_claim_baseline.sql"
       - "supabase/tests/rc929_orders_confirmed_auth_claim_integration.sql"
@@ -163,6 +164,7 @@ on:
       - "supabase/tests/rc927_digital_page_authenticated_identity_scope_integration.sql"
       - "scripts/validate-rc927-digital-page-authenticated-identity-scope.mjs"
       - "scripts/validate-rc928-catalog-profile-promotional-gallery-atomic-write.mjs"
+      - "scripts/validate-independent-catalog-business-image-save.mjs"
       - "supabase/migrations/20261126030000_rc929_orders_confirmed_auth_claim_guard.sql"
       - "supabase/tests/rc929_orders_missing_claim_baseline.sql"
       - "supabase/tests/rc929_orders_confirmed_auth_claim_integration.sql"
@@ -253,6 +255,13 @@ on:
       - "docs/runbooks/PRODUCTION_BACKUP_RESTORE_RC484_20261119.md"
   workflow_dispatch: {}
 
+# Revalidate after resolving PR #1229 against the current main tree.
+# Serialize the large disposable PostgreSQL replay across main, fix branches and PRs.
+# These runs share a captured checkpoint and must not launch duplicate DB containers concurrently.
+concurrency:
+  group: forward-migration-replay-production-checkpoint
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
@@ -283,7 +292,7 @@ jobs:
       - name: Validate RC469 shared caller search_path contract
         run: node scripts/validate-rc469-shared-platform-admin-caller-search-path.mjs
 
-      - name: Validate strict Production release gate and exact 89-version contract
+      - name: Validate strict Production release gate and exact 90-version contract
         run: node scripts/validate-production-migration-chain-gate.mjs
 
       - name: Validate current backup runbook and release migration scope
@@ -303,7 +312,7 @@ jobs:
       - name: Validate RC485/RC923 catalog RPC registry-root and anonymous-auth contract
         run: node scripts/validate-rc485-catalog-rpc-registry-root.mjs
 
-      - name: Validate RC924 agreement participant and unified 89-version release contract
+      - name: Validate RC924 agreement participant and unified 90-version release contract
         run: node scripts/validate-rc924-agreement-participant-read-scope.mjs
 
       - name: Validate RC925 explicit confirmed-identity catalog RPC guard
@@ -314,6 +323,8 @@ jobs:
         run: node scripts/validate-rc927-digital-page-authenticated-identity-scope.mjs
       - name: Validate RC928 atomic catalog profile metadata and promotional gallery
         run: node scripts/validate-rc928-catalog-profile-promotional-gallery-atomic-write.mjs
+      - name: Validate independent catalog business image write
+        run: node scripts/validate-independent-catalog-business-image-save.mjs
       - name: Validate RC929 explicit confirmed-Auth claim for order resources
         run: node scripts/validate-rc929-orders-confirmed-auth-guard.mjs
       - name: Validate RC932 strict confirmed-Auth claim for MantiGO open rides

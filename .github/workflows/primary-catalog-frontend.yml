@@ -2,7 +2,7 @@ name: Primary Catalog Frontend Validation
 
 on:
   push:
-    branches: [main, production/new-catalog-frontend]
+    branches: [main, production/new-catalog-frontend, 'fix/**']
     paths:
       - ".release-transfer/parts/**"
       - "apps/catalog-frontend/**"
@@ -28,6 +28,9 @@ on:
       - "scripts/validate-catalog-business-identity-contract.mjs"
       - "scripts/validate-directory-listings-origin-allowlist.mjs"
       - "scripts/validate-production-catalog-real-state.mjs"
+      - "scripts/validate-independent-catalog-business-image-save.mjs"
+      - "supabase/migrations/20261130010000_independent_catalog_business_image_save.sql"
+      - "supabase/tests/owner_profile_persistence_integration.sql"
       - "scripts/validate-catalog-media-library-retention.mjs"
       - "supabase/functions/ai-gemini-proxy/**"
       - "supabase/functions/cleanup-catalog-media/**"
@@ -43,6 +46,7 @@ on:
       - "scripts/production/verify-catalog-pilot.mjs"
       - "docs/release/production-migration-reconciliation.json"
       - "scripts/validate-production-gate-contract.mjs"
+      - "scripts/validate-production-migration-chain-gate.mjs"
       - "scripts/validate-pages-production-deploy-gate.mjs"
       - "scripts/validate-production-health-monitor.mjs"
       - "scripts/validate-edge-jwt-config.mjs"
@@ -95,6 +99,9 @@ on:
       - "scripts/validate-directory-listings-origin-allowlist.mjs"
       - "scripts/production/verify-catalog-pilot.mjs"
       - "scripts/validate-production-catalog-real-state.mjs"
+      - "scripts/validate-independent-catalog-business-image-save.mjs"
+      - "supabase/migrations/20261130010000_independent_catalog_business_image_save.sql"
+      - "supabase/tests/owner_profile_persistence_integration.sql"
       - "scripts/validate-catalog-media-library-retention.mjs"
       - "supabase/functions/ai-gemini-proxy/**"
       - "supabase/functions/cleanup-catalog-media/**"
@@ -106,6 +113,7 @@ on:
       - "supabase/tests/catalog_media_unreferenced_five_day_window_integration.sql"
       - "docs/release/production-migration-reconciliation.json"
       - "scripts/validate-production-gate-contract.mjs"
+      - "scripts/validate-production-migration-chain-gate.mjs"
       - "scripts/validate-pages-production-deploy-gate.mjs"
       - "scripts/validate-edge-jwt-config.mjs"
       - "supabase/config.toml"
@@ -257,6 +265,28 @@ jobs:
         run: node scripts/production/verify-catalog-pilot.mjs
       - name: Validate that the platform root is preserved
         run: node scripts/validate-pages-production-deploy-gate.mjs
+      - name: Verify Vercel preview root paths and isolated DEMO config
+        working-directory: apps/catalog-frontend
+        env:
+          VERCEL_ENV: preview
+          VITE_BASE_PATH: /
+          VITE_SUPABASE_URL: https://lkijdgqanbqjudiducjt.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_preview_contract_test_key
+        run: |
+          set -euo pipefail
+          npm run build
+          test -s dist/index.html
+          test -s dist/config.js
+          grep -Fq 'src="/assets/' dist/index.html
+          grep -Fq 'src="/config.js"' dist/index.html || grep -Fq 'config.js' dist/index.html
+          grep -Fq 'lkijdgqanbqjudiducjt.supabase.co' dist/config.js
+          grep -Fq 'sb_publishable_preview_contract_test_key' dist/config.js
+          ! grep -Fq 'moyhiluyhjsujhwlyeuu.supabase.co' dist/config.js
+          ! grep -Fq '/MantiqatiX/assets/' dist/index.html
+          ! grep -Fq '/MantiqatiX/config.js' dist/index.html
+          echo "VERCEL_PREVIEW_ROOT_AND_DEMO_CONFIG=PASS"
+      - name: Validate independent catalog branding image persistence
+        run: node scripts/validate-independent-catalog-business-image-save.mjs
       - name: Build primary catalog at the public root
         working-directory: apps/catalog-frontend
         run: npm run build

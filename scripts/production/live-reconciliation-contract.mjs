@@ -62,6 +62,7 @@ export const REQUIRED_RELEASE_MIGRATION_VERSIONS = [
   "20261126030000", // RC929 — require explicit confirmed Auth identity for orders and order history
   "20261127010000", // RC930 — serialize job applications against concurrent deactivation
   "20261127235334", // RC932 — require explicit confirmed Auth claim for MantiGO open-ride locations
+  "20261130010000", // Isolate catalog logo/cover writes from stale business profile snapshots
 ];
 
 export const REQUIRED_MIGRATION_ALIASES = [

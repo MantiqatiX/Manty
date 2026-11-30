@@ -44,7 +44,7 @@ jobs:
           test -s dist/config.js
           test -d dist/assets
           grep -q '/MantiqatiX/legacy/assets/' dist/index.html
-          grep -Fq '/MantiqatiX/config.js' dist/index.html
+          grep -Fq '/MantiqatiX/legacy/config.js' dist/index.html
       - name: Test referral attribution and invite-link contract
         working-directory: apps/catalog-frontend
         run: npx tsx tests/referrals.test.ts
@@ -439,7 +439,7 @@ jobs:
           test -s "${SITE_DIR}/legacy/index.html"
           grep -Fq 'منصة إدارة الأنشطة والكتالوجات' "${SITE_DIR}/legacy/index.html"
           grep -Fq '/MantiqatiX/legacy/assets/' "${SITE_DIR}/legacy/index.html"
-          grep -Fq '/MantiqatiX/config.js' "${SITE_DIR}/legacy/index.html"
+          grep -Fq '/MantiqatiX/legacy/config.js' "${SITE_DIR}/legacy/index.html"
           test -s "${SITE_DIR}/v6-preview/index.html"
           grep -Fq '/MantiqatiX/v6-preview/' "${SITE_DIR}/v6-preview/index.html"
           test -d "${SITE_DIR}/assets"
@@ -627,7 +627,7 @@ jobs:
           LEGACY_HTML="$(curl --fail --silent --show-error --location --retry 5 --retry-delay 3 "${LEGACY_URL}")"
           grep -Fq 'MantiqatiX | منصة إدارة الأنشطة والكتالوجات' <<<"${LEGACY_HTML}"
           grep -Fq '/MantiqatiX/legacy/assets/' <<<"${LEGACY_HTML}"
-          grep -Fq '/MantiqatiX/config.js' <<<"${LEGACY_HTML}"
+          grep -Fq '/MantiqatiX/legacy/config.js' <<<"${LEGACY_HTML}"
           LEGACY_JS="$(grep -oE '/MantiqatiX/legacy/assets/[^" ]+\.js' <<<"${LEGACY_HTML}" | head -n 1)"
           LEGACY_CSS="$(grep -oE '/MantiqatiX/legacy/assets/[^" ]+\.css' <<<"${LEGACY_HTML}" | head -n 1)"
           test -n "${LEGACY_JS}"

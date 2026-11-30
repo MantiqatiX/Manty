@@ -3,8 +3,8 @@
 This dated overlay supersedes the older current-status statements below. Historical observations remain preserved with their original dates.
 
 - The connected project `MANTIQATIX FINAL` is ACTIVE_HEALTHY on PostgreSQL 17.6.1.155. The live migration ledger contains 310 rows through `20261110150618`.
-- The current canonical release contract contains 89 unique, chronologically ordered migration versions. The current exact-version intersection with the live ledger is 0/89. This is an identity mismatch, not proof every physical effect is absent. Three documented legacy alias targets are present; do not fabricate ledger rows or replay aliases.
-- Release review must reconcile the exact ordered 89-source migration effects against the live ledger and physical objects; disposable CI replay is not evidence of Production application or backup/restore.
+- The current canonical source contract contains 90 unique, chronologically ordered migration versions. The last read-only Production ledger inventory (2026-11-29) intersected 0/90 exact required identifiers. The new 90th migration is source-only and has not been deployed. This is an identity mismatch, not proof every physical effect is absent. Three documented legacy alias targets are present; do not fabricate ledger rows or replay aliases.
+- Release review must reconcile the exact ordered 90-source migration effects against the live ledger and physical objects; disposable CI replay is not evidence of Production application or backup/restore.
 - A direct read-only catalog probe of 79 canonical core/payment/control-center objects matched 37 and found 42 absent or non-matching by the required name/signature (core 11/32, payment 3/14, control-center 23/33). The probe does not verify ACL/RLS/ownership/runtime semantics.
 - The exact 42 not-found group entries (36 unique object/signature names; six intentionally overlap Core and Payment groups) are itemized with source-migration mappings in [PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261128.md](../audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261128.md). The probe's not-found status is by exact required signature/name, not a claim that every related business feature is absent.
 - The platform-admin registry has RLS ON / FORCE RLS OFF; both platform-root helper definitions remain membership-derived or delegated to an unscoped tenant-admin helper. Admin Edge deployment remains blocked.
@@ -34,6 +34,7 @@ This dated overlay supersedes the older current-status statements below. Histori
   - **Order/application source files:** `20261126030000_rc929_orders_confirmed_auth_claim_guard.sql` and `20261127010000_rc930_serialize_job_deactivation_and_application.sql` remain source-only; RC930's live job-row lock remains uninstalled.
   - **MantiGO privacy source file:** `20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql` is a source-only forward repair for the RC478 missing/null `is_anonymous` claim case. RC932 requires the `is_anonymous` JWT claim to be explicitly false; its PostgreSQL 17 regression covers missing, JSON null, true and explicit-false claims, plus caller-ID mismatch. It must follow RC478 chronologically and is not applied to Production.
 
+- The 90th migration (`20261130010000`, `20261130010000_independent_catalog_business_image_save.sql`) adds owner/admin-scoped logo-only or cover-only updates with explicit confirmed Auth, active business/branch/provider checks, HTTPS validation, row locking and preservation of all unrelated profile fields. It is source-only and not applied to Production. The exact PR-head chronological replay and PostgreSQL 17 integration passed in disposable run [46342433967](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46342433967) on exact PR head `26f473b95f58e46e5bd34680bc94f48710af52e7`, including image-only preservation and branch manager/admin denials.
 
 ---
 
@@ -46,8 +47,8 @@ This dated overlay supersedes the older current-status statements below. Histori
 
 ## Current migration reconciliation (2026-11-28)
 
-- The current release contract tracks **89 exact migration versions**, defined in `scripts/production/live-reconciliation-contract.mjs` and checked by `scripts/validate-production-migration-chain-gate.mjs`.
-- A fresh read-only Supabase ledger read-back reports **310 rows**, latest version `20261110150618`, and **0/89 exact required version identifiers** present.
+- The current release contract tracks **90 exact migration versions**, defined in `scripts/production/live-reconciliation-contract.mjs` and checked by `scripts/validate-production-migration-chain-gate.mjs`.
+- A fresh read-only Supabase ledger read-back reports **310 rows**, latest version `20261110150618`, and **0/90 exact required version identifiers** present.
 - Do not interpret zero exact identifier matches as proof that every SQL effect is absent. The historical source-to-live crosswalk records partial baselines and separate confirmed source/ledger aliases. The three catalogued aliases are outside the current 89-version release list; their formal migration-history repairs remain pending. Never replay an alias, fabricate migration-ledger rows, or treat physical object presence alone as contract parity.
 - A successful chronological PostgreSQL 17 replay in disposable CI is not a Production migration, backup, restore, or rollback rehearsal.
 - Before approval, reconcile each required source effect against the live ledger and physical schema, including exact RPC signatures and bodies, function owners and `search_path`, effective ACL/RLS policies, constraints, and triggers.
@@ -56,7 +57,7 @@ This dated overlay supersedes the older current-status statements below. Histori
 - RC117 image-provenance forward repair (`20261126020000`) is source-only and is the 86th required version. The focused PostgreSQL 17 test preserves non-empty custom URLs with NULL/blank provenance, retains `ai_generated` and existing `auto` provenance, generates a default only for blank URLs and verifies an idempotent re-run. It remains unapplied to Production.
 - RC929 (`20261126030000`) is the 87th source migration in the current set. It adds restrictive confirmed-Auth claim guards to `orders` and `order_status_history`; live read-back shows RLS + FORCE RLS enabled, anon SELECT false, authenticated SELECT true, and no strict guard yet. The migration remains unapplied to Production.
 - RC930 (`20261127010000`) was the 88th source migration before RC932 was added. It serializes job-application submission against concurrent job deactivation with a `FOR SHARE` job-row lock. The live `submit_job_application_backend` RPC still lacks this lock and the RC930 ledger row is absent. Its PostgreSQL 17 behavior and concurrency tests must pass before any coordinated release; it remains unapplied.
-- RC932 (`20261127235334`) is the 89th source migration. It replaces the MantiGO open-ride RPC guard with an explicit confirmed-Auth requirement: the JWT claim `is_anonymous` must be exactly `false`; missing, NULL and true claims are rejected. The original RC478 migration remains unchanged. The migration was generated by pinned Supabase CLI 2.122.0, and the disposable PostgreSQL 17 test covers missing/null/true denial plus explicit-false captain compatibility. It is source-only, absent from Production and pending exact-head/full 89-version replay CI.
+- RC932 (`20261127235334`) is the 89th source migration. It replaces the MantiGO open-ride RPC guard with an explicit confirmed-Auth requirement: the JWT claim `is_anonymous` must be exactly `false`; missing, NULL and true claims are rejected. The original RC478 migration remains unchanged. The migration was generated by pinned Supabase CLI 2.122.0, and the disposable PostgreSQL 17 test covers missing/null/true denial plus explicit-false captain compatibility. It is source-only, absent from Production and pending exact-head/full 90-version replay CI.
 
 ## A. Evidence to collect before release
 
@@ -112,7 +113,7 @@ This dated overlay supersedes the older current-status statements below. Histori
 5. Restore Storage bucket/policy metadata and upload the separately exported object bytes; verify checksums and representative private/public access behavior. The DB dump is not a Storage-file backup.
 6. Reconnect Auth/Edge/Vault settings only through controlled owner credentials in the isolated environment. Confirm that no real payment provider credential points at live-money flows.
 7. Run:
-   - exact 89-source migration identity/effect reconciliation;
+   - exact 90-source migration identity/effect reconciliation;
    - chronological forward replay and PostgreSQL 17 integration tests;
    - RLS/ACL/function-owner/search_path checks, including positive platform-admin and negative tenant-admin cases;
    - Paymob altered-merchant_order_id negative replay (standard, digital page and subscription), with equal-amount/currency orders A/B and zero writes to the wrong order;

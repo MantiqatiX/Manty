@@ -73,6 +73,7 @@ interface AppContextType {
   refreshPlatformSubscribers: () => Promise<void>;
   adminSettings: AdminSettings;
   updateBusiness: (business: Business) => Promise<void>;
+  updateBusinessImage: (businessId: string, imageKind: 'logo' | 'cover', imageUrl: string) => Promise<void>;
   addBusiness: (business: Omit<Business, 'id' | 'createdAt'>) => Promise<string>;
   deleteBusiness: (id: string) => Promise<void>;
   getStorePublicLink: (business: Business) => string;
@@ -800,7 +801,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // replacement cover during an unrelated logo/profile save caused race conditions
     // and made single-image updates appear to revert.
     const storedCoverUrl = updated.coverUrl?.trim() || '';
-    const isAutomaticCover = /(?:business-cover-placeholder\.svg|business-placeholder\.svg|catalog-item-placeholder\.svg|\/legacy\/activity\/|\/legacy\/mnty-cover-ad-)/i.test(storedCoverUrl);
+    const isAutomaticCover = [
+      'business-cover-placeholder.svg',
+      'business-placeholder.svg',
+      'catalog-item-placeholder.svg',
+      '/legacy/activity/',
+      '/legacy/mnty-cover-ad-',
+    ].some((marker) => storedCoverUrl.toLowerCase().includes(marker));
     const coverUrl = isAutomaticCover
       ? storedCoverUrl
       : storedCoverUrl || resolveDefaultImage({
@@ -835,6 +842,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Profile edits must not rewrite billing metadata from a potentially stale client snapshot.
     // Billing updates use dedicated admin actions and remain independent from contact/branding edits.
     await refreshBusinessCatalog(updated.id);
+  };
+
+
+  const updateBusinessImage = async (
+    businessId: string,
+    imageKind: 'logo' | 'cover',
+    imageUrl: string,
+  ): Promise<void> => {
+    const business = businesses.find((item) => item.id === businessId);
+    if (!business?.tenantId || !business.branchId) {
+      throw new Error('لا يوجد نطاق إنتاجي صالح لهذا النشاط أو الفرع.');
+    }
+
+    const normalizedImageUrl = imageUrl.trim();
+    try {
+      const parsedUrl = new URL(normalizedImageUrl);
+      if (!normalizedImageUrl || normalizedImageUrl.length > 1500 || parsedUrl.protocol !== 'https:' ||
+          !parsedUrl.hostname || parsedUrl.username || parsedUrl.password || parsedUrl.port) {
+        throw new Error('INVALID_IMAGE_URL');
+      }
+    } catch {
+      throw new Error('رابط الصورة غير صالح. استخدم رابط صورة مباشر وآمن يبدأ بـ https://.');
+    }
+
+    await callCatalogAdmin({
+      action: 'BUSINESS_IMAGE_UPDATE',
+      tenantId: business.tenantId,
+      businessId: business.id,
+      branchId: business.branchId,
+      imageKind,
+      imageUrl: normalizedImageUrl,
+    });
+
+    await refreshBusinessCatalog(businessId);
   };
 
   const addBusiness = async (data: Omit<Business, 'id' | 'createdAt'>): Promise<string> => {
@@ -1233,7 +1274,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     currentView, setCurrentView, selectedBusinessId, setSelectedBusinessId, currentBusiness,
     functionalGroups, categories, addCategory, updateCategory, deleteCategory, selectedFunctionalGroupFilter, setSelectedFunctionalGroupFilter, selectedCategoryFilter, setSelectedCategoryFilter,
     authSession, authLoading, loginWithGoogle, registerWithEmail, loginAsSubscriber, loginAsAdmin, logout, isLoginModalOpen, setIsLoginModalOpen,
-    businesses, directoryBusinesses, directoryProducts, directoryLoading, directoryHasMore, directoryLoadingMore, directoryLoadMoreError, loadMoreDirectoryBusinesses, openPublicBusiness, products, subscribers, subscribersLoading, refreshPlatformSubscribers, adminSettings, updateBusiness, addBusiness, deleteBusiness, getStorePublicLink, updateBusinessLocation,
+    businesses, directoryBusinesses, directoryProducts, directoryLoading, directoryHasMore, directoryLoadingMore, directoryLoadMoreError, loadMoreDirectoryBusinesses, openPublicBusiness, products, subscribers, subscribersLoading, refreshPlatformSubscribers, adminSettings, updateBusiness, updateBusinessImage, addBusiness, deleteBusiness, getStorePublicLink, updateBusinessLocation,
     confirmAdminPayment, updateBillingSetting, toggleBusinessFreeze,
     businessProducts, addProduct, updateProduct, deleteProduct, addSubscriber, saveSubscriberMembership, updateSubscriber, deleteSubscriber, sendGmailInvite, getSubscriberCredentialsText, updateAdminSettings, addBusinessCategory,
     cartItems, addToCart, removeFromCart, updateCartQuantity, clearCart, isCartOpen, setIsCartOpen, submitOrderViaWhatsApp, requestCatalogViaAdminWhatsApp,

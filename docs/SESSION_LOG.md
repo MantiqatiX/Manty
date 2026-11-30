@@ -1,3 +1,12 @@
+## 2026-11-30 — Vercel preview path and DEMO isolation
+
+- Updated the catalog HTML config-loader URL to use `%BASE_URL%config.js`, so the runtime configuration follows the selected Vite deployment base rather than hard-coding the GitHub Pages subpath.
+- Updated Vite base selection: explicit `VITE_BASE_PATH` wins; otherwise Vercel Preview uses `/`, while the default GitHub Pages build retains `/MantiqatiX/`.
+- Added a Vite build plugin that writes `dist/config.js` from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; Vercel Preview fails closed if either is missing, preventing accidental production-config bundling.
+- Configured both Supabase variables as Preview-only and restricted to branch `fix/branding-image-independent-save-20261129`, pointing to the DEMO project. No service-role key was added.
+- Set Preview-only `VITE_BASE_PATH=/` for that branch. The existing public `apps/catalog-frontend/public/config.js` remains unchanged for the established GitHub Pages/production build.
+- First redeployment after the build-plugin change failed closed because it started before the DEMO variables had finished being configured. Vercel then rejected a second API redeploy with `api-deployments-free-per-day` (retry after 24 hours). The branch's next Git-triggered build must be verified before asking the owner to test the page; do not claim the preview is fixed until `/assets/*` and `/config.js` are HTTP 200 and `config.js` references the DEMO project.
+
 ## 2026-11-29 — RC425 MantiGO Paymob concurrent replay coverage
 
 - Added `scripts/test-rc425-concurrent-replay.sh`: two independent PostgreSQL sessions send the same verified MantiGO Paymob event while the first holds the ledger row lock. The regression asserts one initial execution, one idempotent replay, one provider event, one notification, and the final PAID state.

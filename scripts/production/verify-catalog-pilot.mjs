@@ -112,7 +112,12 @@ assert.ok(profileUpdateStart >= 0 && profileUpdateEnd > profileUpdateStart && !p
 assert.ok(directorySmoke.includes('DIRECTORY_LISTINGS_DISABLED_FOR_V1') && directorySmoke.includes('assert.equal(getResponse.status, 200'), 'Pages smoke must verify the disabled GET/POST contract');
 assert.ok(directoryE2E.includes('unclaimed-directory-api-and-direct-listing-routes-disabled-for-v1'), 'Browser E2E must prove direct unclaimed listing routes remain closed');
 
-assert.ok(vite.includes("base: process.env.VITE_BASE_PATH || '/MantiqatiX/'"), 'Catalog frontend must support the retained legacy subpath without claiming the platform root');
+assert.ok(
+  vite.includes("base: process.env.VITE_BASE_PATH || (process.env.VERCEL_ENV === 'preview' ? '/' : '/MantiqatiX/')"),
+  'Catalog frontend must serve from the domain root on Vercel Preview while retaining the GitHub Pages repository subpath'
+);
+assert.ok(vite.includes("process.env.VERCEL_ENV === 'preview' ? '/' : '/MantiqatiX/'"),
+  'Preview and Pages asset bases must remain explicitly separated');
 assert.equal(manifest.scope, '/MantiqatiX/', 'Catalog PWA scope must not claim the platform root');
 assert.equal(manifest.start_url, '/MantiqatiX/', 'Catalog PWA start URL must use its subpath');
 assert.match(serviceWorker, /const CACHE_NAME = 'mantiqatix-primary-catalog-shell-v\d+';/, 'Catalog service worker must use a versioned catalog-only cache namespace');

@@ -1,3 +1,17 @@
+# Latest continuation — 2026-11-30 — PR #1229 branding image isolation
+
+This overlay records the current branch work; it does not replace the separate Production release gate or any older audit evidence.
+
+- **Source branch:** `fix/branding-image-independent-save-20261129`; current verified source checkpoint at this note: `83e03b4c83d79efa8d96874f049de1cbba874dbf` (the latest evidence-record updates follow separately). PR #1229 remains Draft, open and unmerged.
+- **Branding persistence fix:** the merchant dashboard now sends a dedicated `BUSINESS_IMAGE_UPDATE` request for either logo or cover. It no longer submits a full, potentially stale business-profile snapshot for an image-only edit.
+- **Backend contract:** new source migration `20261130010000_independent_catalog_business_image_save.sql` adds a SECURITY DEFINER RPC. It requires explicitly confirmed Auth, an active business/branch/provider profile, business-wide owner/admin or registered platform-root authority, an HTTPS image URL and a locked business row; it patches only the selected image URL and its provenance. Anonymous Auth, branch manager, and branch-scoped ADMIN writes are denied.
+- **Regression coverage:** `supabase/tests/owner_profile_persistence_integration.sql` now checks logo-only and cover-only persistence, unrelated profile/gallery preservation, invalid URL and missing-kind rejection, missing/anonymous identity denial, and branch-manager denial. Static validator `scripts/validate-independent-catalog-business-image-save.mjs` is wired into frontend validation and migration replay.
+- **Release accounting:** the source migration contract is now 90 ordered versions; `20261130010000` is included as required and missing in the Production manifest. This does not assert application to Production. No Production migration, Edge deployment, or merge was performed.
+- **CI:** The 90-source chronological PostgreSQL 17 replay passed in isolated run [46340346533](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46340776999), including the new image-only migration/integration. Primary Catalog build and TypeScript passed, and employee RBAC PostgreSQL passed in run [46340492723](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46340492723); browser E2E was still running at this checkpoint. The Pages/Vercel output contract built both deployment roots successfully in [46340492663](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46340492663); its browser job was still running.
+- **Deployment gate:** the actual Vercel deployment/READY preview remains constrained by the account's daily deployment quota; local Vercel-root and GitHub Pages build contracts are not a live deployment. Keep PR #1229 Draft until the browser jobs finish and an actual READY preview can be verified. Production remains read-only and `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+---
+
 # Current verified checkpoint — 2026-11-29
 
 This dated overlay supersedes older "latest" snapshots below. Historical audit entries are retained as evidence and are not current instructions.
