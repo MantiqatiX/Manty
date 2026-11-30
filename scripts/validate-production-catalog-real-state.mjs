@@ -664,6 +664,10 @@ assert.ok(merchantDashboard.includes("formType === 'service' && (") &&
 assert.ok(merchantDashboard.includes("const requiresQuote = formType === 'service' && formRequiresQuote;") &&
   merchantDashboard.includes("const priceValue = requiresQuote ? 0 :"),
   'Quote-only mode must be service-only and must not require a numeric price.');
+assert.equal((merchantDashboard.match(/^\\s*requiresQuote,$/gm) || []).length, 2,
+  'Both new and edited service submissions must pass the quote-only state to AppContext.');
+assert.ok(merchantDashboard.includes("if (nextType !== 'service') setFormRequiresQuote(false)"),
+  'Switching the editor to a physical product must clear quote-only mode.');
 assert.ok(merchantDashboard.includes("const comparePriceVal = requiresQuote ? undefined :") &&
   merchantDashboard.includes('formRequiresQuote && formType === \'service\''),
   'Quote-only services must not retain compare-price disclosure.');
