@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { canCreateOrderAsStaff, hasExplicitPublicPricePermission, isActiveCustomerMembership, isActiveMembership, isPubliclyAvailableCatalogItem } from "../_shared/catalog-authorization.mjs";
+import { canCreateOrderAsStaff, hasExplicitPublicPricePermission, isActiveCustomerMembership, isPubliclyAvailableCatalogItem } from "../_shared/catalog-authorization.mjs";
 
 const allowedOrigin = "https://islamnagy2022-eng.github.io";
 const corsHeaders = {
