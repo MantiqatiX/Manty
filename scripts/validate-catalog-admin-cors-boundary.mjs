@@ -18,6 +18,16 @@ assert.match(source, /if \(!isUuid\(businessId\)\)/, "business identifier must b
 assert.match(source, /upsert_catalog_item_backend/);
 assert.match(source, /upsert_catalog_price_backend/);
 assert.match(source, /upsert_catalog_settings_backend/);
+const itemUpsertStart = source.indexOf('if (action === "ITEM_UPSERT")');
+const itemUpsertEnd = source.indexOf('if (action === "PRICE_UPSERT")', itemUpsertStart);
+assert.ok(itemUpsertStart >= 0 && itemUpsertEnd > itemUpsertStart, "no-price item upsert action must remain explicit");
+const noPriceItemUpsert = source.slice(itemUpsertStart, itemUpsertEnd);
+assert.match(noPriceItemUpsert, /itemType !== "SERVICE"/,
+  "the no-price item path must reject physical products");
+assert.match(noPriceItemUpsert, /submittedCatalogMetadata\.show_price !== false/,
+  "the no-price item path must require explicit quote-only metadata");
+assert.match(noPriceItemUpsert, /QUOTE_ONLY_SERVICE_REQUIRED/,
+  "invalid use of the no-price item path must return an explicit error");
 assert.match(source, /SUBSCRIPTION_FROZEN/, "frozen subscriptions must be blocked by the server");
 assert.match(source, /BUSINESS_INACTIVE/, "inactive businesses must be blocked by the server");
 assert.match(source, /String\(m\.branch_id\) === String\(branchId \|\| ""\)/, "branch-scoped memberships must require an exact branch match");
