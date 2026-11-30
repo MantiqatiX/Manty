@@ -105,7 +105,7 @@ assert.ok(forwardReplay.includes("node scripts/validate-rc927-digital-page-authe
   "forward replay must execute RC927 source validation");
 assert.ok(forwardReplay.includes(testPath), "forward replay must execute RC927 PostgreSQL integration");
 assert.equal(manifest.required_release_migration_ledger_check.expected_migration_versions, 90,
-  "live reconciliation manifest must use the 89-source contract");
+  "live reconciliation manifest must use the 90-source contract");
 assert.ok(manifest.required_release_migration_ledger_check.required_versions.includes("20261125120000"),
   "manifest must list RC927 as required");
 assert.ok(manifest.required_release_migration_ledger_check.missing_versions.includes("20261125120000"),
@@ -113,8 +113,8 @@ assert.ok(manifest.required_release_migration_ledger_check.missing_versions.incl
 assert.ok(manifest.required_release_migration_ledger_check.required_versions.includes("20261126010000"), "manifest must require RC928");
 assert.ok(manifest.required_release_migration_ledger_check.missing_versions.includes("20261126010000"), "manifest must keep RC928 unapplied until coordinated release");
 assert.ok(backupValidator.includes("CURRENT_RELEASE_MIGRATION_COUNT=90"),
-  "backup validator must use the 89-source contract");
+  "backup validator must use the 90-source contract");
 assert.ok(crosswalk.includes("20261125120000") && crosswalk.includes("RC927"),
-  "the 87-source source-to-live crosswalk must include RC927");
+  "the current source-to-live crosswalk must include RC927");
 
 console.log("RC927 digital-page anonymous Auth isolation source contract: PASS");
