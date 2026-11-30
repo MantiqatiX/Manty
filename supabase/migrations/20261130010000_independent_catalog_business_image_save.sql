@@ -7,18 +7,25 @@ DO $preflight$
 DECLARE
   v_helper oid := pg_catalog.to_regprocedure('public.is_platform_admin()');
   v_helper_config text;
+  v_helper_definition text;
+  v_helper_definition_normalized text;
 BEGIN
   IF v_helper IS NULL THEN
     RAISE EXCEPTION 'CATALOG_IMAGE_WRITE_PLATFORM_ADMIN_HELPER_REQUIRED';
   END IF;
 
-  SELECT pg_catalog.array_to_string(p.proconfig, ',')
-    INTO v_helper_config
+  SELECT pg_catalog.array_to_string(p.proconfig, ','),
+         pg_catalog.pg_get_functiondef(p.oid)
+    INTO v_helper_config, v_helper_definition
     FROM pg_catalog.pg_proc p
    WHERE p.oid = v_helper;
+  v_helper_definition_normalized := lower(
+    regexp_replace(coalesce(v_helper_definition, ''), '[[:space:]()]', '', 'g')
+  );
 
-  IF pg_catalog.pg_get_functiondef(v_helper) NOT ILIKE '%private.platform_admins%'
-     OR pg_catalog.pg_get_functiondef(v_helper) NOT ILIKE '%SECURITY DEFINER%'
+  IF v_helper_definition NOT ILIKE '%private.platform_admins%'
+     OR v_helper_definition NOT ILIKE '%SECURITY DEFINER%'
+     OR position('pa.user_id=selectauth.uid' in v_helper_definition_normalized) = 0
      OR coalesce(v_helper_config, '') NOT ILIKE '%search_path=""%' THEN
     RAISE EXCEPTION 'CATALOG_IMAGE_WRITE_PLATFORM_ADMIN_HELPER_CONTRACT_MISMATCH';
   END IF;
@@ -46,10 +53,12 @@ DECLARE
   v_image_key text;
   v_source_key text;
   v_image_source text;
+  v_is_platform_admin boolean := false;
 BEGIN
   IF v_uid IS NULL OR (auth.jwt()->>'is_anonymous') IS DISTINCT FROM 'false' THEN
     RAISE EXCEPTION 'UNAUTHENTICATED';
   END IF;
+  v_is_platform_admin := public.is_platform_admin();
 
   IF p_tenant_id IS NULL OR pg_catalog.length(pg_catalog.btrim(p_tenant_id)) NOT BETWEEN 1 AND 80
      OR p_business_id IS NULL
@@ -83,26 +92,33 @@ BEGIN
   -- Match the canonical business-wide profile writer: only the registered
   -- platform root or an active business-wide OWNER/BUSINESS_OWNER/ADMIN may
   -- change the activity's public branding. Branch managers are not owners.
-  IF NOT EXISTS (
+  IF NOT v_is_platform_admin AND NOT EXISTS (
     SELECT 1
       FROM public.user_memberships m
      WHERE m.user_id = v_uid
        AND m.tenant_id = p_tenant_id
        AND m.status = 'ACTIVE'
+       AND upper(m.role::text) IN ('OWNER', 'BUSINESS_OWNER', 'ADMIN')
        AND (
-         (
-           upper(m.role::text) = 'SUPER_ADMIN'
-           AND public.is_platform_admin()
-           AND m.business_id IS NULL
-         )
-         OR (
-           upper(m.role::text) IN ('OWNER', 'BUSINESS_OWNER', 'ADMIN')
-           AND (
-             m.business_id = p_business_id
-             OR (upper(m.role::text) = 'OWNER' AND m.business_id IS NULL AND m.branch_id IS NULL)
-           )
-           AND m.branch_id IS NULL
-         )
+         m.business_id = p_business_id
+         OR (upper(m.role::text) = 'OWNER' AND m.business_id IS NULL AND m.branch_id IS NULL)
+       )
+       AND m.branch_id IS NULL
+       -- Match catalog-admin.canUseCatalog(write=true) for direct RPC calls.
+       AND coalesce(m.permissions->'account_restricted', 'false'::jsonb) <> 'true'::jsonb
+       AND coalesce(m.permissions->'catalog', 'true'::jsonb) <> 'false'::jsonb
+       AND coalesce(m.permissions->'modules'->'CATALOG', 'true'::jsonb) <> 'false'::jsonb
+       AND coalesce(m.permissions->'modules'->'CATALOG'->'view', 'true'::jsonb) <> 'false'::jsonb
+       AND coalesce(m.permissions->'catalog_write', 'true'::jsonb) <> 'false'::jsonb
+       AND coalesce(m.permissions->'catalog_read_only', 'false'::jsonb) <> 'true'::jsonb
+       AND coalesce(m.permissions->'modules'->'CATALOG'->'write', 'true'::jsonb) <> 'false'::jsonb
+       AND (
+         jsonb_typeof(m.permissions->'modules'->'CATALOG') IS DISTINCT FROM 'array'
+         OR (m.permissions->'modules'->'CATALOG') ? 'view'
+       )
+       AND (
+         jsonb_typeof(m.permissions->'modules'->'CATALOG') IS DISTINCT FROM 'array'
+         OR (m.permissions->'modules'->'CATALOG') ?| ARRAY['create', 'update', 'approve', 'manage']
        )
   ) THEN
     RAISE EXCEPTION 'CATALOG_PROFILE_WRITE_FORBIDDEN';
@@ -150,6 +166,15 @@ BEGIN
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'BUSINESS_NOT_ACTIVE';
+  END IF;
+
+  -- Reapply the catalog-admin subscription gate inside the SECURITY DEFINER RPC.
+  -- Authenticated callers can invoke this RPC directly, bypassing the Edge layer.
+  IF NOT v_is_platform_admin AND (
+    coalesce(v_settings->'bizcatalog'->'isFrozen', 'false'::jsonb) = 'true'::jsonb
+    OR pg_catalog.lower(coalesce(v_settings->'bizcatalog'->>'paymentStatus', '')) = 'frozen'
+  ) THEN
+    RAISE EXCEPTION 'SUBSCRIPTION_FROZEN';
   END IF;
 
   v_profile := CASE
