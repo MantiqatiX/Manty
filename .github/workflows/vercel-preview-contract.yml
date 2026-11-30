@@ -18,7 +18,7 @@ concurrency:
 jobs:
   preview-and-pages-build-contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
@@ -64,3 +64,26 @@ jobs:
           grep -Fq 'moyhiluyhjsujhwlyeuu.supabase.co' dist/config.js
           ! grep -Fq 'lkijdgqanbqjudiducjt.supabase.co' dist/config.js
           echo "GITHUB_PAGES_PRODUCTION_CONFIG_UNCHANGED=PASS"
+
+      - name: Install pinned Playwright and Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/playwright-runner
+          npm install --prefix /tmp/playwright-runner --no-audit --no-fund playwright@1.64.1
+          /tmp/playwright-runner/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Run merchant dashboard browser tests
+        working-directory: apps/catalog-frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/catalog-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for _ in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:4173/MantiqatiX/ >/dev/null; then ready=true; break; fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then cat /tmp/catalog-preview.log; exit 1; fi
+          PLAYWRIGHT_MODULE=/tmp/playwright-runner/node_modules/playwright/index.mjs node tests/professional-dashboard.browser.e2e.mjs
