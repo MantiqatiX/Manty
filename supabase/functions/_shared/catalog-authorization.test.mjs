@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   canCreateOrderAsStaff,
+  filterAuthorizedCatalogStaffMemberships,
   hasExplicitPublicPricePermission,
   isActiveCustomerMembership,
   isActiveMembership,
@@ -37,6 +38,56 @@ test("public customer access requires an ACTIVE CUSTOMER role and matching ident
   assert.equal(isActiveCustomerMembership(membership({ user_id: "user-b" }), { userId: "user-a" }), false);
   assert.equal(isActiveCustomerMembership(membership({ tenant_id: "tenant-b" }), { userId: "user-a", tenantId: "tenant-a" }), false);
   assert.equal(isActiveCustomerMembership(membership({ tenant_id: "tenant-b" }), { userId: "user-a" }), true);
+});
+
+test("private catalog read access is limited to allowed roles and the exact business/branch", () => {
+  const scope = { businessId: "business-a", branchId: "branch-a" };
+  const rows = [
+    membership({ id: "owner-branch", role: "OWNER" }),
+    membership({ id: "manager-branch", role: "MANAGER" }),
+    membership({ id: "employee-branch", role: "EMPLOYEE" }),
+    membership({ id: "sales-branch", role: "SALES" }),
+    membership({ id: "sibling-branch", role: "OWNER", branch_id: "branch-b" }),
+    membership({ id: "other-business", role: "OWNER", business_id: "business-b" }),
+    membership({ id: "customer", role: "CUSTOMER" }),
+    membership({ id: "suspended", role: "OWNER", status: "SUSPENDED" }),
+    membership({ id: "restricted", role: "OWNER", permissions: { account_restricted: true } }),
+    membership({ id: "catalog-hidden", role: "MANAGER", permissions: { modules: { CATALOG: { view: false } } } }),
+  ];
+  assert.deepEqual(
+    filterAuthorizedCatalogStaffMemberships(rows, scope).map((row) => row.id),
+    ["owner-branch", "manager-branch", "employee-branch", "sales-branch"],
+  );
+});
+
+test("business-wide OWNER and tenant-wide unscoped OWNER follow explicit exceptions", () => {
+  const rows = [
+    membership({ id: "business-wide", role: "OWNER", branch_id: null }),
+    membership({ id: "tenant-wide", role: "OWNER", business_id: null, branch_id: null }),
+    membership({ id: "tenant-wide-admin", role: "ADMIN", business_id: null, branch_id: null }),
+    membership({ id: "business-wide-sales", role: "SALES", branch_id: null }),
+  ];
+  assert.deepEqual(
+    filterAuthorizedCatalogStaffMemberships(rows, { businessId: "business-a", branchId: "branch-a" }).map((row) => row.id),
+    ["business-wide", "tenant-wide"],
+  );
+  assert.deepEqual(
+    filterAuthorizedCatalogStaffMemberships(rows, { businessId: "business-a", branchId: null }).map((row) => row.id),
+    ["business-wide", "tenant-wide", "tenant-wide-admin"],
+  );
+});
+
+test("branch-scoped staff never pass when no branch is selected or a sibling branch is requested", () => {
+  const rows = [
+    membership({ id: "branch-a-owner", role: "OWNER", branch_id: "branch-a" }),
+    membership({ id: "branch-a-sales", role: "SALES", branch_id: "branch-a" }),
+  ];
+  assert.deepEqual(filterAuthorizedCatalogStaffMemberships(rows, {
+    businessId: "business-a", branchId: null,
+  }), []);
+  assert.deepEqual(filterAuthorizedCatalogStaffMemberships(rows, {
+    businessId: "business-a", branchId: "branch-b",
+  }), []);
 });
 
 test("staff order creation is limited to OWNER or SALES in the exact business and branch", () => {
