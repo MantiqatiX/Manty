@@ -84,6 +84,8 @@ BEGIN
        'catalog_profile', jsonb_build_object(
          'google_maps_url', 'https://maps.google.com/?q=owner-profile-test',
          'custom_preserved_key', 'keep-me',
+         'logo_url', 'https://cdn.example.test/before-logo.webp',
+         'cover_url', 'https://cdn.example.test/before-cover.webp',
          'bio', 'before'
        )
      )
@@ -159,6 +161,83 @@ BEGIN
      OR v_settings->'catalog_profile'->>'public_contact_enabled' IS DISTINCT FROM 'false'
      OR v_settings->'catalog_profile'->>'public_contact_consent_audit_verified' IS DISTINCT FROM 'false' THEN
     RAISE EXCEPTION 'RC928_ATOMIC_PROFILE_MERGE_OR_GALLERY_FAILED: %', v_settings->'catalog_profile';
+  END IF;
+
+  -- Dedicated branding writes update exactly one image and preserve the current profile.
+  v_result := public.update_catalog_business_image_backend(
+    v_tenant_id, v_business_id, v_branch_id, 'logo',
+    'https://cdn.example.test/owner-logo.webp'
+  );
+  IF v_result->>'success' IS DISTINCT FROM 'true'
+     OR v_result->>'imageKind' IS DISTINCT FROM 'logo' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_LOGO_RPC_DID_NOT_SUCCEED: %', v_result;
+  END IF;
+
+  SELECT settings INTO v_settings
+    FROM public.businesses WHERE id = v_business_id AND tenant_id = v_tenant_id;
+  IF v_settings->'catalog_profile'->>'logo_url' IS DISTINCT FROM 'https://cdn.example.test/owner-logo.webp'
+     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM 'https://cdn.example.test/before-cover.webp'
+     OR v_settings->'catalog_profile'->>'bio' IS DISTINCT FROM 'atomic gallery bio'
+     OR v_settings->'catalog_profile'->>'google_maps_url' IS DISTINCT FROM 'https://maps.google.com/?q=owner-profile-test'
+     OR v_settings->'catalog_profile'->>'custom_preserved_key' IS DISTINCT FROM 'keep-me'
+     OR v_settings->'catalog_profile'->'promotional_images' IS DISTINCT FROM
+       '["https://cdn.example.test/promo-1.webp","https://cdn.example.test/promo-2.webp"]'::jsonb THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_LOGO_WRITE_CHANGED_UNRELATED_PROFILE_FIELDS: %', v_settings->'catalog_profile';
+  END IF;
+
+  v_result := public.update_catalog_business_image_backend(
+    v_tenant_id, v_business_id, v_branch_id, 'cover',
+    'https://cdn.example.test/owner-cover.webp'
+  );
+  IF v_result->>'success' IS DISTINCT FROM 'true'
+     OR v_result->>'imageKind' IS DISTINCT FROM 'cover' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_COVER_RPC_DID_NOT_SUCCEED: %', v_result;
+  END IF;
+
+  SELECT settings INTO v_settings
+    FROM public.businesses WHERE id = v_business_id AND tenant_id = v_tenant_id;
+  IF v_settings->'catalog_profile'->>'logo_url' IS DISTINCT FROM 'https://cdn.example.test/owner-logo.webp'
+     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM 'https://cdn.example.test/owner-cover.webp'
+     OR v_settings->'catalog_profile'->>'bio' IS DISTINCT FROM 'atomic gallery bio'
+     OR v_settings->'catalog_profile'->'promotional_images' IS DISTINCT FROM
+       '["https://cdn.example.test/promo-1.webp","https://cdn.example.test/promo-2.webp"]'::jsonb THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_COVER_WRITE_CHANGED_UNRELATED_PROFILE_FIELDS: %', v_settings->'catalog_profile';
+  END IF;
+
+  -- Invalid image URLs and missing image kinds are rejected without partial writes.
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'cover',
+      'http://not-https.example.test/invalid.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_INVALID_URL_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_INVALID_URL_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%INVALID_BUSINESS_IMAGE_URL%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_INVALID_URL_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, NULL,
+      'https://cdn.example.test/should-not-write.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_MISSING_KIND_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_MISSING_KIND_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%INVALID_BUSINESS_IMAGE_INPUT%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_MISSING_KIND_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  SELECT settings INTO v_settings
+    FROM public.businesses WHERE id = v_business_id AND tenant_id = v_tenant_id;
+  IF v_settings->'catalog_profile'->>'logo_url' IS DISTINCT FROM 'https://cdn.example.test/owner-logo.webp'
+     OR v_settings->'catalog_profile'->>'cover_url' IS DISTINCT FROM 'https://cdn.example.test/owner-cover.webp' THEN
+    RAISE EXCEPTION 'CATALOG_IMAGE_INVALID_WRITE_PARTIALLY_CHANGED_PROFILE: %', v_settings->'catalog_profile';
   END IF;
 
   -- Invalid gallery URLs are rejected before the canonical profile RPC runs.
@@ -287,7 +366,21 @@ BEGIN
     END IF;
   END;
 
-  RAISE NOTICE 'PASS: owner profile merge preserves metadata and publication state; branch manager is denied';
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'logo',
+      'https://cdn.example.test/manager-logo-spoof.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_BRANCH_MANAGER_WRITE_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_BRANCH_MANAGER_WRITE_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%CATALOG_PROFILE_WRITE_FORBIDDEN%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_MANAGER_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  RAISE NOTICE 'PASS: owner profile merge preserves metadata and publication state; independent branding writes change one image only; branch manager is denied';
 END
 $test$;
 
