@@ -657,6 +657,8 @@ assert.doesNotMatch(directory, /fetchPublicDirectoryListings\(\)/,
 // Quote-only service creation must not depend on the price-write RPC.
 assert.ok(merchantDashboard.includes("const [formRequiresQuote, setFormRequiresQuote] = useState(false)"),
   'Merchant product editor must expose a dedicated quote-only state.');
+assert.ok(merchantDashboard.includes("حدد السعر بالجنيه المصري، أو اختر «السعر عند الطلب»"),
+  'The merchant editor intro must describe both priced and quote-only service modes.');
 assert.ok(merchantDashboard.includes("formType === 'service' && (") &&
   merchantDashboard.includes('checked={formRequiresQuote}') &&
   merchantDashboard.includes('السعر عند الطلب'),
