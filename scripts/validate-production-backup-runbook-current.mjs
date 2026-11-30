@@ -39,7 +39,29 @@ for (const required of runbookRequirements) {
   assert.ok(runbook.includes(required), "Current backup runbook is missing required scope: " + required);
 }
 
-const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-11-28");
+const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-11-30");
+assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the latest 2026-11-30 Production gate.");
+// Keep older dated overlays in the document for history; this slice covers the
+// latest overlay and all preserved historical evidence below it.
+const currentRunbook = runbook.slice(currentRunbookStart);
+for (const required of [
+  "315 rows through",
+  "89 ordered source versions",
+  "0/89 exact version-ID matches",
+  "37/79 present and 42/79 missing",
+  "PRODUCTION_SCHEMA_CHECKPOINT_20261130.json",
+  "metadata only, not a database backup",
+  "journal_entries",
+  "RC449A/RC450 are absent",
+  "financial-journal",
+  "paymob-webhook",
+  "HEALTH_MONITOR_TOKEN",
+  "FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED",
+  "no Production database",
+]) {
+  assert.ok(currentRunbook.includes(required), "Latest Production backup overlay is missing: " + required);
+}
+
 assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the current 2026-11-28 Production gate.");
 const currentRunbookEnd = runbook.indexOf("\n---\n", currentRunbookStart);
 const currentRunbook = currentRunbookEnd > currentRunbookStart
