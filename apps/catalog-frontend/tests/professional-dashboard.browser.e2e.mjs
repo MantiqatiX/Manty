@@ -1003,15 +1003,39 @@ try {
       await form.getByRole('checkbox', { name: /السعر عند الطلب/ }).check();
       assert.equal(await form.locator('input[type="number"]').count(), 0,
         'quote-only service mode must hide numeric price and compare-price fields');
-      await form.locator('input[type="text"]').first().fill('خدمة تصميم جرافيك');
+      const serviceNameInput = form.locator('input[type="text"]').first();
+      await serviceNameInput.fill('خدمة تصميم جرافيك');
+      assert.equal(await serviceNameInput.inputValue(), 'خدمة تصميم جرافيك',
+        'the quote-only service name must be entered into the required name field');
+      const invalidControls = await form.locator(':invalid').evaluateAll((elements) =>
+        elements.map((element) => ({
+          tag: element.tagName,
+          type: element.getAttribute('type'),
+          value: element.value,
+          required: element.required,
+          message: element.validationMessage,
+        })),
+      );
+      assert.deepEqual(invalidControls, [],
+        'quote-only service form must have no invalid native HTML controls after hiding the price inputs');
       await form.getByRole('button', { name: 'إضافة للكتالوج', exact: true }).click();
       try {
         await modalHeading.waitFor({ state: 'detached', timeout: 10000 });
       } catch {
         const formError = await form.locator('.bg-rose-50').first().textContent().catch(() => '');
+        const nativeInvalid = await form.locator(':invalid').evaluateAll((elements) =>
+          elements.map((element) => ({
+            tag: element.tagName,
+            type: element.getAttribute('type'),
+            value: element.value,
+            required: element.required,
+            message: element.validationMessage,
+          })),
+        );
         throw new Error(
           'Quote-only service did not save and close the editor. Form error: ' +
-          String(formError || 'none') + '; catalog actions: ' +
+          String(formError || 'none') + '; native invalid controls: ' + JSON.stringify(nativeInvalid) +
+          '; catalog actions: ' +
           JSON.stringify(catalogAdminRequests.map((entry) => ({ action: entry.action, itemType: entry.itemType, metadata: entry.metadata }))),
         );
       }
