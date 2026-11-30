@@ -1,3 +1,17 @@
+## 2026-11-30 — Production read-back and strict health-monitor gate
+
+- Read-only Production Supabase check confirmed 315 ledger rows through 20261128075604 on PostgreSQL 17.6. Compared the canonical release contract of 89 immutable migration versions directly with the live ledger: exact ID intersection is 0/89. This is an ID reconciliation result, not proof that every source effect is absent. Do not replay historical IDs or fabricate ledger entries.
+- Re-read the live journal schema and Edge runtime. journal_entries is missing six header fields and journal_entry_lines is missing line_number; RC449A/RC450 are not in the live migration ledger. Deployed financial-journal v3 calls legacy post_financial_journal, while current main calls the service-role backend RPC. Deployed paymob-webhook v10 is not byte-identical to current source and still updates the MantiGO ledger directly instead of using the atomic processor. No Edge function was deployed.
+- Forward-chain run 46324192958 passed on disposable PostgreSQL 17 and included RC449A/RC450. Its fixture reported a 283-row checkpoint, not the current 315-row live Production ledger; this is isolated replay evidence only, not current Production replay or backup/restore proof.
+- Health Monitor run 46338078887 passed Pages root/legacy/assets and the legacy anonymous REST probe, but the protected Supabase /health check was explicitly skipped because the GitHub Actions HEALTH_MONITOR_TOKEN secret is missing. The previous workflow therefore returned green for incomplete backend monitoring.
+- Opened PR #1230 on fix/strict-production-health-monitor-20261130. It changes the health workflow to fail when protected /health or the service-role read-only DB probe is incomplete, extends the existing validator, and runs that validator in Pages validation. Pages validation and the other core module/privacy/payment checks passed on the PR head; professional dashboard browser E2E was still running at this checkpoint. PR remains open and unmerged.
+- Required operator configuration: set the same strong HEALTH_MONITOR_TOKEN in GitHub Actions and the Production Supabase health Edge Function. No secret was generated or written by this change.
+- Supabase Advisor snapshot: leaked-password protection is disabled; one SECURITY DEFINER function is executable by anon and 65 by authenticated (review individually, do not blanket revoke); ten RLS-enabled tables have no explicit policies (deny-by-default must be assessed per table); performance notices include 375 RLS-initplan, 132 unindexed-FK, 65 unused-index and 28 multiple-permissive-policy notices.
+- Vercel reported a build-rate-limit failure on current main. The canonical public catalog is GitHub Pages; the mnti-demo Vercel project/deployments are not treated as proof of the production Pages release.
+- Safety: no Production database writes, migrations, Auth/RLS/GRANT changes, Storage writes, Edge deployments, financial postings, payments, wallet/settlement changes, or business/customer rows were changed. Full release remains BLOCKED / NOT CERTIFIED.
+- Audit: docs/audits/PRODUCTION_READINESS_RECHECK_20261130.md
+
+---
 ## 2026-11-29 — RC425 MantiGO Paymob concurrent replay coverage
 
 - Added `scripts/test-rc425-concurrent-replay.sh`: two independent PostgreSQL sessions send the same verified MantiGO Paymob event while the first holds the ledger row lock. The regression asserts one initial execution, one idempotent replay, one provider event, one notification, and the final PAID state.

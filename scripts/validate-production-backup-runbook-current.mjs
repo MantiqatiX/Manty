@@ -7,6 +7,8 @@ const backlog = read("docs/release/WEBSITE_FIRST_LAUNCH_AND_POST_LAUNCH_BACKLOG_
 const manifest = JSON.parse(read("docs/release/production-migration-reconciliation.json"));
 const securityDefinerInventory = read("docs/audits/PRODUCTION_SECURITY_DEFINER_INVENTORY_20261128.md");
 const requiredObjectAudit = read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261128.md");
+const requiredObjectAudit20261130 = read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261130.md");
+const schemaCheckpoint20261130 = JSON.parse(read("docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json"));
 const ledger = manifest.required_release_migration_ledger_check;
 
 const runbookRequirements = [
@@ -39,12 +41,38 @@ for (const required of runbookRequirements) {
   assert.ok(runbook.includes(required), "Current backup runbook is missing required scope: " + required);
 }
 
-const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-11-28");
-assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the current 2026-11-28 Production gate.");
+const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-11-30");
+assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the latest 2026-11-30 Production gate.");
+// Validate only the latest overlay. Older dated overlays remain preserved
+// below the divider and are not treated as current Production state.
 const currentRunbookEnd = runbook.indexOf("\n---\n", currentRunbookStart);
-const currentRunbook = currentRunbookEnd > currentRunbookStart
-  ? runbook.slice(currentRunbookStart, currentRunbookEnd)
-  : runbook.slice(currentRunbookStart);
+assert.ok(currentRunbookEnd > currentRunbookStart, "Latest Production overlay must end before the archived historical sections.");
+const currentRunbook = runbook.slice(currentRunbookStart, currentRunbookEnd).replaceAll('**', '');
+for (const required of [
+  "315 rows through",
+  "89 ordered versions",
+  "0/89 exact version-ID matches",
+  "37/79 present and 42/79 missing",
+  "PRODUCTION_SCHEMA_CHECKPOINT_20261130.json",
+  "not a database backup",
+  "journal_entries",
+  "RC449A/RC450 are absent",
+  "financial-journal",
+  "paymob-webhook",
+  "HEALTH_MONITOR_TOKEN",
+  "FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED",
+  "no Production database",
+]) {
+  assert.ok(currentRunbook.includes(required), "Latest Production backup overlay is missing: " + required);
+}
+
+assert.ok(!currentRunbook.includes("87-source"), "Current Production backup overlay must not retain a superseded 87-source gate.");
+const historicalRunbookStart = runbook.indexOf("# Historical Production recheck — 2026-11-28");
+assert.ok(historicalRunbookStart >= 0, "Backup runbook must start with the current 2026-11-28 Production gate.");
+const historicalRunbookEnd = runbook.indexOf("\n---\n", historicalRunbookStart);
+const historicalRunbook = historicalRunbookEnd > historicalRunbookStart
+  ? runbook.slice(historicalRunbookStart, historicalRunbookEnd)
+  : runbook.slice(historicalRunbookStart);
 for (const required of [
   "310 rows through",
   "89 unique, chronologically ordered migration versions",
@@ -121,9 +149,10 @@ for (const required of [
   "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql",
   "requires the `is_anonymous` JWT claim to be explicitly false",
 ]) {
-  assert.ok(currentRunbook.includes(required), "Current Production backup overlay is missing: " + required);
+  assert.ok(historicalRunbook.includes(required), "Historical Production backup overlay is missing: " + required);
 }
-assert.ok(!currentRunbook.includes("87-source"), "Current Production backup overlay must not retain a superseded 87-source gate.");
+assert.ok(!historicalRunbook.includes("87-source"), "Historical Production backup overlay must not retain a superseded 87-source gate.");
+
 assert.ok(runbook.includes("exact ordered 89-source migration effects"), "Production release gate must reconcile the current 89-source migration chain.");
 
 
@@ -167,6 +196,13 @@ assert.equal(ledger.found_in_live_ledger, 0, "do not manufacture or overstate Pr
 console.log("PRODUCTION_BACKUP_RUNBOOK_CURRENT_RELEASE_CONTRACT=PASS");
 console.log("BACKUP_COVERAGE_AUTH_STORAGE_EXPLICIT=PASS");
 console.log("CURRENT_RELEASE_MIGRATION_COUNT=89");
+const latestMissingObjectRows = requiredObjectAudit20261130.split("\n").filter((line) => line.startsWith("| `public."));
+assert.equal(latestMissingObjectRows.length, 42, "2026-11-30 79-object read-back must itemize all 42 missing contract entries.");
+assert.ok(requiredObjectAudit20261130.includes("| **Total** | **79** | **37** | **42** |"), "Current object audit must document the 37/79 versus 42/79 result.");
+assert.equal(schemaCheckpoint20261130.live_migration_ledger.row_count, 315, "Current schema checkpoint must contain the 315-row live migration inventory.");
+assert.equal(schemaCheckpoint20261130.source_release_contract.required_version_count, 89, "Current schema checkpoint must reference the 89-version source contract.");
+assert.equal(schemaCheckpoint20261130.source_release_contract.exact_live_version_matches, 0, "Current schema checkpoint must not overstate the exact 0/89 live ID intersection.");
+assert.equal(schemaCheckpoint20261130.required_object_probe.missing_entries.length, 42, "Current schema checkpoint must retain all 42 missing object-contract entries.");
 const missingObjectRows = requiredObjectAudit.match(/^\| `public\.[^`]+` \|/gm) ?? [];
 const missingObjectNames = missingObjectRows.map((line) => line.split("|")[1].trim().slice(1, -1));
 assert.equal(missingObjectRows.length, 42, "79-object read-back must itemize all 42 not-found exact contracts.");

@@ -1,4 +1,23 @@
-# Latest verified continuation — 2026-11-29
+# Latest verified continuation — 2026-11-30
+
+- [x] Current main at inspection: 0abbc90f282b86aafed504c9b9f4a116355ef135, after PR #1226 merged. The RC425 concurrent Paymob replay regression passed on disposable PostgreSQL 17.
+- [x] Production Supabase read-only check: project MANTIQATIX FINAL is ACTIVE_HEALTHY on PostgreSQL 17.6. The migration ledger has 315 rows through 20261128075604.
+- [x] Direct comparison against the canonical release contract found 0/89 exact migration-version matches in the live ledger. This is an identity mismatch, not proof that all effects are absent; reconcile physical objects and known aliases before any replay.
+- [x] Financial journal schema is incomplete: journal_entries lacks entry_number, total_debit, total_credit, posted_at, updated_at and reversed_by_entry_id; journal_entry_lines lacks line_number. RC449A and RC450 are not recorded in the live ledger.
+- [x] Production payment contract gap: mantigo_payment_provider_events and process_verified_mantigo_payment_backend are absent; subscription_payment_intents lacks provider_creation_state, provider_creation_claimed_at, client_secret_ciphertext, client_secret_iv and client_secret_key_version.
+- [x] Edge parity gap: deployed financial-journal v3 calls the legacy post_financial_journal RPC while main source calls post_financial_journal_backend. Deployed paymob-webhook v10 still updates the MantiGO ledger directly and lacks the current atomic processor and provider-order mismatch guard. Do not deploy these functions independently from their database dependencies.
+- [x] Forward migration replay run 46324192958 passed on a disposable PostgreSQL 17 stack and included RC449A/RC450. Its captured baseline reported 283 migration rows, not the current 315-row Production inventory. Treat as candidate-chain evidence only, not a current Production replay or restore rehearsal.
+- [x] Production Health Monitor run 46338078887 passed Pages root/legacy asset checks and a limited anonymous database read probe. It did not check protected /health because HEALTH_MONITOR_TOKEN was missing.
+- [ ] PR #1230 adds fail-closed monitoring semantics. Pages validation succeeded on its current head; the professional dashboard browser E2E job remains in progress. Do not merge before exact-head checks complete and the required monitor secret is configured.
+- [ ] Configure the same strong HEALTH_MONITOR_TOKEN in GitHub Actions and the Production Supabase health Edge Function; then rerun the monitor and require the service-role read-only DB result.
+- [ ] Capture a current 315-row Production schema checkpoint and reconcile all 89 source versions, known aliases and physical effects before deciding which SQL needs application.
+- [ ] Complete encrypted database/Storage backup, Auth/Vault recovery, offsite retrieval, isolated restore and rollback rehearsal; then sandbox the full payment-to-journal lifecycle.
+- Audit: docs/audits/PRODUCTION_READINESS_RECHECK_20261130.md
+
+Release decision: FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED. Production remained read-only during this checkpoint; no migration, database write, Auth/RLS/GRANT change, Storage write, Edge deployment, payment, wallet, settlement, or customer/business record was changed.
+
+---
+# Historical continuation — 2026-11-29
 
 - [x] Current `main` is `8ed7c529afe2310cffa28b04bc55fe8906520962` after PR #1217. Main Pages deployment passed in run 46212701507; Primary Catalog validation passed in 46212701407; chronological forward migration replay passed in 46212701378.
 - [x] PR #1212 unified merchant image library and reference-aware cleanup merged as `8c058176dafb6d151b126808d7c8b55194205474`; its exact-head CI passed 19/19 workflow groups.

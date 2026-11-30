@@ -322,6 +322,7 @@ jobs:
           node scripts/validate-preview-navigation.mjs
           node scripts/validate-public-brand.mjs
           node scripts/validate-production-security.mjs
+          node scripts/validate-production-health-monitor.mjs
           node scripts/validate-auth-flow.mjs
           node scripts/validate-platform-feature-flags.mjs
           node scripts/validate-module-catalog.mjs
