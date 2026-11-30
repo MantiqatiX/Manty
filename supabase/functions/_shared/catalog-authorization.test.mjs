@@ -62,7 +62,7 @@ test("private catalog read access is limited to allowed roles and the exact busi
   );
 });
 
-test("business-wide OWNER and tenant-wide unscoped OWNER follow explicit exceptions", () => {
+test("business-wide staff memberships and tenant-wide unscoped OWNER follow explicit exceptions", () => {
   const rows = [
     membership({ id: "business-wide", role: "OWNER", branch_id: null }),
     membership({ id: "tenant-wide", role: "OWNER", business_id: null, branch_id: null }),
@@ -70,11 +70,11 @@ test("business-wide OWNER and tenant-wide unscoped OWNER follow explicit excepti
     membership({ id: "business-wide-sales", role: "SALES", branch_id: null }),
   ];
   assert.deepEqual(
-    filterAuthorizedCatalogStaffMemberships(rows, { businessId: "business-a", branchId: "branch-a" }).map((row) => row.id),
-    ["business-wide", "tenant-wide"],
+    filterAuthorizedCatalogStaffMemberships(rows, { userId: "user-a", tenantId: "tenant-a", businessId: "business-a", branchId: "branch-a" }).map((row) => row.id),
+    ["business-wide", "tenant-wide", "business-wide-admin"],
   );
   assert.deepEqual(
-    filterAuthorizedCatalogStaffMemberships(rows, { businessId: "business-a", branchId: null }).map((row) => row.id),
+    filterAuthorizedCatalogStaffMemberships(rows, { userId: "user-a", tenantId: "tenant-a", businessId: "business-a", branchId: null }).map((row) => row.id),
     ["business-wide", "business-wide-admin", "tenant-wide"],
   );
 });
