@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { canCreateOrderAsStaff, hasExplicitPublicPricePermission, isActiveCustomerMembership, isActiveMembership, isPubliclyAvailableCatalogItem } from "../_shared/catalog-authorization.mjs";
 
 const allowedOrigin = "https://islamnagy2022-eng.github.io";
 const corsHeaders = {
@@ -122,7 +123,7 @@ Deno.serve(async (req: Request) => {
   // branch-scoped memberships must match the exact selected branch.
   let targetMembershipQuery = admin
     .from("user_memberships")
-    .select("id,role,status,branch_id")
+    .select("id,user_id,tenant_id,business_id,role,status,branch_id")
     .eq("user_id", user.id)
     .eq("tenant_id", body.tenantId)
     .eq("business_id", body.businessId)
@@ -132,10 +133,13 @@ Deno.serve(async (req: Request) => {
   // valid for read/admin work, but cannot create an order for an unassigned branch.
   if (branchId) targetMembershipQuery = targetMembershipQuery.eq("branch_id", branchId);
   else targetMembershipQuery = targetMembershipQuery.is("branch_id", null);
-  const { data: targetMembership, error: targetMembershipError } = await targetMembershipQuery
+  const { data: targetMembershipCandidate, error: targetMembershipError } = await targetMembershipQuery
     .limit(1)
     .maybeSingle();
   if (targetMembershipError) return json({ error: "MEMBERSHIP_READ_FAILED" }, 500);
+  const targetMembership = canCreateOrderAsStaff(targetMembershipCandidate, {
+    userId: user.id, tenantId: body.tenantId, businessId: body.businessId, branchId,
+  }) ? targetMembershipCandidate : null;
 
   let customerMembership: any = null;
   if (!targetMembership) {
@@ -143,7 +147,7 @@ Deno.serve(async (req: Request) => {
     // as a customer, but this does not grant private staff catalog privileges.
     const { data: tenantCustomerMembership, error: tenantMembershipError } = await admin
       .from("user_memberships")
-      .select("id,role")
+      .select("id,user_id,tenant_id,role,status")
       .eq("user_id", user.id)
       .eq("tenant_id", body.tenantId)
       .eq("status", "ACTIVE")
@@ -151,18 +155,18 @@ Deno.serve(async (req: Request) => {
       .limit(1)
       .maybeSingle();
     if (tenantMembershipError) return json({ error: "TENANT_CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
-    customerMembership = tenantCustomerMembership;
+    customerMembership = isActiveCustomerMembership(tenantCustomerMembership, { userId: user.id, tenantId: body.tenantId }) ? tenantCustomerMembership : null;
     if (!customerMembership) {
       const { data, error: customerMembershipError } = await admin
         .from("user_memberships")
-        .select("id,role,status")
+        .select("id,user_id,tenant_id,role,status")
         .eq("user_id", user.id)
         .eq("status", "ACTIVE")
         .eq("role", "CUSTOMER")
         .limit(1)
         .maybeSingle();
       if (customerMembershipError) return json({ error: "CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
-      customerMembership = data;
+      customerMembership = isActiveCustomerMembership(data, { userId: user.id }) ? data : null;
     }
     if (!customerMembership) return json({ error: "FORBIDDEN" }, 403);
   }
@@ -223,8 +227,8 @@ Deno.serve(async (req: Request) => {
   if (itemError) return json({ error: "CATALOG_READ_FAILED" }, 500);
   const catalogItems = marketplaceCustomerAccess
     ? (catalogItemsRaw || []).filter((item: any) =>
-        item.metadata?.catalog_public?.is_available === true &&
-        item.metadata?.catalog_public?.show_price === true
+        isPubliclyAvailableCatalogItem(item) &&
+        hasExplicitPublicPricePermission(item)
       )
     : catalogItemsRaw || [];
 
