@@ -152,6 +152,17 @@ check("catalog_price_writes_fail_closed_until_rc486_is_verified", () => {
   assert.ok(adminFn.includes('RC486_PRODUCTION_VERIFICATION_REQUIRED'));
   assert.ok(adminFn.includes('}, 503);'), "price writes must return HTTP 503 while RC486 is unverified");
 });
+check("catalog_price_pause_has_clear_arabic_feedback", () => {
+  const productionMapper = read("apps/catalog-frontend/src/lib/production.ts");
+  const legacyMessageMapper = read("web/catalog-module.js");
+  const code = "CATALOG_PRICE_WRITES_TEMPORARILY_DISABLED";
+  const message = "إضافة أو تعديل منتج أو خدمة بسعر متوقف مؤقتًا لحماية سجل الأسعار من التعارض.";
+  includes(productionMapper, "adminFunctionErrorMessage");
+  includes(productionMapper, code);
+  includes(productionMapper, message);
+  includes(legacyMessageMapper, code);
+  includes(legacyMessageMapper, message);
+});
 check("edge_function_auth_and_tenant_selection", () => {
   includes(adminFn, 'auth.getUser(token)');
   includes(adminFn, "BUSINESS_LIST");
