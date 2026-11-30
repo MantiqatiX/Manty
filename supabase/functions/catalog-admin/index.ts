@@ -533,7 +533,7 @@ Deno.serve(async (req: Request) => {
       if (imageKind !== "logo" && imageKind !== "cover") {
         return out(origin, { error: "INVALID_BUSINESS_IMAGE_KIND" }, 400);
       }
-      if (typeof imageUrl !== "string" || !imageUrl || imageUrl !== imageUrl.trim() || imageUrl.length > 1500 || /\\s/.test(imageUrl)) {
+      if (typeof imageUrl !== "string" || !imageUrl || imageUrl !== imageUrl.trim() || imageUrl.length > 1500 || /\s/.test(imageUrl)) {
         return out(origin, { error: "INVALID_BUSINESS_IMAGE_URL" }, 400);
       }
       try {
