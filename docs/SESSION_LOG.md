@@ -4587,3 +4587,17 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Current `main` already contains the center-aware HOME_HERO placement, global-identity fail-closed filter, area-aware platform-services dialog, and browser/source-contract coverage; the older PR #1209 branch is behind current main and is not required to reintroduce those changes.
 - Created `fix/global-home-cover-audience-label-20261129` from current `main` to correct the remaining presentation gap: true `GLOBAL-` platform-wide ads now display `إعلان عام على مستوى مصر`, while regular `COUNTRY` campaigns display `موجه على مستوى مصر بالكامل`.
 - Added regression assertions for both `GLOBAL` and `COUNTRY` audience labels. Exact-head CI and preview checks remain pending; no Production data, migrations, Auth/RLS, Storage, Edge, or paid campaign state was changed.
+
+
+---
+
+## 2026-11-30 — Main deployment closeout and health parity discovery
+
+- [x] Verified merge commit `050624992b5b2fbf38609ccb88d2ecda3289e918` (PR #1230) on main.
+- [x] GitHub Pages main run [46350564493](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564493) completed SUCCESS. Root, legacy rollback, V6 Preview, mixed-case catalog URLs, and deployed legacy/dashboard/mobile/QR route browser checks passed.
+- [x] Primary catalog run [46350564445](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564445): build, dashboard browser E2E, and employee RBAC PostgreSQL jobs passed.
+- [x] PostgreSQL 17 forward replay [46350564541](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564541) passed on an isolated fixture only. The fixture uses a 283-row checkpoint, not the 315-row live Production ledger.
+- [x] Health monitor [46350564598](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564598) failed closed because `HEALTH_MONITOR_TOKEN` is not configured in GitHub. The job verified Pages/assets and passed the legacy anonymous read-only probe, but did not call protected `/health` or verify the service-role database read.
+- [x] Read-only deployed Edge source inspection found the live `health` function is ACTIVE v3 and returns unauthenticated runtime-only status. Main source is DB-aware and token-protected; deploy parity remains outstanding.
+- **Next owner dependency:** configure the same high-entropy token in GitHub Actions and Supabase Edge Function Secrets; deploy the reviewed health source; verify the authenticated service-role database result; rerun the monitor.
+- **Safety:** no Production DB/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement, or business/customer-data mutation occurred. Full platform remains BLOCKED / NOT CERTIFIED.

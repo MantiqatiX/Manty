@@ -3893,3 +3893,18 @@ The 20261120193000 RC479 anonymous Auth-session SELECT guard was present in main
 - **Menoufia:** PR #1182's existing-section/unverified change remains active and its current-main validator passed. PRs #1179/#1180 remain paused and untouched. New rows stay hidden DRAFT / UNVERIFIED; public unclaimed listing publication remains disabled.
 - **Next:** continue read-only coordinated release preparation; do not deploy individual admin/payment Edge functions or apply migrations alone. Keep issue #96 open until a real authenticated multi-business E2E passes.
 
+
+
+---
+
+## 2026-11-30 — Post-merge production verification continuation
+
+- [x] PR #1230 merged to main as `050624992b5b2fbf38609ccb88d2ecda3289e918`. The fail-closed Production Health Monitor and its validators are now on main.
+- [x] Main Pages deployment [46350564493](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564493) completed SUCCESS, including root/legacy/V6 Preview, mixed-case catalog routes, and deployed legacy/dashboard/mobile/QR browser checks.
+- [x] Main dashboard validation [46350564445](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564445) completed build, browser E2E and employee RBAC PostgreSQL jobs successfully.
+- [x] Main forward replay [46350564541](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564541) passed on an isolated PostgreSQL 17/Supabase fixture. Limitation: the fixture checkpoint has 283 rows versus 315 in live Production; it is not current-Production replay or backup/restore proof.
+- [x] Main health monitor [46350564598](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564598) failed closed because the GitHub `HEALTH_MONITOR_TOKEN` is absent. Pages/assets and legacy anonymous read-only probe passed; authenticated Edge health and service-role DB probe were not checked.
+- [x] Fresh read-only Edge read-back: deployed `health` is ACTIVE v3 and still returns only unauthenticated runtime metadata. Current main `supabase/functions/health/index.ts` enforces the token and checks database connectivity with a minimal service-role read. Source/deployed parity is NOT YET achieved.
+- **Owner action:** set the same high-entropy `HEALTH_MONITOR_TOKEN` in GitHub Actions and Production Supabase Edge Function Secrets; then deploy the reviewed `health` source and verify its service-role response before rerunning the monitor. Do not paste the value into chat.
+- **Production boundary:** no DB/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement or customer/business-data mutation occurred.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. Do not replay or deploy payment/financial dependencies individually. Maintain the 315-row live ledger and 89-version source reconciliation, backup/restore, and coordinated release blockers.
