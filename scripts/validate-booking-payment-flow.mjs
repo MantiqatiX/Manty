@@ -39,6 +39,7 @@ const required=[
   ["Server validates selected branch", "BRANCH_NOT_AVAILABLE", order],
   ["Staff order creation accepts only OWNER/SALES and exact-business membership", '.in("role", ["OWNER", "SALES"])', order],
   ["Business-wide staff membership may operate the selected branch", 'targetMembershipQuery.or("branch_id.is.null,branch_id.eq." + branchId)', order],
+  ["Marketplace order requires at least one active branch", "NO_ACTIVE_BRANCH", order],
   ["Marketplace order requires public catalog publication", "CATALOG_NOT_PUBLISHED", order],
   ["Marketplace order requires active catalog operations", "CATALOG_NOT_AVAILABLE", order],
   ["Marketplace orders require explicit item availability and public price consent", "item.metadata?.catalog_public?.show_price === true", order],
