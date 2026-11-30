@@ -186,14 +186,25 @@ export async function listCatalogImages(input: {
     }));
 }
 
+const TEMPORARY_CATALOG_PRICE_WRITE_ERROR = "CATALOG_PRICE_WRITES_TEMPORARILY_DISABLED";
+const TEMPORARY_CATALOG_PRICE_WRITE_MESSAGE =
+  "إضافة أو تعديل منتج أو خدمة بسعر متوقف مؤقتًا لحماية سجل الأسعار من التعارض. لم يتم حفظ هذا التعديل. يمكنك متابعة عرض الكتالوج وإدارة بيانات النشاط، وسيُعاد تفعيل الحفظ بعد اكتمال إصلاح قاعدة البيانات.";
+
+function adminFunctionErrorMessage(payload: any, fallback: string): string {
+  if (String(payload?.error || "") === TEMPORARY_CATALOG_PRICE_WRITE_ERROR) {
+    return TEMPORARY_CATALOG_PRICE_WRITE_MESSAGE;
+  }
+  return String(payload?.message || payload?.error || fallback);
+}
+
 async function invokeAdminFunction<T = any>(name: string, body: Record<string, unknown>, fallback: string): Promise<T> {
   const { data, error } = await supabase.functions.invoke(name, { body });
   if (error) {
     let payload: any = null;
     try { payload = await (error as any).context?.json?.(); } catch { /* Some network errors have no JSON response. */ }
-    throw new Error(String(payload?.message || payload?.error || error.message || fallback));
+    throw new Error(adminFunctionErrorMessage(payload, String(error.message || fallback)));
   }
-  if (data?.error) throw new Error(String(data.message || data.error || fallback));
+  if (data?.error) throw new Error(adminFunctionErrorMessage(data, fallback));
   return data as T;
 }
 
