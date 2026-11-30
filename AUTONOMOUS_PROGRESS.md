@@ -3,11 +3,13 @@
 - [x] Added `BUSINESS_IMAGE_UPDATE` in `catalog-admin`, protected by the existing catalog mutation/subscription gates and owner/admin check.
 - [x] Added `update_catalog_business_image_backend` as a source-only, row-locked RPC with explicit confirmed-Auth, business/branch/provider checks, HTTPS URL validation and a minimal JSONB patch of only the requested image and provenance keys.
 - [x] Changed the merchant dashboard and AppContext to persist logo and cover through the dedicated action rather than the full-profile upsert.
-- [x] Added PostgreSQL integration assertions for logo/cover independence, metadata/gallery preservation, bad URL/missing kind denial, missing/anonymous identity denial and branch-manager denial.
+- [x] Added PostgreSQL integration assertions for logo/cover independence, metadata/gallery/top-level settings preservation, image-provenance preservation, bad URL/missing kind denial, missing/anonymous identity denial and branch manager/branch ADMIN denial.
 - [x] Added static contract validation to the primary frontend and forward-migration workflows, and enabled both workflows on `fix/**` branches.
 - [x] Registered source migration `20261130010000` as the 90th ordered source release requirement. The manifest continues to list it as missing from Production; no Production SQL or Edge write was made.
-- [ ] Exact-head Primary Catalog validation and the PostgreSQL 17 chronological migration replay were queued in runs [46339324909](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46339324909) and [46339329760](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46339329760); verify both before closing this task.
-- **Release status:** PR #1229 remains Draft / unmerged. Vercel READY preview and browser confirmation remain outstanding. Production release remains BLOCKED / NOT CERTIFIED.
+- [x] Full 90-source chronological migration replay passed on isolated PostgreSQL 17 in run [46340346533](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46340346533); it applied 134 forward migrations from the captured schema checkpoint and passed the RC928 image-only integration (logo/cover independence, preserved profile/gallery/top-level settings/provenance, invalid URL and missing-kind denials, missing/anonymous Auth denials, branch manager/admin denials).
+- [x] Primary Catalog build, TypeScript, image-save static contract, and employee RBAC PostgreSQL passed in run [46340492723](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46340492723).
+- [ ] Primary dashboard browser E2E and the Vercel/Pages browser contract were still running at this checkpoint in runs [46340492723](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46340492723) and [46340492663](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46340492663).
+- **Release status:** PR #1229 remains Draft / unmerged. Actual Vercel READY deployment remains quota-blocked; local Preview/Pages artifact contract is not deployment. Browser checks remain pending. Production release remains BLOCKED / NOT CERTIFIED.
 
 ---
 
