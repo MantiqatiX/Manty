@@ -73,6 +73,7 @@ interface AppContextType {
   refreshPlatformSubscribers: () => Promise<void>;
   adminSettings: AdminSettings;
   updateBusiness: (business: Business) => Promise<void>;
+  updateBusinessImage: (businessId: string, imageKind: 'logo' | 'cover', imageUrl: string) => Promise<void>;
   addBusiness: (business: Omit<Business, 'id' | 'createdAt'>) => Promise<string>;
   deleteBusiness: (id: string) => Promise<void>;
   getStorePublicLink: (business: Business) => string;
@@ -826,6 +827,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await refreshBusinessCatalog(updated.id);
   };
 
+  const updateBusinessImage = async (
+    businessId: string,
+    imageKind: 'logo' | 'cover',
+    imageUrl: string,
+  ): Promise<void> => {
+    const business = businesses.find((item) => item.id === businessId);
+    if (!business?.tenantId || !business.branchId) {
+      throw new Error('لا يوجد نطاق إنتاجي صالح لهذا النشاط أو الفرع.');
+    }
+
+    const normalizedImageUrl = imageUrl.trim();
+    try {
+      const parsedUrl = new URL(normalizedImageUrl);
+      if (!normalizedImageUrl || normalizedImageUrl.length > 1500 || parsedUrl.protocol !== 'https:' ||
+          !parsedUrl.hostname || parsedUrl.username || parsedUrl.password || parsedUrl.port) {
+        throw new Error('INVALID_IMAGE_URL');
+      }
+    } catch {
+      throw new Error('رابط الصورة غير صالح. استخدم رابط صورة مباشر وآمن يبدأ بـ https://.');
+    }
+
+    await callCatalogAdmin({
+      action: 'BUSINESS_IMAGE_UPDATE',
+      tenantId: business.tenantId,
+      businessId: business.id,
+      branchId: business.branchId,
+      imageKind,
+      imageUrl: normalizedImageUrl,
+    });
+
+    await refreshBusinessCatalog(businessId);
+  };
+
   const addBusiness = async (data: Omit<Business, 'id' | 'createdAt'>): Promise<string> => {
     if (authSession.role !== 'admin') throw new Error('إضافة الأنشطة متاحة لإدارة المنصة فقط.');
     // Use exactly the payload sent to the server as the in-flight identity. Rapid
@@ -1222,7 +1256,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     currentView, setCurrentView, selectedBusinessId, setSelectedBusinessId, currentBusiness,
     functionalGroups, categories, addCategory, updateCategory, deleteCategory, selectedFunctionalGroupFilter, setSelectedFunctionalGroupFilter, selectedCategoryFilter, setSelectedCategoryFilter,
     authSession, authLoading, loginWithGoogle, registerWithEmail, loginAsSubscriber, loginAsAdmin, logout, isLoginModalOpen, setIsLoginModalOpen,
-    businesses, directoryBusinesses, directoryProducts, directoryLoading, directoryHasMore, directoryLoadingMore, directoryLoadMoreError, loadMoreDirectoryBusinesses, openPublicBusiness, products, subscribers, subscribersLoading, refreshPlatformSubscribers, adminSettings, updateBusiness, addBusiness, deleteBusiness, getStorePublicLink, updateBusinessLocation,
+    businesses, directoryBusinesses, directoryProducts, directoryLoading, directoryHasMore, directoryLoadingMore, directoryLoadMoreError, loadMoreDirectoryBusinesses, openPublicBusiness, products, subscribers, subscribersLoading, refreshPlatformSubscribers, adminSettings, updateBusiness, updateBusinessImage, addBusiness, deleteBusiness, getStorePublicLink, updateBusinessLocation,
     confirmAdminPayment, updateBillingSetting, toggleBusinessFreeze,
     businessProducts, addProduct, updateProduct, deleteProduct, addSubscriber, saveSubscriberMembership, updateSubscriber, deleteSubscriber, sendGmailInvite, getSubscriberCredentialsText, updateAdminSettings, addBusinessCategory,
     cartItems, addToCart, removeFromCart, updateCartQuantity, clearCart, isCartOpen, setIsCartOpen, submitOrderViaWhatsApp, requestCatalogViaAdminWhatsApp,
