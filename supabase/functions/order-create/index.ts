@@ -218,6 +218,9 @@ Deno.serve(async (req: Request) => {
     .eq("status", "ACTIVE")
     .limit(100);
   if (branchReadError) return json({ error: "BRANCH_READ_FAILED" }, 500);
+  if (marketplaceCustomerAccess && !(activeBranches ?? []).length) {
+    return json({ error: "NO_ACTIVE_BRANCH" }, 409);
+  }
   if ((activeBranches ?? []).length > 0 && !branchId) {
     return json({ error: "BRANCH_REQUIRED" }, 409);
   }
