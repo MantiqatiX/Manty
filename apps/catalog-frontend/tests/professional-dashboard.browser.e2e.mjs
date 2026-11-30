@@ -1026,7 +1026,7 @@ try {
 
   // 8. Owner branding images can be saved independently without unrelated profile fields.
   {
-    const { context, page, catalogProfileState } = await newScenario(
+    const { context, page, catalogProfileState, catalogAdminRequests } = await newScenario(
       browser,
       roles.businessOwner,
       [],
