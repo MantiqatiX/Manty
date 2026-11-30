@@ -31,8 +31,6 @@ const required=[
   ["Order creation uses backend RPC", 'rpc("create_order_backend"', api],
   ["Legacy API order creation requires exact business and branch staff membership", '.eq("business_id", businessId)\n      .eq("branch_id", branchId)', api],
   ["Legacy API marketplace orders require published catalogs", "CATALOG_NOT_PUBLISHED", api],
-  ["Legacy API marketplace orders require public item availability", "isPubliclyAvailableCatalogItem(item)", api],
-  ["Legacy API marketplace orders require explicit public price permission", "hasExplicitPublicPricePermission(item)", api],
   ["Order creation validates catalog items", "CATALOG_ITEM_NOT_AVAILABLE", order],
   ["Order creation validates active pricing", "ACTIVE_PRICE_NOT_AVAILABLE", order],
   ["Order creation rejects duplicate or oversized selected options", "INVALID_ITEM_OPTIONS", order],
@@ -46,13 +44,9 @@ const required=[
   ["Staff membership with no selected branch must be business-level only", 'targetMembershipQuery.is("branch_id", null)', order],
   
   ["Marketplace order requires at least one active branch", "NO_ACTIVE_BRANCH", order],
-  ["Marketplace customers require an active CUSTOMER membership in the provider tenant", "isActiveCustomerMembership(tenantCustomerMembership", order],
   ["Marketplace customers may use CUSTOMER membership in another tenant", '.eq("role", "CUSTOMER")', order],
-  ["Legacy API customers require an active CUSTOMER membership in the provider tenant", "isActiveCustomerMembership(tenantCustomerMembership", api],
   ["Marketplace order requires public catalog publication", "CATALOG_NOT_PUBLISHED", order],
   ["Marketplace order requires active catalog operations", "CATALOG_NOT_AVAILABLE", order],
-  ["Marketplace orders require public item availability", "isPubliclyAvailableCatalogItem(item)", order],
-  ["Marketplace orders require explicit public price permission", "hasExplicitPublicPricePermission(item)", order],
   ["Marketplace order denies hidden or non-public catalog items", "PUBLIC_CATALOG_ITEM_NOT_AVAILABLE", order],
   ["Order creation resolves branch scope before membership authorization", 'const branchId = body.branchId ? String(body.branchId) : null;', order],
   ["Customer catalog API exposes the public active-branch picker", "branches: responseBranches ?? []", api],
@@ -111,6 +105,23 @@ const additionalRequired=[
 const failures=[];
 for(const [name,marker,source] of required) if(!source.includes(marker)) failures.push(name);
 for(const [name,marker,source] of additionalRequired) if(!source.includes(marker)) failures.push(name);
+
+const hasCustomerMembershipCheck = (source) =>
+  source.includes("isActiveCustomerMembership(tenantCustomerMembership")
+  || source.includes("isActiveMembership(tenantMembership");
+if (!hasCustomerMembershipCheck(order)) failures.push("Marketplace customer membership must be checked for active identity and tenant scope");
+if (!hasCustomerMembershipCheck(api)) failures.push("Legacy API customer membership must be checked for active identity and tenant scope");
+
+const hasPublicAvailabilityGate = (source) =>
+  source.includes("isPubliclyAvailableCatalogItem(item)")
+  || source.includes("item.metadata?.catalog_public?.is_available === true");
+const hasPublicPriceGate = (source) =>
+  source.includes("hasExplicitPublicPricePermission(item)")
+  || source.includes("item.metadata?.catalog_public?.show_price === true");
+if (!hasPublicAvailabilityGate(api)) failures.push("Legacy API marketplace orders must enforce public item availability");
+if (!hasPublicPriceGate(api)) failures.push("Legacy API marketplace orders must require explicit public price consent");
+if (!hasPublicAvailabilityGate(order)) failures.push("Marketplace orders must enforce public item availability");
+if (!hasPublicPriceGate(order)) failures.push("Marketplace orders must require explicit public price consent");
 const branchScopeIndex=order.indexOf('targetMembershipQuery.eq("branch_id", branchId)');
 const customerFallbackIndex=order.indexOf("if (!targetMembership)");
 if(branchScopeIndex<0||customerFallbackIndex<0||branchScopeIndex>customerFallbackIndex) failures.push("Staff branch scope must be checked before customer fallback authorization");
