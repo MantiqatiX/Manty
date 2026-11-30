@@ -143,6 +143,9 @@ for (const required of [
 }
 assert.ok(!currentRunbook.includes("87-source"), "Current Production backup overlay must not retain a superseded 87-source gate.");
 assert.ok(runbook.includes("exact ordered 92-source migration effects"), "Production release gate must reconcile the current 92-source migration chain.");
+assert.ok(!runbook.includes("exact 89-source migration identity/effect reconciliation"), "Backup runbook must not retain a superseded 89-source execution gate.");
+assert.ok(!runbook.includes("exact ordered 87-source migration effects"), "Backup runbook must not retain a superseded 87-source Production gate.");
+
 
 
 const backlogRequirements = [
