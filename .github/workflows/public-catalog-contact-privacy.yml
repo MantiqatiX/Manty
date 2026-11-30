@@ -5,6 +5,9 @@ on:
     paths:
       - "supabase/functions/_shared/public-contact-visibility.mjs"
       - "supabase/functions/_shared/public-contact-visibility.test.mjs"
+      - "supabase/functions/_shared/mantiqatix-preview-origin.mjs"
+      - "supabase/functions/_shared/mantiqatix-preview-origin.test.mjs"
+      - "supabase/functions/catalog-platform-admin/index.ts"
       - "supabase/functions/public-catalog/index.ts"
       - "supabase/functions/public-catalog-directory/index.ts"
       - "supabase/functions/catalog-admin/index.ts"
@@ -29,6 +32,9 @@ on:
       - "supabase/functions/public-catalog/index.ts"
       - "supabase/functions/public-catalog-directory/index.ts"
       - "supabase/functions/catalog-admin/index.ts"
+      - "supabase/functions/_shared/mantiqatix-preview-origin.mjs"
+      - "supabase/functions/_shared/mantiqatix-preview-origin.test.mjs"
+      - "supabase/functions/catalog-platform-admin/index.ts"
       - "apps/catalog-frontend/src/lib/production.ts"
       - "apps/catalog-frontend/src/context/AppContext.tsx"
       - "apps/catalog-frontend/src/components/merchant/MerchantDashboard.tsx"
@@ -51,7 +57,9 @@ jobs:
           deno-version: v2.x
       - name: Test explicit contact projection
         run: node --test supabase/functions/_shared/public-contact-visibility.test.mjs
+      - name: Test MantiqatiX Vercel Preview CORS allowlist
+        run: node --test supabase/functions/_shared/mantiqatix-preview-origin.test.mjs
       - name: Validate public contact source contract
         run: node scripts/validate-public-contact-visibility.mjs
       - name: Type-check affected public Supabase Edge Functions
-        run: deno check --node-modules-dir=auto supabase/functions/public-catalog-directory/index.ts supabase/functions/public-catalog/index.ts supabase/functions/catalog-admin/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/public-catalog-directory/index.ts supabase/functions/public-catalog/index.ts supabase/functions/catalog-admin/index.ts supabase/functions/catalog-platform-admin/index.ts
