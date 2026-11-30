@@ -125,9 +125,10 @@ Deno.serve(async (req: Request) => {
 
     try {
       const { data: business, error: businessError } = await service.from("businesses")
-        .select("id,tenant_id,organization_id,name,status").eq("id", businessId).maybeSingle();
+        .select("id,tenant_id,organization_id,name,status,settings").eq("id", businessId).maybeSingle();
       if (businessError) throw businessError;
       if (!business) return reply({ error: "business_not_found" }, 404);
+
 
       const { data: memberships, error: membershipsError } = await service.from("user_memberships")
         .select("user_id,tenant_id,business_id,branch_id,role,status,permissions")
@@ -139,7 +140,16 @@ Deno.serve(async (req: Request) => {
       if (registryError) {
         console.error("AI catalog image platform-admin registry check failed", registryError.message);
       }
-      const hasPlatformScope = !registryError && registryResult === true;
+      // Defense in depth: the legacy DB helper can currently treat tenant OWNER/ADMIN
+      // memberships as global admin. Require the platform-root membership shape as well
+      // until the registry-backed RC464/RC484 database release is certified.
+      const hasPlatformRootMembership = sameTenantMemberships.some((m: any) =>
+        String(m.role || "").toUpperCase() === "SUPER_ADMIN" &&
+        !m.business_id && !m.branch_id &&
+        m.permissions?.scope === "PLATFORM" &&
+        m.permissions?.full_control === true
+      );
+      const hasPlatformScope = !registryError && registryResult === true && hasPlatformRootMembership;
       let authorized = hasPlatformScope;
 
       if (!authorized && (imageKind === "activity" || imageKind === "cover")) {
@@ -169,6 +179,15 @@ Deno.serve(async (req: Request) => {
         return reply({ error: "platform_admin_check_unavailable" }, 503);
       }
       if (!authorized) return reply({ error: "catalog_image_permission_denied" }, 403);
+
+      // Draft catalog media cannot be written to a public Storage bucket.
+      // Use category-aware local artwork until the catalog is explicitly published.
+      if (business.settings?.catalog_public_enabled !== true) {
+        return reply({
+          error: "catalog_media_requires_public_catalog",
+          message: "رفع الصور غير متاح قبل نشر الكتالوج لأن مساحة الصور الحالية عامة. استخدم الصور الافتراضية مؤقتًا.",
+        }, 409);
+      }
 
       if (action === "list_catalog_images") {
         const mediaKinds = imageKind === "all" ? validImageKinds : [imageKind];

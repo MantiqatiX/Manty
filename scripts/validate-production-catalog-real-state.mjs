@@ -668,6 +668,19 @@ assert.ok(aiGeminiProxy.includes('CATALOG_IMAGE_UPLOAD_REQUESTED') && aiGeminiPr
   'Owner uploads must be rate-limited and represented in the audit log.');
 assert.ok(aiGeminiProxy.includes('action === "upload_catalog_image" || action === "list_catalog_images") && user.is_anonymous'),
   'Image upload and image-library listing must reject anonymous Auth sessions.');
+assert.ok(aiGeminiProxy.includes("const hasPlatformRootMembership = sameTenantMemberships.some") &&
+  aiGeminiProxy.includes('String(m.role || "").toUpperCase() === "SUPER_ADMIN"') &&
+  aiGeminiProxy.includes('m.permissions?.scope === "PLATFORM"') &&
+  aiGeminiProxy.includes("registryResult === true && hasPlatformRootMembership"),
+  'Image platform-root bypass must require the strict SUPER_ADMIN global membership shape as defense in depth.');
+assert.ok(aiGeminiProxy.includes('name,status,settings') &&
+  aiGeminiProxy.includes('business.settings?.catalog_public_enabled !== true') &&
+  aiGeminiProxy.includes('catalog_media_requires_public_catalog'),
+  'Image upload, generation and library access must fail closed for unpublished catalogs while the media bucket remains public.');
+const imageAuthorizationGate = aiGeminiProxy.indexOf('if (!authorized) return reply({ error: "catalog_image_permission_denied" }, 403);');
+const unpublishedMediaGate = aiGeminiProxy.indexOf('if (business.settings?.catalog_public_enabled !== true)');
+assert.ok(imageAuthorizationGate >= 0 && unpublishedMediaGate > imageAuthorizationGate,
+  'Unpublished-catalog status must not be disclosed before exact business authorization succeeds.');
 assert.ok(productionMapper.includes('export async function uploadCatalogImage') &&
   productionMapper.includes("supabase.functions.invoke('ai-gemini-proxy', { body: formData })"),
   'Browser uploads must use the authenticated Edge proxy instead of writing directly to public Storage.');
