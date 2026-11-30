@@ -382,6 +382,17 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
           prices: [],
         });
       }
+      if (body.action === 'BUSINESS_IMAGE_UPDATE') {
+        catalogAdminRequests.push({ ...body });
+        if (body.imageKind === 'logo') catalogProfileState.logoUrl = String(body.imageUrl || '');
+        else if (body.imageKind === 'cover') catalogProfileState.coverUrl = String(body.imageUrl || '');
+        return json({
+          success: true,
+          businessId: body.businessId,
+          imageKind: body.imageKind,
+          imageUrl: body.imageUrl,
+        });
+      }
       if (body.action === 'BUSINESS_PROFILE_UPSERT') {
         catalogAdminRequests.push({ ...body });
         for (const key of ['bio', 'phone', 'governorate', 'markaz', 'village', 'workingHours', 'logoUrl', 'coverUrl']) {
@@ -1043,6 +1054,17 @@ try {
       assert.equal(catalogProfileState.coverUrl, 'https://cdn.example.test/mantiqatix-owner-cover.webp');
       assert.equal(catalogProfileState.logoUrl, 'https://cdn.example.test/mantiqatix-owner-logo.webp',
         'saving only the cover must leave the saved logo unchanged');
+      const imageWrites = catalogAdminRequests.filter((request) => request.action === 'BUSINESS_IMAGE_UPDATE');
+      assert.deepEqual(imageWrites.map(({ imageKind, imageUrl }) => ({ imageKind, imageUrl })), [
+        { imageKind: 'logo', imageUrl: 'https://cdn.example.test/mantiqatix-owner-logo.webp' },
+        { imageKind: 'cover', imageUrl: 'https://cdn.example.test/mantiqatix-owner-cover.webp' },
+      ], 'logo and cover must use independent image-only server actions');
+      assert.ok(imageWrites.every((request) =>
+        !Object.prototype.hasOwnProperty.call(request, 'name') &&
+        !Object.prototype.hasOwnProperty.call(request, 'bio') &&
+        !Object.prototype.hasOwnProperty.call(request, 'phone') &&
+        !Object.prototype.hasOwnProperty.call(request, 'address')
+      ), 'image-only updates must not send stale profile/contact fields');
       results.push('merchant-logo-and-cover-save-independently-without-contact-location-validation');
     } finally { await context.close(); }
   }
