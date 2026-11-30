@@ -45,7 +45,7 @@ const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 20
 assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the latest 2026-11-30 Production gate.");
 // Validate only the latest overlay. Older dated overlays remain preserved
 // below the divider and are not treated as current Production state.
-const currentRunbookEnd = runbook.indexOf("\\n---\\n", currentRunbookStart);
+const currentRunbookEnd = runbook.indexOf("\n---\n", currentRunbookStart);
 assert.ok(currentRunbookEnd > currentRunbookStart, "Latest Production overlay must end before the archived historical sections.");
 const currentRunbook = runbook.slice(currentRunbookStart, currentRunbookEnd).replaceAll('**', '');
 for (const required of [
