@@ -54,6 +54,7 @@ BEGIN
   IF p_tenant_id IS NULL OR pg_catalog.length(pg_catalog.btrim(p_tenant_id)) NOT BETWEEN 1 AND 80
      OR p_business_id IS NULL
      OR p_branch_id IS NULL OR pg_catalog.length(pg_catalog.btrim(p_branch_id)) NOT BETWEEN 1 AND 80
+     OR p_image_kind IS NULL
      OR p_image_kind NOT IN ('logo', 'cover') THEN
     RAISE EXCEPTION 'INVALID_BUSINESS_IMAGE_INPUT';
   END IF;
