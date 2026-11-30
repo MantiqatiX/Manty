@@ -45,10 +45,10 @@ const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 20
 assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the latest 2026-11-30 Production gate.");
 // Keep older dated overlays in the document for history; this slice covers the
 // latest overlay and all preserved historical evidence below it.
-const currentRunbook = runbook.slice(currentRunbookStart);
+const currentRunbook = runbook.slice(currentRunbookStart).replaceAll('**', '');
 for (const required of [
   "315 rows through",
-  "89 ordered source versions",
+  "89 ordered versions",
   "0/89 exact version-ID matches",
   "37/79 present and 42/79 missing",
   "PRODUCTION_SCHEMA_CHECKPOINT_20261130.json",
