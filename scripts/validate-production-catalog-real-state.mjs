@@ -678,8 +678,9 @@ assert.ok(merchantDashboard.includes("{p.requiresQuote ? (") &&
   'Merchant catalog rows must show quote-only state instead of displaying a zero price.');
 assert.ok(merchantDashboard.includes('inputMode="url"') &&
   merchantDashboard.includes("formImageSource === 'owner'") &&
-  merchantDashboard.includes("formImageUrl.trim()"),
-  'The default local image path must not trigger native type=url validation; manually supplied image URLs must still be validated in the submit handler.');
+  merchantDashboard.includes("formImageUrl.trim()") &&
+  merchantDashboard.includes(String.raw`/^https:\/\//i`),
+  'The default local image path must not trigger native type=url validation; manually supplied image URLs must still be HTTPS-validated in the submit handler.');
 assert.ok(context.includes("const requiresQuote = data.type === 'service' && data.requiresQuote === true;") &&
   context.includes("const requiresQuote = updated.type === 'service' && updated.requiresQuote === true;"),
   'The application context must independently constrain quote-only writes to services.');
