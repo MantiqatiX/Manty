@@ -111,3 +111,16 @@ A fresh read-only Supabase migration-ledger query after PR #776 merged returned 
 The RC475 migration and its Edge source have passed disposable PostgreSQL integration, two-session concurrent replay, and an 89-migration forward replay from the captured Production schema checkpoint. These CI results do not apply the migration or deploy the Edge Function to the live project.
 
 **Current gate:** Production remains **BLOCKED / NOT CERTIFIED** until an authorized operator creates an encrypted off-site logical backup, completes a disposable restore rehearsal, and records RTO/RPO. The assistant still has no Production database password or connection string. Do not paste credentials into chat or commit them to GitHub. No Production migration, Edge deployment, Auth/RLS/GRANT change, payment or financial mutation was performed in this checkpoint.
+
+
+## 2026-11-30 — Deployed health-function parity update
+
+Read-only Supabase Edge read-back on 2026-11-30 found that Production `health` is ACTIVE v3, but its deployed `index.ts` only returns `status: ok`, service name, and timestamp. The deployed entrypoint does not check `HEALTH_MONITOR_TOKEN` and does not query the database. This is older than the current main source.
+
+Current main `supabase/functions/health/index.ts` checks the bearer token before creating the service-role client, then performs a minimal `businesses.id` read and returns only fixed health metadata. The deployed function must be updated before the monitor can prove service-role database connectivity.
+
+Main Production Health Monitor run [46350564598](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564598) failed closed because the GitHub Actions secret was absent. As a result it did not call the currently deployed Edge endpoint; it passed only the legacy anonymous read-only fallback. The failure is correct and is not a Pages availability failure.
+
+**Required order:** (1) set the same high-entropy `HEALTH_MONITOR_TOKEN` in GitHub repository Actions secrets and Production Supabase Edge Function Secrets; (2) deploy the reviewed `health` function source from main; (3) invoke it with the token and confirm `database.status=ok` plus `database.mode=service_role_read_only`; (4) rerun the hourly/manual monitor and confirm it no longer uses the anon fallback. Never paste the secret into chat, logs, issues, or source.
+
+No Production database, migration, Auth/RLS/GRANT, Storage, Edge, payment, wallet, settlement, or business/customer-data mutation was made during this read-back.
