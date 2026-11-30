@@ -46,6 +46,13 @@ This dated overlay supersedes the older current-status statements below. Histori
 **Status:** **BLOCKED — organization plan is Free; no automatic daily database backup is included, and no retrievable owner-created export or restore drill has been demonstrated.**  
 **Rule:** This runbook prepares a safe owner-controlled drill. It does not authorize a Production write, create a paid Supabase branch, or ask anyone to paste credentials into GitHub/ChatGPT.
 
+## Additional read-only security and Preview recheck — 2026-11-30
+
+- A fresh Security Advisor run reported 10 RLS-enabled tables with no policies. A direct read-only privilege inventory found **zero table-level SELECT/INSERT/UPDATE/DELETE grants to `anon` or `authenticated` on all ten**. Three tables are accessible only to `service_role`; the remaining tables have no direct privilege for those API roles. Treat these as informational/fail-closed surfaces, not confirmed client exposure; review any SECURITY DEFINER RPC that intentionally uses them separately. No policy or grant was changed.
+- The same read-only check confirmed the provider-profile issue remains different: `marketing_provider_profiles` still has effective public/authenticated SELECT and the broad ACTIVE-row policy documented above. Do not infer that the ten no-policy tables neutralize this separate exposure.
+- Vercel Preview branch `fix/rc931-provider-profile-boundary-main-20261130` now has branch-scoped Preview variables `VITE_BASE_PATH=/`, `VITE_MANTIQATIX_RUNTIME=demo`, DEMO `VITE_SUPABASE_URL` and an encrypted `VITE_SUPABASE_PUBLISHABLE_KEY`. The encrypted key was matched against the enabled Publishable key returned by the `MantiqatiX-DEMO` project API. The application runtime now explicitly selects DEMO for this branch and uses separate `mantiqatix.demo.auth` browser storage; unflagged Production/GitHub Pages continues to use `public/config.js`.
+- `MantiqatiX-DEMO` is currently `ACTIVE_HEALTHY` (PostgreSQL 17.11.0.003). The Vercel project has SSO protection enabled. **The existing Vercel Preview deployment predates the DEMO/base-path changes and must not be used for interactive testing.** A rebuild for the current source commit was blocked by Vercel's daily deployment API quota (HTTP 402, 24-hour retry window). The environment variables are ready for the next permitted branch Preview build; no Production Vercel environment was changed.
+
 ## Current migration reconciliation (2026-11-30)
 
 - The current release contract tracks **92 exact migration versions**, defined in `scripts/production/live-reconciliation-contract.mjs` and checked by `scripts/validate-production-migration-chain-gate.mjs`.
@@ -114,7 +121,7 @@ This dated overlay supersedes the older current-status statements below. Histori
 5. Restore Storage bucket/policy metadata and upload the separately exported object bytes; verify checksums and representative private/public access behavior. The DB dump is not a Storage-file backup.
 6. Reconnect Auth/Edge/Vault settings only through controlled owner credentials in the isolated environment. Confirm that no real payment provider credential points at live-money flows.
 7. Run:
-   - exact 89-source migration identity/effect reconciliation;
+   - exact 92-source migration identity/effect reconciliation;
    - chronological forward replay and PostgreSQL 17 integration tests;
    - RLS/ACL/function-owner/search_path checks, including positive platform-admin and negative tenant-admin cases;
    - Paymob altered-merchant_order_id negative replay (standard, digital page and subscription), with equal-amount/currency orders A/B and zero writes to the wrong order;
@@ -140,7 +147,7 @@ Production approval remains blocked until:
 - Auth identities/configuration, Vault keys, external secrets and Edge configuration have documented recovery paths;
 - a disposable PostgreSQL 17 restore is clean and reproducible;
 - measured RPO/RTO and rollback evidence meet the owner's recovery target;
-- the exact ordered 87-source migration effects, RPC signatures, owners, search_path, ACL, RLS/policies, constraints and triggers reconcile;
+- the exact ordered 92-source migration effects, RPC signatures, owners, search_path, ACL, RLS/policies, constraints and triggers reconcile;
 - the coordinated database + Edge plan passes exact-head and deployed-origin negative/positive tests;
 - the owner explicitly approves the exact Production release commit, migration list, deployment list, backup artifact and rollback steps.
 
