@@ -702,7 +702,7 @@ export const MerchantDashboard: React.FC = () => {
       setFormError('يرجى إدخال اسم المنتج أو الخدمة.');
       return;
     }
-    if (formImageSource === 'owner' && formImageUrl.trim() && !/^https:\\/\\//i.test(formImageUrl.trim())) {
+    if (formImageSource === 'owner' && formImageUrl.trim() && !/^https:\/\//i.test(formImageUrl.trim())) {
       setFormError('رابط الصورة المخصص يجب أن يبدأ بـ HTTPS. يمكنك استخدام الصورة التلقائية من المنصة بدلًا منه.');
       return;
     }
