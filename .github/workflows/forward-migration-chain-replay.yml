@@ -255,6 +255,12 @@ on:
       - "docs/runbooks/PRODUCTION_BACKUP_RESTORE_RC484_20261119.md"
   workflow_dispatch: {}
 
+# Serialize the large disposable PostgreSQL replay across main, fix branches and PRs.
+# These runs share a captured checkpoint and must not launch duplicate DB containers concurrently.
+concurrency:
+  group: forward-migration-replay-production-checkpoint
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
