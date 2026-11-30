@@ -24,6 +24,7 @@ declare
   v_helper_secdef boolean;
   v_helper_config text[];
   v_helper_definition text;
+  v_helper_definition_normalized text;
 begin
   select c.relrowsecurity, c.relforcerowsecurity
     into v_rls, v_force_rls
@@ -71,6 +72,10 @@ begin
   from pg_catalog.pg_proc p
   where p.oid = pg_catalog.to_regprocedure('public.is_platform_admin()');
 
+  v_helper_definition_normalized := lower(
+    regexp_replace(coalesce(v_helper_definition, ''), '[[:space:]()]', '', 'g')
+  );
+
   if v_helper_owner is null
      or v_helper_owner is distinct from v_registry_owner
      or v_helper_secdef is distinct from true
@@ -82,6 +87,7 @@ begin
      )
      or not (coalesce(v_helper_config, array[]::text[]) @> array['search_path=""'])
      or v_helper_definition not ilike '%FROM private.platform_admins%'
+     or position('pa.user_id=selectauth.uid' in v_helper_definition_normalized) = 0
      or v_helper_definition ilike '%FROM public.user_memberships%' then
     raise exception 'RC931_REGISTRY_ONLY_PLATFORM_ADMIN_HELPER_REQUIRED';
   end if;
