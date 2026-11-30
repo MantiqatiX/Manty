@@ -13,8 +13,10 @@ assert.match(route, /branchId && \(branchId\.length > 80[\s\S]*Invalid branchId/
   "a supplied branch must be validated without blocking the public branch-picker request");
 assert.match(route, /\.eq\("tenant_id", tenantId\)\.eq\("business_id", businessId\)\.eq\("status", "ACTIVE"\)/,
   "active branches must be loaded only for the target tenant and business");
-assert.match(route, /\.eq\("user_id", user\.id\)\.eq\("tenant_id", tenantId\)\.eq\("business_id", businessId\)[\s\S]*\.eq\("status", "ACTIVE"\)/,
-  "staff authorization must bind the signed-in user to the exact business");
+assert.match(route, /\.eq\("user_id", user\.id\)\.eq\("tenant_id", tenantId\)[\s\S]*\.eq\("status", "ACTIVE"\)/,
+  "membership lookup must bind the signed-in user to the active target tenant");
+assert.match(route, /membershipBusiness !== businessId[\s\S]*role === "OWNER" && membershipBusiness === null && membershipBranch === null/,
+  "business scope must be applied in the function, allowing only tenant-wide OWNER to cross businesses");
 assert.match(route, /membershipBranch !== null && \(!branchId \|\| membershipBranch !== branchId\)/,
   "branch-specific staff memberships must match the selected branch; business-wide membership may access its branches");
 assert.match(route, /membershipBusiness !== businessId[\s\S]*role === "OWNER" && membershipBusiness === null && membershipBranch === null/,
