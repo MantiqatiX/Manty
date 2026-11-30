@@ -758,6 +758,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setBusinesses((prev) => prev.map((b) => b.id === businessId ? mapped : b));
     const mappedProducts = mapProducts(businessId, business.tenantId, result.selectedBranchId, result.items || [], result.prices || []);
     setProducts((prev) => [...prev.filter((p) => p.businessId !== businessId), ...mappedProducts]);
+
+    // The public directory is hydrated independently from the private owner
+    // catalog. Refresh its approved projection after writes so marketplace cards
+    // and in-app activity pages do not keep showing the pre-edit logo/cover.
+    const publicCatalog = await fetchPublicCatalog(businessId).catch((error) => {
+      console.warn('[MantiqatiX public profile refresh]', error);
+      return null;
+    });
+    if (publicCatalog) {
+      setDirectoryBusinesses((previous) => previous.map((entry) =>
+        entry.id === businessId ? publicCatalog.business : entry
+      ));
+      setDirectoryProducts((previous) => [
+        ...previous.filter((product) => product.businessId !== businessId),
+        ...publicCatalog.products,
+      ]);
+    }
   };
 
   const updateBusiness = async (updated: Business): Promise<void> => {
@@ -826,6 +843,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Billing updates use dedicated admin actions and remain independent from contact/branding edits.
     await refreshBusinessCatalog(updated.id);
   };
+
 
   const updateBusinessImage = async (
     businessId: string,
