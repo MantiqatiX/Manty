@@ -17,6 +17,10 @@ assert.match(route, /\.eq\("user_id", user\.id\)\.eq\("tenant_id", tenantId\)\.e
   "staff authorization must bind the signed-in user to the exact business");
 assert.match(route, /membershipBranch !== null && \(!branchId \|\| membershipBranch !== branchId\)/,
   "branch-specific staff memberships must match the selected branch; business-wide membership may access its branches");
+assert.match(route, /membershipBusiness !== businessId[\s\S]*role === "OWNER" && membershipBusiness === null && membershipBranch === null/,
+  "only a tenant-wide OWNER without business or branch scope may read across tenant businesses");
+assert.match(route, /salesOrderOnlyAccess[\s\S]*itemColumns[\s\S]*"name_ar,name_en,description,status"/,
+  "SALES receives a minimal order-only item projection rather than private catalog metadata");
 assert.match(route, /"SALES"/,
   "the SALES role may read the branch catalog for its authorized order-create action");
 assert.match(route, /staffCatalogAccess = Boolean\(selectedBranch\)[\s\S]*some\(canReadCatalog\)/,
