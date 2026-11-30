@@ -257,6 +257,26 @@ jobs:
         run: node scripts/production/verify-catalog-pilot.mjs
       - name: Validate that the platform root is preserved
         run: node scripts/validate-pages-production-deploy-gate.mjs
+      - name: Verify Vercel preview root paths and isolated DEMO config
+        working-directory: apps/catalog-frontend
+        env:
+          VERCEL_ENV: preview
+          VITE_BASE_PATH: /
+          VITE_SUPABASE_URL: https://lkijdgqanbqjudiducjt.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_preview_contract_test_key
+        run: |
+          set -euo pipefail
+          npm run build
+          test -s dist/index.html
+          test -s dist/config.js
+          grep -Fq 'src="/assets/' dist/index.html
+          grep -Fq 'src="/config.js"' dist/index.html || grep -Fq 'config.js' dist/index.html
+          grep -Fq 'lkijdgqanbqjudiducjt.supabase.co' dist/config.js
+          grep -Fq 'sb_publishable_preview_contract_test_key' dist/config.js
+          ! grep -Fq 'moyhiluyhjsujhwlyeuu.supabase.co' dist/config.js
+          ! grep -Fq '/MantiqatiX/assets/' dist/index.html
+          ! grep -Fq '/MantiqatiX/config.js' dist/index.html
+          echo "VERCEL_PREVIEW_ROOT_AND_DEMO_CONFIG=PASS"
       - name: Build primary catalog at the public root
         working-directory: apps/catalog-frontend
         run: npm run build
