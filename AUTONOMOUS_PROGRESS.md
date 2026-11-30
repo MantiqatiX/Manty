@@ -265,3 +265,17 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [x] Read-only deployed Edge inspection found `health` ACTIVE v3 still runtime-only and unauthenticated; current main source is token-protected and performs a minimal service-role DB read. Deploy parity remains pending.
 - [ ] Owner must set the same high-entropy `HEALTH_MONITOR_TOKEN` in GitHub Actions and Production Supabase Edge Function Secrets; deploy the reviewed health source; verify the authenticated `service_role_read_only` response; rerun the monitor.
 - **No Production mutation:** DB, migrations, Auth, RLS/GRANT, Storage, Edge, payments, wallet, settlement, and customer/business data were not changed. Full platform remains **BLOCKED / NOT CERTIFIED**.
+
+
+## 2026-11-30 — MantiGO scheduler authorization and Advisor recheck
+
+- [x] Fresh read-only Production metadata confirms `pg_cron` 1.6.4 and `pg_net` are installed. The only active cron job is `mnty-cleanup-unused-catalog-media` (hourly); no MantiGO expiration job exists.
+- [x] Aggregate-only query found two MantiGO rides still `OPEN` / `OPEN_FOR_BIDS` older than 24 hours. No ride/customer rows or identifiers were selected.
+- [x] Live `expire_stale_mantigo_rides_backend(uuid,integer)` remains SECURITY DEFINER, `search_path=public`, authenticated EXECUTE=true / anon=false / service_role=false. Its live body still accepts broad tenant roles for global expiration. No function was invoked.
+- [x] Confirmed current `audit_logs.actor_user_id` is NOT NULL and the inspected audit schema has no explicit system-actor marker. Automated expiration therefore needs an approved machine-actor/audit design; do not fabricate a human UUID.
+- [x] Direct migration read-back: live ledger 315 rows through `20261128075604`; RC464, RC469, RC471, RC484 and RC485 exact versions are still absent. Existing main source repairs and PostgreSQL tests are not deployed Production evidence.
+- [x] Fresh Supabase Advisors: 65 authenticated SECURITY DEFINER, one anon SECURITY DEFINER, 92 anonymous-sign-in policy notices, 10 RLS/no-policy INFO, one leaked-password-protection warning; performance counts 375 RLS initplan, 132 unindexed FKs, 65 unused indexes and 28 multiple permissive policies. No bulk policy/ACL/index change.
+- [x] Added `docs/audits/PRODUCTION_MANTIGO_SCHEDULER_ADVISOR_RECHECK_20261130.md` with current evidence and safe release order; added fresh evidence to issues #92, #98 and #599.
+- [ ] Keep the scheduler disabled until RC464 → RC469 → RC471 is released as part of the full backed-up chronological migration bundle, and the owner approves a distinct least-privilege system actor, audit representation, notification semantics, idempotency, alerting and retry design.
+- **Production boundary:** read-only. No ride change, function invocation, cron change, migration, Auth/RLS/GRANT, Edge deployment, payment, wallet, settlement, notification, or business/customer mutation occurred.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
