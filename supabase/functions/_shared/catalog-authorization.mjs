@@ -23,6 +23,46 @@ export const canCreateOrderAsStaff = (
   return membershipBranch === requestedBranch;
 };
 
+
+const CATALOG_READ_ROLES = new Set([
+  "OWNER", "BUSINESS_OWNER", "ADMIN", "MANAGER", "SALES", "EMPLOYEE", "STAFF",
+  "SERVICE_PROVIDER", "PROVIDER_OWNER", "PROVIDER_ADMIN", "BRANCH_MANAGER",
+]);
+
+/**
+ * Return only active memberships allowed to read a private business catalog.
+ * Tenant-wide access is reserved for an entirely unscoped OWNER; all other
+ * staff records must belong to the exact business and selected branch scope.
+ */
+export const filterAuthorizedCatalogStaffMemberships = (
+  memberships,
+  { businessId, branchId } = {},
+) => (Array.isArray(memberships) ? memberships : []).filter((membership) => {
+  if (!membership || normalizeRole(membership.status) !== "ACTIVE") return false;
+  const role = normalizeRole(membership.role);
+  if (!CATALOG_READ_ROLES.has(role)) return false;
+
+  const membershipBusiness = membership.business_id == null ? null : String(membership.business_id);
+  const membershipBranch = membership.branch_id == null ? null : String(membership.branch_id);
+  const requestedBusiness = businessId == null ? "" : String(businessId);
+  const requestedBranch = branchId == null || branchId === "" ? null : String(branchId);
+
+  const tenantWideOwner = role === "OWNER" && membershipBusiness === null && membershipBranch === null;
+  if (membershipBusiness !== requestedBusiness && !tenantWideOwner) return false;
+  if (membershipBranch !== null && (!requestedBranch || membershipBranch !== requestedBranch)) return false;
+  if (role === "SALES" && (!requestedBranch || membershipBranch !== requestedBranch)) return false;
+
+  const permissions = membership.permissions && typeof membership.permissions === "object" && !Array.isArray(membership.permissions)
+    ? membership.permissions : {};
+  const modules = permissions.modules && typeof permissions.modules === "object" && !Array.isArray(permissions.modules)
+    ? permissions.modules : {};
+  const catalog = modules.CATALOG;
+  if (permissions.account_restricted === true || permissions.catalog === false || catalog === false) return false;
+  if (catalog && typeof catalog === "object" && catalog.view === false) return false;
+  if (Array.isArray(catalog) && !catalog.includes("view")) return false;
+  return true;
+});
+
 export const isPubliclyAvailableCatalogItem = (item) =>
   item?.metadata?.catalog_public?.is_available === true;
 
