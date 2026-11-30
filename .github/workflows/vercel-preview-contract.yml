@@ -1,0 +1,66 @@
+name: Vercel Preview Contract
+
+on:
+  push:
+    branches:
+      - fix/branding-image-independent-save-20261129
+    paths:
+      - "apps/catalog-frontend/**"
+      - ".github/workflows/vercel-preview-contract.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-preview-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview-and-pages-build-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/catalog-frontend/package-lock.json
+
+      - name: Install catalog frontend dependencies
+        working-directory: apps/catalog-frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Build and verify isolated Vercel preview output
+        working-directory: apps/catalog-frontend
+        env:
+          VERCEL_ENV: preview
+          VITE_BASE_PATH: /
+          VITE_SUPABASE_URL: https://lkijdgqanbqjudiducjt.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_preview_contract_test_key
+        run: |
+          set -euo pipefail
+          npm run build
+          test -s dist/index.html
+          test -s dist/config.js
+          grep -Fq 'src="/assets/' dist/index.html
+          grep -Fq 'src="/config.js"' dist/index.html
+          grep -Fq 'lkijdgqanbqjudiducjt.supabase.co' dist/config.js
+          grep -Fq 'sb_publishable_preview_contract_test_key' dist/config.js
+          ! grep -Fq 'moyhiluyhjsujhwlyeuu.supabase.co' dist/config.js
+          ! grep -Fq '/MantiqatiX/assets/' dist/index.html
+          ! grep -Fq '/MantiqatiX/config.js' dist/index.html
+          echo "VERCEL_PREVIEW_ROOT_AND_DEMO_CONFIG=PASS"
+
+      - name: Build and verify unchanged GitHub Pages output
+        working-directory: apps/catalog-frontend
+        run: |
+          set -euo pipefail
+          env -u VERCEL_ENV -u VITE_BASE_PATH -u VITE_SUPABASE_URL -u VITE_SUPABASE_PUBLISHABLE_KEY npm run build
+          test -s dist/index.html
+          test -s dist/config.js
+          grep -Fq '/MantiqatiX/assets/' dist/index.html
+          grep -Fq '/MantiqatiX/config.js' dist/index.html
+          grep -Fq 'moyhiluyhjsujhwlyeuu.supabase.co' dist/config.js
+          ! grep -Fq 'lkijdgqanbqjudiducjt.supabase.co' dist/config.js
+          echo "GITHUB_PAGES_PRODUCTION_CONFIG_UNCHANGED=PASS"
