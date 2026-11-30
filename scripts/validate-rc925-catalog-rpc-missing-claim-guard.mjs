@@ -113,7 +113,7 @@ assert.ok(
 assert.match(migrationGate, /required\.length, 90/);
 assert.equal(
   manifest.required_release_migration_ledger_check.expected_migration_versions,
-  89,
+  90,
   "manifest must use the 90-version contract",
 );
 assert.ok(
@@ -128,7 +128,7 @@ assert.ok(manifest.required_release_migration_ledger_check.required_versions.inc
 assert.ok(manifest.required_release_migration_ledger_check.missing_versions.includes("20261125110000"), "RC926 must remain unapplied in Production");
 assert.ok(
   backupValidator.includes("CURRENT_RELEASE_MIGRATION_COUNT=90"),
-  "backup runbook validator must use 89 required migrations",
+  "backup runbook validator must use 90 required migrations",
 );
 
 console.log("RC925 explicit confirmed-identity catalog RPC contract: PASS (7 RPCs; missing claim denied; confirmed-user identity gate preserved; ACLs preserved)");
