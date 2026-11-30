@@ -65,6 +65,12 @@ npm run dev:demo
 
 **لم يُنشر هذا التغيير إلى Edge Functions الحية في DEMO بعد**؛ لا تختبر Preview على أساس أن CORS اتصلح حتى يتم نشر نسخة DEMO معتمدة وفحص استجابة OPTIONS وGET/POST على الأصل الفعلي. لم يتغير أي Edge Function في Production.
 
+
+
+### Edge bundle drift — additional pre-deploy gate
+
+Before changing a deployed Demo Edge function, compare its full entrypoint and shared files with branch source. The 2026-11-30 read-only comparison found that the current deployed public-catalog versions lack logo/cover image provenance fields and the deployed `catalog-platform-admin` still uses direct non-atomic settings upsert + audit, while current source uses the registry-guarded atomic `mnty_platform_admin_save_bizcatalog_settings(jsonb)` RPC. Demo currently has that RPC (postgres-owned SECURITY DEFINER, empty search_path; anon denied, authenticated allowed) and `bizcatalog_platform_settings`; two newer activity-module settings tables remain missing. Do not replace any entire Edge bundle until the database/function contract and all action paths are replay-tested. A CORS-only hotfix must preserve each deployed function's existing logic.
+
 ## حدود التكامل الحالية — آخر فحص 2026-11-30
 
 قائمة Edge Functions الحية في مشروع DEMO أظهرت هذه الوظائف بحالة ACTIVE:
