@@ -96,7 +96,7 @@ serve(async (req) => {
     if (membershipError) return json({ error: "Failed to verify catalog access" }, 500);
 
     const catalogReadRoles = new Set([
-      "OWNER", "BUSINESS_OWNER", "ADMIN", "MANAGER", "EMPLOYEE", "STAFF",
+      "OWNER", "BUSINESS_OWNER", "ADMIN", "MANAGER", "SALES", "EMPLOYEE", "STAFF",
       "SERVICE_PROVIDER", "PROVIDER_OWNER", "PROVIDER_ADMIN", "BRANCH_MANAGER",
     ]);
     const canReadCatalog = (membership: any) => {
