@@ -30,7 +30,8 @@ const runtimeConfigPlugin = {
 
 export default defineConfig(() => {
   return {
-    base: process.env.VITE_BASE_PATH || '/MantiqatiX/',
+    // GitHub Pages retains its repository subpath; Vercel preview deployments serve from the domain root.
+    base: process.env.VITE_BASE_PATH || (process.env.VERCEL_ENV === 'preview' ? '/' : '/MantiqatiX/'),
     plugins: [react(), tailwindcss(), runtimeConfigPlugin],
     resolve: {
       alias: {
