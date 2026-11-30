@@ -134,11 +134,21 @@ serve(async (req) => {
     // explicitly published public projection; that never grants staff rights.
     let customerMembership: any = null;
     if (!staffCatalogAccess) {
-      const { data, error } = await supabaseAdmin.from("user_memberships")
-        .select("id").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
+      // RC183 allows an authenticated member of the provider tenant to consume
+      // the published public projection, without granting private staff scope.
+      const { data: tenantMembership, error: tenantMembershipError } = await supabaseAdmin.from("user_memberships")
+        .select("id").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
         .limit(1).maybeSingle();
-      if (error) return json({ error: "Failed to verify customer access" }, 500);
-      customerMembership = data;
+      if (tenantMembershipError) return json({ error: "Failed to verify tenant membership" }, 500);
+      if (tenantMembership) {
+        customerMembership = tenantMembership;
+      } else {
+        const { data, error } = await supabaseAdmin.from("user_memberships")
+          .select("id").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
+          .limit(1).maybeSingle();
+        if (error) return json({ error: "Failed to verify customer access" }, 500);
+        customerMembership = data;
+      }
     }
     const publicCustomerAccess = !staffCatalogAccess && Boolean(customerMembership);
     if (!staffCatalogAccess && !publicCustomerAccess) {
