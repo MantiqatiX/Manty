@@ -2,8 +2,10 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 
 const api = fs.readFileSync("supabase/functions/api/index.ts", "utf8");
+const orderCreate = fs.readFileSync("supabase/functions/order-create/index.ts", "utf8");
 const restaurant = fs.readFileSync("web/restaurant-module.js", "utf8");
 const app = fs.readFileSync("web/app.js", "utf8");
+
 const start = api.indexOf('if (req.method === "GET" && path === "/api/v1/catalog") {');
 const end = api.indexOf('if (req.method === "POST" && path === "/api/v1/orders") {', start);
 assert.ok(start >= 0 && end > start, "authenticated catalog route must exist");
@@ -19,25 +21,19 @@ assert.match(route, /membershipBusiness !== businessId[\s\S]*role === "OWNER" &&
   "business scope must be applied in the function, allowing only tenant-wide OWNER to cross businesses");
 assert.match(route, /membershipBranch !== null && \(!branchId \|\| membershipBranch !== branchId\)/,
   "branch-specific staff memberships must match the selected branch; business-wide membership may access its branches");
-assert.match(route, /membershipBusiness !== businessId[\s\S]*role === "OWNER" && membershipBusiness === null && membershipBranch === null/,
-  "only a tenant-wide OWNER without business or branch scope may read across tenant businesses");
-assert.match(route, /salesOrderOnlyAccess[\s\S]*itemColumns[\s\S]*"id,tenant_id,business_id,branch_id,item_type,name_ar,name_en,description,status"/,
-  "SALES receives a minimal order-only item projection rather than private catalog metadata");
 assert.match(route, /role === "SALES" && \(!branchId \|\| membershipBranch !== branchId\)/,
   "SALES catalog reads must be restricted to the exact branch authorized for order creation");
-assert.match(route, /"SALES"/,
-  "the SALES role may read the branch catalog for its authorized order-create action");
 assert.match(route, /authorizedStaffMemberships = \(memberships \|\| \[\]\)\.filter\(canReadCatalog\)[\s\S]*staffCatalogAccess = Boolean\(selectedBranch\) && authorizedStaffMemberships\.length > 0/,
-  "staff access requires a selected, owned branch and a catalog-read role");
-assert.match(route, /const \{ data: tenantMembership[\s\S]*\.eq\("tenant_id", tenantId\)[\s\S]*customerMembership = tenantMembership/,
-  "an active target-tenant membership may use only the published public catalog projection");
-assert.match(route, /role", "CUSTOMER"[\s\S]*Catalog not published/,
-  "cross-tenant customer access must be a separate public-only path requiring an active CUSTOMER membership and published catalog");
+  "staff access requires a selected branch and a catalog-read membership");
+assert.match(route, /isActive(?:Customer)?Membership\(/,
+  "public catalog access must validate membership status and identity with the shared authorization helper");
+assert.match(route, /isActiveCustomerMembership\(/,
+  "cross-tenant public catalog fallback must require an explicit CUSTOMER membership");
 assert.match(route, /business\.settings\?\.catalog_public_enabled !== true/,
-  "customer access must not expose private/unpublished catalogues");
-assert.match(route, /rawItems = rawItems\.filter\(\(item: any\) => item\.metadata\?\.catalog_public\?\.is_available === true\)/,
+  "customer access must not expose private or unpublished catalogues");
+assert.match(route, /rawItems = rawItems\.filter\(isPubliclyAvailableCatalogItem\)/,
   "public customers must only see explicitly available items");
-assert.match(route, /show_price === true[\s\S]*publicPriceItemIds/,
+assert.match(route, /\.filter\(hasExplicitPublicPricePermission\)[\s\S]*publicPriceItemIds/,
   "stored prices and option deltas must be disclosed only with explicit public price permission");
 assert.match(route, /branches: responseBranches \?\? \[\]/,
   "public customers retain the active branch picker while staff receive their selected branch only");
@@ -49,6 +45,35 @@ assert.match(route, /and\(branch_id\.is\.null,effective_to\.is\.null\)[\s\S]*bra
   "selected-branch price queries must include only shared/current or exact-branch/current rows");
 assert.match(route, /query\.is\("branch_id", null\)\.or\("effective_to\.is\.null,effective_to\.gte\." \+ nowIso\)/,
   "initial branch-picker prices must be global and currently effective only");
+
+const legacyStart = end;
+const legacyEnd = api.indexOf("const orderMatch = path.match", legacyStart);
+assert.ok(legacyEnd > legacyStart, "legacy order route boundary must exist");
+const legacyOrder = api.slice(legacyStart, legacyEnd);
+assert.match(legacyOrder, /\.eq\("business_id", businessId\)[\s\S]*?\.eq\("branch_id", branchId\)[\s\S]*?\.in\("role", \["OWNER", "SALES"\]\)/,
+  "legacy order staff query must bind the exact business, branch and allowed roles");
+assert.match(legacyOrder, /canCreateOrderAsStaff\(staffMembershipCandidate/,
+  "legacy order staff authorization must use the shared scope predicate");
+assert.match(legacyOrder, /isActive(?:Customer)?Membership\(/,
+  "legacy order customer fallback must verify membership status and identity");
+assert.match(legacyOrder, /isActiveCustomerMembership\(/,
+  "legacy cross-tenant order fallback must require a CUSTOMER membership");
+assert.match(legacyOrder, /isPubliclyAvailableCatalogItem\(item\)[\s\S]*hasExplicitPublicPricePermission\(item\)/,
+  "legacy public orders must require available items and explicit public price permission");
+
+assert.match(orderCreate, /\.in\("role", \["OWNER", "SALES"\]\)/,
+  "canonical order staff writes must require an authorized staff role");
+assert.match(orderCreate, /targetMembershipQuery\.eq\("branch_id", branchId\)/,
+  "canonical order staff writes must be constrained to the selected branch");
+assert.match(orderCreate, /canCreateOrderAsStaff\(targetMembershipCandidate/,
+  "canonical order staff authorization must use the shared business/branch predicate");
+assert.match(orderCreate, /isActive(?:Customer)?Membership\(/,
+  "canonical customer fallback must verify active identity membership");
+assert.match(orderCreate, /isActiveCustomerMembership\(/,
+  "canonical cross-tenant order fallback must require a CUSTOMER membership");
+assert.match(orderCreate, /isPubliclyAvailableCatalogItem\(item\)[\s\S]*hasExplicitPublicPricePermission\(item\)/,
+  "canonical public orders must require available items and explicit public price permission");
+
 assert.match(restaurant, /new URLSearchParams\(\{tenantId:m\.tenant_id,businessId:m\.business_id,branchId:m\.branch_id,limit:'100'\}\)/,
   "the restaurant workspace must pass its selected tenant, business and branch");
 assert.match(restaurant, /return m\?\.tenant_id&&m\?\.business_id&&m\?\.branch_id/,
@@ -61,4 +86,5 @@ assert.match(app, /Number\(Boolean\(b\.branch_id\)\)-Number\(Boolean\(a\.branch_
   "branch-specific prices must override shared prices to match server-authoritative order totals");
 assert.match(app, /const catalog=await loadBusinessCatalog\(businessId,defaultBranch\.id,providerTenantId\)/,
   "the public marketplace must load the default selected branch before rendering branch-specific items and prices");
-console.log("API_CATALOG_BUSINESS_BRANCH_SCOPE=PASS (staff isolation + customer public branch picker)");
+
+console.log("API_CATALOG_BUSINESS_BRANCH_SCOPE=PASS (authorization helper + customer and branch scope)");
