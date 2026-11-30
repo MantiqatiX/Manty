@@ -29,7 +29,7 @@ const required=[
   ["Order-create bounds customer name, phone, address, and notes", "INVALID_CUSTOMER_NAME", order],
   ["Order-create rejects unsupported client metadata keys", "UNSUPPORTED_ORDER_METADATA", order],
   ["Order creation uses backend RPC", 'rpc("create_order_backend"', api],
-  ["Legacy API order creation requires exact business and branch staff membership", "const businessAllowed = scopedBusiness === businessId", api],
+  ["Legacy API order creation requires exact business and branch staff membership", '.eq("business_id", businessId)\n      .eq("branch_id", branchId)', api],
   ["Legacy API marketplace orders require published catalogs", "CATALOG_NOT_PUBLISHED", api],
   ["Legacy API marketplace orders require public item availability and price consent", "item.metadata?.catalog_public?.show_price === true", api],
   ["Order creation validates catalog items", "CATALOG_ITEM_NOT_AVAILABLE", order],
@@ -41,8 +41,9 @@ const required=[
   ["Server requires branch when active branches exist", "BRANCH_REQUIRED", order],
   ["Server validates selected branch", "BRANCH_NOT_AVAILABLE", order],
   ["Staff order creation accepts only OWNER/SALES and bounded business scope", '.in("role", ["OWNER", "SALES"])', order],
-  ["Tenant-wide OWNER may manage only its tenant and assigned branch scope", 'role === "OWNER" && scopedBusiness === null && scopedBranch === null', order],
-  ["Business-wide staff membership may operate the selected branch", "return businessAllowed && (!scopedBranch || scopedBranch === branchId)", order],
+  ["Staff order writes require exact branch membership", 'targetMembershipQuery.eq("branch_id", branchId)', order],
+  ["Staff membership with no selected branch must be business-level only", 'targetMembershipQuery.is("branch_id", null)', order],
+  
   ["Marketplace order requires at least one active branch", "NO_ACTIVE_BRANCH", order],
   ["Marketplace customers may use an active membership in the provider tenant", "const { data: tenantMembership", order],
   ["Marketplace customers may use CUSTOMER membership in another tenant", '.eq("role", "CUSTOMER")', order],
@@ -108,7 +109,7 @@ const additionalRequired=[
 const failures=[];
 for(const [name,marker,source] of required) if(!source.includes(marker)) failures.push(name);
 for(const [name,marker,source] of additionalRequired) if(!source.includes(marker)) failures.push(name);
-const branchScopeIndex=order.indexOf("return businessAllowed && (!scopedBranch || scopedBranch === branchId);");
+const branchScopeIndex=order.indexOf('targetMembershipQuery.eq("branch_id", branchId)');
 const customerFallbackIndex=order.indexOf("if (!targetMembership)");
 if(branchScopeIndex<0||customerFallbackIndex<0||branchScopeIndex>customerFallbackIndex) failures.push("Staff branch scope must be checked before customer fallback authorization");
 if(order.split("const branchId = body.branchId").length-1!==1) failures.push("Order creation must define branch scope exactly once before membership authorization");
