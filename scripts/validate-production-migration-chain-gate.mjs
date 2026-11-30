@@ -254,8 +254,13 @@ assert.ok(rc928Validator.includes("upsert_catalog_business_profile_atomic_backen
 assert.ok(rc488Validator.includes("storage_objects_confirmed_auth_delete"), "RC488 validator must check restrictive Storage write policies");
 const forwardReplayLines = forwardReplay.split(/\r?\n/);
 assert.ok(
-  forwardReplayLines.some((line, index) => line === "  push:" && forwardReplayLines[index + 1] === "    branches: [main]"),
-  "forward migration replay must run on main pushes and PRs, not every branch push, to avoid duplicate concurrent database containers"
+  forwardReplayLines.some((line, index) => line === "  push:" && forwardReplayLines[index + 1] === "    branches: [main, 'fix/**']"),
+  "forward migration replay must run on main and fix branches plus PRs targeting main"
+);
+assert.ok(
+  forwardReplay.includes("group: forward-migration-replay-production-checkpoint") &&
+  forwardReplay.includes("cancel-in-progress: false"),
+  "disposable PostgreSQL replays across main, fix branches and PRs must share one non-cancelling concurrency group"
 );
 assert.ok(
   forwardReplayLines.some((line, index) => line === "  pull_request:" && forwardReplayLines[index + 1] === '    branches: ["main"]'),
