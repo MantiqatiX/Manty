@@ -120,23 +120,22 @@ Deno.serve(async (req: Request) => {
   // Only roles whose shared RBAC contract grants ORDERS:create may create
   // staff orders. Business-wide memberships can operate any active branch;
   // branch-scoped memberships must match the exact selected branch.
-  const { data: staffMemberships, error: targetMembershipError } = await admin
+  let targetMembershipQuery = admin
     .from("user_memberships")
-    .select("id,role,status,business_id,branch_id")
+    .select("id,role,status,branch_id")
     .eq("user_id", user.id)
     .eq("tenant_id", body.tenantId)
+    .eq("business_id", body.businessId)
     .eq("status", "ACTIVE")
-    .in("role", ["OWNER", "SALES"])
-    .limit(250);
+    .in("role", ["OWNER", "SALES"]);
+  // Staff order writes are branch-scoped. Business-wide memberships remain
+  // valid for read/admin work, but cannot create an order for an unassigned branch.
+  if (branchId) targetMembershipQuery = targetMembershipQuery.eq("branch_id", branchId);
+  else targetMembershipQuery = targetMembershipQuery.is("branch_id", null);
+  const { data: targetMembership, error: targetMembershipError } = await targetMembershipQuery
+    .limit(1)
+    .maybeSingle();
   if (targetMembershipError) return json({ error: "MEMBERSHIP_READ_FAILED" }, 500);
-  const targetMembership = (staffMemberships || []).find((membership: any) => {
-    const role = String(membership.role || "").toUpperCase();
-    const scopedBusiness = membership.business_id == null ? null : String(membership.business_id);
-    const scopedBranch = membership.branch_id == null ? null : String(membership.branch_id);
-    const businessAllowed = scopedBusiness === String(body.businessId) ||
-      (role === "OWNER" && scopedBusiness === null && scopedBranch === null);
-    return businessAllowed && (!scopedBranch || scopedBranch === branchId);
-  }) || null;
 
   let customerMembership: any = null;
   if (!targetMembership) {
