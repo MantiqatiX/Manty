@@ -29,8 +29,10 @@ assert.match(route, /"SALES"/,
   "the SALES role may read the branch catalog for its authorized order-create action");
 assert.match(route, /staffCatalogAccess = Boolean\(selectedBranch\)[\s\S]*some\(canReadCatalog\)/,
   "staff access requires a selected, owned branch and a catalog-read role");
-assert.match(route, /const \{ data: tenantMembership[\s\S]*\.eq\("tenant_id", tenantId\)[\s\S]*customerMembership = tenantMembership/,
-  "an active target-tenant membership may use only the published public catalog projection");
+assert.match(route, /const \{ data: tenantCustomerMembership[\s\S]*\.eq\("tenant_id", tenantId\)[\s\S]*\.eq\("role", "CUSTOMER"\)[\s\S]*customerMembership = tenantCustomerMembership/,
+  "public catalog fallback must require an explicit active CUSTOMER membership in the target tenant");
+assert.match(route, /\.eq\("role", "CUSTOMER"\)/,
+  "public catalog fallback must not authorize arbitrary tenant roles");
 assert.match(route, /role", "CUSTOMER"[\s\S]*Catalog not published/,
   "cross-tenant customer access must be a separate public-only path requiring an active CUSTOMER membership and published catalog");
 assert.match(route, /business\.settings\?\.catalog_public_enabled !== true/,
