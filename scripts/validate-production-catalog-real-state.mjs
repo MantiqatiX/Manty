@@ -677,6 +677,10 @@ assert.ok(aiGeminiProxy.includes('name,status,settings') &&
   aiGeminiProxy.includes('business.settings?.catalog_public_enabled !== true') &&
   aiGeminiProxy.includes('catalog_media_requires_public_catalog'),
   'Image upload, generation and library access must fail closed for unpublished catalogs while the media bucket remains public.');
+const imageAuthorizationGate = aiGeminiProxy.indexOf('if (!authorized) return reply({ error: "catalog_image_permission_denied" }, 403);');
+const unpublishedMediaGate = aiGeminiProxy.indexOf('if (business.settings?.catalog_public_enabled !== true)');
+assert.ok(imageAuthorizationGate >= 0 && unpublishedMediaGate > imageAuthorizationGate,
+  'Unpublished-catalog status must not be disclosed before exact business authorization succeeds.');
 assert.ok(productionMapper.includes('export async function uploadCatalogImage') &&
   productionMapper.includes("supabase.functions.invoke('ai-gemini-proxy', { body: formData })"),
   'Browser uploads must use the authenticated Edge proxy instead of writing directly to public Storage.');
