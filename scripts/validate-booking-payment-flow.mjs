@@ -29,7 +29,7 @@ const required=[
   ["Order-create bounds customer name, phone, address, and notes", "INVALID_CUSTOMER_NAME", order],
   ["Order-create rejects unsupported client metadata keys", "UNSUPPORTED_ORDER_METADATA", order],
   ["Order creation uses backend RPC", 'rpc("create_order_backend"', api],
-  ["Legacy API order creation requires exact business and branch staff membership", '.eq("user_id", user.id).eq("tenant_id", tenantId).eq("business_id", businessId)', api],
+  ["Legacy API order creation requires exact business and branch staff membership", "const businessAllowed = scopedBusiness === businessId", api],
   ["Legacy API marketplace orders require published catalogs", "CATALOG_NOT_PUBLISHED", api],
   ["Legacy API marketplace orders require public item availability and price consent", "item.metadata?.catalog_public?.show_price === true", api],
   ["Order creation validates catalog items", "CATALOG_ITEM_NOT_AVAILABLE", order],
@@ -42,7 +42,7 @@ const required=[
   ["Server validates selected branch", "BRANCH_NOT_AVAILABLE", order],
   ["Staff order creation accepts only OWNER/SALES and bounded business scope", '.in("role", ["OWNER", "SALES"])', order],
   ["Tenant-wide OWNER may manage only its tenant and assigned branch scope", 'role === "OWNER" && scopedBusiness === null && scopedBranch === null', order],
-  ["Business-wide staff membership may operate the selected branch", 'targetMembershipQuery.or("branch_id.is.null,branch_id.eq." + branchId)', order],
+  ["Business-wide staff membership may operate the selected branch", "return businessAllowed && (!scopedBranch || scopedBranch === branchId)", order],
   ["Marketplace order requires at least one active branch", "NO_ACTIVE_BRANCH", order],
   ["Marketplace order requires public catalog publication", "CATALOG_NOT_PUBLISHED", order],
   ["Marketplace order requires active catalog operations", "CATALOG_NOT_AVAILABLE", order],
@@ -105,7 +105,7 @@ const additionalRequired=[
 const failures=[];
 for(const [name,marker,source] of required) if(!source.includes(marker)) failures.push(name);
 for(const [name,marker,source] of additionalRequired) if(!source.includes(marker)) failures.push(name);
-const branchScopeIndex=order.indexOf('targetMembershipQuery.or("branch_id.is.null,branch_id.eq." + branchId)');
+const branchScopeIndex=order.indexOf("return businessAllowed && (!scopedBranch || scopedBranch === branchId);");
 const customerFallbackIndex=order.indexOf("if (!targetMembership)");
 if(branchScopeIndex<0||customerFallbackIndex<0||branchScopeIndex>customerFallbackIndex) failures.push("Staff branch scope must be checked before customer fallback authorization");
 if(order.split("const branchId = body.branchId").length-1!==1) failures.push("Order creation must define branch scope exactly once before membership authorization");
