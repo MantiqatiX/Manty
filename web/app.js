@@ -605,7 +605,9 @@ async function loadBusinessCatalog(businessId,branchId=null,tenantId=null){
 function catalogCurrentPrice(catalog,itemId,branchId=null){
  const rows=(catalog?.prices||[]).filter(p=>p.catalog_item_id===itemId);
  const eligible=rows.filter(p=>!branchId||!p.branch_id||p.branch_id===branchId);
- eligible.sort((a,b)=>Number(b.version||0)-Number(a.version||0));
+ // Branch-specific pricing overrides the shared business price, matching the
+  // server-side order-create pricing resolver.
+  eligible.sort((a,b)=>(Number(Boolean(b.branch_id))-Number(Boolean(a.branch_id)))||Number(b.version||0)-Number(a.version||0));
  return eligible[0]||null;
 }
 function closeMxModal(){document.querySelectorAll('.mx-modal').forEach(x=>x.remove())}
