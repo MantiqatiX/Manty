@@ -253,3 +253,15 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [x] Updated Issue #98 with the full aggregate and the requirement for function-by-function caller/body/tenant/ACL review; no blanket revoke or function change was made.
 - **Safety:** read-only inspection only. No production database, function, policy, grants, Auth, Edge, Storage or business/customer data changed.
 - **Status:** the 65-function exposure surface remains IN PROGRESS / NOT VERIFIED for intended caller and behavior classification; do not equate an Advisor warning or non-empty search_path with a confirmed exploit.
+
+
+## 2026-11-30 — Post-merge execution update
+
+- [x] PR #1230 merged to `main`: `050624992b5b2fbf38609ccb88d2ecda3289e918`.
+- [x] Main Pages deployment [46350564493](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564493) completed SUCCESS; production root, legacy rollback, V6 Preview, mixed-case catalog routes, and deployed legacy/dashboard/mobile/QR browser checks passed.
+- [x] Main primary catalog build, dashboard browser E2E and employee RBAC PostgreSQL jobs passed in [46350564445](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564445).
+- [x] Main forward migration replay [46350564541](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564541) passed on an older 283-row isolated checkpoint. It is not the 315-row live Production checkpoint and does not verify backup/restore.
+- [x] Production Health Monitor [46350564598](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564598) failed closed due to missing GitHub `HEALTH_MONITOR_TOKEN`; the Edge endpoint was not called and the service-role database probe was not verified.
+- [x] Read-only deployed Edge inspection found `health` ACTIVE v3 still runtime-only and unauthenticated; current main source is token-protected and performs a minimal service-role DB read. Deploy parity remains pending.
+- [ ] Owner must set the same high-entropy `HEALTH_MONITOR_TOKEN` in GitHub Actions and Production Supabase Edge Function Secrets; deploy the reviewed health source; verify the authenticated `service_role_read_only` response; rerun the monitor.
+- **No Production mutation:** DB, migrations, Auth, RLS/GRANT, Storage, Edge, payments, wallet, settlement, and customer/business data were not changed. Full platform remains **BLOCKED / NOT CERTIFIED**.
