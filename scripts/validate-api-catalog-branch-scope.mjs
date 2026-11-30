@@ -23,6 +23,8 @@ assert.match(route, /membershipBusiness !== businessId[\s\S]*role === "OWNER" &&
   "only a tenant-wide OWNER without business or branch scope may read across tenant businesses");
 assert.match(route, /salesOrderOnlyAccess[\s\S]*itemColumns[\s\S]*"name_ar,name_en,description,status"/,
   "SALES receives a minimal order-only item projection rather than private catalog metadata");
+assert.match(route, /role === "SALES" && \(!branchId \|\| membershipBranch !== branchId\)/,
+  "SALES catalog reads must be restricted to the exact branch authorized for order creation");
 assert.match(route, /"SALES"/,
   "the SALES role may read the branch catalog for its authorized order-create action");
 assert.match(route, /staffCatalogAccess = Boolean\(selectedBranch\)[\s\S]*some\(canReadCatalog\)/,
