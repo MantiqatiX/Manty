@@ -265,10 +265,11 @@ serve(async (req) => {
     if (!branchId || branchId.length > 80 || !/^[a-z0-9_-]+$/i.test(branchId)) {
       return json({ error: "INVALID_BRANCH_ID" }, 400);
     }
-    const itemIds = [...new Set(body.items.map((item: any) =>
+    const itemTokens = body.items.map((item: any) =>
       String(item?.catalogItemId ?? item?.productId ?? "").trim()
-    ).filter(Boolean))];
-    if (!itemIds.length || itemIds.length !== body.items.length) return json({ error: "INVALID_ITEMS" }, 400);
+    );
+    if (itemTokens.some((token: string) => !token)) return json({ error: "INVALID_ITEMS" }, 400);
+    const itemIds = [...new Set(itemTokens)];
     if (!["EGP"].includes(String(body.currency || "EGP").toUpperCase())) {
       return json({ error: "UNSUPPORTED_CURRENCY" }, 400);
     }
