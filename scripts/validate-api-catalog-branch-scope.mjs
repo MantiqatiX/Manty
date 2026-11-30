@@ -29,6 +29,8 @@ assert.match(route, /isActive(?:Customer)?Membership\(/,
   "public catalog access must validate membership status and identity with the shared authorization helper");
 assert.match(route, /isActiveCustomerMembership\(/,
   "cross-tenant public catalog fallback must require an explicit CUSTOMER membership");
+assert.match(route, /\.eq\("role", "CUSTOMER"\)/,
+  "target-tenant catalog membership must have the explicit CUSTOMER role");
 assert.match(route, /business\.settings\?\.catalog_public_enabled !== true/,
   "customer access must not expose private or unpublished catalogues");
 assert.match(route, /rawItems = rawItems\.filter\(isPubliclyAvailableCatalogItem\)/,
@@ -58,6 +60,8 @@ assert.match(legacyOrder, /isActive(?:Customer)?Membership\(/,
   "legacy order customer fallback must verify membership status and identity");
 assert.match(legacyOrder, /isActiveCustomerMembership\(/,
   "legacy cross-tenant order fallback must require a CUSTOMER membership");
+assert.match(legacyOrder, /\.eq\("role", "CUSTOMER"\)/,
+  "legacy target-tenant order membership must have the explicit CUSTOMER role");
 assert.match(legacyOrder, /isPubliclyAvailableCatalogItem\(item\)[\s\S]*hasExplicitPublicPricePermission\(item\)/,
   "legacy public orders must require available items and explicit public price permission");
 
@@ -71,6 +75,8 @@ assert.match(orderCreate, /isActive(?:Customer)?Membership\(/,
   "canonical customer fallback must verify active identity membership");
 assert.match(orderCreate, /isActiveCustomerMembership\(/,
   "canonical cross-tenant order fallback must require a CUSTOMER membership");
+assert.match(orderCreate, /\.eq\("role", "CUSTOMER"\)/,
+  "canonical target-tenant order membership must have the explicit CUSTOMER role");
 assert.match(orderCreate, /isPubliclyAvailableCatalogItem\(item\)[\s\S]*hasExplicitPublicPricePermission\(item\)/,
   "canonical public orders must require available items and explicit public price permission");
 
