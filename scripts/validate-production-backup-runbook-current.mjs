@@ -122,7 +122,7 @@ for (const required of [
   "20261127010000_rc930_serialize_job_deactivation_and_application.sql",
   "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql",
   "20261130010000_independent_catalog_business_image_save.sql",
-  "catalog branding image-only",
+  "logo-only or cover-only updates",
   "requires the `is_anonymous` JWT claim to be explicitly false",
 ]) {
   assert.ok(currentRunbook.includes(required), "Current Production backup overlay is missing: " + required);
