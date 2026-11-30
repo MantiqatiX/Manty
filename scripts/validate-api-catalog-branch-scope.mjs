@@ -24,8 +24,11 @@ assert.doesNotMatch(route, /customerMembership|\.eq\("tenant_id", tenantId\)\.eq
   "tenant-only and unrelated CUSTOMER membership fallbacks must be absent");
 assert.match(route, /branches: \[branch\]/,
   "the endpoint must return only the authorized selected branch");
-assert.match(route, /catalog_item_prices[\s\S]*\.or\("branch_id\.is\.null,branch_id\.eq\." \+ branchId\)/,
-  "branch-specific prices must not be returned to sibling branches");
+const priceBlock = route.slice(route.indexOf('from("catalog_item_prices")'), route.indexOf('from("catalog_item_options")'));
+assert.equal((priceBlock.match(/\\.or\\(/g) || []).length, 1,
+  "branch and effective-date predicates must be combined into one PostgREST OR expression");
+assert.match(priceBlock, /and\\(branch_id\\.is\\.null,effective_to\\.is\\.null\\)[\\s\\S]*branch_id\\.eq\\." \\+ branchId/,
+  "branch-specific prices must not be returned to sibling branches or outside their effective window");
 assert.match(restaurant, /new URLSearchParams\(\{tenantId:m\.tenant_id,businessId:m\.business_id,branchId:m\.branch_id,limit:'100'\}\)/,
   "the restaurant module must pass its selected tenant, business and branch");
 assert.match(restaurant, /scope\(\)[\s\S]*business_id&&m\.branch_id/,
