@@ -10,6 +10,7 @@ DECLARE
   v_branch_id varchar := 'MNTY-HOMEWARES-QADAM-ALSAAD-MAIN';
   v_owner_id uuid := 'f7914ac7-4b03-4456-afdd-e386f2ac6a5b';
   v_manager_id uuid := 'a631baef-8347-4dd2-a8c5-6d5b5e3e0f44';
+  v_branch_admin_id uuid := 'b742c5ff-9458-4ee3-b9d6-7e6c6f4f1a55';
   v_provider_id uuid;
   v_result jsonb;
   v_settings jsonb;
@@ -42,6 +43,10 @@ BEGIN
     (v_manager_id, 'authenticated', 'authenticated',
      'owner-profile-manager-fixture@example.invalid', '',
      now(), '{"provider":"email","providers":["email"]}'::jsonb,
+     '{"test_fixture":true}'::jsonb, now(), now(), false, false),
+    (v_branch_admin_id, 'authenticated', 'authenticated',
+     'owner-profile-branch-admin-fixture@example.invalid', '',
+     now(), '{"provider":"email","providers":["email"]}'::jsonb,
      '{"test_fixture":true}'::jsonb, now(), now(), false, false)
   ON CONFLICT (id) DO NOTHING;
 
@@ -69,6 +74,19 @@ BEGIN
     VALUES
       ('OWNER-PROFILE-TEST-MANAGER', v_manager_id, v_tenant_id, v_business_id,
        v_branch_id, 'MANAGER', '[]'::jsonb, 'ACTIVE');
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.user_memberships m
+     WHERE m.user_id = v_branch_admin_id AND m.tenant_id = v_tenant_id
+       AND m.business_id = v_business_id AND m.branch_id = v_branch_id
+       AND upper(m.role::text) = 'ADMIN'
+  ) THEN
+    INSERT INTO public.user_memberships
+      (id, user_id, tenant_id, business_id, branch_id, role, permissions, status)
+    VALUES
+      ('OWNER-PROFILE-TEST-BRANCH-ADMIN', v_branch_admin_id, v_tenant_id, v_business_id,
+       v_branch_id, 'ADMIN', '["*"]'::jsonb, 'ACTIVE');
   END IF;
 
   INSERT INTO public.marketing_provider_profiles
@@ -408,7 +426,26 @@ BEGIN
     END IF;
   END;
 
-  RAISE NOTICE 'PASS: owner profile merge preserves metadata and publication state; independent branding writes change one image only; branch manager is denied';
+  -- A branch-scoped ADMIN is not a business-wide profile owner either.
+  PERFORM set_config('request.jwt.claim.sub', v_branch_admin_id::text, true);
+  PERFORM set_config('request.jwt.claims',
+    jsonb_build_object('sub', v_branch_admin_id::text, 'role', 'authenticated', 'is_anonymous', false)::text,
+    true);
+  BEGIN
+    PERFORM public.update_catalog_business_image_backend(
+      v_tenant_id, v_business_id, v_branch_id, 'logo',
+      'https://cdn.example.test/branch-admin-logo-spoof.webp'
+    );
+    RAISE EXCEPTION 'CATALOG_IMAGE_BRANCH_ADMIN_WRITE_WAS_ALLOWED';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+    IF v_error = 'CATALOG_IMAGE_BRANCH_ADMIN_WRITE_WAS_ALLOWED' THEN RAISE; END IF;
+    IF v_error NOT LIKE '%CATALOG_PROFILE_WRITE_FORBIDDEN%' THEN
+      RAISE EXCEPTION 'CATALOG_IMAGE_EXPECTED_BRANCH_ADMIN_DENIAL_BUT_GOT: %', v_error;
+    END IF;
+  END;
+
+  RAISE NOTICE 'PASS: owner profile merge preserves metadata and publication state; independent branding writes change one image only; branch manager/admin are denied';
 END
 $test$;
 
