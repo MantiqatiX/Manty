@@ -654,6 +654,27 @@ assert.match(activityModuleView, /onLoadMoreListings/,
   'Activity and specialty folders must expose their own load-more action.');
 assert.doesNotMatch(directory, /fetchPublicDirectoryListings\(\)/,
   'The main directory must not fall back to the capped legacy directory fetch.');
+// Quote-only service creation must not depend on the price-write RPC.
+assert.ok(merchantDashboard.includes("const [formRequiresQuote, setFormRequiresQuote] = useState(false)"),
+  'Merchant product editor must expose a dedicated quote-only state.');
+assert.ok(merchantDashboard.includes("formType === 'service' && (") &&
+  merchantDashboard.includes('checked={formRequiresQuote}') &&
+  merchantDashboard.includes('السعر عند الطلب'),
+  'The quote-only option must be visible only for services.');
+assert.ok(merchantDashboard.includes("const requiresQuote = formType === 'service' && formRequiresQuote;") &&
+  merchantDashboard.includes("const priceValue = requiresQuote ? 0 :"),
+  'Quote-only mode must be service-only and must not require a numeric price.');
+assert.ok(merchantDashboard.includes("const comparePriceVal = requiresQuote ? undefined :") &&
+  merchantDashboard.includes('formRequiresQuote && formType === \'service\''),
+  'Quote-only services must not retain compare-price disclosure.');
+assert.ok(context.includes("const requiresQuote = data.type === 'service' && data.requiresQuote === true;") &&
+  context.includes("const requiresQuote = updated.type === 'service' && updated.requiresQuote === true;"),
+  'The application context must independently constrain quote-only writes to services.');
+assert.ok(context.includes("if (requiresQuote)") &&
+  context.includes("action: 'ITEM_UPSERT'") &&
+  context.includes("itemType: 'SERVICE'"),
+  'Quote-only services must use the no-price item RPC, never the price RPC.');
+
 // Owner image uploads: confirm server-side authorization, file validation, persistence and UI wiring.
 assert.ok(aiGeminiProxy.includes('action === "upload_catalog_image"') && aiGeminiProxy.includes('uploadedFile instanceof File'),
   'The media proxy must expose a dedicated multipart image-upload action.');
