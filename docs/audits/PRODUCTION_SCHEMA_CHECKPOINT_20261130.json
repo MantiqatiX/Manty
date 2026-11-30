@@ -2245,7 +2245,219 @@
         "found": 23,
         "missing": 10
       }
-    }
+    },
+    "missing_entries": [
+      {
+        "name": "public.businesses.mnty_business_default_images",
+        "kind": "column",
+        "group": "control_center"
+      },
+      {
+        "name": "public.catalog_items.mnty_catalog_item_default_image",
+        "kind": "column",
+        "group": "control_center"
+      },
+      {
+        "name": "public.marketing_services.image_source",
+        "kind": "column",
+        "group": "control_center"
+      },
+      {
+        "name": "public.marketing_services.image_url",
+        "kind": "column",
+        "group": "control_center"
+      },
+      {
+        "name": "public.marketing_services.mnty_marketing_service_default_image",
+        "kind": "column",
+        "group": "control_center"
+      },
+      {
+        "name": "public.mnty_default_business_images_trigger",
+        "kind": "trigger",
+        "group": "control_center"
+      },
+      {
+        "name": "public.mnty_default_catalog_item_image_trigger",
+        "kind": "trigger",
+        "group": "control_center"
+      },
+      {
+        "name": "public.mnty_default_image_url",
+        "kind": "function_or_relation",
+        "group": "control_center"
+      },
+      {
+        "name": "public.mnty_default_marketing_service_image_trigger",
+        "kind": "trigger",
+        "group": "control_center"
+      },
+      {
+        "name": "public.ux_user_memberships_user_business_branch_nullsafe",
+        "kind": "index",
+        "group": "control_center"
+      },
+      {
+        "name": "public.claim_subscription_provider_intent_creation_backend",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.create_purchase_order_with_lines_backend",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.create_subscription_payment_intent_claimable_backend",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.erp_purchase_order_lines",
+        "kind": "table_or_index",
+        "group": "core"
+      },
+      {
+        "name": "public.erp_purchase_order_lines_scope_idx",
+        "kind": "index",
+        "group": "core"
+      },
+      {
+        "name": "public.erp_purchase_orders_business_order_number_uidx",
+        "kind": "index",
+        "group": "core"
+      },
+      {
+        "name": "public.finalize_digital_page_payment_intent_backend(uuid,uuid,text,text,text)",
+        "kind": "function",
+        "group": "core"
+      },
+      {
+        "name": "public.journal_entries_tenant_entry_number_uidx",
+        "kind": "index",
+        "group": "core"
+      },
+      {
+        "name": "public.journal_entry_lines_entry_line_uidx",
+        "kind": "index",
+        "group": "core"
+      },
+      {
+        "name": "public.mantigo_payment_provider_events",
+        "kind": "table",
+        "group": "core"
+      },
+      {
+        "name": "public.post_financial_journal_atomic_backend",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.process_verified_mantigo_payment_backend",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.process_verified_provider_payment_failure",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.process_verified_subscription_payment_backend",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.process_verified_subscription_payment_failure",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.receive_purchase_stock_atomic_backend",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.receive_purchase_stock_with_order_line_backend",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.review_directory_listing_claim_atomic(uuid,text,uuid,text,uuid,boolean,boolean)",
+        "kind": "function",
+        "group": "core"
+      },
+      {
+        "name": "public.set_purchase_order_lines_backend",
+        "kind": "function_or_relation",
+        "group": "core"
+      },
+      {
+        "name": "public.smm_wallet_transactions_reference_type_uidx",
+        "kind": "index",
+        "group": "core"
+      },
+      {
+        "name": "public.uq_payment_intents_one_active_per_order",
+        "kind": "index",
+        "group": "core"
+      },
+      {
+        "name": "public.claim_subscription_provider_intent_creation_backend(uuid,uuid)",
+        "kind": "function",
+        "group": "payment"
+      },
+      {
+        "name": "public.create_subscription_payment_intent_claimable_backend(uuid,text,text,text,text,uuid)",
+        "kind": "function",
+        "group": "payment"
+      },
+      {
+        "name": "public.process_verified_mantigo_payment_backend(text,text,text,boolean,numeric,text,text,jsonb)",
+        "kind": "function",
+        "group": "payment"
+      },
+      {
+        "name": "public.process_verified_provider_payment_failure(text,text,text,text,text,text,boolean,numeric,text,text,text,jsonb)",
+        "kind": "function",
+        "group": "payment"
+      },
+      {
+        "name": "public.process_verified_subscription_payment_backend(text,text,uuid,text,numeric,text,text,boolean,jsonb)",
+        "kind": "function",
+        "group": "payment"
+      },
+      {
+        "name": "public.process_verified_subscription_payment_failure(text,text,uuid,text,numeric,text,text,boolean,jsonb)",
+        "kind": "function",
+        "group": "payment"
+      },
+      {
+        "name": "public.subscription_payment_intents.client_secret_ciphertext",
+        "kind": "column",
+        "group": "payment"
+      },
+      {
+        "name": "public.subscription_payment_intents.client_secret_iv",
+        "kind": "column",
+        "group": "payment"
+      },
+      {
+        "name": "public.subscription_payment_intents.client_secret_key_version",
+        "kind": "column",
+        "group": "payment"
+      },
+      {
+        "name": "public.subscription_payment_intents.provider_creation_claimed_at",
+        "kind": "column",
+        "group": "payment"
+      },
+      {
+        "name": "public.subscription_payment_intents.provider_creation_state",
+        "kind": "column",
+        "group": "payment"
+      }
+    ]
   },
   "selected_public_table_metadata": [
     {
@@ -3918,5 +4130,36 @@
     "Statement MD5 values are derived from stored migration statements and are evidence identifiers, not proof of source-file equality until exact statement comparison is performed.",
     "The 0/89 exact version-ID intersection does not prove all migration effects are absent; reconcile aliases and physical object state before replay.",
     "Selected table metadata is not a complete schema export; it does not replace pg_dump or a tested backup/restore rehearsal."
-  ]
+  ],
+  "selected_live_contract_gaps_2026_11_30": {
+    "journal_entries_missing_columns": [
+      "entry_number",
+      "total_debit",
+      "total_credit",
+      "posted_at",
+      "updated_at",
+      "reversed_by_entry_id"
+    ],
+    "journal_entry_lines_missing_columns": [
+      "line_number"
+    ],
+    "rc449a_recorded": false,
+    "rc450_recorded": false,
+    "missing_table": "public.mantigo_payment_provider_events",
+    "missing_function": "public.process_verified_mantigo_payment_backend(text,text,text,boolean,numeric,text,text,jsonb)",
+    "subscription_payment_intents_missing_columns": [
+      "provider_creation_state",
+      "provider_creation_claimed_at",
+      "client_secret_ciphertext",
+      "client_secret_iv",
+      "client_secret_key_version"
+    ],
+    "deployed_edge_versions": {
+      "financial_journal": 3,
+      "paymob_webhook": 10
+    },
+    "deployed_financial_journal_uses_legacy_rpc": true,
+    "deployed_paymob_webhook_uses_atomic_mantigo_rpc": false
+  },
+  "migration_ledger_capture_note": "All 315 applied entries are present as version, name, statement count, total statement character length, and MD5 metadata. Full source SQL text is not duplicated into this manifest."
 }
