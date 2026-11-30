@@ -39,7 +39,7 @@ const required=[
   ["Server validates selected branch", "BRANCH_NOT_AVAILABLE", order],
   ["Staff order creation is authorized for the exact selected branch", 'targetMembershipQuery.eq("branch_id", branchId)', order],
   ["Order creation resolves branch scope before membership authorization", 'const branchId = body.branchId ? String(body.branchId) : null;', order],
-  ["Catalog API exposes active branches", "branches: branches ?? []", api],
+  ["Customer catalog API exposes the public active-branch picker", "branches: responseBranches ?? []", api],
   ["Customer catalog requires branch selection", "mx-catalog-branch", app],
   ["Customer order requires branch", "if(!branchId)", app],
   ["Customer order sends selected branch", "branchId,clientIdempotencyKey", app],
