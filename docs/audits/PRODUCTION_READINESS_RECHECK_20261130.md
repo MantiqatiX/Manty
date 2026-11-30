@@ -2,7 +2,7 @@
 
 **Disposition:** READ-ONLY / BLOCKED / NOT CERTIFIED  
 **Repository:** islamnagy2022-eng/MantiqatiX  
-**Source main:** 0abbc90f282b86aafed504c9b9f4a116355ef135  
+**Source main at post-merge verification:** 050624992b5b2fbf38609ccb88d2ecda3289e918  
 **Production Supabase:** moyhiluyhjsujhwlyeuu (MANTIQATIX FINAL)  
 **Method:** read-only PostgreSQL catalogs, migration ledger, Edge Function source read-back, Supabase Advisors, GitHub Actions and deployment metadata. No customer, business, order, payment, or journal line-item data was read.
 
@@ -48,7 +48,7 @@ Limitation: its static checkpoint log reported LEDGER_COUNT=283; live Production
 
 Run 46338078887 completed with success. Pages root, legacy catalog and static assets were reachable; the anonymous legacy REST probe returned HTTP 200. However, HEALTH_MONITOR_TOKEN was missing from GitHub Actions, so protected Supabase /health was NOT CHECKED. The green run did not establish authenticated Edge health or service-role database health.
 
-PR #1230 changes the monitor to fail closed when protected /health or the service-role read-only DB probe is incomplete, extends the validator, and wires it into Pages PR validation. Pages validation, module boundaries, privacy, Paymob atomicity and other core checks passed on the PR head; the professional dashboard browser E2E was still running at the checkpoint. PR remains open and unmerged.
+PR #1230 was merged to `main` as `050624992b5b2fbf38609ccb88d2ecda3289e918`. Its exact PR head completed 40 successful checks, two expected skips (deployment-only / public-only conditional lanes), and zero failures. The post-merge dashboard browser E2E and deployed Pages route verification are now complete; see the post-merge evidence below.
 
 ## Security and performance Advisor
 
@@ -65,7 +65,7 @@ The canonical public catalog is GitHub Pages. A GitHub Vercel status for current
 
 ## Required next order
 
-1. Set the same strong HEALTH_MONITOR_TOKEN in GitHub Actions and the Production Supabase health Edge Function; complete PR #1230 exact-head checks, then rerun and require authenticated /health plus the service-role read-only database result.
+1. Set the same high-entropy `HEALTH_MONITOR_TOKEN` in GitHub Actions and Production Supabase Edge Function Secrets. Then deploy the reviewed DB-aware `health` source from `main`, verify authenticated `/health` returns the service-role read-only result, and rerun the monitor. The latest deployed `health` v3 is still the older unauthenticated runtime-only handler, so setting only the GitHub secret is insufficient.
 2. Capture a current Production schema/ledger checkpoint representing all 315 live rows and reconcile the 89 source IDs, aliases and physical effects.
 3. Complete encrypted database and Storage backup, Auth/Vault recovery, offsite retrieval, isolated restore, rollback rehearsal, and measured RPO/RTO.
 4. Validate the full chronological migration chain against that current checkpoint in disposable PostgreSQL 17, including RC425–RC450 and later forward repairs.
@@ -76,3 +76,23 @@ The canonical public catalog is GitHub Pages. A GitHub Vercel status for current
 ## Change boundary
 
 All Production database and Edge inspections were read-only. No Production migration, SQL write, Auth setting, RLS/GRANT change, Storage change, Edge deployment, financial posting, payment, wallet, settlement, or customer/business record was modified.
+
+
+## Post-merge verification update — 2026-11-30
+
+**Current main:** `050624992b5b2fbf38609ccb88d2ecda3289e918` (PR #1230 merged).
+
+### Main-branch workflow results
+
+- GitHub Pages run [46350564493](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564493) completed SUCCESS. The catalog is deployed at the canonical Pages root; V6 Preview, retained `/legacy/` rollback, mixed-case catalog URLs, and deployed legacy/dashboard/mobile/QR routes all passed. All deploy-job steps completed successfully.
+- Primary catalog validation run [46350564445](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564445) completed its build, professional-dashboard browser E2E, and employee RBAC PostgreSQL jobs successfully.
+- Forward migration replay run [46350564541](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564541) completed SUCCESS on a disposable PostgreSQL 17/Supabase fixture. It still uses a 283-row checkpoint, not the current 315-row Production ledger; it is candidate-chain test evidence only, not current-Production replay or backup/restore proof.
+- Production Health Monitor run [46350564598](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564598) failed closed as designed. GitHub Pages and static assets passed, and the legacy anon read-only probe returned HTTP 200. Because the GitHub secret was absent, the workflow did not call Supabase `/health`; its service-role database probe remains NOT CHECKED.
+
+### Deployed health-function parity finding
+
+A read-only Supabase Edge inventory and deployed-source read-back found `health` ACTIVE v3. Its deployed entrypoint only returns `status`, `service`, and `timestamp`; it does not validate a bearer token or perform a database read. Current `main` source at `supabase/functions/health/index.ts` is DB-aware: it verifies `HEALTH_MONITOR_TOKEN` before creating a service-role client, then performs a one-row `businesses.id` read and returns only fixed status metadata. The deployed function is therefore behind source. Do not treat the latest monitor run as authenticated health evidence. The safe completion sequence is: set the same secret in GitHub Actions and Supabase Edge Function Secrets, deploy the reviewed `health` source, confirm the authenticated endpoint reports `service_role_read_only`, then rerun the monitor.
+
+### Release boundary
+
+No Production database/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement, or customer/business-data mutation was performed. Full platform remains **BLOCKED / NOT CERTIFIED** until the 315-row live checkpoint and 89-version source/ledger/physical-effect reconciliation, encrypted backup and independent restore/rollback, and coordinated payment/finance release prerequisites are complete.
