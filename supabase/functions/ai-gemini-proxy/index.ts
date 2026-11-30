@@ -125,9 +125,18 @@ Deno.serve(async (req: Request) => {
 
     try {
       const { data: business, error: businessError } = await service.from("businesses")
-        .select("id,tenant_id,organization_id,name,status").eq("id", businessId).maybeSingle();
+        .select("id,tenant_id,organization_id,name,status,settings").eq("id", businessId).maybeSingle();
       if (businessError) throw businessError;
       if (!business) return reply({ error: "business_not_found" }, 404);
+
+      // Draft catalog media cannot be written to a public Storage bucket.
+      // Use category-aware local artwork until the catalog is explicitly published.
+      if (business.settings?.catalog_public_enabled !== true) {
+        return reply({
+          error: "catalog_media_requires_public_catalog",
+          message: "رفع الصور غير متاح قبل نشر الكتالوج لأن مساحة الصور الحالية عامة. استخدم الصور الافتراضية مؤقتًا.",
+        }, 409);
+      }
 
       const { data: memberships, error: membershipsError } = await service.from("user_memberships")
         .select("user_id,tenant_id,business_id,branch_id,role,status,permissions")
