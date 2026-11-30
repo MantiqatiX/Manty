@@ -96,32 +96,9 @@ serve(async (req) => {
       .eq("status", "ACTIVE").limit(250);
     if (membershipError) return json({ error: "Failed to verify catalog access" }, 500);
 
-    const catalogReadRoles = new Set([
-      "OWNER", "BUSINESS_OWNER", "ADMIN", "MANAGER", "SALES", "EMPLOYEE", "STAFF",
-      "SERVICE_PROVIDER", "PROVIDER_OWNER", "PROVIDER_ADMIN", "BRANCH_MANAGER",
-    ]);
-    const canReadCatalog = (membership: any) => {
-      const role = String(membership?.role || "").toUpperCase();
-      if (!catalogReadRoles.has(role)) return false;
-      const membershipBusiness = membership?.business_id == null ? null : String(membership.business_id);
-      const membershipBranch = membership?.branch_id == null ? null : String(membership.branch_id);
-      // A tenant-wide OWNER is the only null-business membership that may
-      // administer/read catalog data across businesses in the tenant.
-      if (membershipBusiness !== businessId && !(role === "OWNER" && membershipBusiness === null && membershipBranch === null)) return false;
-      if (membershipBranch !== null && (!branchId || membershipBranch !== branchId)) return false;
-      // SALES may read only the exact selected branch for its order-create action.
-      if (role === "SALES" && (!branchId || membershipBranch !== branchId)) return false;
-      const permissions = membership?.permissions && typeof membership.permissions === "object" && !Array.isArray(membership.permissions)
-        ? membership.permissions : {};
-      const modules = permissions.modules && typeof permissions.modules === "object" && !Array.isArray(permissions.modules)
-        ? permissions.modules : {};
-      const catalog = modules.CATALOG;
-      if (permissions.account_restricted === true || permissions.catalog === false || catalog === false) return false;
-      if (catalog && typeof catalog === "object" && catalog.view === false) return false;
-      if (Array.isArray(catalog) && !catalog.includes("view")) return false;
-      return true;
-    };
-    const authorizedStaffMemberships = (memberships || []).filter(canReadCatalog);
+    const authorizedStaffMemberships = filterAuthorizedCatalogStaffMemberships(memberships, {
+      businessId, branchId,
+    });
     const staffCatalogAccess = Boolean(selectedBranch) && authorizedStaffMemberships.length > 0;
     const salesOrderOnlyAccess = staffCatalogAccess && authorizedStaffMemberships.every(
       (membership: any) => String(membership.role || "").toUpperCase() === "SALES"
