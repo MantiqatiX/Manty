@@ -139,7 +139,16 @@ Deno.serve(async (req: Request) => {
       if (registryError) {
         console.error("AI catalog image platform-admin registry check failed", registryError.message);
       }
-      const hasPlatformScope = !registryError && registryResult === true;
+      // Defense in depth: the legacy DB helper can currently treat tenant OWNER/ADMIN
+      // memberships as global admin. Require the platform-root membership shape as well
+      // until the registry-backed RC464/RC484 database release is certified.
+      const hasPlatformRootMembership = sameTenantMemberships.some((m: any) =>
+        String(m.role || "").toUpperCase() === "SUPER_ADMIN" &&
+        !m.business_id && !m.branch_id &&
+        m.permissions?.scope === "PLATFORM" &&
+        m.permissions?.full_control === true
+      );
+      const hasPlatformScope = !registryError && registryResult === true && hasPlatformRootMembership;
       let authorized = hasPlatformScope;
 
       if (!authorized && (imageKind === "activity" || imageKind === "cover")) {
