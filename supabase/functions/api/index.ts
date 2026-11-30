@@ -247,38 +247,107 @@ serve(async (req) => {
   }
 
   if (req.method === "POST" && path === "/api/v1/orders") {
-    const body = await req.json().catch(() => null)
-    if (!body || typeof body !== "object") return json({ error: "Invalid JSON body" }, 400)
-    const required = ["orderId","tenantId","businessId","branchId","clientIdempotencyKey","items"]
-    if (required.some((k) => body[k] == null || body[k] === "")) return json({ error: "Missing required order fields" }, 400)
-    if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 100) return json({ error: "Invalid items" }, 400)
-    if (String(body.clientIdempotencyKey).length > 200) return json({ error: "Invalid idempotency key" }, 400)
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "INVALID_BODY" }, 400);
+    const required = ["orderId", "tenantId", "businessId", "branchId", "clientIdempotencyKey", "items"];
+    if (required.some((key) => body[key] == null || body[key] === "")) {
+      return json({ error: "MISSING_ORDER_FIELDS" }, 400);
+    }
+    if (!/^[0-9a-f-]{36}$/i.test(String(body.orderId))) return json({ error: "INVALID_ORDER_ID" }, 400);
+    if (String(body.clientIdempotencyKey).trim().length < 8 || String(body.clientIdempotencyKey).length > 200) {
+      return json({ error: "INVALID_IDEMPOTENCY_KEY" }, 400);
+    }
+    if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 100) {
+      return json({ error: "INVALID_ITEMS" }, 400);
+    }
+    const businessId = String(body.businessId).trim();
+    const branchId = String(body.branchId).trim();
+    if (!branchId || branchId.length > 80 || !/^[a-z0-9_-]+$/i.test(branchId)) {
+      return json({ error: "INVALID_BRANCH_ID" }, 400);
+    }
+    const itemIds = [...new Set(body.items.map((item: any) =>
+      String(item?.catalogItemId ?? item?.productId ?? "").trim()
+    ).filter(Boolean))];
+    if (!itemIds.length || itemIds.length !== body.items.length) return json({ error: "INVALID_ITEMS" }, 400);
+    if (!["EGP"].includes(String(body.currency || "EGP").toUpperCase())) {
+      return json({ error: "UNSUPPORTED_CURRENCY" }, 400);
+    }
 
     const { data: business, error: businessError } = await supabaseAdmin.from("businesses")
-      .select("id,tenant_id,status").eq("id", String(body.businessId)).single()
-    if (businessError || !business || String(business.status ?? "").toUpperCase() !== "ACTIVE")
-      return json({ error: "Business not available" }, 404)
-    const tenantId = String(business.tenant_id)
-    if (String(body.tenantId) !== tenantId) return json({ error: "Business tenant mismatch" }, 403)
-
-    const { data: membership } = await supabaseAdmin.from("user_memberships")
-      .select("id,role").eq("user_id", user.id).eq("tenant_id", tenantId).eq("status", "ACTIVE")
-      .limit(1).maybeSingle()
-    if (!membership) {
-      const { data: customerMembership } = await supabaseAdmin.from("user_memberships")
-        .select("id,role").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
-        .limit(1).maybeSingle()
-      if (!customerMembership) return json({ error: "Forbidden" }, 403)
+      .select("id,tenant_id,status,settings")
+      .eq("id", businessId).maybeSingle();
+    if (businessError || !business || String(business.status ?? "").toUpperCase() !== "ACTIVE") {
+      return json({ error: "BUSINESS_NOT_AVAILABLE" }, 404);
     }
-    const { data: provider } = await supabaseAdmin.from("marketing_provider_profiles")
-      .select("id").eq("business_id", String(body.businessId)).eq("status", "ACTIVE").limit(1).maybeSingle()
-    if (!provider) return json({ error: "Provider not available" }, 404)
+    const tenantId = String(business.tenant_id);
+    if (String(body.tenantId) !== tenantId) return json({ error: "BUSINESS_TENANT_MISMATCH" }, 403);
+
+    const { data: branch, error: branchError } = await supabaseAdmin.from("branches")
+      .select("id").eq("id", branchId).eq("tenant_id", tenantId)
+      .eq("business_id", businessId).eq("status", "ACTIVE").maybeSingle();
+    if (branchError) return json({ error: "BRANCH_READ_FAILED" }, 500);
+    if (!branch) return json({ error: "BRANCH_NOT_AVAILABLE" }, 409);
+
+    // Retain the legacy compatibility route, but use the same exact-business,
+    // exact-branch staff grant as the current order-create function.
+    const { data: staffMembership, error: staffMembershipError } = await supabaseAdmin
+      .from("user_memberships")
+      .select("id,role,branch_id")
+      .eq("user_id", user.id).eq("tenant_id", tenantId).eq("business_id", businessId)
+      .eq("status", "ACTIVE").in("role", ["OWNER", "SALES"])
+      .or("branch_id.is.null,branch_id.eq." + branchId)
+      .limit(1).maybeSingle();
+    if (staffMembershipError) return json({ error: "MEMBERSHIP_READ_FAILED" }, 500);
+
+    let marketplaceCustomerAccess = false;
+    if (!staffMembership) {
+      const { data: customerMembership, error: customerMembershipError } = await supabaseAdmin
+        .from("user_memberships")
+        .select("id").eq("user_id", user.id).eq("status", "ACTIVE").eq("role", "CUSTOMER")
+        .limit(1).maybeSingle();
+      if (customerMembershipError) return json({ error: "CUSTOMER_MEMBERSHIP_READ_FAILED" }, 500);
+      if (!customerMembership) return json({ error: "FORBIDDEN" }, 403);
+      marketplaceCustomerAccess = true;
+
+      if (business.settings?.catalog_public_enabled !== true) {
+        return json({ error: "CATALOG_NOT_PUBLISHED" }, 409);
+      }
+      const bizcatalog = business.settings?.bizcatalog && typeof business.settings.bizcatalog === "object"
+        ? business.settings.bizcatalog : {};
+      const operationalStatus = String(bizcatalog.operationalStatus || (bizcatalog.isFrozen ? "FROZEN" : "ACTIVE")).toUpperCase();
+      const operationallyActive = operationalStatus === "ACTIVE"
+        && bizcatalog.isFrozen !== true
+        && String(bizcatalog.paymentStatus || "").toLowerCase() !== "frozen";
+      if (!operationallyActive) return json({ error: "CATALOG_NOT_AVAILABLE" }, 409);
+    }
+
+    const { data: provider, error: providerError } = await supabaseAdmin.from("marketing_provider_profiles")
+      .select("id").eq("business_id", businessId).eq("status", "ACTIVE")
+      .limit(1).maybeSingle();
+    if (providerError) return json({ error: "PROVIDER_READ_FAILED" }, 500);
+    if (!provider) return json({ error: "PROVIDER_NOT_AVAILABLE" }, 404);
+
+    const { data: catalogItems, error: catalogError } = await supabaseAdmin.from("catalog_items")
+      .select("id,branch_id,status,metadata")
+      .eq("tenant_id", tenantId).eq("business_id", businessId)
+      .in("id", itemIds).eq("status", "ACTIVE");
+    if (catalogError) return json({ error: "CATALOG_READ_FAILED" }, 500);
+    const allowedItems = (catalogItems || []).filter((item: any) =>
+      (!item.branch_id || String(item.branch_id) === branchId) &&
+      (!marketplaceCustomerAccess || (
+        item.metadata?.catalog_public?.is_available === true &&
+        item.metadata?.catalog_public?.show_price === true
+      ))
+    );
+    if (allowedItems.length !== itemIds.length) {
+      return json({ error: marketplaceCustomerAccess ? "PUBLIC_CATALOG_ITEM_NOT_AVAILABLE" : "CATALOG_ITEM_NOT_AVAILABLE" }, 409);
+    }
 
     const { data, error } = await supabaseAdmin.rpc("create_order_backend", {
       p_order_id: String(body.orderId),
-      p_tenant_id: String(body.tenantId),
-      p_business_id: String(body.businessId),
-      p_branch_id: body.branchId == null ? null : String(body.branchId),
+      p_tenant_id: tenantId,
+      p_business_id: businessId,
+      p_branch_id: branchId,
       p_customer_id: user.id,
       p_client_idempotency_key: String(body.clientIdempotencyKey),
       p_subtotal: 0,
@@ -286,16 +355,16 @@ serve(async (req) => {
       p_tax: 0,
       p_delivery_fee: 0,
       p_total_amount: 0,
-      p_currency: String(body.currency || "EGP"),
-      p_customer_name: String(body.customerName || ""),
-      p_customer_phone: String(body.customerPhone || ""),
-      p_delivery_address: String(body.deliveryAddress || ""),
+      p_currency: String(body.currency || "EGP").toUpperCase(),
+      p_customer_name: typeof body.customerName === "string" ? body.customerName.slice(0, 200) : "",
+      p_customer_phone: typeof body.customerPhone === "string" ? body.customerPhone.slice(0, 32) : "",
+      p_delivery_address: typeof body.deliveryAddress === "string" ? body.deliveryAddress.slice(0, 500) : "",
       p_items_json: body.items,
-      p_notes: body.notes == null ? null : String(body.notes),
-      p_metadata: body.metadata && typeof body.metadata === "object" ? body.metadata : {},
-    })
-    if (error) return json({ error: error.message }, 400)
-    return json(data, 201)
+      p_notes: typeof body.notes === "string" ? body.notes.slice(0, 2000) : null,
+      p_metadata: body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata) ? body.metadata : {},
+    });
+    if (error) return json({ error: error.message || "ORDER_CREATE_FAILED" }, 400);
+    return json(data, 201);
   }
 
   const orderMatch = path.match(/^\/api\/v1\/orders\/([^/]+)$/)
