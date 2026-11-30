@@ -1111,11 +1111,17 @@ export const MerchantDashboard: React.FC = () => {
                         </td>
                         <td className="py-3 px-4 text-slate-600 font-semibold">{p.category}</td>
                         <td className="py-3 px-4 font-black text-slate-900">
-                          <span>{p.price.toLocaleString('ar-EG')} ج.م</span>
-                          {p.comparePrice && (
-                            <span className="block text-[10px] text-slate-400 line-through">
-                              {p.comparePrice.toLocaleString('ar-EG')} ج.م
-                            </span>
+                          {p.requiresQuote ? (
+                            <span className="text-amber-800">السعر عند الطلب</span>
+                          ) : (
+                            <>
+                              <span>{p.price.toLocaleString('ar-EG')} ج.م</span>
+                              {p.comparePrice && (
+                                <span className="block text-[10px] text-slate-400 line-through">
+                                  {p.comparePrice.toLocaleString('ar-EG')} ج.م
+                                </span>
+                              )}
+                            </>
                           )}
                         </td>
                         <td className="py-3 px-4 text-slate-500">{p.unit || '—'}</td>
