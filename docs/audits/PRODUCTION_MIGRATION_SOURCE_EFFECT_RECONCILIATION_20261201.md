@@ -519,3 +519,14 @@ These rows are in the required 89-source manifest and are distinct source files;
 | `20261126020000_preserve_marketing_service_image_provenance.sql` | `f5297f8d3c7bf96a818ee9f375407696417b50e3` | Required columns `marketing_services.image_url` and `image_source` and `mnty_default_image_url(text,text,text,text)` are absent. Its source UPDATE prerequisites are not met. | Required prerequisite/effect absent |
 
 All three rows add three distinct source files beyond the preceding 50-source absence tally. Their source IDs and filenames are independent entries in the authoritative 89-file manifest. The final 89-source primary-classification totals are therefore **2 exact / 5 proven another way / 53 absent by evidence / 29 unresolved or partial**.
+
+
+## 17. Current 2026-12-01 refresh — two additional source records separated from similarly named repairs
+
+Two source files from the remaining list were rechecked separately to avoid conflating distinct migrations that share the RC113/RC117 product area:
+
+- **`20261126020000_preserve_marketing_service_image_provenance.sql`** (source blob `f5297f8d3c7bf96a818ee9f375407696417b50e3`) is a distinct forward repair from the original `20261027070000_rc117_default_images_and_activity_admin.sql`. Its required `marketing_services.image_url` and `image_source` columns are absent; `public.mnty_default_image_url(text,text,text,text)` is absent; and all three expected default-image triggers (`mnty_business_default_images`, `mnty_catalog_item_default_image`, `mnty_marketing_service_default_image`) are absent. Classification: **specific forward-repair prerequisites/effects absent by evidence**. This is an additional source file, not the RC117 original already counted above.
+- **`20261027090000_rc113_user_membership_business_scope_idempotency.sql`** (source blob `b068b3baf786691fcef7c1f2953710aa0f9bd006`) creates `ux_user_memberships_user_business_branch_nullsafe`. The exact index is absent from Production. Classification: **source-required uniqueness/idempotency effect absent by evidence**. The same absent index is also a prerequisite of RC472; the source-file classifications are distinct although they target the same required contract.
+
+### Corrected latest roll-up
+These two distinct sources increase the previous 50 to **52 source files with at least one specifically absent or incompatible required effect**. With 2 exact full-file SQL aliases, **35 source files remain not fully resolved** (`89 - 52 - 2`). This is an effect-level roll-up; do not infer that every object in those 52 migrations is absent.
