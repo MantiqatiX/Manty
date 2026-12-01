@@ -1,0 +1,206 @@
+name: Session 3 Disposable Migration Replay
+
+on:
+  push:
+    branches:
+      - audit/session3-migration-safety-20261201
+    paths:
+      - ".github/workflows/session3-migration-replay.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session3-disposable-migration-replay
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    name: PostgreSQL 17 isolated full forward replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout audit candidate
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+
+      - name: Validate six high-risk migration source contracts
+        run: |
+          node scripts/validate-rc464-platform-admin-live-hardening.mjs
+          node scripts/validate-rc484-platform-admin-rls-helper.mjs
+          node scripts/validate-rc485-catalog-rpc-registry-root.mjs
+          node scripts/validate-rc486-catalog-price-version-serialization.mjs
+          node scripts/validate-rc925-catalog-rpc-missing-claim-guard.mjs
+
+      - name: Validate captured schema checkpoint metadata
+        run: node scripts/tests/production-schema-baseline-static-audit.mjs
+
+      - name: Start isolated Supabase instance with no repository migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$(mktemp -d)"
+          echo "MNTY_REPLAY_TEST_DIR=$test_dir" >> "$GITHUB_ENV"
+          cd "$test_dir"
+          supabase init
+
+          python - <<'PY'
+          import socket
+          from pathlib import Path
+
+          config = Path("supabase/config.toml")
+          lines = config.read_text().splitlines()
+          port_keys = {
+              "api": {"port"},
+              "db": {"port", "shadow_port"},
+              "studio": {"port"},
+              "inbucket": {"port", "smtp_port", "pop3_port"},
+              "analytics": {"port"},
+              "db.pooler": {"port"},
+          }
+          section = None
+          reserved = set()
+          changed = set()
+          updated = []
+
+          for line in lines:
+              stripped = line.strip()
+              if stripped.startswith("[") and stripped.endswith("]"):
+                  section = stripped[1:-1].strip()
+              else:
+                  left, separator, right = line.partition("=")
+                  key = left.strip()
+                  value, comment_separator, comment = right.partition("#")
+                  if separator and key in port_keys.get(section, set()) and value.strip().isdigit():
+                      while True:
+                          with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                              sock.bind(("0.0.0.0", 0))
+                              port = sock.getsockname()[1]
+                          if port not in reserved:
+                              reserved.add(port)
+                              break
+                      line = f"{left.rstrip()} = {port}"
+                      if comment_separator:
+                          line += "  #" + comment
+                      changed.add(f"{section}.{key}")
+              updated.append(line)
+
+          if "db.port" not in changed:
+              raise SystemExit("Supabase config did not expose the expected [db].port setting.")
+          config.write_text("\n".join(updated) + "\n")
+          print("Allocated isolated Supabase host ports: " + ", ".join(map(str, sorted(reserved))))
+          PY
+
+          supabase start -x studio,edge-runtime,logflare,vector
+
+      - name: Restore checkpoint and replay all later migrations in timestamp order
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_url="$(cd "$MNTY_REPLAY_TEST_DIR" && supabase status -o env | sed -n 's/^DB_URL="\(.*\)"$/\1/p')"
+          test -n "$db_url"
+          case "$db_url" in
+            *127.0.0.1*|*localhost*) ;;
+            *) echo "Refusing forward replay against a non-local database URL." >&2; exit 1 ;;
+          esac
+
+          checkpoint="$(node -e 'const m=require("./supabase/tests/baselines/production_schema_snapshot.manifest.json"); process.stdout.write(m.last_applied_migration_version)')"
+          [[ "$checkpoint" =~ ^[0-9]{14}$ ]]
+          echo "BASELINE_CHECKPOINT=$checkpoint"
+          echo "BASELINE_LEDGER_COUNT=$(node -e 'const m=require("./supabase/tests/baselines/production_schema_snapshot.manifest.json"); process.stdout.write(String(m.applied_migration_count))')"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/production_schema_snapshot.sql
+
+          echo "RESTORE_SCHEMA_ONLY_CHECKPOINT_DATA_PREREQUISITES"
+          psql "$db_url" -v ON_ERROR_STOP=1 -v mantiqati_disposable=on -f supabase/tests/baselines/production_data_prerequisites_fixture.sql
+
+          echo "RESTORE_TEST_ONLY_CATALOG_MEDIA_CLEANUP_VAULT_PLACEHOLDERS"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/production_replay_catalog_media_cleanup_vault_fixture.sql
+
+          migration_count=0
+          while IFS= read -r migration; do
+            filename="$(basename "$migration")"
+            version="${filename%%_*}"
+            [[ "$version" =~ ^[0-9]{14}$ ]] || { echo "Invalid migration version: $filename" >&2; exit 1; }
+            if [[ "$version" > "$checkpoint" ]]; then
+              if [[ "$filename" == "20261031100000_rc463_trigger_only_security_definer_acl.sql" ]]; then
+                echo "RESTORE_TEST_ONLY_KNOWN_LIVE_TRIGGER_OVERLAY"
+                psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/production_live_trigger_overlay_fixture.sql
+              fi
+              if [[ "$filename" == "20261114010000_rc465_orders_read_scope_hardening.sql" ]]; then
+                echo "RESTORE_TEST_ONLY_KNOWN_LIVE_ORDER_HISTORY_ACL_OVERLAY"
+                psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/production_live_order_status_history_acl_overlay_fixture.sql
+              fi
+              if [[ "$filename" == "20261114020000_rc466_business_branch_read_scope_hardening.sql" ]]; then
+                echo "RESTORE_TEST_ONLY_KNOWN_LIVE_BUSINESS_BRANCH_ANON_ACL_OVERLAY"
+                psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/production_live_business_branch_anon_acl_overlay_fixture.sql
+              fi
+              if [[ "$filename" == "20261117010000_rc469_shared_platform_admin_caller_search_path.sql" ]]; then
+                echo "RESTORE_TEST_ONLY_KNOWN_LIVE_SHARED_CALLER_SEARCH_PATH_AND_ACL_OVERLAY"
+                psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/rc469_live_shared_helper_search_path_overlay.sql
+              fi
+              if [[ "$filename" == "20261119040000_rc484_registry_backed_is_platform_admin.sql" ]]; then
+                echo "RESTORE_TEST_ONLY_KNOWN_LIVE_RC484_STORAGE_POLICY_OVERLAY"
+                psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/rc484_live_storage_policy_overlay_fixture.sql
+              fi
+              if [[ "$filename" == "20261120290000_rc494_settlement_financial_atomic_registry_scope_hardening.sql" ]]; then
+                echo "RESTORE_TEST_ONLY_KNOWN_LIVE_RC494_SETTLEMENT_FUNCTION_ACL_OVERLAY"
+                psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/production_live_settlement_function_acl_overlay_fixture.sql
+              fi
+              if [[ "$filename" == "20261121020000_rc495_storage_filename_regex_forward_repair.sql" ]]; then
+                echo "RESTORE_TEST_ONLY_KNOWN_LIVE_RC495_STORAGE_BRAND_POLICY_OVERLAY"
+                psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/production_live_storage_brand_policy_overlay_fixture.sql
+              fi
+              if [[ "$filename" == "20261125120000_rc927_digital_page_authenticated_identity_scope.sql" ]]; then
+                echo "RESTORE_TEST_ONLY_CURRENT_PRODUCTION_DIGITAL_PAGE_ANON_DML_ACL"
+                psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/production_live_digital_page_anon_dml_acl_overlay_fixture.sql
+              fi
+              if [[ "$filename" == "20261126030000_rc929_orders_confirmed_auth_claim_guard.sql" ]]; then
+                echo "RESTORE_TEST_ONLY_KNOWN_LIVE_ORDER_RESOURCES_ANON_SELECT_ACL_OVERLAY"
+                psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/baselines/production_live_order_resources_anon_select_acl_overlay_fixture.sql
+              fi
+
+              echo "REPLAY_MIGRATION=$filename"
+              psql "$db_url" -v ON_ERROR_STOP=1 -f "$migration"
+              migration_count=$((migration_count + 1))
+            fi
+          done < <(find supabase/migrations -maxdepth 1 -type f -name '*.sql' -print | sort)
+
+          test "$migration_count" -gt 0
+          echo "FORWARD_MIGRATIONS_APPLIED=$migration_count"
+
+          echo "RC485_CATALOG_RPC_REGISTRY_ROOT_INTEGRATION"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc485_catalog_rpc_registry_root_integration.sql
+
+          echo "RC925_CATALOG_RPC_MISSING_ANONYMOUS_CLAIM_INTEGRATION"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc925_catalog_rpc_missing_anonymous_claim_integration.sql
+
+          echo "RC486_CATALOG_PRICE_VERSION_SERIALIZATION_INTEGRATION"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc486_catalog_price_version_serialization_integration.sql
+
+          echo "RC464_PLATFORM_ADMIN_SHARED_HELPER_CALLERS"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc464_platform_admin_shared_helper_callers.sql
+
+          echo "RC469_SHARED_PLATFORM_ADMIN_CALLER_SEARCH_PATH"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc469_shared_platform_admin_caller_search_path.sql
+
+          echo "RC928_ATOMIC_CATALOG_PROFILE_METADATA_CONCURRENCY"
+          bash scripts/test-rc928-profile-metadata-concurrency.sh "$db_url"
+
+      - name: Stop isolated Supabase instance
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "${MNTY_REPLAY_TEST_DIR:-}" ] && [ -d "$MNTY_REPLAY_TEST_DIR" ]; then
+            cd "$MNTY_REPLAY_TEST_DIR"
+            supabase stop --no-backup || true
+          fi
