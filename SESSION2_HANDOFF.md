@@ -1,6 +1,6 @@
 # SESSION 2 HANDOFF — migration source/effect reconciliation
 
-**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. Two exact SQL aliases are proven; 25 source-required effects are specifically absent by evidence; 62 other source migrations remain not fully resolved (some have historical PASS/PARTIAL or special evidence that needs current refresh).
+**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. Two exact SQL aliases are proven; 38 source files now have at least one specific required effect absent by evidence; 2 are exact SQL aliases; 49 are not fully resolved to an unambiguous current source/effect disposition. The 49 bucket includes sampled PASS/PARTIAL, stale/incompatible contracts and historical checks requiring refresh; it is not 49 proven absent effects.
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
@@ -63,12 +63,24 @@ Five separate catalog-media aliases outside the 89 set have exact statement/MD5 
 
 A fresh 2026-12-01 probe of the 79 unique objects declared by `REQUIRED_CORE_OBJECTS`, `REQUIRED_PAYMENT_CONTRACT_OBJECTS`, and `REQUIRED_CONTROL_CENTER_OBJECTS` returned **37 present / 42 absent**. This is curated object presence only; exact semantics, signatures, ACL, RLS, scope and runtime remain separate.
 
+### Additional source-specific policy/ACL checks (2026-12-01)
+A further 15-migration group was inspected. **13** had a specific absent source effect: RC473 (consent table/indexes), RC479 (anon REVOKE on provider profiles still missing), RC480 (anon still SELECTs 19/19 page and 10/10 section columns), RC482 (registry-backed Legal assertion effect absent), RC483 (both atomic Legal CMS RPCs absent), RC488 (0/3 expected Storage policies), RC489 (0/15 expected financial policies), RC490 (0/1 medical policy), RC491 (0/1 support policy), RC492 (0/4 InDrive policies), RC493 (0/3 CRM/notification policies), RC496 (unique accepted-bid index absent), and RC924 (restrictive agreements confirmed-auth policy absent).
+- RC921 and RC922 functions exist but remain legacy/contract-incompatible: broad tenant role membership, `search_path=public, pg_temp`, no exact assigned-provider and forward-only state transition contract.
+- RC495's five named Storage policies exist, but remain membership-SUPER_ADMIN based with old filename regex and old COALESCE claim semantics; classify as present but stale, not absent.
+
+### Additional sampled positive/partial effects (2026-12-01)
+- RC113: custom role/assignment tables exist with RLS+FORCE, no direct anon/authenticated SELECT/INSERT; two indexes and three registry-backed admin RPCs are present. The separate NULL-safe membership index `ux_user_memberships_user_business_branch_nullsafe` remains absent (partial).
+- RC114: employee and job-position tables exist with RLS+FORCE; four source indexes and three SECURITY DEFINER employee RPCs with empty search_path / anon EXECUTE denied / authenticated EXECUTE granted are present. Sampled schema/ACL effect proven; runtime matrix remains separate.
+- RC115/RC116: expected permission/admin functions exist with empty search_path, authenticated-only EXECUTE and registry references in global admin routines. Sampled metadata effects proven; runtime behavior remains untested.
+- RC451: exact targeted-ad function signature exists with empty search_path and anon/authenticated EXECUTE preserved; source effect proven by current read-back.
+- RC463: both trigger functions and enabled triggers exist with PUBLIC/anon/authenticated/service-role EXECUTE denied. One function has empty search_path; `assign_default_owner_to_unowned_business()` remains `search_path=public, auth`, so partial only.
+
 ## 7. Durable audit documents
 - Detailed report and 89-file/SQL results: `docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md` (refreshed with this session's addendum).
 - Consolidated refresh of the seven additional migrations plus crosswalk explanation: `docs/audits/SESSION2_MIGRATION_RECONCILIATION_20261201.md`.
 - 82-source per-migration historical crosswalk: `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md`.
 - Authoritative 89-source list: `scripts/production/verify-production.mjs`.
-- The previous count of 21 absent / 66 unresolved has been superseded by **25 specific absent effects / 62 not fully resolved / 2 exact SQL aliases**.
+- The previous count of 21 absent / 66 unresolved and later 25 / 62 has been superseded by **38 source files with at least one specific absent effect / 49 not fully resolved / 2 exact SQL aliases**. Do not read 38 as whole migration files entirely absent.
 
 ## 8. Reviewed inventory / last migration reached
 - Required migration files fetched and compared: **all 89**.
@@ -77,7 +89,7 @@ A fresh 2026-12-01 probe of the 79 unique objects declared by `REQUIRED_CORE_OBJ
 - The 82 earlier per-file rows are in the crosswalk; seven later files have fresh 2026-12-01 checks in the two audit reports.
 
 ## 9. Next safe action
-Continue read-only source/effect reconciliation of the **62 not-fully-resolved** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
+Continue read-only source/effect reconciliation of the **49 not-fully-resolved** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
 
 ## 10. Safety
 No Production mutation occurred. Do not run migrations on Production, change schema/data/RLS/GRANT/Auth/Storage/Edge, or rewrite/insert migration-history rows. Keep PR #1234 open and unmerged until source/effect reconciliation, current-checkpoint replay, backup/restore and rollback gates are satisfied.
