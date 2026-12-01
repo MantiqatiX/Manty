@@ -17,7 +17,7 @@ BEGIN
     RAISE EXCEPTION 'DEMO_BUSINESS_CREATE_FUNCTION_NOT_FOUND';
   END IF;
 
-  IF pg_catalog.position('pg_catalog.trim(' IN v_definition) = 0 THEN
+  IF pg_catalog.strpos(v_definition, 'pg_catalog.trim(') = 0 THEN
     RAISE EXCEPTION 'EXPECTED_SCHEMA_QUALIFIED_TRIM_CALL_NOT_FOUND';
   END IF;
 
