@@ -540,4 +540,25 @@ Two source files from the remaining list were rechecked separately to avoid conf
 - **`20261027090000_rc113_user_membership_business_scope_idempotency.sql`** (source blob `b068b3baf786691fcef7c1f2953710aa0f9bd006`) creates `ux_user_memberships_user_business_branch_nullsafe`. The exact index is absent from Production. Classification: **source-required uniqueness/idempotency effect absent by evidence**. The same absent index is also a prerequisite of RC472; the source-file classifications are distinct although they target the same required contract.
 
 ### Corrected latest roll-up
-These two distinct sources increase the previous 50 to **52 source files with at least one specifically absent or incompatible required effect**. With 2 exact full-file SQL aliases, **35 source files remain not fully resolved** (`89 - 52 - 2`). This is an effect-level roll-up; do not infer that every object in those 52 migrations is absent.
+These two distinct sources are two of the three count-reconciliation rows enumerated in section 17. Section 18 gives the authoritative final primary classification; do not add these two again to the 53-source absent-effect total.
+
+
+## 18. Final consistency correction — authoritative 89-source primary classifications
+
+The final primary categories are mutually exclusive and include every source file in the authoritative `requiredReleaseMigrations` manifest:
+
+| Primary classification | Count |
+|---|---:|
+| Exact full-file SQL match | **2** (RC928, RC929) |
+| Effect proven another way | **5** (RC113 foundation, RC114, RC115, RC116, RC451) |
+| At least one required source effect absent by direct evidence | **53** |
+| Unresolved / partial | **29** |
+| **Total** | **89** |
+
+The 53 absent-effect rows include the initial 50-source targeted set plus three distinct source files: `20261027090000_rc113_user_membership_business_scope_idempotency.sql` (NULL-safe index absent), `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql` (strict restrictive policy absent while anonymous raw SELECT remains), and `20261126020000_preserve_marketing_service_image_provenance.sql` (required columns/helper/triggers absent).
+
+The last section titled “two additional source records separated from similarly named repairs” documents two of those same three count-reconciliation rows (RC113 index and RC117 provenance forward repair); it does not create two further rows beyond the 53. RC479's restrictive forward-policy source is the third separate entry.
+
+The 29 unresolved/partial entries include present-but-incompatible source contracts (e.g. RC495, RC921, RC922), older checkpoint findings requiring fresh per-source read-back, and partial/sampled effect proof. They are not 29 proven absent migrations. The five alternative-effect proofs are physical/configuration evidence only and do not substitute for runtime E2E.
+
+**Task disposition:** still **INCOMPLETE / BLOCKED** until the 29 remaining partial/unresolved source entries each have a supported final classification and release gates are separately cleared. No Production migration, schema, data, ACL, policy, Edge function, or ledger mutation was performed in this session.
