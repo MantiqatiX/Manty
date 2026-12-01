@@ -85,7 +85,13 @@ The current addendum reports 10 published businesses and 0 with audited public-c
 
 ### E. Backup and recovery
 
-A complete owner-controlled encrypted database and Storage backup, Auth/Vault recovery coverage, isolated restore rehearsal, rollback proof, and measured RPO/RTO were not demonstrated in the evidence collected here. Treat this gate as unverified/blocking, not as passed.
+The repository contains explicit, dated evidence that this gate remains unverified:
+- The 2026-11-30 overlay in [PRODUCTION_BACKUP_RESTORE_DRILL_20261124.md](https://github.com/islamnagy2022-eng/MantiqatiX/blob/main/docs/release/PRODUCTION_BACKUP_RESTORE_DRILL_20261124.md) states that no owner-controlled encrypted Production DB/Storage export, Auth/Vault recovery, off-site retrieval, isolated PostgreSQL 17 restore/rollback, or measured RPO/RTO was demonstrated.
+- [PASS_1140_1149_BACKUP_RESTORE_CAPABILITY_20261119.md](https://github.com/islamnagy2022-eng/MantiqatiX/blob/main/docs/audits/PASS_1140_1149_BACKUP_RESTORE_CAPABILITY_20261119.md) says no logical export or isolated restore/RPO/RTO measurement was performed; it explicitly marks the gate NOT VERIFIED.
+- [PASS_1190_1199_FREE_PLAN_BACKUP_RESTORE_READINESS_20261119.md](https://github.com/islamnagy2022-eng/MantiqatiX/blob/main/docs/audits/PASS_1190_1199_FREE_PLAN_BACKUP_RESTORE_READINESS_20261119.md) specifies that external operator credentials/access are required and that DB, Storage, Auth/Vault and recovery evidence must be handled separately.
+- The metadata checkpoint referenced by the 2026-11-30 drill is not a database backup, full schema dump, or restore rehearsal.
+
+A current, owner-controlled encrypted database and Storage backup, Auth/Vault recovery coverage, isolated restore rehearsal, rollback proof, and measured RPO/RTO therefore remain unverified/blocking. Do not infer successful disaster recovery from the presence of a runbook, migration metadata snapshot, or successful disposable CI replay.
 
 ## Next work, in priority order
 
