@@ -5839,3 +5839,13 @@ Next: re-read CI on the updated commit; investigate the public RPC 401 through a
 - Source-only workflow commit: `a9b24436c44414c1ac3a271cea8ef142f6215d76` on `fix/catalog-api-business-branch-scope-20261130`.
 - [ ] Verify exact-head rerun. Prior `Vercel Preview Isolation` and `Catalog Admin CORS Boundary` passed (including live DEMO CORS); Primary Catalog Frontend build/browser E2E and forward migration replay were in progress; Pages deployment was skipped because validation failed.
 - Production remains read-only; PR #1234 remains unmerged. Do not mark release ready based on this workflow-only correction.
+
+
+## 2026-12-01 — Exact-head CI green; release gates remain
+
+- [x] Verified all 19 GitHub workflows completed successfully on PR #1234 head `4871b07d2a6c25a41a78b8e402a277c6e632e767`.
+- [x] Primary Catalog Frontend build, employee RBAC PostgreSQL, browser E2E, forward migration replay from production schema checkpoint, Vercel Preview Isolation, Catalog Admin CORS Boundary, and Pages validation/redirect regression passed.
+- [ ] Do not interpret CI green as production deployment: Pages `deploy` job was skipped; PR remains open/unmerged.
+- [ ] Run populated disposable DEMO owner/staff/customer end-to-end smoke tests.
+- [ ] Refresh and complete the 89-source migration reconciliation matrix with evidence.
+- [ ] Complete production backup/restore/rollback and formal release gate before any production mutation.
