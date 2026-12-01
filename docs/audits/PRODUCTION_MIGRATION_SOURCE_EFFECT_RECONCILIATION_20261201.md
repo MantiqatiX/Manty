@@ -251,7 +251,7 @@ A read-only check was run against the 79 unique names in `scripts/production/liv
 
 This is a **contract-object inventory**, not a migration-by-migration attribution. A present function/table/index with a similar name is not accepted as proof of the correct source effect or runtime semantics. The 42 missing items are useful candidates for targeted source/effect checks; they are not yet mapped one-to-one to all 81 unresolved migration files.
 
-## 9. فحوص إضافية ربطت 14 ترحيلًا بأثر مصدر مفقود
+## 9. فحوص إضافية ربطت 15 ترحيلًا بأثر مصدر مفقود
 
 تم جلب ملفات المصدر التالية من فرع التدقيق، واستخراج الكائنات المحددة التي تنشئها، ثم التحقق مباشرة من وجود تلك الكائنات في كتالوج Production. جميع نتائج الوجود أدناه كانت `false` (أو كانت الأعمدة غير موجودة في `information_schema.columns`). هذه نتائج غياب لكائنات محددة أنشأها المصدر، وليست استنتاجًا من اختلاف version ID أو تشابه الأسماء.
 
