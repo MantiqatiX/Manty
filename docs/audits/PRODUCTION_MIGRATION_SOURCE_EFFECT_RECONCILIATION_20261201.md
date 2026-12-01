@@ -339,9 +339,9 @@ A current GitHub source fetch and fresh read-only Production query covered the s
 
 ### 12.2 Re-counted migration classifications
 
-The original report had 21 specific source-contract effects absent by evidence. The four new missing-effect findings RC926, RC927, RC930 and RC932 increase that targeted count to **25**. RC117 was already included in the original 21. RC928 and RC929 remain the only **2** exact full-file SQL matches in the 89-source required set.
+The original 21-plus-four targeted tally was a preliminary checkpoint. Later sections 13–17 supersede it with a source-by-source total of **53 missing required effects** and **29 unresolved/partial** entries. RC928 and RC929 remain the only **2** exact full-file SQL matches in the 89-source required set.
 
-The remaining **62** source migrations are not yet fully resolved by this exact-match plus targeted-absence inventory. This is not a claim that all 62 effects are absent: the 2026-11-24 per-source crosswalk already contains sampled PASS, PARTIAL, BLOCKED, and special outcomes, but those older read-backs need a migration-specific current refresh or approved equivalent-forward-effect proof before a final 2026-12-01 classification.
+At that checkpoint, the remaining **62** source migrations were not yet fully resolved by this exact-match plus targeted-absence inventory. This is not a claim that all 62 effects are absent: the 2026-11-24 per-source crosswalk already contains sampled PASS, PARTIAL, BLOCKED, and special outcomes, but those older read-backs need a migration-specific current refresh or approved equivalent-forward-effect proof before a final 2026-12-01 classification.
 
 ### 12.3 82-source crosswalk and 79-object current probe
 
@@ -518,4 +518,4 @@ These rows are in the required 89-source manifest and are distinct source files;
 | `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql` | `fa69eb82ae46594f49f08f0d6389d2328ad65d45` | Policy `marketing_provider_profiles_confirmed_auth_select` absent (0 rows); anon raw SELECT remains granted. This is separate from RC479's earlier REVOKE file and RC926's stricter replacement. | Required policy effect absent |
 | `20261126020000_preserve_marketing_service_image_provenance.sql` | `f5297f8d3c7bf96a818ee9f375407696417b50e3` | Required columns `marketing_services.image_url` and `image_source` and `mnty_default_image_url(text,text,text,text)` are absent. Its source UPDATE prerequisites are not met. | Required prerequisite/effect absent |
 
-The first two rows add two source files beyond the previous 50-source absence tally. The third was already named as an absent prerequisite/effect in section 12 and is retained in the 50 tally; its old matrix row was stale and has now been corrected. The final 89-source primary-classification totals are therefore **2 exact / 5 proven another way / 52 absent by evidence / 30 unresolved or partial**.
+All three rows add three distinct source files beyond the preceding 50-source absence tally. Their source IDs and filenames are independent entries in the authoritative 89-file manifest. The final 89-source primary-classification totals are therefore **2 exact / 5 proven another way / 53 absent by evidence / 29 unresolved or partial**.
