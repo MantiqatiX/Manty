@@ -41,11 +41,22 @@ All six have no exact source ID and no complete-file statement match. Live Produ
 - **Effect absent by evidence:** RC464, RC484, RC485, RC486, RC923, RC925 (specific source-defined effects described above).
 - **Unresolved:** 81 other migrations (plus any secondary effects not yet examined for the six high-risk items). No per-source physical effect proof is complete for those 81.
 
+## 4A. Three additional exact aliases outside the 89-file manifest
+
+The source files were fetched and compared directly with current live ledger target rows:
+- RC424 `20261009010000` → `20261008222845`, 1 statement / 7,208 bytes, exact equality, blob SHA `49f46e3e159e6306534adbf61f626901c2d73488`. Live RPC exists, retains event/order/amount safeguards and row locking, anon/authenticated EXECUTE=false, service_role EXECUTE=true. Companion publish RPC exists and retains actor/order/page scope guards; separate weaker platform helper/search_path hardening remains.
+- Marketing-contact `20261027100000` → `20261027041411`, 1 statement / 1,114 bytes, exact equality, blob SHA `1b85c341c0c9329e71f4fdbf36f2f852687994aa`. One matching business row exists and expected contact/WhatsApp/catalog-profile/quote-pricing JSON keys exist; values were not inspected.
+- Directory evidence `20261101150000` → `20261101140105`, 1 statement / 3,558 bytes, exact equality, blob SHA `3f2e0a480d7234171c3ea5359a21d3451b92d150`. Table exists with RLS+FORCE RLS, three total indexes (PK plus two source indexes), source update trigger, 25 constraints, anon/authenticated SELECT=false, service_role SELECT=true.
+These three source IDs are still absent exactly; target history rows remain. Alias identity reconciliation is not the same as formal ledger-repair completion. No history write or replay.
+
+## 4B. Release object inventory baseline
+The 79 unique contract objects in `scripts/production/live-reconciliation-contract.mjs` (32 core, 14 payment, 33 control-center) were probed using exact function signatures, function names, exact columns, relations/indexes and triggers. Result: **37 present / 42 missing**. This inventory is not yet mapped one-to-one to the remaining 81 unresolved sources and must not be used by itself to assign a migration classification.
+
 ## 5. Durable report
 Created:
 `docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md`
 Report commit: `405890e5160c4409431e8decb917ff5dfd248c9a`.
-The report contains all 89 filenames and classifications, live evidence, aliases, and limitations.
+The report contains all 89 filenames and classifications, live evidence, six high-risk effect checks, three further historical aliases, 79-object baseline, and limitations.
 
 ## 6. Reviewed migration inventory / last source
 - All **89** required source migration filenames were resolved and fetched from the PR branch.
@@ -54,7 +65,7 @@ The report contains all 89 filenames and classifications, live evidence, aliases
 - The last live-applied ledger row is RC929 at `20261130214439`.
 
 ## 7. Next safe action
-Continue read-only effect checks for the **81 unresolved migrations**, mapping each migration's source DDL to exact live tables, columns, constraints, indexes, functions, triggers, policies, ACLs, and runtime state. Start with the 79 required objects defined in `scripts/production/live-reconciliation-contract.mjs`, then inspect source migrations not represented by that object list. Preserve per-migration evidence and avoid using similar object names as proof. Do not replay migrations.
+Continue read-only effect checks for the **81 unresolved migrations**, mapping each migration's source DDL to exact live tables, columns, constraints, indexes, functions, triggers, policies, ACLs, and runtime state. The 79-object baseline is 37 present / 42 missing; map each missing item to exact source DDL and validate the full live contract, then inspect source migrations not represented by that object list. Preserve per-migration evidence and avoid using similar object names as proof. Do not replay migrations.
 
 ## 8. Safety constraints
 No Production migration was applied. No Production schema/data/Edge Function/ledger was changed. Do not replay any of the 89 source migrations on Production. Do not modify ledger history. Do not infer absence from version mismatch or full-file statement mismatch alone. Keep PR #1234 unmerged pending the production release gate.
