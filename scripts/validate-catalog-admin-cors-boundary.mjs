@@ -11,7 +11,7 @@ assert.match(source, /isAllowedMantiqatiXDemoVercelOrigin/, "Vercel Preview CORS
 assert.match(source, /["']Access-Control-Allow-Headers["']\s*:\s*["']authorization, x-client-info, apikey, content-type["']/, "required Supabase request headers must remain allowed");
 assert.match(source, /["']Access-Control-Allow-Methods["']\s*:\s*["']POST, OPTIONS["']/, "only POST and preflight should be allowed");
 assert.match(source, /["']Vary["']\s*:\s*["']Origin["']/, "cache behavior must vary by origin");
-assert.match(source, /const origin = req\.headers\.get\("Origin"\);[\s\S]*?if \(origin && !isAllowedOrigin\(origin\)\)[\s\S]*?ORIGIN_NOT_ALLOWED[\s\S]*?if \(req\.method === "OPTIONS"\)/, "reject every origin outside the explicit Production or Mantiqix DEMO allowlist before preflight or request routing");
+assert.match(source, /const origin = req\.headers\.get\("Origin"\);[\s\S]*?if \(origin && !isAllowedOrigin\(origin\)\)[\s\S]*?ORIGIN_NOT_ALLOWED[\s\S]*?if \(req\.method === "OPTIONS"\)/, "reject every origin outside the explicit Production or MantiqatiX DEMO allowlist before preflight or request routing");
 assert.match(source, /if \(req\.method !== "POST"\)/, "non-POST requests must remain rejected");
 assert.match(source, /await service\.auth\.getUser\(token\)/, "bearer token must still be verified");
 assert.match(source, /user\.is_anonymous/, "anonymous sessions must remain rejected");
