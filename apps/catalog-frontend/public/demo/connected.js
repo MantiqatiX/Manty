@@ -34,7 +34,7 @@
   }[ch]));
   const money = value => Number(value || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' ج.م';
   const makeIdempotencyKey = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'demo-' + Date.now() + '-' + Math.random().toString(36).slice(2));
-  const data = { user: null, session: null, businesses: [], branches: [], memberships: [], items: [], prices: [], orders: [], providers: [], appointments: [], selectedBusinessId: null, catalogFilterSector: 'ALL', catalogFilterBusinessId: 'ALL', tab: 'dashboard', workspaceMode: null, loading: false };
+  const data = { onboardingChoice: null, user: null, session: null, businesses: [], branches: [], memberships: [], items: [], prices: [], orders: [], providers: [], appointments: [], selectedBusinessId: null, catalogFilterSector: 'ALL', catalogFilterBusinessId: 'ALL', tab: 'dashboard', workspaceMode: null, loading: false };
   let sb;
   let toastTimer = null;
   let authMode = 'login';
@@ -354,6 +354,40 @@
       '<div class="workspace-header"><div><h1 class="screen-title">MantiqatiX</h1><p class="sub-title">قاعدة DEMO: ' + esc(cfg.tenantId) + ' · لا معاملات مالية حقيقية.</p><div class="connection-state">اتصال قاعدة البيانات جاهز</div></div>' +
       '<div class="user-box"><div class="user-avatar">' + esc((user.user_metadata?.full_name || user.email || 'م').slice(0, 1)) + '</div><div><strong>' + esc(user.user_metadata?.full_name || user.email) + '</strong><small>' + esc(user.email || '') + ' · ' + (hasPlatformOwnerAccess() ? 'مالك المنصة' : 'حساب DEMO') + '</small></div></div></div>';
     const modeSwitcher = renderWorkspaceModeSwitcher(mode);
+
+    // Accounts in the agreed DEMO role map must choose only their own provisioning path.
+    // This is UI guidance; the Edge Functions independently enforce identity and authorization.
+    if (data.memberships.length === 0 && !hasPlatformOwnerAccess()) {
+      const email = String(user.email || '').trim().toLowerCase();
+      const ownerEmail = 'islam.nagy2022@gmail.com';
+      const staffEmail = 'islam.nagy3033@gmail.com';
+      const customerEmail = 'islam.nagy4044@gmail.com';
+      if (data.onboardingChoice === 'OWNER' && email === ownerEmail) {
+        $('#app').innerHTML = userHeader +
+          '<section class="panel"><div class="connected-hero"><div><h2 class="screen-title">إنشاء نشاطك التجريبي</h2><p class="connected-note">سيتم إنشاء النشاط والفرع وربط حسابك بدور OWNER فقط.</p></div><button class="btn btn-ghost" data-action="onboarding-back" type="button">رجوع</button></div></section>' +
+          renderActivities();
+        return;
+      }
+      if (email === ownerEmail) {
+        $('#app').innerHTML = userHeader +
+          '<section class="panel"><h2 class="screen-title">حساب مالك النشاط</h2><p>هذا الحساب مخصص لإنشاء النشاط والحصول على عضوية OWNER. لن يتم تسجيله كعميل تلقائيًا.</p><button class="btn btn-primary" data-action="start-owner-onboarding" type="button">ابدأ إنشاء النشاط</button></section>';
+        return;
+      }
+      if (email === staffEmail) {
+        $('#app').innerHTML = userHeader +
+          '<section class="panel"><h2 class="screen-title">حساب الموظف</h2><p>هذا الحساب ينتظر أن يضيفه المالك إلى الفرع بدور STAFF. لا تنشئ نشاطًا جديدًا ولا تسجل هذا الحساب كعميل.</p><button class="btn btn-secondary" data-action="refresh" type="button">التحقق من دعوة المالك</button></section>';
+        return;
+      }
+      if (email === customerEmail) {
+        $('#app').innerHTML = userHeader +
+          '<section class="panel"><h2 class="screen-title">حساب العميل</h2><p>فعّل عضوية CUSTOMER لهذا الحساب فقط. هذا الإجراء اختياري وصريح ولا ينشئ نشاطًا أو صلاحية إدارية.</p><button class="btn btn-primary" data-action="register-customer" type="button">تفعيل عضوية العميل</button></section>';
+        return;
+      }
+      $('#app').innerHTML = userHeader +
+        '<section class="panel"><h2 class="screen-title">الحساب غير مخصص للاختبار الحالي</h2><p>استخدم أحد حسابات DEMO المعتمدة أو راجع مالك المنصة لتحديد دور هذا الحساب قبل إنشاء أي عضوية.</p><button class="btn btn-secondary" data-action="refresh" type="button">إعادة التحقق</button></section>';
+      return;
+    }
+
     // Ordinary customers receive the public home/catalog only: no workspace switcher,
     // dashboard, sidebar, order history, or owner controls.
     if (mode === 'CUSTOMER' && !hasPlatformOwnerAccess() && activeMemberships().length === 0) {
@@ -689,14 +723,35 @@
     return renderWorkspace();
   }
 
+  async function registerCustomerAccount(button) {
+    const email = String(data.user?.email || '').trim().toLowerCase();
+    if (email !== 'islam.nagy4044@gmail.com') {
+      return toast('تفعيل عضوية العميل متاح لحساب العميل المحدد فقط.', 'error');
+    }
+    if (button) button.disabled = true;
+    try {
+      await provisionCustomer();
+      data.onboardingChoice = null;
+      await loadData();
+      toast('تم تفعيل عضوية CUSTOMER لهذا الحساب.', 'success');
+    } catch (error) {
+      if (button && button.isConnected) button.disabled = false;
+      toast('تعذر تفعيل عضوية العميل: ' + errorText(error), 'error');
+    }
+  }
+
   async function bootstrap(session) {
-    if (data.user?.id !== session.user?.id) data.workspaceMode = null;
+    if (data.user?.id !== session.user?.id) {
+      data.workspaceMode = null;
+      data.onboardingChoice = null;
+    }
     data.session = session;
     data.user = session.user;
     data.dataError = null;
     render();
     try {
-      await provisionCustomer();
+      // Authentication only loads the account's existing memberships.
+      // Role provisioning must be an explicit, role-specific user action.
       await loadData();
     } catch (error) {
       data.loading = false;
@@ -720,6 +775,7 @@
     button.disabled = false;
     if (error || !result?.ok) return toast('تعذر إنشاء النشاط: ' + errorText(error || result?.detail || result?.error), 'error');
     data.selectedBusinessId = result.business_id;
+    data.onboardingChoice = null;
     window.localStorage.setItem('MANTIQATIX_DEMO_ACTIVE_BUSINESS', result.business_id);
     data.workspaceMode = 'OWNER';
     try { window.localStorage.setItem(workspaceModeStorageKey(), 'OWNER'); } catch (_) {}
@@ -865,6 +921,15 @@
       return renderAuth();
     } else if (button.dataset.action === 'open-activity') {
       window.location.href = './activity.html?business=' + encodeURIComponent(button.dataset.businessId || '');
+    } else if (button.dataset.action === 'start-owner-onboarding') {
+      if (String(data.user?.email || '').toLowerCase() !== 'islam.nagy2022@gmail.com') return toast('هذا المسار مخصص لحساب المالك المعتمد.', 'error');
+      data.onboardingChoice = 'OWNER';
+      renderWorkspace();
+    } else if (button.dataset.action === 'onboarding-back') {
+      data.onboardingChoice = null;
+      renderWorkspace();
+    } else if (button.dataset.action === 'register-customer') {
+      await registerCustomerAccount(button);
     } else if (button.dataset.action === 'workspace-mode') {
       switchWorkspaceMode(button.dataset.mode);
     } else if (button.dataset.action === 'customer-catalog') {
