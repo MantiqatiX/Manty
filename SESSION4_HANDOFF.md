@@ -522,3 +522,14 @@ The digital-page payment event table exists, but these are the core RC470 atomic
 ### 10.7 Scope and non-mutation
 
 All observations in this section came from source-file inspection and direct `pg_proc`, `information_schema`, table-existence and privilege SELECT queries. No payment callback, catalog write, ride/bid/financial RPC, Auth signup or business data operation was invoked. No schema, table, ACL, trigger, policy, deployment or Production setting was changed.
+
+
+## 11. Latest exact-head CI / preview release gate refresh — 2026-12-01T03:23:07.485Z (UTC)
+
+- PR exact head at refresh: `322eb36852e821b4deeca459c82fc871588e01df`; PR state **OPEN**, merged=false, 133 commits, base `main`.
+- Exact-head checks: **40 total**; 38 queued, 1 in progress, 0 successful, 0 failed, 0 cancelled, 1 skipped.
+- `professional_dashboard_browser_e2e` is the only running test at this checkpoint (IN_PROGRESS). The primary `build` job and `professional_dashboard_employee_rbac_postgres` job are QUEUED.
+- The `Deploy MantiqatiX Web` workflow run is QUEUED; its `deployed-origin-redirect-regression` and `validate` jobs are QUEUED; `validate_public_only` is SKIPPED. Thus there is no successful deploy workflow or current-head deployed-origin/Preview certification.
+- Other still-queued exact-head checks include catalog legacy validation without Pages deployment, order status branch-scope PostgreSQL, order idempotency PostgreSQL, RC425 MantiGO Paymob atomicity, RC450 financial journal integration, approval-action audit, MantiGO open-ride privacy, RC471 platform admin, RC479 provider-profile anonymous-read, RC480 digital-pages anonymous-column, RC481 Legal edge service-role ACL, RC482 Legal platform registry, RC483 atomic Legal CMS audit, and targeted-ads search-path integration.
+- Latest branch metadata still reports `main.protected=false` and PR branch `protected=false`; required status checks enforcement is `off`, with zero required contexts. PR review endpoint still has 0 submitted review(s). These are release-governance gaps independent of the queued tests.
+- No action was manually dispatched, cancelled, rerun or modified. This section is a status read-back only.
