@@ -175,3 +175,8 @@ The 133-migration result starts from the schema checkpoint in the repository bas
 **Production release status: BLOCKED / NOT CERTIFIED.** This session did not modify Production, DEMO, the migration ledger, live grants, RLS policies, Auth configuration, Edge Functions, or Storage. The disposable historical checkpoint is not the current 317-row Production state. The broader 89-source-to-ledger reconciliation remains unresolved for 81 migrations and must not be repaired by fabricating ledger rows or blindly replaying aliases. A fresh protected Production checkpoint and data-precondition capture, exact current-state disposable replay/restore rehearsal, complete reconciliation, backup/rollback approval, and explicit release authorization are still required before any Production execution.
 
 **Next action:** wait for the current CI run 46567393105 to finish, inspect the RC486 contention result and final replay logs, then record its immutable commit/run evidence here. Do not merge PR #1234 or run Production migrations as part of this audit.
+
+
+### 2026-12-01 current Production ledger recheck
+
+A fresh read-only query against the Production project's `supabase_migrations.schema_migrations` returned **317 rows** and latest version **20261130214439**. The replay checkpoint remains the older 283-row / 20261008222845 snapshot; no claim of current-ledger replay or live migration application is made.
