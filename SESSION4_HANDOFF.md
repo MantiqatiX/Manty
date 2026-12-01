@@ -948,3 +948,8 @@ Fresh read after the workflow correction:
 - Exact-head checks: 47 total; 42 queued, 4 in progress, 1 skipped, 0 completed success, 0 completed failure at this snapshot.
 - The new head's checks must finish before treating the CI assertion correction as verified.
 - No merge, deploy, Production DB/Auth/RLS/GRANT/Storage/Edge mutation, or business/financial RPC was performed.
+
+
+### 20.4 Follow-up exact-head snapshot — 2026-12-01
+
+A later read on the same PR head `10b797fc54d5a64057e74c78683ac6eb42e57fa2` shows 50 checks total: 2 completed success, 17 in progress, 30 queued, 1 skipped, 0 completed failure. The exact-head Preview lookup still returns zero Vercel Preview deployments. PR remains open and unmerged. This snapshot supersedes the initial 47-check count in Section 20.3; no new release approval is implied.
