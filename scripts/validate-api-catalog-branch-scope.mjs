@@ -18,6 +18,8 @@ assert.match(route, /\.eq\("tenant_id", tenantId\)\.eq\("business_id", businessI
   "active branches must be loaded only for the target tenant and business");
 assert.match(route, /\.eq\("user_id", user\.id\)\.eq\("tenant_id", tenantId\)[\s\S]*\.eq\("status", "ACTIVE"\)/,
   "membership lookup must bind the signed-in user to the active target tenant");
+assert.match(route, /\.select\("id,user_id,tenant_id,role,permissions,business_id,branch_id"\)/,
+  "staff membership projection must include identity scope fields required by authorization checks");
 assert.match(route, /filterAuthorizedCatalogStaffMemberships\(memberships, \{\s*userId: user\.id, tenantId, businessId, branchId,/,
   "the catalog endpoint must use the shared, behavior-tested staff scope predicate");
 assert.match(authorization, /membershipBusiness !== requestedBusiness && !tenantWideOwner/,
