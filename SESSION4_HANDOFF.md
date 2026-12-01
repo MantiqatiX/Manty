@@ -833,3 +833,87 @@ This exact-head snapshot supersedes all older CI snapshots in prior sections. It
 ### 18.4 Disposition
 
 **NO-GO / NOT CERTIFIED.** Keep PR #1234 open and unmerged. The missing consent registry and campaign workflow add to already proven identity, privacy, branch-scope, payment, finance, MantiGO and Legal gaps. The exact-head CI matrix has no completed success at the time of this snapshot, and branch protection/review enforcement is disabled. No Production mutation, PR merge, deployment, branch-protection change or workflow rerun was performed.
+
+
+## 19. Fresh read-back of the three residual migration classifications and latest PR gate — 2026-12-01
+
+### 19.1 Exact latest PR / CI checkpoint
+
+Fresh GitHub reads immediately before this note update:
+- PR #1234: **OPEN / NOT MERGED**.
+- Base: `main`; head branch: `fix/catalog-api-business-branch-scope-20261130`.
+- Exact head SHA: `ec66531e1482ff65ee02357a1026146880721421`.
+- Commits: **149**; changed files: **26**; additions/deletions: **2507/136**.
+- Submitted reviews: **0**.
+- Exact-head check runs: **43 total**; 41 queued, 0 pending, 1 in progress, 0 success, 0 failure, 1 skipped, 0 cancelled.
+- Exact-head successful job list: none.
+- The single skipped job: validate_public_only.
+- Combined status: Vercel=failure (https://vercel.com/islamnagy2022-6503?upgradeToPro=build-rate-limit).
+- The Vercel target indicates `build-rate-limit`; this is a provider/account build-capacity failure, not evidence of a code or SQL-test failure.
+- The previous browser E2E success on `f9bbe9df...` is **not** a result for this latest head. The latest exact-head matrix currently has no completed success.
+- PR body currently still cites validation head `9f45c614...` and historical completed-workflow claims; these are stale for the actual head `ec66531e1482ff65ee02357a1026146880721421` and should not be treated as current CI evidence.
+- GitHub branch-protection read on this connection returned HTTP 403 `Resource not accessible by integration`; the older branch-protection observation in Section 18 is retained as historical evidence only, not re-certified in this pass.
+
+### 19.2 RC440 — dynamic exposed SECURITY DEFINER search_path repair
+
+Source:
+- `supabase/migrations/20261010020000_rc440_exposed_security_definer_search_path.sql`
+- Source blob SHA: `8e7938f0edadb0d8c92431a6e4c1fc4751f31f18`.
+
+The migration's single DO block dynamically selects public-schema SECURITY DEFINER functions whose exact function-level config contains `search_path=public` and which are executable by anon or authenticated, then alters each to `search_path=public, pg_temp`. It does not create a durable migration-specific object.
+
+Fresh Production SELECT/catalog read-back:
+- Current functions meeting the source's exact selection predicate: **30** exposed SECURITY DEFINER functions.
+- Total public SECURITY DEFINER functions configured with `search_path=public`: **91** (not all are necessarily exposed to anon/authenticated).
+- The live migration ledger has no row for source version `20261010020000`.
+- The source's one-time historical candidate set at the original execution timestamp cannot be reconstructed from today's catalog. Some currently eligible functions may have been created or changed after the migration would have run.
+
+**Classification remains unresolved.** The 30 current matches are a fresh risk inventory, not proof that all 30 were targets when RC440 executed or that RC440 never ran. No function was altered.
+
+### 19.3 RC463 — trigger-only SECURITY DEFINER ACL and path
+
+Source:
+- `supabase/migrations/20261031100000_rc463_trigger_only_security_definer_acl.sql`
+- Source blob SHA: `83e9650c5be5bedbfe6ee113cb799abb96867031`.
+
+Fresh Production SELECT/catalog read-back:
+- Both expected trigger functions exist, are SECURITY DEFINER, and both corresponding triggers exist and are enabled.
+- `capture_commission_rule_audit()` has empty `search_path`, as required.
+- `assign_default_owner_to_unowned_business()` still has `search_path=public, auth`, so the empty-search-path requirement is not met for this trigger function.
+- Both function ACLs are postgres-only (`postgres=X/postgres`); anon, authenticated, service_role, and PUBLIC do not have EXECUTE.
+
+**Classification remains partial.** The trigger/function existence and ACL-revocation portions are present, while one function's search_path requirement remains incompatible. Live function metadata does not establish whether this is a partially applied source, a later alteration, or another historical route. No trigger was fired and no function altered.
+
+### 19.4 RC464B — orders SELECT policy preflight
+
+Source:
+- `supabase/migrations/20261113220000_rc464b_orders_select_policy_preflight.sql`
+- Source blob SHA: `9e96c12676c01bb982e23cba411e933246bb34fa`.
+
+The source is a read-only DO-block preflight; it creates no durable table, policy, function, or migration marker. Fresh Production SELECT/catalog read-back confirms all current predicates:
+- `orders` and `order_status_history` exist; RLS and FORCE RLS are enabled on both.
+- Authenticated SELECT is granted on both relations.
+- Exactly 3 permissive SELECT/ALL policies exist on `orders`, and all 3 expected authenticated SELECT policy names/roles are present.
+- Exactly 2 permissive SELECT/ALL policies exist on `order_status_history`, and both expected authenticated SELECT policy names/roles are present.
+- The live ledger has no row for source version `20261113220000`.
+
+The current policy definitions still show the legacy tenant-wide member reads: `orders_member_select` and `order_status_history_member_read` do not constrain the exact business/branch hierarchy; the provider order read checks business but not branch. Those are RC465/RC466 scope effects, not RC464B preflight predicates.
+
+**Classification remains preflight-state-pass / historical-execution-unresolved.** Passing today's preflight predicates does not prove that the DO block ran at the historical position immediately before RC465. No business rows were read and no policy was changed.
+
+### 19.5 Refreshed 89-source classification
+
+The latest source-by-source reconciliation in `SESSION2_HANDOFF.md` remains:
+- **2** exact complete SQL matches (RC928/RC929).
+- **6** effects proven another way (RC113 foundation, RC114, RC115, RC116, RC451, Qadam seed data).
+- **78** source files with at least one required effect absent or incompatible by direct evidence.
+- **3** unresolved/partial (RC440, RC463, RC464B).
+- Total: **89** source migrations.
+
+This count supersedes the earlier 53/29 checkpoint in older sections. “78 absent or incompatible” means at least one required effect per source file has direct evidence of absence/incompatibility; it does not mean every statement in all 78 files is absent.
+
+### 19.6 Disposition and safety boundary
+
+**NO-GO / NOT CERTIFIED.** The 89-source migration/effect gate remains blocked; the directly observed privacy, confirmed-identity, tenant/business/branch scope, payment, journal, Legal, SMM, MantiGO and contact-consent gaps remain release blockers. The current PR head has no completed successful check runs, no submitted reviews, and no current Vercel Preview certification. The disposable DEMO database still lacks the six core business/catalog/order fixture sets required for realistic owner/staff/customer smoke tests. Backup/restore and rollback evidence remains unproven.
+
+All Production work in this section used catalog/privilege/function/policy/migration-ledger SELECT reads only. No Production DDL, DML, migration, ledger repair, RPC, Edge Function, payment, order, job, matrimony or MantiGO business operation was invoked. No PR merge, production deployment, branch-protection change, or workflow rerun was performed.
