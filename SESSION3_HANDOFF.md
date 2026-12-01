@@ -298,3 +298,20 @@ The PR-triggered [Forward Migration Chain Replay run 46570263115](https://github
 ## 16. Current PR increment source-scope check
 
 Compared PR head `eeda2f434040872ce37f05d939dbd4146c732f22` with the newer observed PR head `f44e423b83c3e9130527edc0dce443f34845ed50`. The comparison reports 31 commits ahead and 17 changed paths; none is under `supabase/migrations/**`. The incremental changes are workflow/configuration, documentation, browser test, and catalog Edge/API source files. The six high-risk migration SQL files remain unchanged in this PR increment. PR #1234 remains open and unmerged; do not treat its queued checks as completed results.
+
+
+## 17. 2026-12-01 latest queue and PR-head verification
+
+A fresh read after the Section 16 update confirms:
+
+- PR #1234 remains **OPEN / NOT MERGED**. Latest head: `536cf66e1f5166bc48ef03fab19814ffc2939b22`; base: `dc9bcf05658692f17a65e614d6cc27c883a1e78a`.
+- The incremental comparison from prior PR head `f44e423b83c3e9130527edc0dce443f34845ed50` to `536cf66e1f5166bc48ef03fab19814ffc2939b22` contains 2 commits and 8 changed paths. No migration SQL file changed in this increment.
+- Current PR head has 51 check runs: **49 queued**, **1 in progress**, **1 skipped**, and no completed failures at the observed read. The professional dashboard browser E2E has completed local app build and Playwright/Chromium installation and is running browser assertions. Employee RBAC PostgreSQL and the main build remain queued.
+- The Vercel commit status on this exact PR head remains **failure** with explicit description `Deployment rate limited — retry in 24 hours.`; no READY Vercel deployment was verified for this current head. This status should not be described as an application build failure.
+- Current-head forward migration replay [46574918937](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46574918937) remains **QUEUED**. The prior successful run [46570263115](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46570263115) ran on older head `eeda2f434040872ce37f05d939dbd4146c732f22` and historical 283-row checkpoint; it is not evidence of current-head or current-Production-checkpoint replay.
+- Session 3 corrected ACL replay [46574229947](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46574229947) remains **QUEUED** on audit candidate `10d80b3b6596596566669c22c34f031731fc745b`. Its PostgreSQL job has not started. The four-signature test-only ACL overlay has been read back from GitHub and is present in the workflow path filter and pre-RC485 migration hook.
+- Production read-only migration-ledger verification remains **317 rows**, latest version `20261130214439`.
+
+**No new execution evidence has superseded Section 15.** The ACL parity repair has not yet been executed by CI, and neither RC486 concurrency nor its final PASS marker is certified. The older successful replay and RC921/RC922 test evidence remains valid only for the exact earlier commit/checkpoint noted in Section 15.
+
+**Release disposition remains BLOCKED / NOT CERTIFIED.** Do not merge PR #1234, apply Production migrations, or report Preview readiness until the current PR-head replay and checks pass, owner/staff/customer smoke tests on a populated disposable DEMO fixture are complete, the 81 unresolved migration source/ledger cases are reconciled, and the current Production checkpoint is backed up and successfully restore-rehearsed.
