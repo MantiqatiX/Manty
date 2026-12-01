@@ -338,3 +338,16 @@ At the latest check-run read, PR #1234 is **OPEN / NOT MERGED** with 50 checks: 
 Production ledger read-back remains 317 rows through `20261130214439`. The 283-row replay checkpoint is historical; current-production checkpoint capture/replay, 81 source/ledger reconciliation cases, full backup/restore rehearsal, and release authorization remain outstanding.
 
 **Session 3 target migration tests are now verified complete.** Continue to the next P1 item: reconcile the exact 89-version source contract against Production ledger entries and physical object effects, without fabricating ledger rows or blindly replaying historical SQL. Production release remains **BLOCKED / NOT CERTIFIED**.
+
+
+## 19. Fresh exact-version comparison for the 89-version release contract
+
+A new read-only comparison was run against current `main`'s `scripts/production/live-reconciliation-contract.mjs` and the live Production `supabase_migrations.schema_migrations` inventory:
+
+- Contract contains **89** required exact source version identifiers.
+- Production ledger currently contains **317** rows through `20261130214439`.
+- Exact required identifiers recorded in Production: **0/89**. This is an identity comparison only; it does **not** prove that all 89 physical effects are absent.
+- The three explicitly declared alias target ledger versions are present: `20261008222845`, `20261027041411`, and `20261101140105`. Their source aliases are documented in the contract/crosswalk; alias evidence does not authorize manual SQL ledger edits or re-execution of duplicate DDL.
+- Historical crosswalks document confirmed source/effect matches for the RC424 alias and the marketing-contact alias; the directory-source permission migration is an exact stored-statement alias. Formal migration-history repair remains a separate controlled task.
+
+No migration repair, DDL, DML, GRANT/REVOKE, RLS, Auth, Storage, Edge, or payment change was made. Do not run `supabase db push`, edit `schema_migrations` manually, or apply duplicate historical migrations. Next reconciliation unit is a per-version source/effect/alias evidence matrix, followed by a controlled supported migration-repair rehearsal only after the exact current-schema checkpoint and backup/restore gates are available.
