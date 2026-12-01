@@ -1,6 +1,6 @@
 # SESSION 2 HANDOFF — migration source/effect reconciliation
 
-**Status:** INCOMPLETE — all 89 source files compared against the live statement ledger; six high-risk migrations received live effect checks; the remaining 67 source migrations still require per-effect reconciliation; 14 additional sources now have specific missing effects.
+**Status:** INCOMPLETE — all 89 source files compared against the live statement ledger; six high-risk migrations received live effect checks; the remaining 66 source migrations still require per-effect reconciliation; 14 additional sources now have specific missing effects.
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
@@ -39,8 +39,8 @@ All six have no exact source ID and no complete-file statement match. Live Produ
 - **Exact SQL match:** RC928 and RC929 under alternate ledger versions.
 - **Effect proven by another method:** none additional independently proven in this session.
 - **Effect absent by evidence:** RC464, RC484, RC485, RC486, RC923, RC925 (specific source-defined effects described above).
-- **Effect absent by evidence:** 20 source migrations: RC464, RC484, RC485, RC486, RC923, RC925, plus RC425, RC426, RC427, RC428, RC429, RC432, RC434, RC435, RC436, RC437, RC438, RC439, RC117, RC472. For the last 14, exact source-defined tables/functions/indexes/columns are absent in live catalog probes.
-- **Unresolved:** 67 other migrations, plus alternative forward implementations for the 20 missing source objects still need review.
+- **Effect absent by evidence:** 21 source migrations: RC464, RC484, RC485, RC486, RC923, RC925, plus RC425, RC426, RC427, RC428, RC429, RC430, RC432, RC434, RC435, RC436, RC437, RC438, RC439, RC117, RC472. For the last 14, exact source-defined tables/functions/indexes/columns are absent in live catalog probes.
+- **Unresolved:** 66 other migrations, plus alternative forward implementations for the 20 missing source objects still need review.
 
 ## 4A. Three additional exact aliases outside the 89-file manifest
 
@@ -57,7 +57,7 @@ The 79 unique contract objects in `scripts/production/live-reconciliation-contra
 Created:
 `docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md`
 Report commit: `405890e5160c4409431e8decb917ff5dfd248c9a`.
-The report contains all 89 filenames and classifications, live evidence, 20 missing source-effect mappings, three further historical aliases, 79-object baseline, and limitations.
+The report contains all 89 filenames and classifications, live evidence, 21 missing source-effect mappings, three further historical aliases, 79-object baseline, and limitations.
 
 ## 6. Reviewed migration inventory / last source
 - All **89** required source migration filenames were resolved and fetched from the PR branch.
@@ -66,7 +66,7 @@ The report contains all 89 filenames and classifications, live evidence, 20 miss
 - The last live-applied ledger row is RC929 at `20261130214439`.
 
 ## 7. Next safe action
-Continue read-only effect checks for the **67 unresolved migrations**, mapping each migration's source DDL to exact live tables, columns, constraints, indexes, functions, triggers, policies, ACLs, and runtime state. The 79-object baseline is 37 present / 42 missing. Fourteen additional source migrations now map to absent objects: RC425, RC426, RC427, RC428, RC429, RC432, RC434, RC435, RC436, RC437, RC438, RC439, RC117 and RC472. Validate alternate forward implementations, then inspect the 67 still-unresolved migrations. Preserve per-migration evidence and avoid using similar object names as proof. Do not replay migrations.
+Continue read-only effect checks for the **67 unresolved migrations**, mapping each migration's source DDL to exact live tables, columns, constraints, indexes, functions, triggers, policies, ACLs, and runtime state. The 79-object baseline is 37 present / 42 missing; all 42 absent object names are now mapped to source DDL in this 15-migration group, subject to checking any functionally equivalent differently named forward repairs. Fifteen additional source migrations now map to absent objects: RC425, RC426, RC427, RC428, RC429, RC430, RC432, RC434, RC435, RC436, RC437, RC438, RC439, RC117 and RC472. RC117's three source-named triggers and default-image function were directly checked and absent; RC435's provider_creation_state/claimed_at columns are also absent. Validate alternate forward implementations, then inspect the 67 still-unresolved migrations. Preserve per-migration evidence and avoid using similar object names as proof. Do not replay migrations.
 
 ## 8. Safety constraints
 No Production migration was applied. No Production schema/data/Edge Function/ledger was changed. Do not replay any of the 89 source migrations on Production. Do not modify ledger history. Do not infer absence from version mismatch or full-file statement mismatch alone. Keep PR #1234 unmerged pending the production release gate.
