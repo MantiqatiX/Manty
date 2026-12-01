@@ -790,3 +790,46 @@ Only source files and PostgreSQL function/catalog metadata were inspected. No jo
 ### 17.6 Scope
 
 All checks were read-only metadata/privilege/policy SELECTs. No matrimony profile was read via application RPC, no verification value was changed, no request/unlock mutation was attempted, no marketing campaign was created, and no directory consent was written.
+
+
+## 18. Exact RC453 / RC473 completion matrix and latest PR gate — 2026-12-01T03:30:52.968Z (UTC)
+
+### 18.1 RC453 — exact campaign workflow identities
+
+The authoritative source file `20261010220000_rc453_marketing_campaign_backend.sql` defines these functions:
+- `mnty_can_manage_marketing_business(uuid)`
+- `create_marketing_campaign_backend(uuid,uuid,text,text,text[],numeric,text,character varying,timestamp with time zone,timestamp with time zone,jsonb,text)`
+- `invite_marketing_campaign_partner_backend(uuid,uuid,uuid,character varying,numeric,numeric)`
+- `respond_marketing_campaign_invitation_backend(uuid,uuid,character varying)`
+- `update_marketing_campaign_status_backend(uuid,uuid,character varying)`
+
+Fresh exact-signature Production `to_regprocedure` reads returned **false for all five**. Fresh `to_regclass` reads returned false for `marketing_campaigns` and `marketing_campaign_participants`. Thus RC453's internal collaboration schema and backend functions are not present. No campaign rows or mutations were attempted.
+
+### 18.2 RC473 — exact consent registry object inventory
+
+Fresh Production reads confirmed:
+- `directory_listing_contact_consents`: absent.
+- `ux_directory_listing_contact_consents_active`: absent.
+- `ix_directory_listing_contact_consents_listing`: absent.
+- `public_directory_listings`: present.
+
+No `phone`, `secondary_phone`, or `address` column was found in the current public-directory listing base table under those exact names. Therefore this audit classifies the RC473 auditable consent registry as missing, but does **not** claim that raw listing phone/address fields are currently exposed from those columns. Any separate public API/view projection needs its own source-specific check.
+
+### 18.3 Latest exact PR / CI / governance snapshot
+
+Fresh GitHub read:
+- PR #1234: **OPEN / NOT MERGED**, base `main`, head `9d219ffb0466eb8a2040c772a648be0df80aa4d3`, 146 commits, 18 changed files.
+- Exact-head checks: **37 total — 36 queued, 1 skipped, 0 success, 0 failures, 0 in progress**.
+- `validate_public_only` is the single SKIPPED check.
+- `main` branch protection is disabled; required status-check enforcement is `off`, no required contexts.
+- PR branch protection is disabled; required status-check enforcement is `off`, no required contexts.
+- PR reviews: **0 submitted**.
+
+Current exact-head check-runs API:
+https://api.github.com/repos/islamnagy2022-eng/MantiqatiX/commits/9d219ffb0466eb8a2040c772a648be0df80aa4d3/check-runs?per_page=100
+
+This exact-head snapshot supersedes all older CI snapshots in prior sections. It is not a build pass, Preview pass or deployment certification.
+
+### 18.4 Disposition
+
+**NO-GO / NOT CERTIFIED.** Keep PR #1234 open and unmerged. The missing consent registry and campaign workflow add to already proven identity, privacy, branch-scope, payment, finance, MantiGO and Legal gaps. The exact-head CI matrix has no completed success at the time of this snapshot, and branch protection/review enforcement is disabled. No Production mutation, PR merge, deployment, branch-protection change or workflow rerun was performed.
