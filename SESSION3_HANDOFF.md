@@ -1,6 +1,6 @@
 # SESSION 3 HANDOFF — migration safety and isolated replay
 
-**Status:** INCOMPLETE — source review and read-only live preflight inspection completed; no migration was executed or replayed in this session.  
+**Current status:** Source audit completed; isolated PostgreSQL 17 replay and RC464/RC484 behavioral checks have passed on the audit branch. A second replay including a newly added RC486 two-writer contention test is running. **Production remains unchanged and release remains BLOCKED / NOT CERTIFIED.**  
 **Checked:** 2026-12-01  
 **Repository:** `islamnagy2022-eng/MantiqatiX`  
 **Reviewed PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)  
@@ -123,3 +123,55 @@ The source/effect report also confirms 89/89 source files fetched and compared t
 - Reviewed migration source snapshot: `aad1aad427ed397815c49707c2057fd0a585da22`; in-scope migration SQL files were unchanged in the two later PR commits.
 - This handoff remains on `audit/session3-migration-safety-20261201`, separate from `main` and PR #1234.
 - Release disposition remains **BLOCKED / NOT CERTIFIED**. No migration was run in Session 3.
+
+
+## 8. Execution evidence added after the initial source audit
+
+This section supersedes the earlier "not run in this session" statements where they conflict. It does **not** supersede the Production read-only findings or authorize a Production migration.
+
+### Isolated replay results
+
+All CI runs below used throwaway PostgreSQL 17/Supabase containers and were stopped after their jobs. None connected to the Production or DEMO projects.
+
+| Workflow run | Result | What it proves |
+|---|---|---|
+| [46567089075 — Session 3 Disposable Migration Replay](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46567089075) | **SUCCESS** | Restored the checked-in schema-only checkpoint, applied 133 later migrations in timestamp order, and passed the target RC485/RC923, RC925, and RC486 integration checks. |
+| [46567112421 — Session 3 RC464 and RC484 PostgreSQL 17 Parity](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46567112421) | **SUCCESS** | Both independent PostgreSQL 17 jobs passed: RC464 baseline/application/shared-helper caller behavior and RC484 registry-backed helper, RLS, 57-policy and tenant-vs-platform behavioral checks. |
+| [46567393105 — Session 3 Disposable Migration Replay](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46567393105) | **IN PROGRESS at last check** | Re-runs the full isolated replay and additionally executes the new RC486 two-writer contention and NULL/empty-branch uniqueness test. Do not mark the concurrency test passed until this run completes successfully. |
+
+The successful full-replay log explicitly records:
+- `FORWARD_MIGRATIONS_APPLIED=133`
+- `RC485/RC923 registry-root, FORCE RLS and anonymous-session denial: PASS (7 functions)`
+- `RC925 confirmed-user and missing-claim boundaries verified across all seven catalog RPCs: PASS`
+- `RC486 catalog price version lock + unique index contract: PASS`
+- `SESSION3_TARGET_MIGRATION_INTEGRATIONS=PASS`
+
+The 133-migration result starts from the schema checkpoint in the repository baseline, whose manifest identifies a **283-row ledger checkpoint dated 2026-10-08 (version 20261008222845)**. This is not the latest Production ledger inventory previously reported as 317 rows through 2026-11-30. Therefore the result proves that the checked-in 133-migration chain is replayable from that older schema checkpoint, not that the exact current Production checkpoint has been replayed or restored.
+
+### Separate RC464 / RC484 behavioral checks
+
+- RC464 source validator passed; the disposable baseline reproduced the prior global-helper state, RC464 was applied, and MantiGO global RPC plus four shared-helper caller behavior tests passed on PostgreSQL 17.
+- RC484 source validator passed; its disposable fixture passed setup, migration application, and the behavior check covering 57 policies across 24 tables, registry owner/BYPASSRLS parity, FORCE RLS, client denial, service-role registry access, tenant-local access, and registered platform-root access.
+- The successful combined run is [46567112421](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46567112421).
+
+### Test-harness corrections
+
+- The first replay attempt broadened the production replay workflow's push filter to include the audit branch. The Production chain gate correctly rejected that change because production replay is restricted to main pushes and PRs. The original workflow was restored; its contents were later verified byte-for-byte identical between `main` and this audit branch. The separate Session 3 workflow is scoped only to `audit/session3-migration-safety-20261201`.
+- The initial disposable replay applied all 133 migrations but then failed in an unrelated RC464 extra caller test because that test expected the RC449 MantiGO fixture. This was a test-order/fixture failure after replay, not a migration SQL error. RC464 and RC484 were moved into their own self-contained PostgreSQL 17 parity workflow, which passed. The migration replay workflow was narrowed to the chain's target integrations.
+- A dedicated `scripts/test-rc486-price-version-concurrency.sh` was added. It is localhost-only, seeds synthetic identities/business/item/branch data in the disposable replay DB, holds the exact item/branch advisory key while two authenticated writers queue, verifies they both waited on that same lock, checks they receive different price versions, and asserts that NULL and empty branch keys collide under the expression unique index. Its run is the still-running 46567393105 above.
+
+### Current source/PR alignment
+
+- PR #1234 remains **OPEN / NOT MERGED**.
+- Latest PR head observed: `a46ca30aa363808593084504cf8dfa9573e49b9a`; base: `dc9bcf05658692f17a65e614d6cc27c883a1e78a`.
+- Comparing the PR head with the source snapshot used for this audit (`aad1aad427ed397815c49707c2057fd0a585da22`) shows only documentation changes: `SESSION2_HANDOFF.md` and migration reconciliation reports. No in-scope migration SQL changed in that advance.
+- The session branch remains isolated from `main` and PR #1234. Latest branch commit at this handoff update is recorded by GitHub on `audit/session3-migration-safety-20261201`.
+- The six migration source assessments remain valid for the observed PR source snapshot; the PR head itself still requires the project's normal review and release approvals.
+
+## 9. Current disposition and remaining release blockers
+
+**Migration-source and disposable-chain status:** substantially verified. All six source-contract validators passed, 133 ordered migrations replayed successfully from the checked-in historical schema checkpoint, RC464/RC484 behavioral checks passed, and RC485/RC923, RC925 and RC486 structural integration checks passed. The extra RC486 concurrent-writer behavior test remains pending until run 46567393105 completes.
+
+**Production release status: BLOCKED / NOT CERTIFIED.** This session did not modify Production, DEMO, the migration ledger, live grants, RLS policies, Auth configuration, Edge Functions, or Storage. The disposable historical checkpoint is not the current 317-row Production state. The broader 89-source-to-ledger reconciliation remains unresolved for 81 migrations and must not be repaired by fabricating ledger rows or blindly replaying aliases. A fresh protected Production checkpoint and data-precondition capture, exact current-state disposable replay/restore rehearsal, complete reconciliation, backup/rollback approval, and explicit release authorization are still required before any Production execution.
+
+**Next action:** wait for the current CI run 46567393105 to finish, inspect the RC486 contention result and final replay logs, then record its immutable commit/run evidence here. Do not merge PR #1234 or run Production migrations as part of this audit.
