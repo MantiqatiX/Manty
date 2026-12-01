@@ -221,3 +221,13 @@ Final 89-source classification remains **2 exact / 6 proven another way / 78 abs
 - Combined commit status: Vercel reports **failure** with target URL indicating `build-rate-limit` (`https://vercel.com/islamnagy2022-6503?upgradeToPro=build-rate-limit`). This is a build-rate-limit status, not evidence of a SQL migration test failure.
 - Nine PR-triggered GitHub Actions runs were queued or pending at this read-back. Their eventual conclusions were not available in this snapshot.
 - No merge or deployment action was taken. The migration release gate remains BLOCKED / NOT CERTIFIED independently of these CI statuses.
+
+## 16. Session 2 checkpoint — 2026-12-01 (assistant read-back)
+
+- Read PR #1234 metadata/body and fetched `docs/audits/PRODUCTION_CATALOG_READONLY_RECONCILIATION_20261201.md` from branch `fix/catalog-api-business-branch-scope-20261130`.
+- PR body and addendum report a Production ledger of 317 rows, latest `20261130214439 / rc929_orders_confirmed_auth_claim_guard`; 89 source IDs with 0 exact ID intersections; exact full-file matches RC928 and RC929; 87 without complete single-statement exact match.
+- The fetched addendum documents live catalog RPC and migration prerequisite gaps (RC464/484 root not present, RC485/486/923/925 prerequisites failing), and explicitly says 87 unmatched full-file comparisons do not prove 87 missing effects.
+- These are claims and evidence recorded in the repository addendum. This session did not independently query Supabase or re-run the 89-source matrix, and does not certify that the reported counts remain current.
+- No Production mutation performed. No migration replay, ledger repair, or schema change performed.
+- Latest file read in this session: `docs/audits/PRODUCTION_CATALOG_READONLY_RECONCILIATION_20261201.md`; blob SHA `8ad6fe8958470936305385b0a83c994181dcc8cc`.
+- Next step: independently re-run read-only ledger and effect checks against the current Production checkpoint, compare each of the 89 authoritative source files to all relevant statements and live effects, then update the per-source classification matrix and report. Preserve the distinctions between exact SQL match, independently proven effect, unresolved, and effect absent by direct evidence.
