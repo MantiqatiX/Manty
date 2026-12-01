@@ -1,6 +1,6 @@
 # SESSION 3 HANDOFF — migration safety and isolated replay
 
-**Current status:** Source audit completed; isolated PostgreSQL 17 replay and RC464/RC484 behavioral checks have passed on the audit branch. A second replay including a newly added RC486 two-writer contention test is running. **Production remains unchanged and release remains BLOCKED / NOT CERTIFIED.**  
+**Current status:** Source audit completed; isolated PostgreSQL 17 replay and RC464/RC484 behavioral checks have passed on the audit branch. The first RC486 two-writer test run exposed a test-only legal-activation fixture issue; the corrected replay is queued. **Production remains unchanged and release remains BLOCKED / NOT CERTIFIED.**  
 **Checked:** 2026-12-01  
 **Repository:** `islamnagy2022-eng/MantiqatiX`  
 **Reviewed PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)  
@@ -137,7 +137,7 @@ All CI runs below used throwaway PostgreSQL 17/Supabase containers and were stop
 |---|---|---|
 | [46567089075 — Session 3 Disposable Migration Replay](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46567089075) | **SUCCESS** | Restored the checked-in schema-only checkpoint, applied 133 later migrations in timestamp order, and passed the target RC485/RC923, RC925, and RC486 integration checks. |
 | [46567112421 — Session 3 RC464 and RC484 PostgreSQL 17 Parity](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46567112421) | **SUCCESS** | Both independent PostgreSQL 17 jobs passed: RC464 baseline/application/shared-helper caller behavior and RC484 registry-backed helper, RLS, 57-policy and tenant-vs-platform behavioral checks. |
-| [46567393105 — Session 3 Disposable Migration Replay](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46567393105) | **IN PROGRESS at last check** | Re-runs the full isolated replay and additionally executes the new RC486 two-writer contention and NULL/empty-branch uniqueness test. Do not mark the concurrency test passed until this run completes successfully. |
+| [46567393105 — Session 3 Disposable Migration Replay](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46567393105) | **FAILURE — fixture setup only** | Replayed 133 migrations and passed RC485/RC923, RC925 and RC486 structural integration. The added concurrency script then stopped when its synthetic business was inserted ACTIVE without a legal owner. The price writers were not started. |
 
 The successful full-replay log explicitly records:
 - `FORWARD_MIGRATIONS_APPLIED=133`
@@ -170,11 +170,11 @@ The 133-migration result starts from the schema checkpoint in the repository bas
 
 ## 9. Current disposition and remaining release blockers
 
-**Migration-source and disposable-chain status:** substantially verified. All six source-contract validators passed, 133 ordered migrations replayed successfully from the checked-in historical schema checkpoint, RC464/RC484 behavioral checks passed, and RC485/RC923, RC925 and RC486 structural integration checks passed. The extra RC486 concurrent-writer behavior test remains pending until run 46567393105 completes.
+**Migration-source and disposable-chain status:** substantially verified. All six source-contract validators passed, 133 ordered migrations replayed successfully from the checked-in historical schema checkpoint, RC464/RC484 behavioral checks passed, and RC485/RC923, RC925 and RC486 structural integration checks passed. The first RC486 concurrent-writer attempt failed before either writer ran due to the legal activation guard; the corrected fixture is being tested by run 46569267812.
 
 **Production release status: BLOCKED / NOT CERTIFIED.** This session did not modify Production, DEMO, the migration ledger, live grants, RLS policies, Auth configuration, Edge Functions, or Storage. The disposable historical checkpoint is not the current 317-row Production state. The broader 89-source-to-ledger reconciliation remains unresolved for 81 migrations and must not be repaired by fabricating ledger rows or blindly replaying aliases. A fresh protected Production checkpoint and data-precondition capture, exact current-state disposable replay/restore rehearsal, complete reconciliation, backup/rollback approval, and explicit release authorization are still required before any Production execution.
 
-**Next action:** wait for the current CI run 46567393105 to finish, inspect the RC486 contention result and final replay logs, then record its immutable commit/run evidence here. Do not merge PR #1234 or run Production migrations as part of this audit.
+**Next action:** inspect CI run 46569267812, verify the business remains INACTIVE in its synthetic fixture, confirm both writers actually queue on the shared advisory key, and record the result and immutable commit evidence here. Do not merge PR #1234 or run Production migrations as part of this audit.
 
 
 ### 2026-12-01 current Production ledger recheck
