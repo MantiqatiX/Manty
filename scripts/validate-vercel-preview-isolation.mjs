@@ -64,3 +64,37 @@ console.log('VERCEL_DEMO_SUPABASE_ISOLATION=PASS');
 console.log('UNKNOWN_VERCEL_HOST_FAIL_CLOSED=PASS');
 console.log('GITHUB_PAGES_PRODUCTION_CONFIG_PRESERVED=PASS');
 console.log('PUBLIC_DIRECTORY_E2E_SELECTS_PRODUCTION_CONFIG=PASS');
+const { isAllowedMantiqatiXDemoVercelOrigin } = await import(
+  new URL('../supabase/functions/_shared/mantiqatix-vercel-preview-origin.mjs', import.meta.url)
+);
+for (const origin of [
+  'https://mnti-demo.vercel.app',
+  'https://mnti-demo-islamnagy2022-6503.vercel.app',
+  'https://mnti-demo-fbrkwlgay-islamnagy2022-6503.vercel.app',
+  'https://mnti-demo-git-fix-catalog-api-busines-5c6b08-islamnagy2022-6503.vercel.app',
+]) {
+  assert.equal(isAllowedMantiqatiXDemoVercelOrigin(origin), true, origin + ' must be allowed');
+}
+for (const origin of [
+  'https://mnti-demoevil.vercel.app',
+  'https://mnti-demo.someone-else.vercel.app',
+  'https://other-project.vercel.app',
+  'http://mnti-demo.vercel.app',
+  'https://mnti-demo.vercel.app:444',
+  'https://user@mnti-demo.vercel.app',
+  'https://mnti-demo.vercel.app.evil.test',
+]) {
+  assert.equal(isAllowedMantiqatiXDemoVercelOrigin(origin), false, origin + ' must be rejected');
+}
+for (const path of [
+  'supabase/functions/public-catalog-directory/index.ts',
+  'supabase/functions/public-catalog/index.ts',
+  'supabase/functions/catalog-admin/index.ts',
+  'supabase/functions/catalog-platform-admin/index.ts',
+]) {
+  const source = read(path);
+  assert.ok(source.includes('isAllowedMantiqatiXDemoVercelOrigin'), path + ' must use the trusted Preview origin helper');
+  assert.ok(source.includes('ORIGIN_NOT_ALLOWED'), path + ' must retain an origin rejection guard');
+}
+console.log('DEMO_VERCEL_CORS_ORIGIN_ALLOWLIST=PASS');
+
