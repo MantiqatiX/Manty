@@ -116,3 +116,63 @@ Read-only inspection of the Production platform-admin registry, all seven RC925 
 ## Resume instructions
 
 Read this file first, then re-read the current PR #1234 body/head, current Actions/Vercel status, and live read-only DEMO/Production evidence before continuing. Recalculate the score if any evidence changed. Preserve the production stop boundary.
+
+
+## Continuation checkpoint — 2026-12-01
+
+### DEMO identity and operator gate — refreshed
+
+Fresh, read-only reads against `MantiqiaX-DEMO` (`lkijdgqanbqjudiducjt`) now show:
+- `auth.users`: 1 total, 1 email-confirmed account.
+- `tenants`: 1.
+- `businesses`, `branches`, `user_memberships`, `catalog_items`, `catalog_item_prices`: 0 each.
+- `private.platform_admins`: 0 rows.
+
+This updates an older 2026-11-29 PR #1216 comment that reported one unconfirmed account and zero confirmed accounts. The current read is newer, but it does **not** establish that the existing confirmed identity has owner approval. No account UUID was selected, disclosed, promoted, or assigned to a test role.
+
+PR [#1216](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1216) remains Draft/unmerged. Its explicit operator gates are still open:
+1. The live DEMO migration ledger is missing `20261128112652` even though the ACL effect is present. The runbook requires an authorized operator to do an interactive, DEMO-only Supabase CLI history repair after checking the exact project and version. No direct SQL history edits, broad `db push`, `migration up`, or `--include-all` are permitted.
+2. The project owner must approve the exact confirmed DEMO Auth account. Do not copy or reuse any Production identity, email, session, or credential.
+3. Only after both prerequisites may an authorized operator promote the approved UUID in `private.platform_admins` and run the authenticated Super Admin save/read/reset and audit acceptance test.
+
+The exact procedure is documented in the [DEMO platform-admin bootstrap runbook](https://github.com/islamnagy2022-eng/MantiqatiX/blob/dev/demo-admin-compat-20261128/docs/runbooks/DEMO_PLATFORM_ADMIN_BOOTSTRAP_20261128.md). The activity-module write kill switch remains disabled; no identity promotion or history repair was attempted.
+
+### DEMO Edge deployment parity
+
+- DEMO `api` is ACTIVE v1. Its deployed handler contains the explicit same-tenant `role = CUSTOMER` query, calls `isActiveCustomerMembership`, applies the staff branch-scope helper, and enforces explicit public price consent. The deployed source is not byte-identical to PR #1234's current `api/index.ts`: the DEMO bundle inlines the public-price-row filtering that the PR branch now factors into `filterPublicCatalogPriceAndOptionRows`. This is a behavior-shape difference; it is not being represented as exact source parity.
+- DEMO `demo-order-create` is ACTIVE v3, but it is a distinct synthetic-only handler, not a deployment of the canonical PR `order-create/index.ts`. It checks DEMO business/branch/item markers and sets `payments_enabled: false`, but it does not contain the explicit CUSTOMER membership / shared staff-scope checks from the canonical PR order path. Its different DEMO contract means it cannot substitute for the canonical order-route acceptance test.
+- No Edge Function was deployed or replaced during this continuation.
+
+### DEMO internal-table security advisory
+
+Supabase table inspection emitted a **critical RLS-disabled advisory** for `private.mantiqatix_demo_bootstrap_ledger`. Direct read-only metadata checks found:
+- RLS and FORCE RLS are both disabled.
+- 323 rows exist.
+- No RLS policies are defined for that table.
+- `anon` has no USAGE on schema `private`; direct table SELECT is false for `anon`, `authenticated`, and `service_role` in the checked privilege context. `authenticated` does have schema USAGE.
+- Supabase `get_issues(type=security,severity=critical)` returned no listed findings, so the table-inspection advisory and the project issue-list result differ.
+
+Treat this as an open defense-in-depth finding requiring review of intended callers, ACLs, and access model. Do not blindly enable RLS: doing so without deliberate policies could break legitimate operator workflows. No security DDL or policy change was made.
+
+### Catalog-specific Production migration/effect sub-matrix
+
+These are the catalog/platform-root migrations checked directly or by the fresh 2026-12-01 read-only addendum; this is a partial, focused matrix, **not** completion of the 89-source reconciliation.
+
+| Migration | Source/effect evidence | Classification |
+|---|---|---|
+| RC464 `20261113214500` | Source exists. Live `mnty_can_platform_admin()` has `search_path=public, pg_temp` and does not reference `private.platform_admins`; registry FORCE RLS remains false. | Effect not present by direct predicate read-back; blocked. |
+| RC484 `20261119040000` | Source exists. Live `is_platform_admin()` is not SECURITY DEFINER, uses `search_path=public`, and does not reference `private.platform_admins`; registry FORCE RLS remains false. | Effect not present by direct predicate read-back; blocked. |
+| RC485 `20261120200000` | Source exists. Its required RC484 registry-root helper is absent; the seven direct catalog RPCs remain on `search_path=public` and do not use the registry-root contract. | Preflight dependency fails; blocked. |
+| RC486 `20261120210000` | Source exists. Required unique item/branch/version index is absent; live price allocator reads MAX(version) without a preceding advisory transaction lock. Current data has 30 price rows and the addendum reports no current duplicate/null-version rows. | Data preflight looks clean, but serialization/index effect is absent; blocked. |
+| RC923 `20261124121348` | Source exists. Requires registry-root RC485 and RC486 contracts; direct live RPC inspection does not show the required anonymous-session predicate on the three target RPCs. | Ordered prerequisites fail; blocked. |
+| RC925 `20261124150000` | Source exists. The strict `is_anonymous IS DISTINCT FROM 'false'` predicate is absent from all seven direct catalog RPCs; they still use `search_path=public`. | Strict confirmed-identity effect absent; blocked. |
+| RC928 / RC929 | Exact whole-file aliases to Production ledger rows `20261130214332` and `20261130214439` are recorded and checked in the addendum. | Effects present under alternate ledger identifiers; preserve rows; do not replay. |
+
+### Current execution disposition
+
+- DEMO fixture was not inserted because there is no owner-approved test identity and the operator-only history gate remains open. The single confirmed Auth account was not assumed to be the approved platform root.
+- No DEMO Auth user, platform-admin identity, business, branch, membership, product, price, order, or audit row was created.
+- No DEMO/Production Edge Function was deployed or replaced.
+- No Production database or migration was modified.
+- Readiness remains **50/100** under the same weighted gate method; no release gate gained points in this continuation.
+- Last safe action: refreshed DEMO/Auth/registry counts, reviewed PR #1216 and its operator runbook, compared deployed DEMO API/order Edge source with PR #1234, and reviewed the DEMO RLS-disabled advisory.
