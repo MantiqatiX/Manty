@@ -4791,3 +4791,10 @@ Next: re-read CI on the updated commit; investigate the public RPC 401 through a
 - Commit: `a9b24436c44414c1ac3a271cea8ef142f6215d76`; file `.github/workflows/pages.yml`.
 - Exact-head checks on prior commit: Vercel Preview Isolation and Catalog Admin CORS Boundary passed, including live DEMO CORS preflights; RBAC PostgreSQL passed; several scoped contract checks passed. Primary Catalog Frontend build/browser E2E and forward migration replay were in progress; deploy skipped due validation failure.
 - No production deployment, migration, database write, merge, or credential change. Next: verify new-head workflows and address only evidenced source failures.
+
+
+## 2026-12-01 — Exact-head CI verification after Pages assertion fix
+
+- Re-read PR #1234; current head is `4871b07d2a6c25a41a78b8e402a277c6e632e767` on `fix/catalog-api-business-branch-scope-20261130`.
+- All 19 workflows completed successfully on this exact head. Primary Catalog Frontend Validation: build, employee RBAC PostgreSQL, browser E2E all success. Forward migration replay from production schema checkpoint: both jobs success. Deploy MantiqatiX Web validation and deployed-origin redirect regression: success, but the deploy job itself was skipped for the PR run.
+- No merge, production deploy, production DB write, or migration application occurred. Remaining release gates: realistic populated DEMO role smoke tests, fresh full 89-source migration matrix, and production backup/restore/rollback evidence.
