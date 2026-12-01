@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: session3-disposable-migration-replay
+  group: session3-disposable-migration-replay-rc486-acl-final-20261201
   cancel-in-progress: false
 
 jobs:
