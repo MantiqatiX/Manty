@@ -5,7 +5,11 @@ on:
     branches: [main]
     paths:
       - 'supabase/demo/**'
-      - 'supabase/demo/functions/demo-public-catalog/**'
+      - 'supabase/demo/functions/**'
+      - 'web/demo/**'
+      - 'apps/catalog-frontend/public/demo/**'
+      - 'apps/catalog-frontend/package.json'
+      - 'scripts/validate-demo-connected-preview.mjs'
       - 'scripts/validate-demo-catalog-safety.mjs'
       - '.github/workflows/demo-catalog-safety.yml'
   push:
@@ -13,7 +17,11 @@ on:
       - fix/demo-business-create-activation-order-20261201
     paths:
       - 'supabase/demo/**'
-      - 'supabase/demo/functions/demo-public-catalog/**'
+      - 'supabase/demo/functions/**'
+      - 'web/demo/**'
+      - 'apps/catalog-frontend/public/demo/**'
+      - 'apps/catalog-frontend/package.json'
+      - 'scripts/validate-demo-connected-preview.mjs'
       - 'scripts/validate-demo-catalog-safety.mjs'
       - '.github/workflows/demo-catalog-safety.yml'
   workflow_dispatch:
@@ -34,3 +42,12 @@ jobs:
           node-version: 22
       - name: Validate DEMO isolation and publication contract
         run: node scripts/validate-demo-catalog-safety.mjs
+      - name: Check connected DEMO JavaScript syntax
+        run: |
+          node --check web/demo/demo.js
+          node --check web/demo/connected.js
+          node --check web/demo/activity.js
+          node --check apps/catalog-frontend/public/demo/connected.js
+          node --check apps/catalog-frontend/public/demo/activity.js
+      - name: Validate connected DEMO preview assets, Auth routes, CORS, and publication gate
+        run: node scripts/validate-demo-connected-preview.mjs
