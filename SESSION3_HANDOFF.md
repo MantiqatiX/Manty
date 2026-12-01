@@ -238,3 +238,8 @@ A fresh GitHub API read after the previous handoff update confirms:
 - The audit branch head at this recheck was `3edf6959c40d476d007c946e967d18230d96e81f`. This handoff update is appended on the same audit branch only.
 
 **Release and merge disposition:** keep PR #1234 open and unmerged. The queued replay/browser/RBAC checks, Vercel rate limit, lack of populated DEMO owner/staff/customer smoke evidence, incomplete 81-entry migration source/ledger reconciliation, older 283-row replay checkpoint versus the 317-row Production ledger, and missing current-state backup/restore rehearsal remain independent blockers. The Production database, DEMO database, and `main` branch were not modified by this recheck. Do not weaken or skip required checks to make the PR green.
+
+
+## 14. Handoff document commit/read-back
+
+The Section 13 evidence was committed on the audit branch, then its PR replay URL typo was corrected. The resulting documentation commit is `99e37c13f266dcc165d040a5b45510d12070bee3`. A fresh read-back confirmed Section 13 is present and both CI runs remain queued; this documentation-only update does not trigger or alter either test workflow. No Production, DEMO, `main`, or PR #1234 source changes were made by this handoff update.
