@@ -321,3 +321,13 @@ The code changes are committed to the open PR but are not yet deployed as a comp
 - All Production statements in this follow-up were SELECT/catalog metadata reads only. No Production migration, DDL/DML, ledger repair, ACL/RLS/GRANT, Auth, Storage, Edge, payment, wallet, settlement, or business/customer mutation occurred.
 
 **Next:** current app Preview remains blocked by Vercel quota; do not use the earlier alias for DEMO data entry. Resume the final-head Vercel deployment and browser smoke once the owner resolves or the daily quota resets. Keep the full Production gate BLOCKED / NOT CERTIFIED.
+
+
+## Vercel branch-scoped root-path fallback — 2026-12-01
+
+- Read the current Vercel `mnti-demo` project environment variables with decryption disabled. Before the fix, the exact PR branch `fix/catalog-api-business-branch-scope-20261130` had no scoped Preview variables; similarly named DEMO variables existed only on two unrelated historical branches.
+- Added exactly one Vercel environment variable: `VITE_BASE_PATH=/`, type `plain`, target `preview` only, scoped to `gitBranch=fix/catalog-api-business-branch-scope-20261130`. Vercel returned ID `hwoy8kTfABANveep`; read-back confirmed the value, Preview target, and exact branch scope. No Production or Development target was added.
+- This is a fallback to the source's `process.env.VITE_BASE_PATH` when Vercel's `VERCEL=1` system variable is not exposed. The application browser runtime still takes its Supabase URL/key from `public/config.js`, which explicitly selects the DEMO project on the `mnti-demo` domain; this additional setting does not supply any Supabase key and does not change Production config.
+- Current PR head observed after the latest docs-only update: `2db80e803afa742296954c790caa7a2fba897ff2`; PR #1234 remains OPEN / NOT MERGED. Exact-head runs are queued, including `Vercel Preview Isolation` [46571306545](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46571306545).
+- No Vercel deployment for the current head has yet been created. The older READY deployment is still built from `d68f57bf...`, before the HTML/config and strict-host fixes. The manual deployment limit remains in force; no bypass was attempted.
+- No Production environment variable was created, modified, deleted, or read with decryption. No Production Supabase write was performed.
