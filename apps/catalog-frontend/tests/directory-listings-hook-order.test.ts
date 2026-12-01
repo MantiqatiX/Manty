@@ -18,3 +18,14 @@ assert.ok(
 );
 
 console.log('DIRECTORY_LISTINGS_HOOK_ORDER=PASS');
+
+
+const appContext = readFileSync('src/context/AppContext.tsx', 'utf8');
+const directoryView = readFileSync('src/components/DirectoryView.tsx', 'utf8');
+assert.match(appContext, /setDirectoryInitialError\(error instanceof Error \? error\.message/,
+  'Initial public directory failures must be stored in UI state.');
+assert.match(directoryView, /directoryInitialError \? 'تعذر تحميل الأنشطة المنشورة'/,
+  'The directory must distinguish a load failure from a genuinely empty catalog.');
+assert.match(directoryView, /إعادة المحاولة/,
+  'The initial directory failure state must expose a retry action.');
+console.log('DIRECTORY_INITIAL_LOAD_ERROR_STATE=PASS');
