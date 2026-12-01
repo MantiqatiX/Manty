@@ -253,7 +253,11 @@
               <p class="mx-cat-intro-note mx-cat-span-2">اختياري: أضف روابط حساباتك الرسمية؛ ستظهر للزوار كأزرار قابلة للضغط. تُقبل روابط HTTPS من المنصة الاجتماعية نفسها فقط.</p>
               <label class="mx-cat-check mx-cat-span-2">
                 <input id="mx-cat-profile-public" type="checkbox" ${profile.publicEnabled ? "checked" : ""} ${canEditProfile ? "" : "disabled"}>
-                <span><strong>نشر الكتالوج للعامة</strong><small>عند التفعيل يمكن لأي زائر مشاهدة بيانات النشاط والمنتجات النشطة وأسعارها دون تسجيل دخول. لا يتم عرض أي بيانات طلبات أو عضويات.</small></span>
+                <span><strong>نشر الكتالوج للعامة</strong><small>عند التفعيل يمكن لأي زائر مشاهدة بيانات النشاط والمنتجات والخدمات المتاحة دون تسجيل دخول. لا يتم عرض بيانات الطلبات أو العضويات.</small></span>
+              </label>
+              <label class="mx-cat-check mx-cat-span-2">
+                <input id="mx-cat-profile-contact-public" type="checkbox" ${profile.public_contact_enabled === true && profile.public_contact_consent_audit_verified === true ? "checked" : ""} ${canEditProfile ? "" : "disabled"}>
+                <span><strong>أوافق على إظهار رقم واتساب / الهاتف للزوار</strong><small>موافقة مستقلة عن نشر الكتالوج. عند التفعيل وبعد تسجيل الموافقة في سجل التدقيق، يظهر رقم الفرع ويستطيع العميل مراسلتك مباشرة عبر واتساب لإرسال استفسار أو طلب. لا يوجد دفع إلكتروني من صفحة الكتالوج.</small></span>
               </label>
             </div>
             ${canEditProfile ? '<div class="mx-cat-form-actions"><button class="btn btn-primary" id="mx-cat-profile-save" type="submit" style="width:auto">حفظ بيانات النشاط</button></div>' : '<p class="mx-cat-intro-note">تعديل بيانات النشاط والنشر متاح للمالك أو المدير المخول. دورك الحالي (' + esc(roleName(role)) + ') يمكنه إدارة عناصر الكتالوج ضمن صلاحياته فقط.</p>'}
@@ -267,7 +271,8 @@
             <div class="mx-cat-form-grid">
               <label class="mx-cat-field mx-cat-span-2"><span>اسم المنتج أو الخدمة *</span><input id="mx-cat-item-name" maxlength="180" required autocomplete="off"></label>
               <label class="mx-cat-field"><span>نوع العنصر</span><select id="mx-cat-item-type"><option value="PRODUCT">منتج</option><option value="SERVICE">خدمة</option></select></label>
-              <label class="mx-cat-field"><span>السعر بالجنيه المصري *</span><input id="mx-cat-item-price" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required></label>
+              <label class="mx-cat-field"><span>السعر بالجنيه المصري (اختياري)</span><input id="mx-cat-item-price" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" placeholder="اتركه فارغًا للسعر عند الاستفسار"></label>
+              <p class="mx-cat-intro-note mx-cat-span-2">يمكنك حفظ المنتج أو الخدمة دون سعر. سيظهر للعميل «السعر عند الاستفسار» ويُرسل طلبه مباشرة إلى واتساب النشاط. حفظ الأسعار المحددة متوقف مؤقتًا كإجراء لحماية سجل الأسعار، وهذا منفصل عن أي بوابة دفع.</p>
               <label class="mx-cat-field"><span>القسم / التصنيف</span><input id="mx-cat-item-category" maxlength="100" placeholder="مثل: مشروبات، عناية، كشف طبي"></label>
               <label class="mx-cat-field"><span>الوحدة</span><input id="mx-cat-item-unit" maxlength="40" placeholder="قطعة، وجبة، جلسة..."></label>
               <label class="mx-cat-field"><span>السعر قبل الخصم (اختياري)</span><input id="mx-cat-item-compare" type="number" min="0" max="100000000" step="0.01" inputmode="decimal"></label>
@@ -278,7 +283,7 @@
               <label class="mx-cat-check mx-cat-span-2"><input id="mx-cat-item-track-stock" type="checkbox"><span><strong>تتبع المخزون لهذا المنتج</strong><small>يتم حساب التوافر من أرصدة المخازن الفعلية. الخدمات لا تحتاج إلى تتبع كمية.</small></span></label>
             </div>
             <div class="mx-cat-form-actions">
-              <button class="btn btn-primary" id="mx-cat-item-save" type="submit" style="width:auto">حفظ العنصر والسعر</button>
+              <button class="btn btn-primary" id="mx-cat-item-save" type="submit" style="width:auto">حفظ المنتج أو الخدمة</button>
               <button class="btn btn-outline" id="mx-cat-item-cancel" type="button" hidden>إلغاء التعديل</button>
             </div>
           </form>
@@ -645,6 +650,7 @@
             instagramUrl: content.querySelector("#mx-cat-profile-instagram").value.trim(),
             tiktokUrl: content.querySelector("#mx-cat-profile-tiktok").value.trim(),
             publicEnabled: content.querySelector("#mx-cat-profile-public").checked,
+            publicContactEnabled: content.querySelector("#mx-cat-profile-contact-public").checked,
           });
           setOperationStatus(root, "تم حفظ بيانات النشاط. افتح رابط الكتالوج العام لمراجعة الصفحة.", false, true);
           await loadAndRender(root, branchSelect?.value || data.selectedBranchId, search?.value || "");
@@ -660,7 +666,7 @@
         content.querySelector("#mx-cat-item-id").value = "";
         content.querySelector("#mx-cat-item-available").checked = true;
         content.querySelector("#mx-cat-item-form-title").textContent = "إضافة منتج أو خدمة";
-        content.querySelector("#mx-cat-item-save").textContent = "حفظ العنصر والسعر";
+        content.querySelector("#mx-cat-item-save").textContent = "حفظ المنتج أو الخدمة";
         content.querySelector("#mx-cat-item-cancel").hidden = true;
       };
       content.querySelector("#mx-cat-item-cancel")?.addEventListener("click", resetItemForm);
@@ -670,7 +676,8 @@
         if (save?.disabled) return;
         const nameAr = content.querySelector("#mx-cat-item-name").value.trim();
         const itemType = content.querySelector("#mx-cat-item-type").value;
-        const unitPrice = Number(content.querySelector("#mx-cat-item-price").value);
+        const unitPriceText = content.querySelector("#mx-cat-item-price").value.trim();
+        const unitPrice = unitPriceText === "" ? null : Number(unitPriceText);
         const compareText = content.querySelector("#mx-cat-item-compare").value.trim();
         const comparePrice = compareText === "" ? null : Number(compareText);
         const category = content.querySelector("#mx-cat-item-category").value.trim();
@@ -684,9 +691,10 @@
         const currentItem = itemId ? (data.items || []).find((item) => String(item.id) === itemId) : null;
         const branch = branchSelect?.value || data.selectedBranchId;
         const oldPrice = currentItem ? activePriceFor(data, currentItem.id, branch) : null;
-        if (!nameAr || !Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 100000000 ||
+        if (!nameAr ||
+            (unitPriceText !== "" && (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 100000000)) ||
             (compareText !== "" && (!Number.isFinite(comparePrice) || comparePrice < 0 || comparePrice > 100000000))) {
-          setOperationStatus(root, "أدخل اسمًا صحيحًا وسعرًا صالحًا. السعر قبل الخصم يجب أن يكون رقمًا غير سالب.", true);
+          setOperationStatus(root, "أدخل اسمًا صحيحًا، وتأكد من أن أي سعر تدخله رقم غير سالب.", true);
           return;
         }
         if (imageUrl && !/^https:\/\//i.test(imageUrl)) {
@@ -694,19 +702,17 @@
           return;
         }
         if (save) { save.disabled = true; save.textContent = "جارٍ الحفظ..."; }
-        setOperationStatus(root, "جارٍ حفظ بيانات العنصر والسعر...");
+        setOperationStatus(root, unitPrice === null ? "جارٍ حفظ المنتج أو الخدمة دون سعر..." : "جارٍ حفظ المنتج والسعر...");
         try {
           const itemBranchId = currentItem ? (currentItem.branch_id || null) : branch;
           const priceBranchId = currentItem
             ? (oldPrice?.branch_id || (currentItem.branch_id ? currentItem.branch_id : null))
             : branch;
-          await invoke({
-            action: "ITEM_PRICE_UPSERT",
+          const itemPayload = {
             tenantId,
             businessId,
             branchId: branch,
             itemBranchId,
-            priceBranchId,
             id: itemId,
             itemType,
             nameAr,
@@ -725,14 +731,28 @@
                 track_stock: trackStock,
               },
             },
-            currency: "EGP",
-            unitPrice,
-          });
-          toast(itemId ? "تم تحديث المنتج/الخدمة والسعر." : "تمت إضافة المنتج/الخدمة والسعر.", "success");
+          };
+          if (unitPrice === null) {
+            await invoke({ action: "ITEM_UPSERT", ...itemPayload });
+          } else {
+            await invoke({
+              action: "ITEM_PRICE_UPSERT",
+              ...itemPayload,
+              priceBranchId,
+              currency: "EGP",
+              unitPrice,
+            });
+          }
+          toast(
+            unitPrice === null
+              ? (itemId ? "تم تحديث المنتج/الخدمة. السعر عند الاستفسار عبر واتساب." : "تمت إضافة المنتج/الخدمة. السعر عند الاستفسار عبر واتساب.")
+              : (itemId ? "تم تحديث المنتج/الخدمة والسعر." : "تمت إضافة المنتج/الخدمة والسعر."),
+            "success"
+          );
           await loadAndRender(root, branch, "");
         } catch (error) {
           setOperationStatus(root, messageFor(error), true);
-          if (save) { save.disabled = false; save.textContent = itemId ? "حفظ التعديلات والسعر" : "حفظ العنصر والسعر"; }
+          if (save) { save.disabled = false; save.textContent = itemId ? "حفظ التعديلات" : "حفظ المنتج أو الخدمة"; }
         }
       });
 
