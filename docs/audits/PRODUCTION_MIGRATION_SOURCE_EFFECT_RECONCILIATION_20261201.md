@@ -1,0 +1,247 @@
+# Production Migration Source / Effect Reconciliation — 2026-12-01
+
+**الحالة:** تدقيق جزئي موثق؛ لا يشكل تصريحًا بتشغيل أو إعادة تشغيل ترحيلات الإنتاج.  
+**Repository:** `islamnagy2022-eng/MantiqatiX`  
+**PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)  
+**Branch:** `fix/catalog-api-business-branch-scope-20261130`  
+**PR head عند إعداد التقرير:** `aad1aad427ed397815c49707c2057fd0a585da22`  
+**Production Supabase project:** `moyhiluyhjsujhwlyeuu` — MANTIQATIX FINAL  
+**Database:** PostgreSQL 17.6.1.155 — status `ACTIVE_HEALTHY`
+
+## 1. القراءة الحية لسجل الترحيلات
+
+تمت قراءة سجل الترحيلات مرتين مستقلتين عبر Supabase MCP: قائمة migrations واستعلام SELECT مباشر على `supabase_migrations.schema_migrations`.
+
+| المؤشر | القيمة الحية |
+|---|---:|
+| صفوف سجل الإنتاج | **317** |
+| أحدث version | `20261130214439` |
+| أحدث name | `rc929_orders_confirmed_auth_claim_guard` |
+| ملفات الترحيل المطلوبة في `scripts/production/verify-production.mjs` | **89** |
+| تطابق source version IDs مع ledger version IDs | **0 / 89** |
+| source IDs غير الموجودة حرفيًا | **89 / 89** |
+
+اختلاف source version عن ledger version لا يثبت غياب التنفيذ أو الأثر؛ يلزم فحص statements والآثار الفعلية.
+
+## 2. طريقة مقارنة SQL
+
+تم جلب ملفات المصدر الـ89 من `supabase/migrations/` على فرع التدقيق، ثم مقارنة **النص الكامل لكل ملف** بكل عنصر منفرد في `supabase_migrations.schema_migrations.statements` باستخدام قراءة SQL فقط و`unnest(statements)`.
+
+النتيجة:
+
+- ملفات جرى جلبها ومقارنتها: **89 / 89**.
+- تطابقات كاملة لملف مصدر مع statement واحد محفوظ: **2**.
+- ملفات بلا تطابق كامل من هذا النوع: **87**.
+
+هذه مقارنة حرفية ضيقة: لا تكشف وحدها عن ملف محفوظ على عدة statements، أو تغييرات مكافئة دلاليًا، أو أثر أعيد تمثيله بترحيل forward مختلف. لذلك لا تصنف الـ87 على أنها غائبة الأثر.
+
+## 3. التطابقان المؤكدان تحت معرّفين بديلين
+
+| ملف المصدر | Source blob SHA | Production ledger row | النتيجة |
+|---|---|---|---|
+| `20261126010000_rc928_catalog_profile_promotional_gallery_atomic_write.sql` | `d9ffde5d6dbc853fa80091b17aa5089972bb7769` | `20261130214332 / rc928_catalog_profile_promotional_gallery_atomic_write` | تطابق SQL كامل |
+| `20261126030000_rc929_orders_confirmed_auth_claim_guard.sql` | `50df33df80bfa168e45e722f7d8ad7f1207cece9` | `20261130214439 / rc929_orders_confirmed_auth_claim_guard` | تطابق SQL كامل |
+
+التطابقان يثبتان وجود نص SQL المصدر كاملًا داخل statement محفوظ تحت version مختلف. لا ينبغي إعادة تشغيلهما أو إنشاء ledger rows بديلة.
+
+## 4. تحقق فعلي من آثار الترحيلات الستة عالية الخطورة
+
+ملفات المصدر وSHA من الفرع:
+
+| الترحيل | ملف المصدر SHA |
+|---|---|
+| RC464 | `0c2fcb49edcc37f1a24bb3b37ecf87957d8440fa` |
+| RC484 | `b98f8c2cefa3f3f669c41e4d09a0bce74a3fa915` |
+| RC485 | `20655fa589acf689c470bfe89eca2db8a1000d48` |
+| RC486 | `ef5a8e98991fdd64dd9907e20f5cef5e876f69c6` |
+| RC923 | `447a19ddf46492dcfdc6c458dbeda6b8d44c8fe2` |
+| RC925 | `603e6f3a43f2cd4e63f644ddc9390e90649e2b40` |
+
+جميعها: **لا يوجد تطابق source ID**، و**لا يوجد تطابق SQL كامل للملف مع statement منفرد**. والأهم أن فحص الآثار الحية أظهر ما يلي:
+
+### RC464 — platform-admin registry root
+
+- `private.platform_admins` موجود.
+- RLS مفعّل؛ FORCE RLS **غير مفعّل**.
+- لا يوجد SELECT مباشر من anon أو authenticated على الجدول.
+- الدالة الحية `public.mnty_can_platform_admin()` ما زالت SECURITY DEFINER وتستخدم `search_path=public, pg_temp`، وجسمها يستدعي `public.mnty_can('admin',null,null,null)` بدل registry-only predicate.
+
+**التصنيف: الأثر غائب بدليل** بالنسبة إلى التغيير الجوهري الذي يقدمه RC464. وجود الجدول وحده ليس إثباتًا لتطبيق الترحيل.
+
+### RC484 — registry-backed is_platform_admin
+
+- `public.is_platform_admin()` موجودة، لكنها **ليست SECURITY DEFINER**.
+- إعدادها الحي `search_path=public`.
+- جسمها يقرأ `public.user_memberships` ويقبل الأدوار `ADMIN` و`SUPER_ADMIN`؛ ولا يقرأ `private.platform_admins`.
+- FORCE RLS على registry ما زال false.
+- توجد 57 سياسة مرتبطة بالدالة عبر 24 جدولًا؛ هذا يثبت نطاق التأثير المطلوب، لا تنفيذ الإصلاح.
+
+**التصنيف: الأثر غائب بدليل**.
+
+### RC485 — catalog RPC registry root
+
+فحص تعريفات الدوال السبع المستهدفة أظهر عدم استدعاء أي منها `is_platform_admin()`:
+
+- `adjust_catalog_stock_backend`
+- `create_catalog_warehouse_backend`
+- `upsert_catalog_item_backend`
+- `upsert_catalog_price_backend`
+- `upsert_catalog_settings_backend`
+- `update_catalog_item_status_backend`
+- `upsert_catalog_business_profile_backend`
+
+وهذا لا يحقق نقل مسار امتياز المنصة إلى registry-root كما يعرّفه RC485.
+
+**التصنيف: الأثر غائب بدليل**.
+
+### RC486 — price version serialization
+
+- الجدول `public.catalog_item_prices` يحتوي عمود `version bigint`.
+- الفهرس المطلوب `catalog_item_prices_item_branch_version_uidx` غير موجود.
+- الفهارس الموجودة: PK على id، وفهارس lookup وtenant وbranch غير فريدة.
+- `upsert_catalog_price_backend` لا يحتوي `pg_advisory_xact_lock`.
+- بيانات الأسعار: 30 صفًا، صفر version NULL، صفر price NULL، صفر مجموعات مكررة على item/branch/version.
+
+**التصنيف: الأثر غائب بدليل** بالنسبة للقفل والفهرس. نظافة البيانات الحالية لا تعوّضهما.
+
+### RC923 — anonymous Auth guard للـ3 RPCs
+
+الدوال الثلاث:
+- `upsert_catalog_item_backend`
+- `upsert_catalog_price_backend`
+- `update_catalog_item_status_backend`
+
+لا يظهر في تعريفاتها الحية استخدام `auth.jwt()` أو حاجز Anonymous Auth المطلوب. لديها منع anon EXECUTE مع سماح authenticated EXECUTE، لكن ذلك وحده غير كافٍ لمنع Anonymous Auth sessions التي تستخدم دور authenticated.
+
+**التصنيف: الأثر غائب بدليل**.
+
+### RC925 — explicit confirmed-identity guard للـ7 RPCs
+
+- عدد الدوال التي تطبق الشرط `(auth.jwt() ->> 'is_anonymous') IS DISTINCT FROM 'false'`: **0 من 7**.
+- أربع دوال تستخدم حاليًا فحصًا أضعف يعتمد على `coalesce(...,'false') = 'true'`، وهو لا يرفض claim مفقودًا بالطريقة المطلوبة.
+- ثلاث دوال لا تحتوي أصلًا على فحص JWT في تعريفها الحالي.
+- شروط RC925 السابقة الخاصة بالـregistry وRC486 غير متحققة أيضًا.
+
+**التصنيف: الأثر غائب بدليل** بالنسبة إلى حاجز الهوية المؤكدة المطلوب.
+
+## 5. مصفوفة الترحيلات الـ89
+
+| Source version | Source file | التصنيف الحالي |
+|---|---|---|
+| `20261009120000` | `20261009120000_rc425_atomic_mantigo_paymob_payment.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009130000` | `20261009130000_rc426_digital_page_provider_order_binding.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009140000` | `20261009140000_rc427_one_active_payment_intent_per_order.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009150000` | `20261009150000_rc428_atomic_provider_failure_webhook.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009160000` | `20261009160000_rc429_atomic_subscription_failure_webhook.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009170000` | `20261009170000_rc430_atomic_subscription_success_webhook.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009180000` | `20261009180000_rc431_harden_deployed_digital_page_payment_rpc.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009190000` | `20261009190000_rc432_smm_wallet_transaction_idempotency.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009200000` | `20261009200000_rc434_atomic_erp_purchase_receiving.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009210000` | `20261009210000_rc435_subscription_provider_intent_claim.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009220000` | `20261009220000_rc436_atomic_financial_journal.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009230000` | `20261009230000_rc437_purchase_order_lines_receiving_limits.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009240000` | `20261009240000_rc438_purchase_order_creation_with_lines.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010010000` | `20261010010000_rc439_encrypted_checkout_recovery.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010020000` | `20261010020000_rc440_exposed_security_definer_search_path.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010030000` | `20261010030000_rc441_platform_admin_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010060000` | `20261010060000_rc446_mantigo_open_ride_privacy_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010120000` | `20261010120000_rc442_approval_action_audit_atomicity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010140000` | `20261010140000_rc444_crm_business_scope_rls.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010150000` | `20261010150000_rc447_matrimony_profile_privacy_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010161000` | `20261010161000_rc448_matrimony_request_lifecycle_authority.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010170000` | `20261010170000_rc449_mantigo_platform_admin_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010175000` | `20261010175000_rc449a_financial_journal_schema_prerequisites.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010180000` | `20261010180000_rc450_financial_journal_service_role_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010200000` | `20261010200000_rc451_targeted_ads_empty_search_path.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010210000` | `20261010210000_rc452_marketing_crm_tenant_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010220000` | `20261010220000_rc453_marketing_campaign_backend.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261011010000` | `20261011010000_rc456_smm_service_role_access_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261014230000` | `20261014230000_rc525_digital_page_product_platform_admin_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261023020000` | `20261023020000_rc102_provider_services_owner_write_grants.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261023030000` | `20261023030000_rc103_order_status_branch_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261023040000` | `20261023040000_rc104_order_idempotency_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261023050000` | `20261023050000_rc105_order_create_service_role_identity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261023060000` | `20261023060000_rc106_order_status_service_role_identity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027030000` | `20261027030000_rc113_super_admin_control_center_foundation.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027040000` | `20261027040000_rc114_business_employee_hiring_system.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027050000` | `20261027050000_rc115_control_center_integration.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027060000` | `20261027060000_rc116_business_subscriber_admin.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027070000` | `20261027070000_rc117_default_images_and_activity_admin.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027090000` | `20261027090000_rc113_user_membership_business_scope_idempotency.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027093000` | `20261027093000_add_qadam_alsaad_homewares_store.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261031100000` | `20261031100000_rc463_trigger_only_security_definer_acl.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261113214500` | `20261113214500_rc464_platform_admin_live_registry_hardening.sql` | أثر غائب بدليل: FORCE RLS غير مفعّل والدالة ما زالت تستدعي mnty_can('admin',NULL,NULL,NULL) |
+| `20261113220000` | `20261113220000_rc464b_orders_select_policy_preflight.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261114010000` | `20261114010000_rc465_orders_read_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261114020000` | `20261114020000_rc466_business_branch_read_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261115010000` | `20261115010000_rc467_commission_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261115030000` | `20261115030000_rc468_digital_page_payment_claim_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261117010000` | `20261117010000_rc469_shared_platform_admin_caller_search_path.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261117020000` | `20261117020000_rc470_digital_page_webhook_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261117190000` | `20261117190000_rc471_mantigo_platform_admin_forward_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118010000` | `20261118010000_rc472_directory_claim_review_atomicity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118020000` | `20261118020000_rc473_directory_listing_contact_consent.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118030000` | `20261118030000_rc474_payment_intent_business_branch_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118040000` | `20261118040000_rc475_paymob_atomic_webhook_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118050000` | `20261118050000_rc476_mantigo_captain_earnings_live_ledger_columns.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118060000` | `20261118060000_rc477_mantigo_customer_bid_contact_privacy.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118070000` | `20261118070000_rc478_mantigo_open_ride_privacy_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118190000` | `20261118190000_rc479_revoke_anon_provider_profile_base_read.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118210000` | `20261118210000_rc480_digital_pages_anon_column_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118220000` | `20261118220000_rc481_legal_edge_service_role_column_grants.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261119020000` | `20261119020000_rc482_legal_platform_admin_registry_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261119030000` | `20261119030000_rc483_atomic_legal_cms_create_audit.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261119040000` | `20261119040000_rc484_registry_backed_is_platform_admin.sql` | أثر غائب بدليل: is_platform_admin ليست SECURITY DEFINER وتقرأ user_memberships بدل private.platform_admins |
+| `20261120193000` | `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120200000` | `20261120200000_rc485_catalog_rpc_registry_root.sql` | أثر غائب بدليل: الدوال السبع المستهدفة لا تستدعي is_platform_admin() |
+| `20261120210000` | `20261120210000_rc486_catalog_price_version_serialization.sql` | أثر غائب بدليل: فهرس item/branch/version غير موجود ودالة كتابة السعر بلا advisory xact lock |
+| `20261120220000` | `20261120220000_rc487_remove_smm_first_user_admin_bootstrap.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120230000` | `20261120230000_rc488_storage_anonymous_auth_write_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120240000` | `20261120240000_rc489_financial_anonymous_auth_read_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120250000` | `20261120250000_rc490_medical_anonymous_auth_read_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120260000` | `20261120260000_rc491_support_anonymous_auth_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120270000` | `20261120270000_rc492_indrive_anonymous_auth_write_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120280000` | `20261120280000_rc493_private_crm_notification_read_guards.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120290000` | `20261120290000_rc494_settlement_financial_atomic_registry_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261121020000` | `20261121020000_rc495_storage_filename_regex_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261121030000` | `20261121030000_rc496_mantigo_bid_accept_state_invariant.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261123010000` | `20261123010000_rc921_medical_appointment_provider_state_machine.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261123221950` | `20261123221950_rc922_medical_appointment_tenant_wide_provider_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261124121348` | `20261124121348_rc923_catalog_rpc_anonymous_auth_guard.sql` | أثر غائب بدليل: دوال item/price/status الثلاث لا تحتوي auth.jwt() |
+| `20261124140000` | `20261124140000_rc924_agreement_participant_read_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261124150000` | `20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql` | أثر غائب بدليل: 0/7 دوال تطبق is_anonymous IS DISTINCT FROM 'false' |
+| `20261125110000` | `20261125110000_rc926_provider_profile_confirmed_identity_strict_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261125120000` | `20261125120000_rc927_digital_page_authenticated_identity_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261126010000` | `20261126010000_rc928_catalog_profile_promotional_gallery_atomic_write.sql` | تطابق SQL دقيق؛ أثر المصدر موجود في سجل 20261130214332 |
+| `20261126020000` | `20261126020000_preserve_marketing_service_image_provenance.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261126030000` | `20261126030000_rc929_orders_confirmed_auth_claim_guard.sql` | تطابق SQL دقيق؛ أثر المصدر موجود في سجل 20261130214439 |
+| `20261127010000` | `20261127010000_rc930_serialize_job_deactivation_and_application.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261127235334` | `20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+
+## 6. ما لم يثبت بعد
+
+1. الـ81 ترحيلًا غير RC928/RC929 وغير الترحيلات الستة التي فُحصت آثارها مباشرة: لم يظهر لها تطابق SQL كامل مع statement واحد، لكن لم يُستكمل فحص جميع آثار كل ترحيل على حدة.
+2. لم يُثبت في هذا التقرير ما إذا كانت بعض هذه الآثار ممثلة في عدة statements أو ترحيلات forward أخرى.
+3. لم تُنفذ replay أو DDL أو تعديلات على سجل التنفيذ في Production.
+
+## 7. قرار التدقيق
+
+**Production migration/effect reconciliation: BLOCKED / INCOMPLETE.**
+
+لا تُعد تشغيل أي من الترحيلات الستة عالية الخطورة حاليًا. يجب أولًا مراجعة prerequisites والترتيب الزمني وإثبات source/effect لكل واحد من الـ81 غير المحسومين، مع المحافظة على سجل الإنتاج كما هو.
+
+## 8. مراجع الأدلة
+
+- PR #1234: https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234
+- Source validator / required 89-file list: `scripts/production/verify-production.mjs`
+- Live Supabase project: `moyhiluyhjsujhwlyeuu`
+- Live ledger: `supabase_migrations.schema_migrations`
+- RC464 source: `supabase/migrations/20261113214500_rc464_platform_admin_live_registry_hardening.sql`
+- RC484 source: `supabase/migrations/20261119040000_rc484_registry_backed_is_platform_admin.sql`
+- RC485 source: `supabase/migrations/20261120200000_rc485_catalog_rpc_registry_root.sql`
+- RC486 source: `supabase/migrations/20261120210000_rc486_catalog_price_version_serialization.sql`
+- RC923 source: `supabase/migrations/20261124121348_rc923_catalog_rpc_anonymous_auth_guard.sql`
+- RC925 source: `supabase/migrations/20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql`
+- Exact aliases: RC928 and RC929 SQL source SHA values are shown in section 3.
+
+**Safety:** All Production checks in this report were SELECT/metadata reads. No Production migration, schema, data, Edge Function, or migration ledger was modified.
