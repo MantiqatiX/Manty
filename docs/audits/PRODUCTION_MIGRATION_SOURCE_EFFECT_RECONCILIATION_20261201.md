@@ -128,20 +128,20 @@
 
 | Source version | Source file | التصنيف الحالي |
 |---|---|---|
-| `20261009120000` | `20261009120000_rc425_atomic_mantigo_paymob_payment.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009130000` | `20261009130000_rc426_digital_page_provider_order_binding.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009140000` | `20261009140000_rc427_one_active_payment_intent_per_order.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009150000` | `20261009150000_rc428_atomic_provider_failure_webhook.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009160000` | `20261009160000_rc429_atomic_subscription_failure_webhook.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009120000` | `20261009120000_rc425_atomic_mantigo_paymob_payment.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009130000` | `20261009130000_rc426_digital_page_provider_order_binding.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009140000` | `20261009140000_rc427_one_active_payment_intent_per_order.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009150000` | `20261009150000_rc428_atomic_provider_failure_webhook.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009160000` | `20261009160000_rc429_atomic_subscription_failure_webhook.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
 | `20261009170000` | `20261009170000_rc430_atomic_subscription_success_webhook.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261009180000` | `20261009180000_rc431_harden_deployed_digital_page_payment_rpc.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009190000` | `20261009190000_rc432_smm_wallet_transaction_idempotency.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009200000` | `20261009200000_rc434_atomic_erp_purchase_receiving.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009210000` | `20261009210000_rc435_subscription_provider_intent_claim.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009220000` | `20261009220000_rc436_atomic_financial_journal.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009230000` | `20261009230000_rc437_purchase_order_lines_receiving_limits.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009240000` | `20261009240000_rc438_purchase_order_creation_with_lines.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010010000` | `20261010010000_rc439_encrypted_checkout_recovery.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009190000` | `20261009190000_rc432_smm_wallet_transaction_idempotency.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009200000` | `20261009200000_rc434_atomic_erp_purchase_receiving.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009210000` | `20261009210000_rc435_subscription_provider_intent_claim.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009220000` | `20261009220000_rc436_atomic_financial_journal.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009230000` | `20261009230000_rc437_purchase_order_lines_receiving_limits.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009240000` | `20261009240000_rc438_purchase_order_creation_with_lines.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261010010000` | `20261010010000_rc439_encrypted_checkout_recovery.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
 | `20261010020000` | `20261010020000_rc440_exposed_security_definer_search_path.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261010030000` | `20261010030000_rc441_platform_admin_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261010060000` | `20261010060000_rc446_mantigo_open_ride_privacy_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
@@ -166,7 +166,7 @@
 | `20261027040000` | `20261027040000_rc114_business_employee_hiring_system.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261027050000` | `20261027050000_rc115_control_center_integration.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261027060000` | `20261027060000_rc116_business_subscriber_admin.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261027070000` | `20261027070000_rc117_default_images_and_activity_admin.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027070000` | `20261027070000_rc117_default_images_and_activity_admin.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
 | `20261027090000` | `20261027090000_rc113_user_membership_business_scope_idempotency.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261027093000` | `20261027093000_add_qadam_alsaad_homewares_store.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261031100000` | `20261031100000_rc463_trigger_only_security_definer_acl.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
@@ -179,7 +179,7 @@
 | `20261117010000` | `20261117010000_rc469_shared_platform_admin_caller_search_path.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261117020000` | `20261117020000_rc470_digital_page_webhook_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261117190000` | `20261117190000_rc471_mantigo_platform_admin_forward_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261118010000` | `20261118010000_rc472_directory_claim_review_atomicity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118010000` | `20261118010000_rc472_directory_claim_review_atomicity.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
 | `20261118020000` | `20261118020000_rc473_directory_listing_contact_consent.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261118030000` | `20261118030000_rc474_payment_intent_business_branch_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261118040000` | `20261118040000_rc475_paymob_atomic_webhook_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
@@ -220,7 +220,7 @@
 
 ## 6. ما لم يثبت بعد
 
-1. الـ81 ترحيلًا غير RC928/RC929 وغير الترحيلات الستة التي فُحصت آثارها مباشرة: لم يظهر لها تطابق SQL كامل مع statement واحد، لكن لم يُستكمل فحص جميع آثار كل ترحيل على حدة.
+1. بعد ربط 14 ترحيلًا إضافيًا بكائنات مصدر محددة ثبت غيابها، تبقى **67 ترحيلًا غير محسومًا** خارج RC928/RC929 والـ20 ترحيلًا المصنفة غياب آثار مصدرها. لا يوجد تطابق SQL كامل لهذه الملفات، لكن لم يُستكمل فحص جميع آثارها على حدة.
 2. لم يُثبت في هذا التقرير ما إذا كانت بعض هذه الآثار ممثلة في عدة statements أو ترحيلات forward أخرى.
 3. لم تُنفذ replay أو DDL أو تعديلات على سجل التنفيذ في Production.
 
@@ -251,13 +251,36 @@ A read-only check was run against the 79 unique names in `scripts/production/liv
 
 This is a **contract-object inventory**, not a migration-by-migration attribution. A present function/table/index with a similar name is not accepted as proof of the correct source effect or runtime semantics. The 42 missing items are useful candidates for targeted source/effect checks; they are not yet mapped one-to-one to all 81 unresolved migration files.
 
-## 9. قرار التدقيق
+## 9. فحوص إضافية ربطت 14 ترحيلًا بأثر مصدر مفقود
+
+تم جلب ملفات المصدر التالية من فرع التدقيق، واستخراج الكائنات المحددة التي تنشئها، ثم التحقق مباشرة من وجود تلك الكائنات في كتالوج Production. جميع نتائج الوجود أدناه كانت `false` (أو كانت الأعمدة غير موجودة في `information_schema.columns`). هذه نتائج غياب لكائنات محددة أنشأها المصدر، وليست استنتاجًا من اختلاف version ID أو تشابه الأسماء.
+
+| الترحيل | SHA المصدر | الكائن أو الكائنات المصدرية التي ثبت غيابها |
+|---|---|---|
+| RC425 `20261009120000` | `b75c57e1d19bd69e92ac2d3019b240af318cf680` | جدول `mantigo_payment_provider_events` ودالة `process_verified_mantigo_payment_backend(text,text,text,boolean,numeric,text,text,jsonb)` |
+| RC426 `20261009130000` | `25d87a049cb199674493b709c3af123adf966d8b` | دالة `finalize_digital_page_payment_intent_backend(uuid,uuid,text,text,text)` |
+| RC427 `20261009140000` | `fe507331a8c54a6cfe579a0e76257a8e69bde951` | الفهرس الفريد `uq_payment_intents_one_active_per_order` |
+| RC428 `20261009150000` | `da8864c039381961ff294169dd36478cdc0a30fb` | دالة `process_verified_provider_payment_failure(text,text,text,text,text,text,boolean,numeric,text,text,text,jsonb)` |
+| RC429 `20261009160000` | `228b55f069b49dbce1b68f05438d9688ac42d257` | دالة `process_verified_subscription_payment_failure(text,text,uuid,text,numeric,text,text,boolean,jsonb)` |
+| RC432 `20261009190000` | `7d2f8a27d173f04cbc22cec0a801818bde3aac07` | الفهرس الفريد `smm_wallet_transactions_reference_type_uidx` |
+| RC434 `20261009200000` | `a93a0a6827de15d50632e1deec015e20dd55b405` | دالة `receive_purchase_stock_atomic_backend` |
+| RC435 `20261009210000` | `9ab307f140d621af86ee9620bc6352696c83d313` | الدالتان `create_subscription_payment_intent_claimable_backend(uuid,text,text,text,text,uuid)` و`claim_subscription_provider_intent_creation_backend(uuid,uuid)` |
+| RC436 `20261009220000` | `e47a78e9600349c5cf47e83ef5a9f54c0335d617` | الدالة `post_financial_journal_atomic_backend` والفهرسان الفريدان `journal_entries_tenant_entry_number_uidx` و`journal_entry_lines_entry_line_uidx` |
+| RC437 `20261009230000` | `8c3c037dd992798f51ad45fd95d43e739371fd18` | الجدول `erp_purchase_order_lines`، والفهرسان `erp_purchase_orders_business_order_number_uidx` و`erp_purchase_order_lines_scope_idx`، والدالتان `set_purchase_order_lines_backend` و`receive_purchase_stock_with_order_line_backend` |
+| RC438 `20261009240000` | `2e4c654ddc2a58fc50a69c06982ba0e19f0a778a` | الدالة `create_purchase_order_with_lines_backend` |
+| RC439 `20261010010000` | `b2127dfbc8e875de5e4cb85c0d74faa1afa0c258` | الأعمدة `subscription_payment_intents.client_secret_ciphertext`, `client_secret_iv`, `client_secret_key_version` |
+| RC117 `20261027070000` | `c354e451d24f217604025a85b993deba4772b36d` | دوال الصور الافتراضية الأربع المصدرية، وحقلا `marketing_services.image_url` و`image_source` |
+| RC472 `20261118010000` | `8ca4470a4a3efdc2ca5e9b36fd18d312e4ba1183` | الدالة `review_directory_listing_claim_atomic(uuid,text,uuid,text,uuid,boolean,boolean)` والفهرس `ux_user_memberships_user_business_branch_nullsafe` |
+
+**نتيجة هذا الجزء:** 14 ترحيلًا إضافيًا مصنفة `الأثر غائب بدليل` بالنسبة إلى الكائنات التي يعرّفها مصدرها. لم يُثبت بهذه الفحوص أن لا توجد أي بدائل وظيفية في النظام؛ لذلك يبقى توصيف النتيجة على مستوى الكائن/العقد المصدر المحدد ولا يجيز replay تلقائيًا.
+
+## 10. قرار التدقيق
 
 **Production migration/effect reconciliation: BLOCKED / INCOMPLETE.**
 
-لا تُعد تشغيل أي من الترحيلات الستة عالية الخطورة حاليًا. يجب أولًا مراجعة prerequisites والترتيب الزمني وإثبات source/effect لكل واحد من الـ81 غير المحسومين، مع المحافظة على سجل الإنتاج كما هو.
+لا تُعد تشغيل أي ترحيل حاليًا. توجد الآن 20 حالة غياب أثر مصدر محددة و67 حالة غير محسومة داخل قائمة الـ89؛ يجب التحقق من أي بديل وظيفي أو forward repair قبل قرار الإصدار، مع المحافظة على سجل الإنتاج كما هو.
 
-## 10. مراجع الأدلة
+## 11. مراجع الأدلة
 
 - PR #1234: https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234
 - Source validator / required 89-file list: `scripts/production/verify-production.mjs`
