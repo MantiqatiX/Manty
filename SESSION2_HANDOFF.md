@@ -1,10 +1,10 @@
 # SESSION 2 HANDOFF — migration source/effect reconciliation
 
-**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. The primary source-by-source classifications are **2 exact SQL matches / 5 effects proven another way / 53 source files with at least one required effect absent by direct evidence / 29 unresolved or partial**. These categories sum to 89; an absent-effect classification does not mean every statement in that migration is absent.
+**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. The current primary source-by-source classifications are **2 exact SQL matches / 6 effects proven another way / 73 source files with at least one required effect absent by direct evidence / 8 unresolved or partial**. These categories sum to 89; an absent-effect classification does not mean every statement in that migration is absent.
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
-**PR head verified immediately before this handoff refresh:** `f239d944b89a9ae324fe223afea4130614c2970a`
+**PR head verified before the current audit-doc refresh:** `a3e9623b4617d97abd1c2125691a90a27e9c010f`
 **Production Supabase project:** `moyhiluyhjsujhwlyeuu` (MANTIQATIX FINAL), PostgreSQL 17.6.1.155, `ACTIVE_HEALTHY`.
 
 ## 1. Fresh Production ledger read — 2026-12-01
@@ -81,7 +81,7 @@ A further 15-migration group was inspected. **13** had a specific absent source 
 - Consolidated refresh of the seven additional migrations plus crosswalk explanation: `docs/audits/SESSION2_MIGRATION_RECONCILIATION_20261201.md`.
 - 82-source per-migration historical crosswalk: `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md`.
 - Authoritative 89-source list: `scripts/production/verify-production.mjs`.
-- The previous counts of 21/66, 25/62, 38/49, and 50/37 have been superseded by **53 absent-effect / 5 proven another way / 2 exact SQL / 29 unresolved or partial**. Do not read an absent-effect classification as meaning every object in a migration is absent.
+- The previous checkpoints 21/66, 25/62, 38/49, 50/37, 53/29 have been superseded by **2 exact / 6 proven another way / 73 absent by evidence / 8 unresolved or partial**. Do not read an absent-effect classification as meaning every object in a migration is absent.
 
 ## 8. Reviewed inventory / last migration reached
 - Required migration files fetched and compared: **all 89**.
@@ -90,7 +90,7 @@ A further 15-migration group was inspected. **13** had a specific absent source 
 - The 82 earlier per-file rows are in the crosswalk; seven later files have fresh 2026-12-01 checks in the two audit reports.
 
 ## 9. Next safe action
-Continue read-only source/effect reconciliation of the **29 unresolved/partial** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
+Continue read-only source/effect reconciliation of the **8 unresolved/partial** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
 
 ## 9A. Final source-by-source count correction
 
@@ -99,7 +99,7 @@ The 89-row matrix now includes three additional distinct source files whose requ
 - `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql`: restrictive policy `marketing_provider_profiles_confirmed_auth_select` is absent; the earlier RC479 REVOKE source and later RC926 strict source are distinct files.
 - `20261126020000_preserve_marketing_service_image_provenance.sql`: `marketing_services.image_url/image_source` and `mnty_default_image_url` are absent, leaving the source UPDATE prerequisites missing.
 
-Current primary classifications sum exactly to 89: **2 exact / 5 proven another way / 53 absent by evidence / 29 unresolved or partial**. The 5 alternative-effect proofs are RC113 foundation, RC114, RC115, RC116 and RC451. RC113's separate index migration is classified absent.
+Current primary classifications sum exactly to 89: **2 exact / 6 proven another way / 73 absent by evidence / 8 unresolved or partial**. The 6 alternative-effect proofs are RC113 foundation, RC114, RC115, RC116, RC451 and Qadam seed data. RC113's separate index migration is classified absent.
 
 ## 10. Safety
 No Production mutation occurred. Do not run migrations on Production, change schema/data/RLS/GRANT/Auth/Storage/Edge, or rewrite/insert migration-history rows. Keep PR #1234 open and unmerged until source/effect reconciliation, current-checkpoint replay, backup/restore and rollback gates are satisfied.
@@ -135,3 +135,42 @@ The corrected current primary classification is **2 exact / 5 proven another way
 - **20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql**, source blob SHA `fa69eb82ae46594f49f08f0d6389d2328ad65d45`: expected policy `marketing_provider_profiles_confirmed_auth_select` is absent (0 rows), and anonymous raw SELECT on `public.marketing_provider_profiles` remains granted. This is distinct from RC479's earlier REVOKE source `20261118190000` and from RC926's stricter profile identity repair.
 
 The three distinct-source count additions are now explicit: RC113 index migration `20261027090000`, RC479 restrictive SELECT policy migration `20261120193000`, and RC117 provenance forward migration `20261126020000`. The separate RC113/RC114/RC115/RC116/RC451 alternate-effect proofs are five primary-classification rows, not source SQL exact matches.
+
+
+## 11. Latest 2026-12-01 read-back — 20 additional source effects
+
+New direct Production evidence moves 20 of the former unresolved files into the absent-required-effect category:
+
+- **RC431:** digital-page provider processor lacks advisory lock, event/transaction mismatch guard and provider-order guard; path public/pg_temp.
+- **RC442:** atomic approval RPC exists, but authenticated direct INSERT remains on approval_actions and the old member-insert policy remains.
+- **RC446:** open-ride RPC uses path public and lacks captain-profile-required gate.
+- **RC444:** CRM manager policies are present but do not apply source-required requester_business_id / business_id scope or platform full-control root.
+- **RC447:** matrimony discovery and unlocked-contact RPCs absent.
+- **RC448:** matrimony lifecycle RPCs absent and active-pair unique index absent.
+- **RC452:** assigned-provider leads policy absent; CRM policy scope remains wider than source.
+- **RC453:** marketing_campaigns / participants tables and expected RPCs absent.
+- **RC525:** digital_page_products_platform_admin_write policy absent.
+- **RC456:** all positive service_role SMM grants required by source are false.
+- **RC481:** all checked service_role column grants for Legal Edge tables are false (57 expected read/insert column grants across five tables).
+- **RC487:** smm_bootstrap_first_admin() and enabled auth.users trigger still exist; service_role allowlist SELECT missing.
+- **RC494:** settlement writer uses search_path=pg_catalog, public, doesn't read private.platform_admins; helper path remains public/pg_temp; business index absent.
+- **RC465:** order and order-history predicates don't enforce exact business + branch source scope.
+- **RC466:** business/branch/warehouse/inventory policies lack source business/branch scope and canonical platform-root predicate.
+- **RC102:** authenticated INSERT/UPDATE/DELETE on marketing_provider_services all false.
+- **RC103:** order status function checks business but not exact membership branch; OWNER/ADMIN path isn't limited to fully unscoped memberships.
+- **RC104:** create_order_backend lacks customer/business/branch idempotency replay conflict protection.
+- **RC105:** create_order_backend lacks service_role identity bypass required by the verified Edge path.
+- **RC106:** update_order_status_backend lacks the corresponding service_role identity bypass.
+
+### RC464B preflight
+RC464B is read-only and creates no durable artifact. Current live policy inventory satisfies its policy-count predicates (3 permissive orders SELECT policies and 2 history SELECT policies), but that does not prove the preflight migration itself was run. Keep its execution unresolved.
+
+### Qadam seed effect
+A fresh aggregate-only read confirms the Qadam showcase business is present and ACTIVE, has an active OWNER membership and active main branch, 15 active products and 12 active price rows. This is a **sixth effect proven another way** even though its original migration ID is missing; no user identifiers or row payloads were selected.
+
+### Final current classification
+- Exact SQL matches: **2** (RC928/RC929).
+- Effect proven another way: **6** (RC113 foundation, RC114, RC115, RC116, RC451, Qadam data effect).
+- Source files with at least one required effect absent by direct evidence: **73**.
+- Unresolved/partial: **8** (RC440, RC441, RC449, RC463, RC464B, RC495, RC921, RC922).
+- Total source files: **89**.
