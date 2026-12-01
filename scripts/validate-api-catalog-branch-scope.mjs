@@ -44,8 +44,10 @@ assert.match(route, /business\.settings\?\.catalog_public_enabled !== true/,
   "customer access must not expose private or unpublished catalogues");
 assert.match(route, /rawItems = rawItems\.filter\(isPubliclyAvailableCatalogItem\)/,
   "public customers must only see explicitly available items");
-assert.match(route, /\.filter\(hasExplicitPublicPricePermission\)[\s\S]*publicPriceItemIds/,
-  "stored prices and option deltas must be disclosed only with explicit public price permission");
+assert.match(route, /filterPublicCatalogPriceAndOptionRows\(rawItems, priceRows, optionRows\)/,
+  "public catalog price and option rows must use the shared consent filter");
+assert.match(authorization, /filterPublicCatalogPriceAndOptionRows[\s\S]*filter\(hasExplicitPublicPricePermission\)[\s\S]*prices: filterRows\(priceRows\)[\s\S]*options: filterRows\(optionRows\)/,
+  "stored prices and option deltas must both be behavior-tested against explicit item-level public-price consent");
 assert.match(route, /branches: responseBranches \?\? \[\]/,
   "public customers retain the active branch picker while staff receive their selected branch only");
 assert.match(route, /branch_id\.is\.null[\s\S]*branch_id\.eq\." \+ branchId/,
