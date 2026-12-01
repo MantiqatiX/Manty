@@ -24,7 +24,7 @@ This directory contains SQL and Edge Function sources intended only for the isol
   so the existing legal activation trigger remains authoritative.
 - `20261201031339_demo_business_create_trim_runtime_fix.sql` replaces the invalid
   schema-qualified `pg_catalog.trim(text)` call with `pg_catalog.btrim(text)`.
-- `functions/demo-public-catalog/index.ts` requires
+- `functions/demo-public-catalog/index.ts` (under this DEMO-only directory, not the shared `supabase/functions/` tree) requires
   `business.settings.catalog_public_enabled === true` before reading branches or catalog
   items. An unpublished DEMO business returns `CATALOG_NOT_PUBLISHED` with HTTP 404.
 
