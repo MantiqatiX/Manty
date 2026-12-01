@@ -96,3 +96,30 @@ What was **not** verified:
 7. Only after the disposable replay succeeds: obtain a verified database + Storage backup, perform an isolated restore rehearsal with measured RPO/RTO, prepare rollback/forward-repair steps and lock/maintenance window (RC486 creates a unique index inside a transaction), then require explicit release approval. Deploy DB and matching Edge/function bundles as a coordinated release; verify deployed-origin behavior afterward.
 
 **Release disposition:** BLOCKED / NOT CERTIFIED. No production changes or migration executions were performed in Session 3.
+
+
+## 6. Follow-up against the latest PR head
+
+After the initial review, PR #1234 advanced from `aad1aad427ed397815c49707c2057fd0a585da22` to `428e6bf4e34612283301e435c8deb38d017eb8d5`. A commit comparison shows only two documentation files changed after the reviewed source snapshot:
+- `SESSION2_HANDOFF.md`
+- `docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md`
+
+No migration SQL file changed in that two-commit advance, so the source migration assessment above remains applicable to the latest PR head. The added reconciliation report independently classifies the six requested effects as absent by direct live effect evidence and records source blob SHAs:
+
+| Migration | Source blob SHA |
+|---|---|
+| RC464 | `0c2fcb49edcc37f1a24bb3b37ecf87957d8440fa` |
+| RC484 | `b98f8c2cefa3f3f669c41e4d09a0bce74a3fa915` |
+| RC485 | `20655fa589acf689c470bfe89eca2db8a1000d48` |
+| RC486 | `ef5a8e98991fdd64dd9907e20f5cef5e876f69c6` |
+| RC923 | `447a19ddf46492dcfdc6c458dbeda6b8d44c8fe2` |
+| RC925 | `603e6f3a43f2cd4e63f644ddc9390e90649e2b40` |
+
+The source/effect report also confirms 89/89 source files fetched and compared to individual stored ledger statements, with only two full-statement matches (RC928/RC929). It leaves the other 81 source migrations unresolved, correctly avoiding the inference that a failed complete-file match proves an absent effect. Reference: `docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md`.
+
+## 7. Handoff state after update
+
+- Latest observed PR head: `428e6bf4e34612283301e435c8deb38d017eb8d5`.
+- Reviewed migration source snapshot: `aad1aad427ed397815c49707c2057fd0a585da22`; in-scope migration SQL files were unchanged in the two later PR commits.
+- This handoff remains on `audit/session3-migration-safety-20261201`, separate from `main` and PR #1234.
+- Release disposition remains **BLOCKED / NOT CERTIFIED**. No migration was run in Session 3.
