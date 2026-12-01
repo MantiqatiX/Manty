@@ -4106,3 +4106,11 @@ Next: re-read CI on the updated commit; investigate the public RPC 401 through a
 - The Pages workflow builds the rollback alias with `/MantiqatiX/legacy/`; its composition check incorrectly expected the root `/MantiqatiX/config.js` in the legacy index. Corrected the check to `/MantiqatiX/legacy/config.js`.
 - Prior exact-head `Vercel Preview Isolation` and `Catalog Admin CORS Boundary` passed, including live DEMO CORS preflights. Primary catalog build/browser E2E and forward migration replay were still running; Pages deploy was skipped after validation failed.
 - This change does not authorize or perform a deployment. PR remains open/unmerged; Production remains read-only. Rerun and inspect exact-head CI, then continue with safe open TODOs.
+
+
+## 2026-12-01 — PR #1234 exact-head CI status
+
+- Current PR head verified as `4871b07d2a6c25a41a78b8e402a277c6e632e767`; all 19 workflows completed successfully.
+- Catalog build, employee RBAC PostgreSQL, browser E2E, forward migration replay, Vercel Preview Isolation, Catalog Admin CORS, and Pages validation/redirect regression passed.
+- Pages deploy job was skipped for the PR; no production deployment or DB mutation. PR remains open/unmerged.
+- Remaining: populated disposable DEMO role smoke tests, fresh 89-source migration reconciliation, and production backup/restore/rollback evidence/formal release gate.
