@@ -953,3 +953,17 @@ Fresh read after the workflow correction:
 ### 20.4 Follow-up exact-head snapshot — 2026-12-01
 
 A later read on the same PR head `10b797fc54d5a64057e74c78683ac6eb42e57fa2` shows 50 checks total: 2 completed success, 17 in progress, 30 queued, 1 skipped, 0 completed failure. The exact-head Preview lookup still returns zero Vercel Preview deployments. PR remains open and unmerged. This snapshot supersedes the initial 47-check count in Section 20.3; no new release approval is implied.
+
+
+### 20.5 Follow-up exact-head snapshot — 2026-12-01 06:30 UTC
+
+A fresh live read confirms PR #1234 remains OPEN and unmerged. Current PR head is `14a95ef92ad8d1f5159d65f55daae8ca4a884d78` (branch `fix/catalog-api-business-branch-scope-20261130`). The exact-head check-runs endpoint returned 50 checks: 22 completed success, 18 in progress, 9 queued, 1 skipped, and 0 completed failures at snapshot time. The prior head's `Invalid API key` targeted-ads RPC failure is not a result for this head; the matching live validation job is still pending. No claim of pass or resolution is made until it completes.
+
+The workflow source shows the sponsored-ad smoke test reads the public Supabase key from `apps/catalog-frontend/public/config.js` and uses it as the REST `apikey` header. This confirms the key source, not the key's validity or the RPC's health. Do not print or rotate credentials based on the prior failure alone.
+
+Release disposition remains **NO-GO**: the current-head checks are incomplete; populated disposable DEMO owner/staff/customer smoke tests remain unproven; and the Production migration, backup, restore, and rollback gates remain uncleared. No merge, deployment, Production database/auth/RLS/storage/Edge mutation, or business/financial RPC was performed in this follow-up.
+
+Evidence:
+- Current PR: https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234
+- Exact-head check runs: https://api.github.com/repos/islamnagy2022-eng/MantiqatiX/commits/14a95ef92ad8d1f5159d65f55daae8ca4a884d78/check-runs?per_page=100
+- Workflow source: https://github.com/islamnagy2022-eng/MantiqatiX/blob/14a95ef92ad8d1f5159d65f55daae8ca4a884d78/.github/workflows/pages.yml
