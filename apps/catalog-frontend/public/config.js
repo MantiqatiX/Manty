@@ -4,7 +4,7 @@
 (() => {
   const host = String(window.location?.hostname || '').toLowerCase();
   const isVercelHost = host.endsWith('.vercel.app');
-  const isMantiqatiXDemoHost = isVercelHost && host.startsWith('mnti-demo');
+  const isMantiqatiXDemoHost = isVercelHost && (host === 'mnti-demo.vercel.app' || host.startsWith('mnti-demo-'));
 
   if (isVercelHost && !isMantiqatiXDemoHost) {
     window.MNTY_RUNTIME_ENV = 'UNCONFIGURED';
