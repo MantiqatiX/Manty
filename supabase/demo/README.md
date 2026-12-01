@@ -43,3 +43,14 @@ boundaries and guards against moving DEMO SQL into the production migration fold
 - Email/password login is supported for existing confirmed DEMO accounts. Google OAuth is separate and is not required for password-based sign-in; do not enable or change OAuth providers without a separate configuration review.
 - After sign-in, the owner account creates the business through `demo-business-create`. It then adds the employee through `demo-membership-manage` as `STAFF`. The customer account must sign in and self-register through `demo-register-customer`.
 - No rows should be created by direct SQL in `user_memberships` or `auth.users`. Do not copy accounts, sessions, keys, or data from LIVE.
+
+
+## Explicit role provisioning — December 1, 2026
+
+- Signing in only loads existing memberships. Login must never call the customer-provisioning function automatically.
+- The agreed account mapping is:
+  - `islam.nagy2022@gmail.com`: create a DEMO business through the owner onboarding path; business creation grants OWNER on that business/branch.
+  - `islam.nagy3033@gmail.com`: wait for the owner to invite this existing account as STAFF on the same branch; do not self-create a business or CUSTOMER membership.
+  - `islam.nagy4044@gmail.com`: explicitly press the customer activation action; it calls `demo-register-customer` to create CUSTOMER membership.
+- The UI gives each listed account only its matching onboarding path. The Edge Functions independently enforce that `demo-business-create` accepts the selected owner account and `demo-register-customer` accepts the selected customer account. The UI/email checks are not authorization boundaries; server-side identity checks are.
+- The employee account becomes operational only after an active STAFF membership is granted by the OWNER. A refresh reloads memberships after the owner invitation.
