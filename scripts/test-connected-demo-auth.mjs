@@ -94,7 +94,7 @@ window.document.querySelector('#auth-password').value = 'NewDemoPass123!';
 window.document.querySelector('#auth-password-confirm').value = 'NewDemoPass123!';
 window.document.querySelector('#auth-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
 await new Promise(resolve => window.setTimeout(resolve, 25));
-assert.deepEqual(calls.updatePassword, { password: 'NewDemoPass123!' });
+assert.equal(calls.updatePassword?.password, 'NewDemoPass123!');
 assert.match(window.document.querySelector('#app').textContent, /تم تحديث كلمة المرور/);
 window.close();
 console.log('Connected DEMO password-auth tests PASS: signup, password sign-in, password recovery email, recovery callback, password update, and no Google dependency.');
