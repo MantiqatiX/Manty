@@ -43,7 +43,3 @@ verify_jwt = false
 # Scheduled cleanup endpoint authenticates with a Vault-backed high-entropy bearer token.
 [functions.cleanup-catalog-media]
 verify_jwt = false
-
-# The DEMO public catalog validates the explicit publication flag in its handler.
-[functions.demo-public-catalog]
-verify_jwt = false
