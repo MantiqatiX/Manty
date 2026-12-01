@@ -91,6 +91,15 @@ A further 15-migration group was inspected. **13** had a specific absent source 
 ## 9. Next safe action
 Continue read-only source/effect reconciliation of the **37 not-fully-resolved** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
 
+## 9A. Final source-by-source count correction
+
+The 89-row matrix now includes three additional distinct source files whose required source effects are absent, each checked separately:
+- `20261027090000_rc113_user_membership_business_scope_idempotency.sql`: source index `ux_user_memberships_user_business_branch_nullsafe` is absent.
+- `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql`: restrictive policy `marketing_provider_profiles_confirmed_auth_select` is absent; the earlier RC479 REVOKE source and later RC926 strict source are distinct files.
+- `20261126020000_preserve_marketing_service_image_provenance.sql`: `marketing_services.image_url/image_source` and `mnty_default_image_url` are absent, leaving the source UPDATE prerequisites missing.
+
+Current primary classifications sum exactly to 89: **2 exact / 5 proven another way / 53 absent by evidence / 29 unresolved or partial**. The 5 alternative-effect proofs are RC113 foundation, RC114, RC115, RC116 and RC451. RC113's separate index migration is classified absent.
+
 ## 10. Safety
 No Production mutation occurred. Do not run migrations on Production, change schema/data/RLS/GRANT/Auth/Storage/Edge, or rewrite/insert migration-history rows. Keep PR #1234 open and unmerged until source/effect reconciliation, current-checkpoint replay, backup/restore and rollback gates are satisfied.
 
