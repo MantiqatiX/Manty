@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/session3-migration-replay.yml"
       - "scripts/test-rc486-price-version-concurrency.sh"
+      - "supabase/tests/rc485_catalog_rpc_service_role_acl_integration.sql"
 
 permissions:
   contents: read
@@ -183,6 +184,9 @@ jobs:
 
           echo "RC925_CATALOG_RPC_MISSING_ANONYMOUS_CLAIM_INTEGRATION"
           psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc925_catalog_rpc_missing_anonymous_claim_integration.sql
+
+          echo "RC485_CATALOG_RPC_SERVICE_ROLE_ACL_INTEGRATION"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc485_catalog_rpc_service_role_acl_integration.sql
 
           echo "RC486_CATALOG_PRICE_VERSION_SERIALIZATION_INTEGRATION"
           psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc486_catalog_price_version_serialization_integration.sql
