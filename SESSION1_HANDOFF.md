@@ -450,3 +450,59 @@ PR محل المراجعة: #1234
 - Both requests completed without timeout. No rows were created.
 
 The public route now has live HTTP evidence for unpublished block, published allow, allowed-origin CORS, denied-origin CORS, and unknown-business 404. Remaining gaps are authenticated member role tests, actual item create/edit through owner UI, public QR open/scan, and final CI.
+
+
+---
+
+## متابعة إضافية — تحقق JWT وصلاحيات موظف DEMO — 2026-12-01
+
+### حالة PR وتشغيلات GitHub Actions عند آخر قراءة
+- PR #1234: OPEN / NOT MERGED، الرأس الحالي `f9bbe9df9da0c32990ec978ff3e2446dc039e11c`، والقاعدة `main`.
+- Primary Catalog Frontend Validation run `46569134824`: وظيفة `professional_dashboard_browser_e2e` في حالة IN_PROGRESS؛ وظيفتا `build` و`professional_dashboard_employee_rbac_postgres` في حالة QUEUED. لا توجد نتيجة نهائية على الرأس الحالي.
+- بقية التشغيلات المرتبطة برأس #1234 وعددها 10 كانت QUEUED عند آخر قراءة. لا تُنسب نتائج رؤوس أقدم إلى هذا الرأس.
+- PR #1240: OPEN / DRAFT / NOT MERGED، الرأس `741ab4594a9bbfbb2d5e27c556bc4b3b71570821`. وظيفة `validate-demo-catalog-safety` على run `46568589572` ما زالت QUEUED عند آخر قراءة.
+- تعليق Vercel bot على #1240 أفاد بأن مشروع `mnti-demo` تجاوز حدّ النشر المجاني اليومي (`api-deployments-free-per-day`, أكثر من 100 محاولة خلال اليوم). لم تتم إعادة محاولة النشر لتجنب استهلاك الحد نفسه. هذا قيد نشر/حساب، وليس فشلًا مثبتًا في اختبارات المصدر.
+
+### حالة مشروع DEMO الحالية
+قراءة جديدة مباشرة من `MantiqatiX-DEMO` أعادت:
+- businesses: 0
+- branches: 0
+- user_memberships: 0
+- catalog_items: 0
+- catalog_item_prices: 0
+- orders: 0
+
+Auth users المؤكدة:
+- `islam.nagy2022@gmail.com`
+- `islam.nagy3033@gmail.com`
+- `islam.nagy4044@gmail.com`
+
+كل الحسابات الثلاثة أعادت `last_sign_in_at = null`، ولا توجد عضويات. العنوان `islam.nagy5055@gmail.com` ما زال غير موجود في Auth عند إعادة القراءة. لا تُنشأ عضويات ولا يُفترض أن 3033 هو بديل 5055 دون تأكيد.
+
+### إثبات منع الوصول غير الموثق — HTTP فعلي
+استخدمت `pg_net` من قاعدة DEMO فقط لاستدعاء Edge Functions المنشورة دون Authorization header. جميع المسارات التالية أعادت HTTP **401** مع `UNAUTHORIZED_NO_AUTH_HEADER` و`Missing authorization header`:
+- `demo-membership-manage` — request 7.
+- `demo-business-create` — request 8.
+- `demo-catalog-write` — request 9.
+- `demo-register-customer` — request 10.
+- `demo-order-create` — request 11.
+- `demo-order-status-update` — request 12.
+
+هذا يثبت أن بوابة Supabase تمنع استدعاء مسارات الكتابة/الإدارة دون جلسة JWT. ولا يثبت نجاح الاستدعاءات بعد تسجيل الدخول، أو صحة أدوار المستخدمين الفعلية.
+
+### مراجعة صلاحيات الدور ومصدر الوظائف
+- إعادة قراءة Edge Function metadata تؤكد أن مسارات الكتابة والإدارة السابقة `verify_jwt=true`.
+- `demo-public-catalog` v3 ما زالت ACTIVE مع `verify_jwt=false` لأنها قراءة عامة، وتظل محكومة بشرط النشر الصريح واختيار بيانات DEMO الاصطناعية فقط.
+- فحص ACL لـ`demo_create_business_atomic(uuid,text,text,text,text,text)` أكد: `anon EXECUTE=false`، `authenticated EXECUTE=false`، `service_role EXECUTE=true`، والدالة `SECURITY DEFINER` مع `search_path` فارغ.
+- `user_memberships.role` عمود VARCHAR وليس ENUM ولا توجد عليه CHECK constraints؛ قبول الأدوار في هذا المسار تحكمه Edge Function نفسها.
+- `demo-membership-manage` لا يقبل إلا `MANAGER` أو `STAFF` عند إضافة موظف؛ يرفض `EMPLOYEE` صراحة. كما يشترط أن يكون المستدعي OWNER نشطًا على نفس tenant/business/branch.
+- واجهة `web/app.js` تعرض تسميات عامة لكل من `EMPLOYEE` و`STAFF`، لكن Endpoint الخاص بـDEMO لا ينشئ `EMPLOYEE`. `STAFF` هو دور الطاقم الأدنى في المسار.
+- `demo-catalog-write` يسمح بتعديل العنصر لأدوار `OWNER`, `BUSINESS_OWNER`, `ADMIN`, `MANAGER` فقط. `STAFF` غير موجود في قائمة صلاحية تعديل العنصر؛ لذلك لا يُفترض أن الموظف من نوع STAFF يستطيع كتابة الكتالوج. يمنح MANAGER قدرة تشغيل أوسع من STAFF.
+- لا توجد عضويات أو بيانات أعمال لاختبار السلوك الإيجابي أو رفض/سماح الدور بعد المصادقة.
+
+### التقييم المحدّث
+**ما اكتمل:** اختبار HTTP الحقيقي لمنع الطلبات غير الموثقة على ست وظائف، إعادة تأكيد نظافة بيانات DEMO، مراجعة ACL لدالة bootstrap، ومراجعة مصدر أدوار الموظفين وتقييد كتابة الكتالوج.
+
+**ما لم يكتمل:** جلسات JWT لحسابات OWNER وSTAFF/MANAGER وCUSTOMER؛ إنشاء النشاط من واجهة المستخدم؛ اختبار إنشاء/تعديل المنتجات؛ قراءة العميل واشتراط عضوية CUSTOMER؛ اختبار رابط الكتالوج وQR؛ واكتمال CI على الرأس الحالي.
+
+**حالة الجلسة 1: غير مكتملة.** لم يحدث دمج لأي PR، ولم تُجرَ تغييرات على MANTIQATIX FINAL، ولم تُترك بيانات اختبار دائمة في DEMO.
