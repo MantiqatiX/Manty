@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const read = (path) => fs.readFileSync(path, "utf8");
 const bootstrapPath = "supabase/demo/20261201031247_demo_business_create_activation_order.sql";
 const trimFixPath = "supabase/demo/20261201031339_demo_business_create_trim_runtime_fix.sql";
-const publicPath = "supabase/functions/demo-public-catalog/index.ts";
+const publicPath = "supabase/demo/functions/demo-public-catalog/index.ts";
 const configPath = "supabase/config.toml";
 
 const bootstrap = read(bootstrapPath);
