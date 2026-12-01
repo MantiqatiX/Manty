@@ -7,6 +7,11 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relativePath) => readFileSync(path.join(root, relativePath), 'utf8');
 const configSource = read('apps/catalog-frontend/public/config.js');
+function evaluateForHost(hostname) {
+  const window = { location: { hostname } };
+  vm.runInNewContext(configSource, { window, console: { error() {} } });
+  return window;
+}
 const dashboardBrowserE2E = read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs');
 
 // The static browser config must remain Production-only and must not expose
@@ -20,7 +25,7 @@ assert.ok(!configSource.includes('sb_publishable_'));
 assert.ok(configSource.includes("host.endsWith('.vercel.app')"));
 
 const runtimeSource = read('apps/catalog-frontend/src/lib/production.ts');
-assert.ok(runtimeSource.includes("const demoPreviewHostPattern = /^mnti-demo-[a-z0-9-]+-islamnagy2022-6503\\\\.vercel\\\\.app$/"));
+assert.ok(runtimeSource.includes("const demoPreviewHostPattern = /^mnti-demo-[a-z0-9-]+-islamnagy2022-6503[.]vercel[.]app$/"));
 assert.ok(runtimeSource.includes("supabaseUrl: DEVELOPMENT_SUPABASE_URL"));
 assert.ok(runtimeSource.includes("supabaseKey: 'sb_publishable_mBXMQYGKc6_K4q1YkIUqMw_9vNYRZ2s'"));
 assert.ok(runtimeSource.includes("MNTY_RUNTIME_ENV = 'DEMO'"));
@@ -31,7 +36,7 @@ for (const hostname of [
   'mnti-demo.vercel.app',
   'mnti-demo-fbrkwlgay-islamnagy2022-6503.vercel.app',
 ]) {
-  assert.ok(runtimeSource.includes(hostname.split('-').slice(0, 2).join('-')) || runtimeSource.includes('demoPreviewHostPattern'));
+assert.ok(runtimeSource.includes("const demoPreviewHostPattern = /^mnti-demo-[a-z0-9-]+-islamnagy2022-6503[.]vercel[.]app$/"));
 }
 for (const hostname of ['unrelated-project.vercel.app','mnti-demoevil.vercel.app','mnti-demo-attacker.vercel.app']) {
   assert.ok(runtimeSource.includes("if (!isMantiqatiXDemoHost)"));
