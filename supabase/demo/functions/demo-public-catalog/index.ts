@@ -5,9 +5,14 @@ const allowedOrigins = new Set([
   "https://islamnagy2022-eng.github.io",
   "http://localhost:8080",
   "http://127.0.0.1:8080",
+  "https://mnti-demo.vercel.app",
 ]);
+const isAllowedOrigin = (origin: string | null) =>
+  origin === null ||
+  allowedOrigins.has(origin) ||
+  /^https:\/\/mnti-demo-[a-z0-9-]+-islamnagy2022-6503\.vercel\.app$/i.test(origin);
 const headers = (origin: string | null) => ({
-  ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
+  ...(origin && isAllowedOrigin(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -20,10 +25,10 @@ const reply = (body: unknown, status = 200, origin: string | null = null) =>
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
   if (req.method === "OPTIONS") {
-    if (origin && !allowedOrigins.has(origin)) return reply({ error: "ORIGIN_NOT_ALLOWED" }, 403, origin);
+    if (origin && !isAllowedOrigin(origin)) return reply({ error: "ORIGIN_NOT_ALLOWED" }, 403, origin);
     return new Response("ok", { status: 200, headers: headers(origin) });
   }
-  if (origin && !allowedOrigins.has(origin)) return reply({ error: "ORIGIN_NOT_ALLOWED" }, 403, origin);
+  if (origin && !isAllowedOrigin(origin)) return reply({ error: "ORIGIN_NOT_ALLOWED" }, 403, origin);
   if (req.method !== "POST") return reply({ error: "METHOD_NOT_ALLOWED" }, 405, origin);
 
   let body: Record<string, unknown>;
