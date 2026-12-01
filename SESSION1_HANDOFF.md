@@ -183,3 +183,18 @@ PR محل المراجعة: #1234
 - حاولنا تنفيذ طلبات GET مجهولة إلى Edge Functions العامة في DEMO من خلال متصفح الويب و`curl` للـcontainer؛ لم تصل أي استجابة HTTP بسبب فشل حل DNS من بيئة التنفيذ (`Could not resolve host`). هذه نتيجة تعذر من أداة التنفيذ، وليست فشلًا مثبتًا في التطبيق أو استجابة HTTP من Supabase.
 - قراءة قاعدة DEMO الأخيرة أكدت بقاء businesses / branches / user_memberships / catalog_items / catalog_item_prices / orders جميعها عند صفر. لا توجد بيانات اختبار متروكة.
 - الحالة تظل INCOMPLETE: لا توجد رحلات E2E حقيقية على حسابات مالك/موظف/عميل، ولا توجد استجابة HTTP فعلية مسجلة للكتالوج غير المنشور. لا دمج ولا تغييرات إنتاجية.
+
+
+### تغيرات CI بعد آخر قراءة على الرأس `428e6bf4`
+- Legacy Catalog Module Validation run `46565599809`: SUCCESS.
+- Order Idempotency Scope run `46565599641`: جميع الوظائف SUCCESS.
+- Order Status Branch Scope run `46565599674`: جميع الوظائف SUCCESS.
+- Backend-only Module Boundary run `46565599758`: جميع الوظائف SUCCESS.
+- Marketing Workspace Contract run `46565599794`: SUCCESS.
+- SMM Deferred Storefront Contract run `46565599573`: SUCCESS.
+- Primary Catalog Frontend Validation run `46565599862`: build قيد التنفيذ؛ browser E2E وemployee RBAC PostgreSQL في الانتظار.
+- Deploy MantiqatiX Web run `46565599583`: validate وredirect-regression قيد التنفيذ؛ public-only خطوة متخطاة.
+- RC425 MantiGO Paymob Atomicity run `46565599823`: قيد التنفيذ.
+- Module Professionalization Validation run `46565599782`: عدة وظائف قيد التنفيذ أو الانتظار.
+- MantiGO Open Ride Privacy Boundary run `46565599797`: في الانتظار.
+- لا تزال النتائج النهائية لرأس PR الحالي غير مكتملة. لا تستخدم نتائج الرأس السابق بدلًا منها.
