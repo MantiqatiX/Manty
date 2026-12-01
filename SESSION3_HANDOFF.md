@@ -1,0 +1,98 @@
+# SESSION 3 HANDOFF — migration safety and isolated replay
+
+**Status:** INCOMPLETE — source review and read-only live preflight inspection completed; no migration was executed or replayed in this session.  
+**Checked:** 2026-12-01  
+**Repository:** `islamnagy2022-eng/MantiqatiX`  
+**Reviewed PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)  
+**Reviewed source branch:** `fix/catalog-api-business-branch-scope-20261130`  
+**Reviewed source head:** `aad1aad427ed397815c49707c2057fd0a585da22`  
+**Handoff branch:** `audit/session3-migration-safety-20261201` (created from the reviewed PR head; this handoff does not modify `main` or PR #1234).
+
+## 1. Safety actions and non-actions
+
+- Production project `moyhiluyhjsujhwlyeuu` was queried read-only through Supabase SQL. No DDL, DML, migration, grant, policy, Auth, Storage, Edge Function or ledger change was performed.
+- DEMO project `lkijdgqanbqjudiducjt` was queried read-only only. It is a persistent project, not a disposable scratch database. It has existing migration history and catalog tables; its current `catalog_item_prices` table has 0 rows. It was **not** used for replay.
+- The local execution container has no `docker` or `psql` executable. No local PostgreSQL replay could be run.
+- No Supabase development branch was created. Branch creation can incur charges and requires cost/organization handling; no paid disposable database was provisioned.
+- No destructive statement, data deletion, production migration, or Production replay was attempted.
+
+## 2. Production read-only observations
+
+Project: `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`, PostgreSQL 17.6.
+
+### Platform-root registry and helpers
+
+- `private.platform_admins` exists; `user_id` is UUID and NOT NULL; table owner is `postgres`.
+- RLS is enabled, but FORCE RLS is **false**.
+- No direct SELECT/INSERT/UPDATE/DELETE privilege was observed for `anon` or `authenticated` on the registry.
+- `public.mnty_can_platform_admin()` exists, is SECURITY DEFINER, owner `postgres` (BYPASSRLS), but has `search_path=public, pg_temp`. Its current definition delegates to `public.mnty_can('admin', null, null, null)`; it is not the RC464 registry-only implementation.
+- `public.is_platform_admin()` exists but is SECURITY INVOKER with `search_path=public`; its current body grants platform status from ACTIVE `public.user_memberships` rows with role ADMIN or SUPER_ADMIN. It is not the RC484 protected-registry implementation.
+- The live policy inventory returned 57 `is_platform_admin()` references across 24 tables.
+- RC464 current-shape prerequisites were observed: four named MantiGO SECURITY DEFINER RPCs exist; four additional shared helper callers reference `mnty_can_platform_admin()`; the three named digital-pages/MantiGO policy checks matched. The registry RLS/owner/client-grant preconditions also matched. **This is a read-only preflight assessment, not execution.**
+
+### Catalog price data and privileges
+
+- `public.catalog_item_prices` has 30 rows.
+- `version` is BIGINT NOT NULL with default 1; `unit_price` is NOT NULL; `branch_id` is nullable VARCHAR.
+- Current data: 0 NULL versions, 0 NULL prices, 0 NULL branch IDs, 0 empty-string branch IDs, and 0 duplicate `(catalog_item_id, coalesce(branch_id,''), version)` groups.
+- Existing indexes include the primary-key unique index on `id` and ordinary lookup indexes. The required expression-based unique index `catalog_item_prices_item_branch_version_uidx` is absent.
+- Current `upsert_catalog_price_backend` has `search_path=public`; no `pg_advisory_xact_lock` occurs in its definition. A read-only position check returned lock position 0 (not found) and MAX(version) position 1812.
+- Direct table privileges for anon/authenticated were false for SELECT/INSERT/UPDATE/DELETE; service_role INSERT/UPDATE were also false. Runtime writes are expected through privileged RPCs, so EXECUTE grants on those RPCs remain important.
+- All seven catalog RPCs currently are SECURITY DEFINER, `search_path=public`, anon EXECUTE false, authenticated EXECUTE true. service_role EXECUTE is true for exactly three current functions: `upsert_catalog_item_backend`, `upsert_catalog_price_backend`, and `upsert_catalog_settings_backend`; false for the other four. This existing ACL must be explicitly understood and tested after replacement; do not assume CREATE OR REPLACE removes it.
+
+### Migration ledger
+
+- Fresh Production migration inventory returned 317 rows through `20261130214439` (`rc929_orders_confirmed_auth_claim_guard`).
+- Exact version IDs for the six requested files were not present: RC464 `20261113214500`; RC484 `20261119040000`; RC485 `20261120200000`; RC486 `20261120210000`; RC923 `20261124121348`; RC925 `20261124150000`.
+- Missing source IDs alone do **not** prove every physical effect is absent. For the scoped items above, concrete live definition/index/registry-state checks independently show several required contracts are currently missing or incompatible.
+- The updated Production reconciliation addendum reviewed in PR #1234 reports 317 ledger rows, 89 required source IDs, 0 exact ID intersections and exact full-statement aliases only for RC928/RC929 among the latest catalog sources. This remains a wider history/effect reconciliation issue; do not repair it by fabricating ledger rows or replaying aliases.
+
+## 3. Migration-by-migration source and preflight assessment
+
+| Migration | Source contract and dependencies | Current live assessment |
+|---|---|---|
+| **RC464** `20261113214500` | One transaction. Requires the protected registry, RLS, no anon/auth client table privileges, helper owner equal to registry owner with BYPASSRLS, four expected MantiGO SECURITY DEFINER RPCs, four expected shared-helper callers, and named RLS policy predicates. Replaces `mnty_can_platform_admin()` with a registry-only SECURITY DEFINER function and empty search_path; enables FORCE RLS and tightens four MantiGO RPCs/callers. | The read-only observations satisfy the listed preflight shape (including four RPCs, four callers, registry owner/RLS/grants and named policies). Current helper body is membership-derived and search_path is non-empty; that is the defect the migration is intended to replace. Preflight not executed. |
+| **RC484** `20261119040000` | Requires registry present with RLS, UUID `user_id`, no anon/auth table privileges, existing `is_platform_admin()` owned by registry owner with BYPASSRLS, and at least 57 matching policies across 24 tables. Then enables FORCE RLS and replaces helper with registry-only SECURITY DEFINER + empty search_path; revokes PUBLIC/anon/service_role EXECUTE and grants authenticated EXECUTE. | Live registry, UUID, client privileges, owner/BYPASS role, helper existence and 57/24 counts match preflight conditions. Current helper is INVOKER and membership-derived, with search_path public. RC484 is needed to replace this behavior; migration not executed. |
+| **RC485** `20261120200000` | Depends on RC484's registry-backed `is_platform_admin()` SECURITY DEFINER helper with empty search_path. Replaces seven catalog RPC definitions while retaining tenant-local role/business/branch checks and empty search_path. | Current helper does not meet RC485's preflight (it does not reference `private.platform_admins`, is not SECURITY DEFINER, and has non-empty search_path). Current RPCs also remain on `search_path=public`. RC485 preflight should be treated as FAIL until RC484 has been applied and verified. |
+| **RC486** `20261120210000` | Depends on RC485's price RPC. Preflight fails on duplicate item/branch/version groups or NULL versions. Creates unique expression index over `catalog_item_id, coalesce(branch_id,''), version`; takes transaction-scoped advisory lock for the item/branch key **before** reading `MAX(version)`; inserts the next version. | Current data passes the duplicate/NULL preflight (30 rows; zero conflicts). Required unique index and lock are absent. Source correctly coalesces NULL branch IDs in both lock key and unique index, matching the RPC's `coalesce(branch_id,'')` scope. Existing empty branch IDs are also zero. Migration not executed. |
+| **RC923** `20261124121348` | Depends on registry-backed helper, RC485's three target RPCs with SECURITY DEFINER/empty search_path/registry-helper checks, expected ACLs, and RC486's advisory lock in the price RPC. Replaces only three RPCs with explicit-anonymous-session denial. | Preflight is currently blocked: helper is still membership-derived; target RPCs have `search_path=public`; price RPC has no advisory lock. RC923's `coalesce(is_anonymous,'false')='true'` check rejects explicit Anonymous Auth sessions but **does not reject a missing claim**. It is not a substitute for RC925. |
+| **RC925** `20261124150000` | Depends on RC484 registry FORCE RLS + SECURITY DEFINER + empty-search-path helper, all seven RC485 RPC signatures with expected SECURITY DEFINER/empty-search_path/ACL contract, and RC486 lock-before-MAX. Replaces exactly seven RPCs with `auth.uid() IS NULL OR (auth.jwt()->>'is_anonymous') IS DISTINCT FROM 'false'`, denying NULL/missing/true claims and accepting only explicit false. | Preflight is currently blocked: registry FORCE RLS is false; `is_platform_admin()` is INVOKER/public-path; all seven RPCs have public search_path; price lock is absent. Source integration covers missing claim rejection for all seven and explicit-false compatibility, but has not been run here. |
+
+### Important sequencing note
+
+The requested six are not a safe six-file cherry-pick. The checked-in release chain requires all 89 timestamp-ordered release migrations, with intermediate dependencies. RC464 is followed immediately by RC464B (a read-only orders-policy preflight) and RC465; later migrations include RC469/RC471 and RC482/RC483 before RC484. RC479 has a later forward-repair timestamp after RC484. RC485 and RC486 follow RC484; RC923 is after RC921/RC922; RC924 is between RC923 and RC925. Use immutable migration timestamps and the checked-in 89-version manifest; do not sort by RC number or skip intervening files.
+
+## 4. Tests and replay evidence reviewed
+
+Source files reviewed:
+- The six requested migration SQL files.
+- `scripts/validate-rc486-catalog-price-version-serialization.mjs` and `supabase/tests/rc486_catalog_price_version_serialization_integration.sql`.
+- `scripts/validate-rc485-catalog-rpc-registry-root.mjs` and `supabase/tests/rc485_catalog_rpc_registry_root_integration.sql`.
+- `scripts/validate-rc925-catalog-rpc-missing-claim-guard.mjs` and `supabase/tests/rc925_catalog_rpc_missing_anonymous_claim_integration.sql`.
+- `scripts/validate-production-migration-chain-gate.mjs`, `scripts/production/verify-production.mjs`, the forward replay workflow, and the current reconciliation manifest.
+
+What these artifacts establish:
+- RC486's source validator asserts stable signature, transaction-scoped lock-before-MAX, duplicate preflight, NULL-version preflight and null-safe unique index expression.
+- RC486 integration SQL verifies presence/shape of function and expression index. It is structural; it does not create competing sessions or prove a real concurrent race test.
+- RC485/RC923 integration SQL verifies seven RPC contracts and explicit `is_anonymous=true` denial.
+- RC925 integration SQL verifies missing claim denial for all seven RPCs and that explicit false passes the identity guard before later validation.
+- The replay workflow is designed to start a local isolated Supabase container, restore a schema-only checkpoint plus disposable synthetic prerequisites/overlays, replay subsequent migrations chronologically, run these integration tests, and stop the container.
+
+What was **not** verified:
+- No source validator or integration SQL was executed in this session.
+- No PostgreSQL replay was run on the exact current PR head.
+- No two-session RC486 contention test was run.
+- The available reconciliation manifest describes an older disposable replay from a 283-row checkpoint (run 46349011402), not the current 317-row Production inventory; it is not current-checkpoint replay or a backup/restore rehearsal.
+- PR #1234's current exact-head workflows include successful frontend/module validation, but no exact-head forward migration replay was found among the inspected run results. Frontend success is not migration evidence.
+
+## 5. Safe next actions before any Production approval
+
+1. Keep Production unchanged. Do not apply any of the six migrations directly, and do not run RC923/RC925 before their stated preconditions pass.
+2. Resolve and preserve source/ledger identity mapping for all required versions using exact stored statement comparison and physical object/function/policy/ACL evidence. Do not infer effect absence solely from missing IDs.
+3. Capture a fresh Production schema checkpoint and data precondition aggregates without exporting secrets or business data into an unprotected artifact. Keep the checkpoint clearly dated and immutable.
+4. Run the **entire 89-migration timestamp-ordered chain** from that exact checkpoint in a newly provisioned, unmistakably disposable PostgreSQL 17/Supabase instance. Verify the target database URL is localhost/private before replay; never reuse DEMO or Production.
+5. Require the migration workflow's strict gate and the RC464/RC484/RC485/RC486/RC923/RC925 validators/integration tests to pass on the exact candidate commit. Add an actual RC486 two-session concurrent price-write test that proves unique monotonically increasing versions for the same item/branch and independent serialization for different keys. Also test NULL branch and empty-string branch normalization.
+6. After replay, inspect the seven RPC ACLs, including service_role EXECUTE, and explicitly compare before/after grants; test anon, anonymous Auth, missing/null `is_anonymous`, explicit false, tenant OWNER/ADMIN/MANAGER, inactive/tenant-scoped SUPER_ADMIN and registry-listed platform admin cases.
+7. Only after the disposable replay succeeds: obtain a verified database + Storage backup, perform an isolated restore rehearsal with measured RPO/RTO, prepare rollback/forward-repair steps and lock/maintenance window (RC486 creates a unique index inside a transaction), then require explicit release approval. Deploy DB and matching Edge/function bundles as a coordinated release; verify deployed-origin behavior afterward.
+
+**Release disposition:** BLOCKED / NOT CERTIFIED. No production changes or migration executions were performed in Session 3.
