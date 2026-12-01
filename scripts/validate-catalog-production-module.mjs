@@ -92,13 +92,19 @@ check("public_page_escapes_content_and_uses_whatsapp_only", () => {
   excludes(whatsappSubmit, /\b(?:fetch|rpc)\s*\(|paymob|create_order|order-create|checkout/i,
     "public WhatsApp submission must not call an order API, payment gateway, or online checkout");
   includes(publicJs, '$("catalog-order-form").addEventListener("submit", submitWhatsappOrder);');
-  includes(publicJs, 'if (!currentWhatsapp) {');
+  includes(publicJs, "const normalizePublicWhatsappUrl = (value) =>");
+  includes(publicJs, '["wa.me", "api.whatsapp.com", "web.whatsapp.com"].includes(host)');
+  includes(publicJs, 'currentWhatsappUrl = currentWhatsapp');
+  includes(publicJs, 'normalizePublicWhatsappUrl(currentCatalog?.profile?.whatsappUrl)');
+  includes(whatsappSubmit, "new URL(currentWhatsappUrl)");
+  includes(whatsappSubmit, 'url.searchParams.set("text", message)');
+  includes(publicJs, 'if (!currentWhatsappUrl) {');
   const publicOpenOrderStart = publicJs.indexOf("function openOrderDialog()");
   const publicOpenOrderEnd = publicJs.indexOf("function submitWhatsappOrder(event)", publicOpenOrderStart);
   assert.ok(publicOpenOrderStart >= 0 && publicOpenOrderEnd > publicOpenOrderStart,
     "public cart checkout must have a dedicated WhatsApp-availability guard");
   const noWhatsappBranch = publicJs.slice(
-    publicJs.indexOf("if (!currentWhatsapp) {", publicOpenOrderStart),
+    publicJs.indexOf("if (!currentWhatsappUrl) {", publicOpenOrderStart),
     publicJs.indexOf("    const review =", publicOpenOrderStart),
   );
   includes(noWhatsappBranch, "state.hidden = false;");
