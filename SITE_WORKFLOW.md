@@ -1,0 +1,106 @@
+# MantiqatiX — Mandatory Site Work Workflow
+
+**Status:** ACTIVE — owner-requested standing operating rule  
+**Applies to:** every MantiqatiX website, catalog, dashboard, API, database, deployment, security, documentation, support, and status request handled through this repository.  
+**Last initialized:** 2026-12-01  
+**Canonical tracker:** this file + `docs/MASTER_PRODUCTION_TODO.md`.
+
+## 1. Non-optional entry gate
+
+Before answering, investigating, changing, testing, or executing any site-related request:
+
+1. Read this file first.
+2. Read the latest dated checkpoint at the top of `docs/PROJECT_CONTINUITY.md`.
+3. Read the latest entries in `docs/SESSION_LOG.md` and `AUTONOMOUS_PROGRESS.md`.
+4. Read the current checkpoint and open **Next actions** in `docs/MASTER_PRODUCTION_TODO.md`.
+5. Read `README.md` and the relevant owner specifications, source-of-truth map, module/security contracts, audit reports, and relevant code/tests.
+6. Read `TODO_PRODUCTION.md` only when the request concerns its catalog scope. It is a historical/detail supplement, not the active global queue; its numbered history ends at Pass 1515 and its own cross-register note defers to the Master TODO and Continuity documents.
+
+Do not begin implementation or repository writes until this entry gate is complete. Read-only checks and simple status questions must also use this gate so they do not rely on stale context.
+
+## 2. Source-of-truth and priority order
+
+Resolve conflicts in this order:
+
+1. Explicit latest owner decision and current repository source/contracts.
+2. Latest dated verified checkpoint and evidence in `docs/PROJECT_CONTINUITY.md`, `docs/SESSION_LOG.md`, and audit documents.
+3. `docs/MASTER_PRODUCTION_TODO.md` — canonical active priority queue.
+4. `AUTONOMOUS_PROGRESS.md` — execution history and handoff continuity.
+5. `TODO_PRODUCTION.md` — historical catalog supplement only.
+6. Old PR descriptions, old CI results, old screenshots, archived ZIPs, and stale generated reports are historical evidence, not current truth. Revalidate against the exact current commit and environment.
+
+Never treat a version mismatch, a missing CI result, or an old report as proof of a live production effect being absent or present. Verify exact source, live catalog/ledger, function bodies, ACL/RLS, deployed bundles, and test results as appropriate.
+
+## 3. Intake protocol — every new user order
+
+For every site-related order:
+
+- Create or update an entry in the **Request log** below with the date, requested outcome, task scope, and status.
+- Map it to existing open TODO item(s). Reuse their IDs and wording where possible; do not create duplicate trackers.
+- Identify dependencies, affected modules, current branch/PR, acceptance criteria, and production-impact boundary.
+- Update the matching Master TODO item when its status, priority, evidence, or next action changes.
+- If the order changes project direction, record the decision and update impacted specification/TODO references before implementation.
+- Do not silently widen scope, discard existing user-approved decisions, or re-introduce cancelled work.
+
+## 4. Execution — continue autonomously
+
+After the entry gate and intake:
+
+1. Do the requested task using the smallest safe, complete change.
+2. Run the most relevant static checks, unit/integration/browser tests, build, and exact-commit CI checks available. Prefer disposable local PostgreSQL/Supabase environments for database work.
+3. Inspect failures, fix source-level causes, and rerun the affected checks. A queued or skipped check is not a pass.
+4. When the requested task is complete, review the Master TODO again and proceed with the highest-priority **independent and safe** next item that fits the user's standing authorization and current project scope.
+5. Continue through safe work without asking the user to repeat "continue". If one item is blocked by credentials, owner action, a decision, a rate limit, or a production approval, record the precise blocker and move to the next independent safe TODO rather than stopping all work.
+6. Do not invent work merely to keep busy. Stop when no independent safe task remains, or when the next action requires an owner decision/approval or has a destructive/live-production effect.
+
+## 5. Production and security boundaries
+
+The standing request to continue autonomously is **not** permission to perform irreversible or owner-controlled operations.
+
+- Production database writes, migrations, migration-history repair, Auth changes, RLS/GRANT changes, Storage writes/deletes, Edge Function deployments, payment/wallet/settlement activity, customer/business data changes, billing, DNS/domain changes, and public releases require the exact documented release gate and owner authorization.
+- Never merge/close a PR, force-push, rewrite a branch, delete data, rotate/reveal secrets, change repository security settings, or deploy to Production merely because a TODO exists.
+- Never replay migrations or fabricate migration-ledger rows. Reconcile source, stored statements, physical effects and aliases first; use disposable databases for replay.
+- Preserve canonical site entrypoints, rollback copies, feature flags, privacy/consent boundaries, and the current product taxonomy. Unverified directory/catalog data remains hidden as specified by current policy.
+- Do not copy, print, or commit secrets, tokens, private credentials, personal data, or production customer records.
+- If safety, legal/commercial registration, owner-only credentials, or a destructive boundary is reached, stop that operation, document it as an external blocker, and continue other safe tasks.
+
+## 6. Required evidence and record updates
+
+For each completed or materially progressed request:
+
+- Update this file's request status and append a concise result to the Request log.
+- Update `AUTONOMOUS_PROGRESS.md` with changes, exact branch/commit, checks, failures, blockers, and next action.
+- Append a dated entry to `docs/SESSION_LOG.md`.
+- Update `docs/MASTER_PRODUCTION_TODO.md` when priorities, open tasks, evidence, or release gates change.
+- Update the latest dated block in `docs/PROJECT_CONTINUITY.md` when the active handoff, branch/PR, release decision, or next action changes.
+- Update `TODO_PRODUCTION.md` only when a catalog-specific historical detail genuinely needs correction; never use it to override the Master TODO.
+- Link evidence to exact workflow runs, commit SHAs, audit files, and test outputs. Distinguish PASS, FAIL, QUEUED, SKIPPED, NOT RUN, and BLOCKED.
+- Never mark an item complete without verifiable evidence. Do not claim 100% readiness unless every required acceptance criterion has passed on the exact current source and all owner-controlled release gates are cleared.
+
+## 7. Completion report
+
+Every material task report must state:
+- what changed and where;
+- exact branch/commit/PR affected;
+- tests and exact results (including queued/skipped/failed);
+- TODO items completed, still open, or blocked;
+- current release status and any production non-actions;
+- the single best next action.
+
+Percentages may be reported only when tied to a defined measurable checklist; label estimates as estimates. A green source test does not mean Production is deployed or certified.
+
+## 8. Current initialization checkpoint — 2026-12-01
+
+- Repository: `islamnagy2022-eng/MantiqatiX`.
+- Working PR: [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234), branch `fix/catalog-api-business-branch-scope-20261130`.
+- At initialization read-back: PR open, not merged, 147 commits, head `f9bbe9df9da0c32990ec978ff3e2446dc039e11c`.
+- Exact-head GitHub Actions: 10 PR-triggered runs were QUEUED at the read-back; combined Vercel status was FAILURE due to `build-rate-limit`. These are not successful checks and are not a code-test failure diagnosis.
+- Production migration source/effect reconciliation (317 live ledger rows at the latest read): **2 exact SQL aliases / 6 independently proven effects / 78 sources with at least one absent or incompatible required effect / 3 unresolved or partial**. The 3 residual cases are RC440, RC463, RC464B. This classification must not be rewritten as "all 78 migrations wholly absent".
+- Production remains **BLOCKED / NOT CERTIFIED**. No Production migration, SQL write, Auth/RLS/GRANT change, Storage write, Edge deployment, payment, wallet, settlement, or customer/business data mutation was performed during this reconciliation.
+- First next action: refresh exact-head PR #1234 checks and resolve queued/failed validation and the documented DEMO owner/staff/customer E2E gap. Continue with the Master TODO in priority order; do not merge or deploy without the release gate.
+
+## 9. Request log
+
+| Date | Request | Status | Evidence / next action |
+|---|---|---|---|
+| 2026-12-01 | Establish a mandatory site-work intake, TODO review, execution, and handoff workflow that does not require repeated user reminders. | IN PROGRESS — governance files being installed on PR #1234. | This file, root agent instructions, GitHub Copilot instructions, README, Master TODO, Continuity, Session Log, and Autonomous Progress are being aligned. |

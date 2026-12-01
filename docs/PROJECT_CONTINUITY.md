@@ -1,3 +1,14 @@
+# Latest verified continuation — 2026-12-01 — mandatory workflow and catalog release checkpoint
+
+- Mandatory operating contract: read [SITE_WORKFLOW.md](../SITE_WORKFLOW.md) before any site-related analysis or action. Root [AGENTS.md](../AGENTS.md) and [.github/copilot-instructions.md](../.github/copilot-instructions.md) enforce the same entry gate for repository agents.
+- Active priority register: [Master Production TODO](MASTER_PRODUCTION_TODO.md). `TODO_PRODUCTION.md` is a historical catalog supplement only.
+- Working PR: [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234), branch `fix/catalog-api-business-branch-scope-20261130`; at the latest pre-change read it was OPEN / NOT MERGED, head `f9bbe9df9da0c32990ec978ff3e2446dc039e11c`. Ten PR-triggered GitHub Actions runs were QUEUED; Vercel status was FAILURE due to `build-rate-limit`. Recheck after every new commit and do not call queued/skipped checks passed.
+- Production source/effect migration reconciliation: 317 ledger rows, 2 exact aliases, 6 independently proven effects, 78 sources with at least one absent/incompatible required effect, 3 unresolved/partial (RC440, RC463, RC464B). See the 2026-12-01 audit and `SESSION2_HANDOFF.md`.
+- Catalog/Production release remains `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. No Production database, migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement, or customer/business-data mutation is authorized by this checkpoint.
+- Next: refresh the exact PR head and close the outstanding catalog CI/DEMO E2E gaps; continue the Master TODO in priority order. Keep Production owner-controlled backup/restore and coordinated migration/Edge release prerequisites blocked until evidence and authorization exist.
+
+---
+
 # Latest verified continuation — 2026-11-30
 
 - [x] Current main at inspection: 0abbc90f282b86aafed504c9b9f4a116355ef135, after PR #1226 merged. The RC425 concurrent Paymob replay regression passed on disposable PostgreSQL 17.

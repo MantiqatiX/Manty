@@ -1,3 +1,25 @@
+# Current verified checkpoint — 2026-12-01 — Mandatory workflow and PR #1234 refresh
+
+This dated overlay supersedes older checkpoint statements below it. Historical records are retained as evidence and are not current instructions. All future site work must begin with [SITE_WORKFLOW.md](../SITE_WORKFLOW.md); repository agents must follow [AGENTS.md](../AGENTS.md) and [.github/copilot-instructions.md](../.github/copilot-instructions.md).
+
+- **Active queue:** this file remains the canonical global TODO. `TODO_PRODUCTION.md` is a historical catalog execution supplement; its numbered history ends at Pass 1515 and its cross-register note directs readers to this file, Continuity, and Session Log.
+- **Working PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234), branch `fix/catalog-api-business-branch-scope-20261130`, open and unmerged at last read. Exact head before the workflow installation: `f9bbe9df9da0c32990ec978ff3e2446dc039e11c`.
+- **PR checks:** 10 associated PR-triggered GitHub Actions runs were QUEUED at the exact-head read-back. Combined Vercel status was FAILURE with the `build-rate-limit` account limit. These are pending/failing statuses, not passed validation and not evidence of a code test failure.
+- **Migration reconciliation:** the live Production migration ledger had 317 rows through `20261130214439`. Across 89 required source files: 2 exact whole-file SQL aliases; 6 effects proven by other direct read-back; 78 source files with at least one required effect absent or incompatible; 3 unresolved/partial (RC440, RC463, RC464B). An absent/incompatible classification does not mean every statement in that migration is absent.
+- **Catalog release:** PR #1234 still requires exact-head checks, realistic authenticated owner/staff/customer smoke tests on disposable/populated DEMO data, and the independent Production migration/backup/rollback gate. Do not merge, deploy, or apply migrations based only on source CI.
+- **Production decision:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. No Production mutation was performed during the workflow setup or the migration reconciliation.
+
+## Next actions
+
+1. Refresh PR #1234 exact-head workflow runs after the governance commit; distinguish SUCCESS, FAILURE, QUEUED, and SKIPPED.
+2. Resolve any exact-head validation failures and complete the outstanding authenticated owner/staff/customer catalog smoke tests on a disposable or approved DEMO fixture.
+3. Continue the 89-source physical-effect and alias release gate, treating RC440/RC463/RC464B as unresolved/partial until evidence proves otherwise.
+4. Keep owner-controlled encrypted database/Storage backup, Auth/Vault recovery, independent PostgreSQL 17 restore/rollback, Edge source/runtime parity, and payment/finance sandbox evidence as separate Production blockers.
+
+Audit: `docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md`; `SESSION2_HANDOFF.md`; [PR #1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234).
+
+---
+
 # Current verified checkpoint — 2026-11-29
 
 This dated overlay supersedes older "latest" snapshots below. Historical audit entries are retained as evidence and are not current instructions.

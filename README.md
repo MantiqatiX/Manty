@@ -12,6 +12,7 @@ Primary customer entry: the verified GitHub Pages production root (`/MantiqatiX/
 
 
 ## Project continuity (required for contributors and AI sessions)
+- **Mandatory first read for every site request:** [SITE_WORKFLOW.md](SITE_WORKFLOW.md). Repository agents must follow its TODO intake, autonomous execution, evidence, progress logging, and Production safety rules before acting.
 - Start every work session with [Project Continuity & Production Handoff](docs/PROJECT_CONTINUITY.md).
 - Read the [Owner Operating Specifications 00–19](docs/specifications/OPERATING_SPECIFICATIONS_00_19.md) and the [RC40 → Web Reuse Matrix](docs/RC40_MODULE_REUSE_EXECUTION_MATRIX.md) before making architecture or module decisions.
 - Read the chronological [Session Log](docs/SESSION_LOG.md) and [Master Production TODO](docs/MASTER_PRODUCTION_TODO.md) before continuing.

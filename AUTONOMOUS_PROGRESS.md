@@ -1,3 +1,15 @@
+## 2026-12-01 — Mandatory MantiqatiX site-work workflow installed
+
+- Added root `SITE_WORKFLOW.md` as the required first-read contract for every site request: intake, TODO mapping, safe autonomous continuation, exact evidence, and handoff logging.
+- Added `AGENTS.md` and `.github/copilot-instructions.md` to route repository coding agents through the same contract before they act.
+- Updated README continuity entry to make the workflow the mandatory first step. `docs/MASTER_PRODUCTION_TODO.md` remains the active queue; `TODO_PRODUCTION.md` remains a historical catalog supplement.
+- Current PR #1234 read-back before this governance change: open/unmerged, head `f9bbe9df9da0c32990ec978ff3e2446dc039e11c`, 10 associated PR workflow runs QUEUED, Vercel combined status FAILURE (`build-rate-limit`). Do not mark the PR checks passed.
+- The migration source/effect reconciliation remains 2 exact aliases, 6 independently proven effects, 78 source files with at least one absent/incompatible required effect, and 3 unresolved/partial. Production remains BLOCKED / NOT CERTIFIED.
+- No Production database, migration, Auth/RLS/GRANT, Storage, Edge, payment, wallet, settlement, or customer/business data was changed.
+- **Next:** validate the new exact PR head, then resume the highest-priority safe item in the Master TODO without waiting for another "continue" reminder.
+
+---
+
 ## 2026-11-30 — Branding image-save PR checkpoint
 
 - Read-only review of [PR #1229](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1229): latest head `de1160a04c17316e2753d73dd168e8420de475c9` has successful workflow runs, including catalog build/browser tests, chronological PostgreSQL 17 replay, and deployed-origin route checks.

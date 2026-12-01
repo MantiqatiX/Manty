@@ -4601,3 +4601,17 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Read-only deployed Edge source inspection found the live `health` function is ACTIVE v3 and returns unauthenticated runtime-only status. Main source is DB-aware and token-protected; deploy parity remains outstanding.
 - **Next owner dependency:** configure the same high-entropy token in GitHub Actions and Supabase Edge Function Secrets; deploy the reviewed health source; verify the authenticated service-role database result; rerun the monitor.
 - **Safety:** no Production DB/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement, or business/customer-data mutation occurred. Full platform remains BLOCKED / NOT CERTIFIED.
+
+
+---
+
+## 2026-12-01 — Mandatory MantiqatiX site-work workflow installed
+
+- Added `SITE_WORKFLOW.md` as the required first-read operating contract for every website/catalog/API/dashboard/security/release/status request. It requires TODO review, task-to-backlog mapping, autonomous safe continuation, exact evidence, and progress handoff.
+- Added root `AGENTS.md` and `.github/copilot-instructions.md` so repository coding agents receive the same mandatory instruction before acting.
+- README project continuity now links the canonical workflow. Confirmed `docs/MASTER_PRODUCTION_TODO.md` is the active global queue; `TODO_PRODUCTION.md` is a historical catalog supplement whose numbered history ends at Pass 1515.
+- Exact PR #1234 read-back before this documentation commit: open/unmerged, head `f9bbe9df9da0c32990ec978ff3e2446dc039e11c`; ten associated PR Actions runs queued; combined Vercel check failed due to `build-rate-limit`.
+- Current Production migration reconciliation classification remains 2 exact aliases / 6 proven another way / 78 with at least one missing or incompatible required effect / 3 unresolved or partial. Production remains BLOCKED / NOT CERTIFIED.
+- No Production data, migration, Auth/RLS/GRANT, Storage, Edge Function, payment, wallet, settlement, or customer/business record was modified.
+- Next: validate the updated exact PR head and proceed through the Master TODO in priority order, continuing safe work without requiring another user reminder.
+
