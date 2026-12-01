@@ -30,9 +30,11 @@ Do not replay or add duplicate ledger rows for either alias.
 
 ## 3. Current primary classification totals across the 89-source set
 - **Exact SQL match:** 2 (RC928 and RC929).
-- **Effect proven another way:** 5 (RC113 foundation, RC114, RC115, RC116 and RC451). These are current physical/configuration read-backs, not full runtime E2E.
-- **Source files with at least one required effect absent by direct evidence:** **53**. This includes the 50-source targeted set plus three separate source files: RC113 membership idempotency index (20261027090000), RC479 strict provider-profile SELECT policy (20261120193000), and RC117 marketing-service provenance forward repair (20261126020000).
-- **Unresolved / partial:** **29** (89 - 2 - 5 - 53). These include historical PASS/PARTIAL/special evidence, present-but-incompatible contracts such as RC495/RC921/RC922, and checks requiring refresh. They are not 29 proven absent effects.
+- **Effect proven another way:** 6 (RC113 foundation, RC114, RC115, RC116, RC451 and Qadam seed data).
+- **At least one required source effect absent by direct evidence:** **73**.
+- **Unresolved / partial:** **8** (RC440, RC441, RC449, RC463, RC464B, RC495, RC921, RC922). These are not proven absent effects.
+
+The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its dispositions remain historical: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special. Do not describe those 82 rows as freshly re-run on 2026-12-01.
 
 The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its 82 dispositions count: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special (RC440 dynamic historical effect, RC444 policy drift, Qadam data effect present by idempotency key). This is historical evidence, not a fresh 2026-12-01 check. Qadam row had an ACTIVE business/owner/branch and 15 active products / 12 matching prices, while its source ID remains absent; a later repair version is recorded.
 
@@ -128,7 +130,7 @@ These 12 sources each have at least one source-required effect absent or incompa
 - **20261126020000_preserve_marketing_service_image_provenance.sql** (SHA `f5297f8d3c7bf96a818ee9f375407696417b50e3`) is distinct from original RC117 `20261027070000`. Live `marketing_services.image_url` and `image_source` columns are both absent; exact `mnty_default_image_url(text,text,text,text)` function absent; all three source default-image triggers absent.
 - **20261027090000_rc113_user_membership_business_scope_idempotency.sql** (SHA `b068b3baf786691fcef7c1f2953710aa0f9bd006`) requires `ux_user_memberships_user_business_branch_nullsafe`; exact index absent. It is a separate source file from RC113 control-center foundation.
 
-The corrected current primary classification is **2 exact / 5 proven another way / 53 absent by evidence / 29 unresolved or partial**.
+This was an earlier checkpoint only. The latest primary classification is **2 exact / 6 proven another way / 73 absent by evidence / 8 unresolved or partial**.
 
 
 ## 6D. Third distinct source file in the corrected 53-effect absence count
