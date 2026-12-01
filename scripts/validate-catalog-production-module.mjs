@@ -52,6 +52,7 @@ check("module_is_separate_and_role_gated", () => {
 check("module_writes_only_through_authenticated_edge_function", () => {
   includes(moduleJs, "/functions/v1/catalog-admin");
   includes(moduleJs, '"Authorization": "Bearer " + session.access_token');
+  includes(moduleJs, 'action: "ITEM_UPSERT"');
   includes(moduleJs, 'action: "ITEM_PRICE_UPSERT"');
   includes(moduleJs, 'action: "BUSINESS_PROFILE_UPSERT"');
   includes(moduleJs, 'action: "ITEM_STATUS_UPDATE"');
@@ -162,6 +163,29 @@ check("catalog_price_pause_has_clear_arabic_feedback", () => {
   includes(productionMapper, message);
   includes(legacyMessageMapper, code);
   includes(legacyMessageMapper, message);
+});
+check("whatsapp_only_catalog_items_can_be_saved_without_online_payment", () => {
+  includes(moduleJs, 'id="mx-cat-item-price"');
+  includes(moduleJs, 'const unitPriceText = content.querySelector("#mx-cat-item-price").value.trim();');
+  includes(moduleJs, 'const unitPrice = unitPriceText === "" ? null : Number(unitPriceText);');
+  assert.ok(!/id="mx-cat-item-price"[^>]*required/.test(moduleJs), "catalog item price must be optional");
+  includes(moduleJs, 'if (unitPrice === null) {');
+  includes(moduleJs, 'action: "ITEM_UPSERT"');
+  includes(adminFn, 'if (action === "ITEM_UPSERT")');
+  includes(publicJs, "السعر عند الاستفسار");
+  includes(publicJs, "https://wa.me/");
+  includes(publicJs, 'window.open(url, "_blank"');
+  includes(publicFn, "paymentsEnabled: false");
+});
+check("public_catalog_whatsapp_number_requires_explicit_audited_consent", () => {
+  includes(moduleJs, 'id="mx-cat-profile-contact-public"');
+  includes(moduleJs, 'publicContactEnabled,');
+  includes(moduleJs, 'profile.public_contact_consent_audit_verified === true');
+  includes(adminFn, 'if (consentSubmitted)');
+  includes(adminFn, 'PUBLIC_CONTACT_CONSENT_GRANTED');
+  includes(adminFn, 'PUBLIC_CONTACT_CONSENT_AUDIT_FAILED');
+  includes(publicFn, "getExplicitPublicContact(profile, selectedBranch)");
+  includes(publicFn, "paymentsEnabled: false");
 });
 check("edge_function_auth_and_tenant_selection", () => {
   includes(adminFn, 'auth.getUser(token)');
