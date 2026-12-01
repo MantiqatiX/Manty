@@ -1,6 +1,6 @@
 # SESSION 2 HANDOFF — migration source/effect reconciliation
 
-**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. Two exact SQL aliases are proven; 38 source files now have at least one specific required effect absent by evidence; 2 are exact SQL aliases; 49 are not fully resolved to an unambiguous current source/effect disposition. The 49 bucket includes sampled PASS/PARTIAL, stale/incompatible contracts and historical checks requiring refresh; it is not 49 proven absent effects.
+**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. Two exact SQL aliases are proven; 50 source files now have at least one specific required effect absent or incompatible by direct evidence; 2 are exact SQL aliases; 37 are not fully resolved to an unambiguous current source/effect disposition. The 37 bucket includes sampled PASS/PARTIAL and historical checks requiring refresh; it is not 37 proven absent effects.
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
@@ -31,7 +31,7 @@ Do not replay or add duplicate ledger rows for either alias.
 ## 3. Current classification totals across the 89-source set
 - **Exact SQL match:** 2 (RC928 and RC929).
 - **Specific source-required effects absent by direct evidence:** **25**. This count includes the 21 directly documented in the earlier detailed report plus new direct read-backs for RC926, RC927, RC930 and RC932. RC117 provenance repair is one of the previous 21, not a new addition.
-- **Remaining not fully resolved:** **62** (89 - 2 - 25). This bucket includes historical PASS/PARTIAL/special and BLOCKED evidence that needs fresh source-specific attribution or validation. It must not be interpreted as 62 effects proven absent.
+- **Remaining not fully resolved:** **37** (latest corrected calculation: 89 - 2 - 50). This bucket includes historical PASS/PARTIAL/special and BLOCKED evidence needing source-specific refresh; it must not be interpreted as 37 effects proven absent.
 
 The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its 82 dispositions count: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special (RC440 dynamic historical effect, RC444 policy drift, Qadam data effect present by idempotency key). This is historical evidence, not a fresh 2026-12-01 check. Qadam row had an ACTIVE business/owner/branch and 15 active products / 12 matching prices, while its source ID remains absent; a later repair version is recorded.
 
@@ -80,7 +80,7 @@ A further 15-migration group was inspected. **13** had a specific absent source 
 - Consolidated refresh of the seven additional migrations plus crosswalk explanation: `docs/audits/SESSION2_MIGRATION_RECONCILIATION_20261201.md`.
 - 82-source per-migration historical crosswalk: `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md`.
 - Authoritative 89-source list: `scripts/production/verify-production.mjs`.
-- The previous count of 21 absent / 66 unresolved and later 25 / 62 has been superseded by **38 source files with at least one specific absent effect / 49 not fully resolved / 2 exact SQL aliases**. Do not read 38 as whole migration files entirely absent.
+- The previous counts of 21/66, 25/62, and 38/49 have been superseded by **50 source files with at least one specific absent or incompatible effect / 37 not fully resolved / 2 exact SQL aliases**. Do not read 50 as whole migration files entirely absent.
 
 ## 8. Reviewed inventory / last migration reached
 - Required migration files fetched and compared: **all 89**.
@@ -89,7 +89,26 @@ A further 15-migration group was inspected. **13** had a specific absent source 
 - The 82 earlier per-file rows are in the crosswalk; seven later files have fresh 2026-12-01 checks in the two audit reports.
 
 ## 9. Next safe action
-Continue read-only source/effect reconciliation of the **49 not-fully-resolved** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
+Continue read-only source/effect reconciliation of the **37 not-fully-resolved** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
 
 ## 10. Safety
 No Production mutation occurred. Do not run migrations on Production, change schema/data/RLS/GRANT/Auth/Storage/Edge, or rewrite/insert migration-history rows. Keep PR #1234 open and unmerged until source/effect reconciliation, current-checkpoint replay, backup/restore and rollback gates are satisfied.
+
+
+## 6B. Financial / commission / payment / MantiGO source-effect batch (2026-12-01)
+
+Current Production read-backs for 12 additional source migrations:
+- **RC449A:** six journal_entries columns, journal_entry_lines.line_number, and general_ledger_running_balance_lookup_idx are absent.
+- **RC450:** post_financial_journal_backend(uuid,jsonb,jsonb) exists, but search_path=public and service_role EXECUTE=false; the trigger function is present but remains SECURITY INVOKER/search_path=public.
+- **RC467:** commission rule functions exist, but authority uses legacy is_platform_admin()/membership logic rather than the canonical mnty_can_platform_admin() guard; preview_commission_backend remains search_path=public.
+- **RC468:** claim/release/legacy four-argument finalizer functions exist, but all remain search_path=public, pg_temp; service_role EXECUTE=false; required five-argument provider-bound finalizer absent.
+- **RC469:** all four shared callers exist but still use mnty_can_platform_admin() and non-empty search_path.
+- **RC470:** digital-page payment processor exists but lacks source advisory lock, event/transaction mismatch guard and provider-order guard; path public, pg_temp.
+- **RC471:** four MantiGO global admin functions remain membership-based, do not consult private.platform_admins, and retain search_path=public.
+- **RC474:** create_payment_intent_backend exists but has no explicit branch input/branch mismatch guard and uses search_path=public, pg_temp.
+- **RC475:** provider success processor exists but lacks source reconciliation mismatch guard and retains search_path=public.
+- **RC476:** captain earnings function does not use required gross_amount/captain_net_amount fields and retains search_path=public.
+- **RC477:** customer ride function serializes bid rows using to_jsonb(b) and lacks ACCEPTED-only masking for captain phone/vehicle plate.
+- **RC478:** open-ride function lacks VERIFIED and AVAILABLE captain checks and retains search_path=public.
+
+These 12 sources each have at least one source-required effect absent or incompatible. Added to the previous 38 gives **50** files with a specific effect-level finding. Keep partial/incompatible classifications separate from wholly absent objects.
