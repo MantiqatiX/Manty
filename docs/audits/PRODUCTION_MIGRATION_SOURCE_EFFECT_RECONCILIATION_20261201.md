@@ -655,3 +655,24 @@ Why three remain unresolved:
 - **RC464B** is a read-only preflight and leaves no durable artifact. Its current predicate counts pass, but there is no exact ledger ID or persistent effect proving it ran.
 
 **Task remains INCOMPLETE / BLOCKED.** No Production migration replay, ledger repair, schema/data/ACL/policy/Auth/Edge mutation was performed.
+
+## 24. Exact ledger statement check for the three residual procedural migrations
+
+To test whether the migrations with no durable schema effect might still have an exact history alias, the complete anonymous DO blocks were separately compared against every individual element in every live supabase_migrations.schema_migrations.statements array. This is an additional test beyond the 89 full-file comparisons.
+
+| Source | Source blob SHA | Exact procedural blocks checked | Exact statement aliases found |
+|---|---|---:|---:|
+| RC440 20261010020000 | 8e7938f0edadb0d8c92431a6e4c1fc4751f31f18 | 1 | **0** |
+| RC464B 20261113220000 | 9e96c12676c01bb982e23cba411e933246bb34fa | 1 | **0** |
+| RC463 20261031100000 | 83e9650c5be5bedbfe6ee113cb799abb96867031 | 3 | **0** |
+
+The comparison used exact full-text equality for each complete DO block against each stored statement, not migration names or version IDs.
+
+**Interpretation:**
+- RC440 still has no exact stored-block alias, and the current dynamic function set cannot identify the one-time historical candidate list. It remains **unresolved**.
+- RC464B still has no exact stored-block alias. Its read-only predicates pass today, but neither today's state nor absence of a durable artifact proves that the preflight ran. It remains **execution-unresolved / preflight-state-pass**.
+- RC463's three blocks have no exact stored-block aliases. Its current trigger/ACL effects are partially present, but the non-empty path on assign_default_owner_to_unowned_business() remains. It remains **partial**.
+
+This exact-block test does not prove a block was never executed: it could have been run outside the migration ledger, split/reformatted, or superseded. No historical execution assertion is made beyond the available ledger/source evidence.
+
+**Primary classifications unchanged:** **2 exact / 6 proven another way / 78 absent or incompatible / 3 unresolved or partial = 89**. Production remained read-only.
