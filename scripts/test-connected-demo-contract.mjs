@@ -23,6 +23,7 @@ const scopeFreeze = read('supabase/demo/20261026-freeze-out-of-scope-rpcs.sql');
 const orderCreate = read('supabase/demo/functions/demo-order-create/index.ts');
 const orderStatus = read('supabase/demo/functions/demo-order-status-update/index.ts');
 const catalogWrite = read('supabase/demo/functions/demo-catalog-write/index.ts');
+const membershipManage = read('supabase/demo/functions/demo-membership-manage/index.ts');
 
 assert.match(html, /connected-config\.js/, 'connected page loads the DEMO-only config');
 assert.match(html, /connected\.js/, 'connected page loads the database-backed client');
@@ -76,6 +77,10 @@ assert.ok(orderStatus.includes('DEMO_BRANCH_SCOPE_REQUIRED'), 'order-status upda
 assert.ok(catalogWrite.includes('branchScope.settings?.environment !== "DEMO"'), 'catalog writes require a DEMO-tagged branch');
 assert.ok(catalogWrite.includes('operation === "update-item"'), 'catalog write function has guarded product detail/stock edits');
 assert.ok(catalogWrite.includes('operation === "business-profile"'), 'catalog write function has owner-only activity profile edits');
+assert.match(catalogWrite, /\["OWNER", "BUSINESS_OWNER", "ADMIN", "MANAGER"\]/, 'catalog mutations require a management role');
+assert.doesNotMatch(catalogWrite.match(/\["OWNER", "BUSINESS_OWNER", "ADMIN", "MANAGER"\]/)?.[0] || '', /STAFF/, 'STAFF is not allowed to create or edit catalog items');
+assert.match(membershipManage, /String\(owner\.role\)\.toUpperCase\(\) !== "OWNER"/, 'only the activity OWNER can invite branch staff');
+assert.match(membershipManage, /\["MANAGER", "STAFF"\]\.includes\(role\)/, 'the owner can assign only the supported MANAGER or STAFF roles');
 assert.ok(app.includes('clientIdempotencyKey,'), 'order submission passes the retained idempotency key');
 
 assert.match(app, /saved === 'OWNER' && \(activeMemberships\(\)\.length \|\| hasPlatformOwnerAccess\(\)\)/, 'a customer cannot restore an owner workspace without an owner/platform membership');
