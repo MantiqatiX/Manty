@@ -82,7 +82,7 @@ const fnNames = [
 for (const name of fnNames) {
   const source = read(`supabase/demo/functions/${name}/index.ts`);
   assert.match(source, /isAllowedOrigin\(origin\)/, `${name} must use the origin allowlist helper`);
-  assert.match(source, /mnti-demo-\[a-z0-9-\]+-islamnagy2022-6503/, `${name} must allow only this Vercel project's preview hosts`);
+  assert.ok(source.includes("mnti-demo-[a-z0-9-]+-islamnagy2022-6503"), `${name} preview host allowlist must be scoped to this project`);
   assert.match(source, /ORIGIN_NOT_ALLOWED/);
 }
 const publicFn = read("supabase/demo/functions/demo-public-catalog/index.ts");
