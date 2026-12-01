@@ -474,3 +474,51 @@ Current Production signatures are present, but their bodies do not match the lat
 ### 9.6 Scope of this read-back
 
 All new database checks in this section used catalog/privilege/policy SELECTs. No RPC, trigger, Auth signup, migration or data mutation was executed. These findings do not authorize replaying historical migrations; forward fixes must be reviewed and deployed in the approved order on an isolated target first.
+
+
+## 10. Current payment and MantiGO function-definition inspection — 2026-12-01T03:22:25.973Z (UTC)
+
+### 10.1 Exact PR checkpoint
+
+- PR #1234 is `OPEN`, merged=false, current fetched head `322eb36852e821b4deeca459c82fc871588e01df` (133 commits).
+- Exact-head check-run counts: 40 total; 38 queued, 1 in progress, 0 success, 0 failed, 0 cancelled, 1 skipped.
+- Check-run status is only valid for this exact SHA and is superseded by later commits.
+
+### 10.2 RC470 — Digital-page Paymob event serialization and provider-order binding
+
+The exact Production function `process_verified_digital_page_payment_backend(uuid,text,text,text,boolean,numeric,text,text,text,jsonb)` exists, is SECURITY DEFINER, and has service_role EXECUTE only (anon/authenticated EXECUTE false). However the live body:
+- uses `search_path=public, pg_temp`, not an empty search path;
+- has no `pg_advisory_xact_lock` on the external provider event key;
+- does not check that the order's stored `provider_order_id` matches the callback's `p_provider_order_id` (it only coalesces the callback field into the order on write);
+- on an existing event checks order ID, but does not reject a replay whose event status differs from the stored event status;
+- updates pending order state without the source's explicit state-change postcondition.
+The digital-page payment event table exists, but these are the core RC470 atomicity/replay-boundary effects. No webhook/RPC was invoked.
+
+### 10.3 RC474 / RC475 — payment authorization and reconciliation
+
+- **RC474:** `create_payment_intent_backend(character varying,uuid,numeric,character varying,character varying,character varying,character varying)` exists as SECURITY DEFINER with `search_path=public, pg_temp`, anon EXECUTE false, authenticated and service_role EXECUTE true. Its live body has no `branch_id` membership reference at all, while source RC474 requires the actor's business and applicable exact branch for non-customer payment authorization. Existing Auth UID and anonymous-claim checks do not replace branch scope.
+- **RC475:** `payment_financial_reconciliations`, `financial_obligations`, and `commission_transactions` tables exist. Yet the required exact 12-argument `process_verified_provider_payment_failure(...)`, subscription failure processor, and subscription success processor are absent. The older `process_verified_provider_payment(...)` exists with a SECURITY DEFINER body and service_role EXECUTE, but it has no `PAYMENT_INTENT_EVENT_WITHOUT_MATCHING_RECONCILIATION` guard. Presence of reconciliation tables is not evidence that atomic webhook reconciliation runs.
+
+### 10.4 RC476 — captain earnings RPC is incompatible with the live ledger
+
+- `get_mantigo_captain_earnings_backend(uuid)` is present and authenticated-executable but retains `search_path=public`.
+- Its live aggregation references `mantigo_financial_ledger.amount` and `captain_amount`.
+- Direct `information_schema.columns` read shows those two columns are absent. The live ledger instead has `gross_amount`, `commission_amount`, `captain_net_amount`, `payment_status`, and `settlement_status`.
+- Therefore the current earnings aggregate is not source-compatible and its SQL aggregation will fail when it attempts to resolve the missing legacy columns. No earnings function was executed.
+
+### 10.5 RC477 — customer bid-contact masking absent
+
+- `list_mantigo_customer_rides_backend(uuid,text)` is SECURITY DEFINER, authenticated-executable, `search_path=public`.
+- Its live body constructs bid JSON using raw `to_jsonb(b)`, with no removal or conditional masking of `captain_phone` and `vehicle_plate`.
+- Source RC477 explicitly strips those two fields and restores them only when the bid is ACCEPTED. The current database definition therefore exposes those contact/vehicle fields to the customer for non-accepted bids returned by this RPC. This is a privacy boundary discrepancy; no RPC was invoked to inspect actual customer records.
+
+### 10.6 RC478 — open-ride location disclosure lacks captain eligibility gate
+
+- `list_open_mantigo_rides_backend(uuid)` is SECURITY DEFINER, authenticated-executable, `search_path=public`.
+- Its entire actor check is `p_user_id IS NOT NULL AND p_user_id = auth.uid()`; there is no explicit `is_anonymous` rejection, no `mantigo_captain_profiles` lookup, no ACTIVE/VERIFIED/AVAILABLE gate and no vehicle-category filter.
+- It returns customer name, pickup location, destination location and other open-ride fields to an authenticated caller who supplies their own UID. The exact RC478 gate is absent. Because anonymous Auth identities execute through the authenticated database role, absence of a strict confirmed-identity/profile gate may expose ride-location data to non-captain/anonymous Auth sessions; this is an inferred risk from the live policy/function contract, not a tested exploit.
+- No function call or data access through this RPC was performed.
+
+### 10.7 Scope and non-mutation
+
+All observations in this section came from source-file inspection and direct `pg_proc`, `information_schema`, table-existence and privilege SELECT queries. No payment callback, catalog write, ride/bid/financial RPC, Auth signup or business data operation was invoked. No schema, table, ACL, trigger, policy, deployment or Production setting was changed.
