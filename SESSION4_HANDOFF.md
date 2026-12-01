@@ -622,3 +622,56 @@ The exact-head API response reports **37 check-runs: 36 queued, 0 in progress, 0
   - Employee RBAC: https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46568409761/job/142373117612
 
 This correction supersedes the earlier section 12 phrase that could imply the successful Browser E2E run belonged to the current head.
+
+
+## 14. RC463 / RC467–RC471 further direct function-definition read-back — 2026-12-01T03:27:05.241Z (UTC)
+
+### 14.1 Exact PR checkpoint at read time
+
+- PR #1234 OPEN / NOT MERGED, exact head `0cb020f6a1a1f431818d0edb56dfe08283c10309`, 137 commits.
+- Exact-head checks: 40 total; 38 queued, 1 in progress, 0 success, 0 failed, 0 cancelled, 1 skipped.
+- The prior Browser E2E completed-success observation belongs to earlier head `322eb36852e821b4deeca459c82fc871588e01df`. It is not transferable to this current PR SHA.
+
+### 14.2 RC463 — trigger functions: ACL hardened, one search path still unsafe
+
+- Both source trigger functions and both expected triggers are present and enabled.
+- `capture_commission_rule_audit()` is SECURITY DEFINER, has empty search_path, and anon/authenticated/service_role EXECUTE are all false.
+- `assign_default_owner_to_unowned_business()` is SECURITY DEFINER and API-role EXECUTE is false, but still has `search_path=public, auth`, not empty.
+- Therefore RC463 is partial: the trigger-only ACL boundary is present and triggers remain enabled, but the source search-path postcondition is not satisfied for the default-owner trigger function.
+
+### 14.3 RC467 — commission administration remains membership-authorized, not platform-root-only
+
+Current live definitions for `mnty_commission_rule_drafts`, `preview_commission_rule_draft`, and `preview_commission_rule_resolution` use a membership-based `SUPER_ADMIN`/tenant OWNER/ADMIN/MANAGER determination in the bodies inspected, rather than the source's canonical private-registry platform-root helper. The exact functions are SECURITY DEFINER and empty-search-path, but their authorization body is not the RC467 source contract.
+
+The operational `preview_commission_backend(character varying,uuid,character varying,numeric)` remains SECURITY DEFINER with `search_path=public`. Its membership selection checks tenant and business but has no `branch_id` predicate; it therefore does not implement RC467's explicit rule that branch-scoped finance actors are denied because this RPC has no branch argument. The canonical helper itself is still legacy (see RC464/RC471), so the RC467 source preflight dependency is not satisfied.
+
+### 14.4 RC468 — payment claim NULL semantics and provider-order binding
+
+Direct live body reads of the exact functions show:
+- `claim_digital_page_payment_intent_backend(uuid,uuid,text,text)` exists, but search_path is `public, pg_temp`. It does not reject NULL/malformed/non-canonical claim tokens. When an unexpired claim exists, it returns IN_PROGRESS only when the current token differs; a same-token retry can overwrite/renew the claim instead of treating any active claim as busy.
+- `release_digital_page_payment_intent_claim_backend(uuid,uuid,text)` exists with `search_path=public, pg_temp`; the token is not format-validated.
+- Required `finalize_digital_page_payment_intent_backend(uuid,uuid,text,text,text)` does not exist.
+- Legacy four-argument finalizer exists with `search_path=public, pg_temp`, and authenticated EXECUTE remains true despite RC468 requiring all privileges on the old overload be revoked. Its body does not accept/bind `p_provider_order_id` and does not validate token shape.
+- These are source contract differences identified from the function definitions/ACLs. No claim or finalizer RPC was executed.
+
+### 14.5 RC469 — shared platform-admin callers retain non-empty paths
+
+All four exact SECURITY DEFINER callers exist and call `mnty_can_platform_admin()`; anon EXECUTE is false and authenticated EXECUTE is true. However their live paths are non-empty:
+- `admin_create_global_ad`: `public, pg_temp`
+- `fulfill_digital_page_publish`: `public, pg_temp`
+- `review_mantigo_captain_application`: `public`
+- `set_mantigo_financial_config_backend`: `public`
+
+RC469 requires empty search_path for all four. Its preflight also requires the canonical registry-backed helper to have empty search_path, which is not true on live Production. Classification: present functions / hardening contract blocked.
+
+### 14.6 RC471 — MantiGO admin and settlement remain tenant-role based
+
+- `mnty_can_platform_admin()` remains SECURITY DEFINER with `search_path=public, pg_temp`, and its body does not read `private.platform_admins`; it still delegates to the legacy `mnty_can('admin', ...)` helper.
+- `get_mantigo_admin_dashboard_backend(uuid)`, `get_mantigo_admin_financial_report_backend(uuid,timestamptz,timestamptz)`, `expire_stale_mantigo_rides_backend(uuid,integer)`, and `settle_mantigo_captain_backend(uuid,text,text)` exist, but retain `search_path=public` and membership-role authorization rather than RC471's private registry-backed platform-root authority.
+- The financial report's live body reads `mantigo_financial_ledger.amount` and `captain_amount`; direct information_schema read shows these columns are absent (the live schema uses `gross_amount` and `captain_net_amount`). The report query is therefore incompatible with the current ledger schema.
+- The settlement writer depends on `create_settlement_and_post_journal(...)`, whose live implementation was separately found to lack RC494's business scope and registry-root conditions. This compounds the missing RC471/RC494 release contract.
+- No global admin, expiration, financial report, or settlement routine was executed.
+
+### 14.7 Evidence discipline
+
+All additional checks were direct SELECTs from PostgreSQL catalogs/function definitions and source-file inspection. No trigger was fired, no business RPC was called, and no schema/data/privilege change was made.
