@@ -15,11 +15,21 @@ function evaluateForHost(hostname) {
 const dashboardBrowserE2E = read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs');
 
 // The static browser config must remain Production-only and must not expose
-// DEMO project identifiers. Vercel selects DEMO in the app runtime, not this file.
-const staticConfig = evaluateForHost('islamnagy2022-eng.github.io');
-assert.equal(staticConfig.MNTY_RUNTIME_ENV, 'PRODUCTION');
-assert.equal(staticConfig.MNTY_DATA_SOURCE, 'WEBSITE_SUPABASE');
-assert.equal(new URL(staticConfig.MANTIQATIX_CONFIG.supabaseUrl).hostname, 'moyhiluyhjsujhwlyeuu.supabase.co');
+// DEMO project identifiers or publishable keys. Vercel host selection is tested here.
+const demo = evaluateForHost('mnti-demo-git-fix-catalog-api-busines-5c6b08-islamnagy2022-6503.vercel.app');
+assert.equal(demo.MNTY_RUNTIME_ENV, 'DEMO');
+assert.equal(demo.MNTY_DATA_SOURCE, 'DEMO_SUPABASE');
+assert.equal(demo.MANTIQATIX_CONFIG, undefined, 'static config must not expose Production credentials on Preview hosts');
+
+for (const hostname of ['mnti-demo.vercel.app', 'mnti-demo-islamnagy2022-6503.vercel.app', 'mnti-demo-fbrkwlgay-islamnagy2022-6503.vercel.app']) {
+  const preview = evaluateForHost(hostname);
+  assert.equal(preview.MNTY_RUNTIME_ENV, 'DEMO');
+  assert.equal(preview.MNTY_DATA_SOURCE, 'DEMO_SUPABASE');
+}
+for (const hostname of ['unrelated-project.vercel.app', 'mnti-demoevil.vercel.app', 'mnti-demo-attacker.vercel.app', 'mnti-demo-other-team.vercel.app']) {
+  assert.throws(() => evaluateForHost(hostname), /unrecognized Vercel host/);
+}
+
 assert.ok(!configSource.includes('lkijdgqanbqjudiducjt.supabase.co'));
 assert.ok(!configSource.includes('sb_publishable_'));
 assert.ok(configSource.includes("host.endsWith('.vercel.app')"));
@@ -30,17 +40,6 @@ assert.ok(runtimeSource.includes("supabaseUrl: DEVELOPMENT_SUPABASE_URL"));
 assert.ok(runtimeSource.includes("supabaseKey: 'sb_publishable_mBXMQYGKc6_K4q1YkIUqMw_9vNYRZ2s'"));
 assert.ok(runtimeSource.includes("MNTY_RUNTIME_ENV = 'DEMO'"));
 assert.ok(runtimeSource.includes("unrecognized Vercel host; Supabase access is disabled"));
-
-for (const hostname of [
-  'mnti-demo-git-fix-catalog-api-busines-5c6b08-islamnagy2022-6503.vercel.app',
-  'mnti-demo.vercel.app',
-  'mnti-demo-fbrkwlgay-islamnagy2022-6503.vercel.app',
-]) {
-assert.ok(runtimeSource.includes("const demoPreviewHostPattern = /^mnti-demo-[a-z0-9-]+-islamnagy2022-6503[.]vercel[.]app$/"));
-}
-for (const hostname of ['unrelated-project.vercel.app','mnti-demoevil.vercel.app','mnti-demo-attacker.vercel.app']) {
-  assert.ok(runtimeSource.includes("if (!isMantiqatiXDemoHost)"));
-}
 
 const production = evaluateForHost('islamnagy2022-eng.github.io');
 assert.equal(production.MNTY_RUNTIME_ENV, 'PRODUCTION');
