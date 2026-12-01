@@ -6,6 +6,7 @@ on:
       - "apps/catalog-frontend/index.html"
       - "apps/catalog-frontend/public/config.js"
       - "apps/catalog-frontend/vite.config.ts"
+      - "apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs"
       - "scripts/validate-vercel-preview-isolation.mjs"
       - ".github/workflows/vercel-preview-isolation.yml"
   push:

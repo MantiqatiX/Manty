@@ -1,14 +1,24 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 const playwrightSpecifier = process.env.PLAYWRIGHT_MODULE || 'playwright';
 const { chromium } = await import(playwrightSpecifier);
 const baseUrl = process.env.MANTIQUATIX_E2E_BASE_URL || 'http://127.0.0.1:4173/MantiqatiX/';
 const config = readFileSync(new URL('../public/config.js', import.meta.url), 'utf8');
-const supabaseUrl = config.match(/supabaseUrl:\s*'([^']+)'/)?.[1];
-const supabaseAnonKey = config.match(/supabaseKey:\s*'([^']+)'/)?.[1];
-assert.ok(supabaseUrl, 'public config must expose the configured Supabase URL');
-assert.ok(supabaseAnonKey, 'public config must expose the public Supabase key');
+
+// This smoke check intentionally reads the live public Production directory.
+// Evaluate the same hostname-based config selector used by the browser; never
+// parse the first URL/key literal because config.js contains DEMO before Production.
+const configWindow = { location: { hostname: 'islamnagy2022-eng.github.io' } };
+vm.runInNewContext(config, { window: configWindow, console: { error() {} } });
+const runtimeConfig = configWindow.MANTIQATIX_CONFIG || configWindow.MNTY_CONFIG;
+assert.equal(configWindow.MNTY_RUNTIME_ENV, 'PRODUCTION', 'live-directory E2E must explicitly select the Production browser config');
+assert.equal(configWindow.MNTY_DATA_SOURCE, 'WEBSITE_SUPABASE', 'live-directory E2E must use the website Supabase project');
+const supabaseUrl = runtimeConfig?.supabaseUrl;
+const supabaseAnonKey = runtimeConfig?.supabaseKey;
+assert.ok(supabaseUrl, 'public Production config must expose the configured Supabase URL');
+assert.ok(supabaseAnonKey, 'public Production config must expose the public Supabase key');
 const supabaseOrigin = new URL(supabaseUrl).origin;
 
 async function fetchLivePublicDirectoryPages() {
