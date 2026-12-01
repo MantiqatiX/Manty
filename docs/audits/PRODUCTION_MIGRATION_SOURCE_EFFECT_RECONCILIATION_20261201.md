@@ -356,3 +356,131 @@ Beyond the three historical aliases in section 7, the reconciliation manifest do
 ### 12.5 Updated disposition
 
 **Still INCOMPLETE / BLOCKED.** Do not replay any source migration on Production. Keep the 317 existing ledger rows intact. Continue with the 62 not-fully-resolved source migrations and verify any semantically equivalent forward repairs before assigning a definitive source/effect classification.
+
+
+---
+
+## 13. Current 2026-12-01 refresh — additional source effects RC473–RC496 / policy families
+
+This section adds current Production catalog evidence gathered after the previous report update. It distinguishes absent source-required policies/objects from objects that exist but have incompatible semantics.
+
+### 13.1 RC473 — directory contact-consent foundation
+Source blob: `19527558ca27c9483a0bf2685b4ee2c2c161ba0b`.
+
+Current read-only checks:
+- `public.directory_listing_contact_consents`: absent.
+- `ux_directory_listing_contact_consents_active`: absent.
+- `ix_directory_listing_contact_consents_listing`: absent.
+- RLS/FORCE RLS flags: no table to inspect.
+
+**Classification:** specific RC473 consent table/index effects are absent by direct catalog evidence.
+
+### 13.2 RC479 and RC480 — public base-table read boundaries
+Source blobs: RC479 `9b3e32d2bc471871b3fdad49de61a1d302e97334`; RC480 `a9b3e4266470f8e54a041ef7826d6de658c5e025`.
+
+- RC479's source REVOKE has not taken effect: `has_table_privilege('anon','public.marketing_provider_profiles','SELECT') = true`. The later RC926 strict restrictive policy is also absent (see section 12).
+- RC480's source requires revoke-all then an exact public column allowlist. Current effective anon SELECT permits **19/19** `digital_pages` columns and **10/10** `digital_page_sections` columns.
+
+**Classification:** required source access-boundary effects absent by evidence. This is a live grant/column-scope observation; no data rows were selected.
+
+### 13.3 RC482 and RC483 — Legal platform registry and atomic CMS
+Source blobs: RC482 `a3eec0443620306af87702d3ad683c999a3e380b`; RC483 `928f743876ad7e2a70b6fef7159fa074de48b815`.
+
+- RC482: `private.legal_is_admin()` and `private.legal_is_admin(uuid)` both exist as SECURITY DEFINER with empty search_path, but neither definition references `private.platform_admins`. The required `public.legal_assert_admin_backend(uuid)` is absent.
+- RC483: both `public.legal_create_document_backend(uuid,text,text,text[],boolean,boolean,text[],text)` and `public.legal_create_draft_version_backend(uuid,uuid,integer,text)` are absent.
+
+**Classification:** RC482 is present but contract-incompatible / required assertion effect absent; RC483's two required atomic creation RPCs are absent by exact-signature evidence.
+
+### 13.4 RC488–RC493 — strict confirmed-identity policy guards
+
+Source-specific named policy counts read directly from `pg_policies`:
+
+| Source | Required policies | Current matching policies |
+|---|---:|---:|
+| RC488 Storage writes | 3 | 0 |
+| RC489 financial SELECT | 15 | 0 |
+| RC490 medical SELECT | 1 | 0 |
+| RC491 support SELECT | 1 | 0 |
+| RC492 InDrive writes/bid read | 4 | 0 |
+| RC493 CRM/projects/notifications SELECT | 3 | 0 |
+
+RC489's source target set is `commission_rules`, `commission_transactions`, `general_ledger`, `journal_entries`, `journal_entry_lines`, `payment_events`, `payment_financial_reconciliations`, `payment_intents`, `payment_provider_events`, `refund_transactions`, `settlement_attempts`, `settlement_transactions`, `subscription_payment_intents`, `wallet_accounts`, and `wallet_transactions`. RC493 targets `marketing_leads`, `marketing_projects`, and `notifications`.
+
+The current policy inventory does contain older generic restrictive guards that use `COALESCE(..., 'false')` or equivalent default-false handling. Those are not substitutes for the new source's explicit positive-identity condition. For the sampled existing guard family, missing `is_anonymous` claims are treated as non-anonymous by the COALESCE default; the source migrations require explicit confirmed identity. No end-user row was read or tested.
+
+**Classification:** all six migration-specific policy sets are absent by exact policy-name/table inventory; older generic guards may be present but are not the required source effects.
+
+### 13.5 RC495 — Storage filename-policy forward repair
+Source blob: `a8c220b4974deac4a73abdc9685480140d245b81`.
+
+All five named Storage policies exist:
+- `mnty_platform_brand_insert`
+- `mnty_platform_brand_update`
+- `mnty_platform_brand_delete`
+- `mnty_profile_media_owner_insert`
+- `mnty_profile_media_owner_update`
+
+However, the three platform-brand policies still derive global authority from an active `user_memberships` SUPER_ADMIN row and use the old filename regular expression. This differs from the source's registry-root plus strict filename contract. The two profile-media policies still use the legacy COALESCE anonymous guard rather than a positive explicit confirmed identity guard.
+
+**Classification:** effect physically present but semantically stale / contract-incompatible. Do not label absent and do not count as a successful source match.
+
+### 13.6 RC496 — MantiGO accepted-bid invariant
+Source blob: `73ecb2f9b14863ce56da604ae2508f44ec94d9ab`.
+
+- `mantigo_bids_one_accepted_per_ride_idx`: absent.
+- `accept_mantigo_bid_backend(uuid,text,text)`, `create_mantigo_bid_backend(...)`, and `lock_mantigo_fare_backend(uuid,text)` exist but all have `search_path=public`.
+- The live definitions do not contain the source's serialization advisory lock.
+
+**Classification:** functions present, but required unique acceptance invariant and serialization/search_path effects are absent or incompatible.
+
+### 13.7 RC921 / RC922 — medical appointment state transition
+The live `public.update_medical_appointment_status_backend(uuid,text,text)` exists, but its definition still uses `search_path=public, pg_temp`, broad tenant membership role matching, and does not enforce the exact assigned-provider profile identity and forward-only state-transition rules required by the RC921/RC922 source sequence.
+
+**Classification:** current function exists but is a legacy/incompatible implementation. This is not absence of the function and not proof of either migration's complete effect.
+
+## 14. Additional positive / partial physical-effect proofs
+
+The following current catalog checks establish specific positive effects; they do not replace full behavioral E2E.
+
+### RC113–RC116 control-center, employee, and business subscriber administration
+Current source blobs:
+- RC113 `cf0543e0d98838f17b638571ce9a9ef5707a25d5`
+- RC114 `ba32cbd8786498200e1ef0844f4f8a23274074dc`
+- RC115 `4e85088aa43eda4965a5539b617fadd3ab25d8a3`
+- RC116 `ceea5f4756888d2d9a8ec01f2704d52eaca32b74`
+
+Fresh 2026-12-01 catalog read-back:
+
+- RC113 `platform_custom_roles` and `platform_role_assignments` exist, both RLS=true/FORCE RLS=true; anon/authenticated direct SELECT and INSERT are false. Two RC113 indexes are present and valid by catalog definition. Three custom-role RPCs exist as SECURITY DEFINER, empty search_path, anon EXECUTE=false/authenticated EXECUTE=true; each definition references `private.platform_admins`. The separate NULL-safe membership index `ux_user_memberships_user_business_branch_nullsafe` remains absent.
+  - **Classification:** RC113 core physical/ACL effect proven another way; forward idempotency index still absent (partial).
+- RC114 `business_job_positions` and `business_employees` exist, RLS=true/FORCE RLS=true; anon/authenticated direct SELECT/INSERT are false. Four source indexes are present. Employee list, position-upsert and employee-upsert RPC signatures exist as SECURITY DEFINER, empty search_path, anon EXECUTE=false/authenticated EXECUTE=true.
+  - **Classification:** RC114 sampled schema/index/RPC/ACL effect proven another way. This does not prove tenant/branch adversarial runtime behavior.
+- RC115 permission resolver, people, role-assignment, audit, and employee RPCs are present with SECURITY DEFINER, empty search_path, anon EXECUTE=false/authenticated EXECUTE=true. Global admin RPC bodies inspected in this batch reference `private.platform_admins`.
+  - **Classification:** sampled RC115 physical and registry authorization effects proven another way; runtime caller matrix remains separate.
+- RC116 list-businesses, manage-business and manage-membership RPC signatures are present with SECURITY DEFINER, empty search_path, anon EXECUTE=false/authenticated EXECUTE=true, and their current definitions reference `private.platform_admins`.
+  - **Classification:** sampled RC116 physical and registry authorization effects proven another way; runtime mutation/audit behavior remains untested.
+
+### RC451 — targeted advertisement search_path repair
+Source blob: `37e7822e2f12c174a3dbfdfaebff81dfac520200`.
+
+The exact seven-argument `get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)` exists, is SECURITY DEFINER with empty search_path, and preserves anon/authenticated EXECUTE.
+
+**Classification:** source effect proven another way by current function configuration/ACL. Its intentional public discovery boundary is preserved; this is not a blanket authorization failure.
+
+### RC463 — trigger-only SECURITY DEFINER ACL hardening
+Source blob: `83e9650c5be5bedbfe6ee113cb799abb96867031`.
+
+Both `assign_default_owner_to_unowned_business()` and `capture_commission_rule_audit()` exist as SECURITY DEFINER and each is linked to an enabled trigger. PUBLIC/anon/authenticated/service_role EXECUTE are all false for both. However, only `capture_commission_rule_audit()` has empty search_path; `assign_default_owner_to_unowned_business()` remains `search_path=public, auth`.
+
+**Classification:** ACL + enabled-trigger effect proven another way, with one remaining function-configuration mismatch (partial).
+
+## 15. Corrected roll-up of source-level classifications
+
+The 89-source set currently has:
+- **2 exact full-file SQL aliases** (RC928, RC929).
+- **38 source files with at least one specifically identified required effect absent by direct 2026-12-01 evidence.** This is an effect-level classification, not a claim that every object/effect in each migration is absent.
+- **49 files not fully resolved to an unambiguous current source/effect disposition** (`89 - 2 - 38`). This includes partial/sampled PASS results, present-but-incompatible contracts (RC495, RC921, RC922), historical evidence requiring refresh, and forward-equivalent candidates not yet fully reconciled. It does **not** mean 49 proven absent effects.
+
+The latest group comprised 15 migrations examined: 13 had specific source-required effects absent (RC473, RC479, RC480, RC482, RC483, RC488, RC489, RC490, RC491, RC492, RC493, RC496, RC924); two functions (RC921/RC922) were present but behaviorally/semantically incompatible. RC495 was also checked and is present but stale, separately from that group.
+
+**Overall disposition remains BLOCKED / INCOMPLETE.** No Production migration was replayed; no Production schema/data/ACL/policy/ledger was changed.
