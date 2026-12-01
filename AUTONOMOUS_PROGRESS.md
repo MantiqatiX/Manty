@@ -312,3 +312,13 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - [ ] Keep the scheduler disabled until RC464 → RC469 → RC471 is released as part of the full backed-up chronological migration bundle, and the owner approves a distinct least-privilege system actor, audit representation, notification semantics, idempotency, alerting and retry design.
 - **Production boundary:** read-only. No ride change, function invocation, cron change, migration, Auth/RLS/GRANT, Edge deployment, payment, wallet, settlement, notification, or business/customer mutation occurred.
 - **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+
+## 2026-12-01 — Initial public catalog load failure UX
+
+- Request: distinguish a failed first public-directory request from a genuinely empty catalog and give visitors a recovery action.
+- Current-main evidence: `apps/catalog-frontend/src/context/AppContext.tsx` swallowed the initial `fetchPublicDirectory()` error after console logging and always ended loading; `DirectoryView.tsx` then rendered its empty-catalog copy. This could mislead customers during a network/API outage.
+- Implemented on `fix/catalog-initial-load-error-retry`: added `directoryInitialError` to context state, record the initial load failure, show explicit failure copy, and add a retry button that reloads the directory route. No data, API contract, permissions, RLS, or production configuration changed.
+- Added source-contract assertions to `directory-listings-hook-order.test.ts` for the error state, truthful failure copy, and retry action.
+- Status: IMPLEMENTED ON BRANCH; local build/test and exact-head CI NOT RUN/NOT VERIFIED; PR not yet opened; no deployment.
+- Next: open draft PR, inspect exact-head checks, and only merge after required CI/review pass. Production remains BLOCKED / NOT CERTIFIED.
