@@ -103,7 +103,7 @@ check("public_page_escapes_content_and_uses_whatsapp_only", () => {
   );
   includes(noWhatsappBranch, "state.hidden = false;");
   includes(noWhatsappBranch, "يمكنك مواصلة تصفح الكتالوج.");
-  excludes(noWhatsappBranch, /setState\\(/,
+  assert.ok(!noWhatsappBranch.includes("setState("),
     "missing WhatsApp consent must not hide the catalog item list");
   excludes(publicJs, /functions\/v1\/(?:order-create|api\/v1\/orders)|paymob|payment-intent/i,
     "public catalogue must remain independent of online payment/order endpoints");
