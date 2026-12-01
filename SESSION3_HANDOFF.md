@@ -205,3 +205,20 @@ A fresh, read-only SQL check against the Production project after the disposable
 - `public.catalog_item_prices_item_branch_version_uidx`: absent.
 
 This confirms the test runs did not alter Production and that the specific RC484/RC486 Production contracts remain unapplied. It also confirms why the successful historical-checkpoint replay is not a Production release certificate.
+
+
+## 12. Final ACL coverage added; current replay queue
+
+A disposable SQL integration test, `supabase/tests/rc485_catalog_rpc_service_role_acl_integration.sql`, was added and wired into the Session 3 replay workflow. It verifies all seven exact catalog RPC signatures after replay:
+- `authenticated`: EXECUTE on **7/7**.
+- `anon`: EXECUTE on **0/7**.
+- `service_role`: EXECUTE on **3/7**, exactly `upsert_catalog_item_backend`, `upsert_catalog_price_backend`, and `upsert_catalog_settings_backend`; the other four must remain denied.
+
+A fresh read-only Production query verified the same 7/7, 0/7, 3/7 privilege matrix and confirmed that each signature in the new test resolves. The check is intentionally read-only against Production; the integration file itself runs only against the disposable replay database.
+
+- ACL test commit: `ad4f45566e509855c08c9487591e16f0e99397a3`.
+- Workflow wiring commit: `558be697f5845d11ae68733efa21d680795b64e3`.
+- Final isolated concurrency-group commit: `a8e5432b14cf6e97e58424007f30769b940a9a09`.
+- Latest final replay run: [46569711000](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46569711000), status **QUEUED** at last check. It includes the inactive synthetic business fixture, corrected SQL dollar quoting, strict localhost host check, all seven ACL assertions, and RC486 two-writer contention test.
+
+Do not mark the ACL test or RC486 concurrency test passed until run 46569711000 completes and its logs show the explicit PASS markers. All earlier successful replay and RC464/RC484 evidence remains valid for the older checkpoint described above.
