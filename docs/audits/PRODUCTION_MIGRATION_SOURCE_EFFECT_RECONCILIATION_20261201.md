@@ -224,13 +224,40 @@
 2. لم يُثبت في هذا التقرير ما إذا كانت بعض هذه الآثار ممثلة في عدة statements أو ترحيلات forward أخرى.
 3. لم تُنفذ replay أو DDL أو تعديلات على سجل التنفيذ في Production.
 
-## 7. قرار التدقيق
+## 7. ثلاثة aliases إضافية خارج قائمة الـ89 الحالية
+
+تمت قراءة ملفات المصدر الثلاثة مباشرة، ومقارنتها مع سجل الإنتاج الحالي، ثم فحص آثارها الفعلية. هذه الملفات واردة كذلك في `REQUIRED_MIGRATION_ALIASES` في `scripts/production/live-reconciliation-contract.mjs`، وهي ليست إضافات إلى عدد ملفات الإصدار الـ89.
+
+| Source file | Source blob SHA | Target ledger row | Statement count/bytes | Exact equality |
+|---|---|---|---:|---|
+| `20261009010000_rc424_atomic_digital_page_payment_webhook.sql` | `49f46e3e159e6306534adbf61f626901c2d73488` | `20261008222845 / rc424_atomic_digital_page_payment_webhook` | 1 / 7,208 | TRUE |
+| `20261027100000_mantiqatix_marketing_contact_details.sql` | `1b85c341c0c9329e71f4fdbf36f2f852687994aa` | `20261027041411 / mantiqatix_marketing_contact_details` | 1 / 1,114 | TRUE |
+| `20261101150000_directory_source_permission_evidence.sql` | `3f2e0a480d7234171c3ea5359a21d3451b92d150` | `20261101140105 / directory_source_permission_evidence` | 1 / 3,558 | TRUE |
+
+### Physical-effect read-back for these three aliases
+
+- **RC424:** the expected `process_verified_digital_page_payment_backend(uuid,text,text,text,boolean,numeric,text,text,text,jsonb)` function exists. Its current definition still contains event-table persistence, row locking, amount/currency mismatch guard, and event/order binding guard. Current ACL: anon EXECUTE=false, authenticated EXECUTE=false, service_role EXECUTE=true. The companion `fulfill_digital_page_publish(uuid,uuid,uuid)` is also present and retains actor binding, platform-admin gate, page-owner and order-link checks. Its current `search_path=public, pg_temp` and reliance on the legacy platform helper are separate hardening gaps (RC464/RC469); the alias does not certify those later controls.
+- **Marketing-contact:** exactly one row matches the platform marketing business key. The expected settings JSON keys for contact, WhatsApp, catalog profile, and quote-based pricing are present. Only key presence and row count were inspected; contact values were not retrieved or disclosed.
+- **Directory permission evidence:** table exists, RLS=true, FORCE RLS=true, 3 indexes (primary key plus two source-defined indexes), expected update trigger exists, 25 constraints reported by metadata, anon/authenticated SELECT=false and service_role SELECT=true.
+
+**Classification:** these are three further **exact SQL aliases with physical effects confirmed another way**. Their source-version IDs remain absent exactly, while their existing target ledger rows remain present. Formal source/ledger history repair remains pending and no ledger row was inserted, rewritten, or removed. Do not replay any of these aliases.
+
+## 8. Release-contract object-presence baseline
+
+A read-only check was run against the 79 unique names in `scripts/production/live-reconciliation-contract.mjs` (32 core, 14 payment-contract, 33 control-center objects). It used exact function signatures where supplied, pg_proc names for unsuffixed function entries, information_schema columns for schema.table.column entries, and relation/index/trigger catalogs for the remaining names.
+
+- Present: **37 / 79**
+- Missing: **42 / 79**
+
+This is a **contract-object inventory**, not a migration-by-migration attribution. A present function/table/index with a similar name is not accepted as proof of the correct source effect or runtime semantics. The 42 missing items are useful candidates for targeted source/effect checks; they are not yet mapped one-to-one to all 81 unresolved migration files.
+
+## 9. قرار التدقيق
 
 **Production migration/effect reconciliation: BLOCKED / INCOMPLETE.**
 
 لا تُعد تشغيل أي من الترحيلات الستة عالية الخطورة حاليًا. يجب أولًا مراجعة prerequisites والترتيب الزمني وإثبات source/effect لكل واحد من الـ81 غير المحسومين، مع المحافظة على سجل الإنتاج كما هو.
 
-## 8. مراجع الأدلة
+## 10. مراجع الأدلة
 
 - PR #1234: https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234
 - Source validator / required 89-file list: `scripts/production/verify-production.mjs`
@@ -242,6 +269,7 @@
 - RC486 source: `supabase/migrations/20261120210000_rc486_catalog_price_version_serialization.sql`
 - RC923 source: `supabase/migrations/20261124121348_rc923_catalog_rpc_anonymous_auth_guard.sql`
 - RC925 source: `supabase/migrations/20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql`
-- Exact aliases: RC928 and RC929 SQL source SHA values are shown in section 3.
+- Exact aliases inside the 89-file list: RC928 and RC929 (section 3). Three additional exact historical aliases outside the list: RC424, marketing-contact, and directory permission evidence (section 7).
+- 79-object read-only contract inventory (37 present / 42 missing): section 8.
 
 **Safety:** All Production checks in this report were SELECT/metadata reads. No Production migration, schema, data, Edge Function, or migration ledger was modified.
