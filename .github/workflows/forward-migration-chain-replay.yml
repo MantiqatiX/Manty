@@ -2,7 +2,7 @@ name: Forward Migration Chain Replay from Production Schema Checkpoint
 
 on:
   push:
-    branches: [main, audit/session3-migration-safety-20261201]
+    branches: [main]
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/rc924_agreement_participant_read_scope_fixture.sql"
