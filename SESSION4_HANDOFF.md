@@ -675,3 +675,50 @@ RC469 requires empty search_path for all four. Its preflight also requires the c
 ### 14.7 Evidence discipline
 
 All additional checks were direct SELECTs from PostgreSQL catalogs/function definitions and source-file inspection. No trigger was fired, no business RPC was called, and no schema/data/privilege change was made.
+
+
+## 15. RC479–RC483 privacy / Legal Edge direct privilege read-back — 2026-12-01T03:27:59.634Z (UTC)
+
+### 15.1 Exact current PR checkpoint
+
+- PR #1234 OPEN / NOT MERGED at `18b10dceaf56701c2fdd33ea1865cb42685ea3a8`, 138 commits.
+- Exact-head check-runs: 37 total; 36 queued, 0 in progress, 0 success, 0 failures, 0 cancelled, 1 skipped.
+
+### 15.2 RC479 — anonymous provider-profile base-table SELECT not revoked
+
+- `has_table_privilege('anon','public.marketing_provider_profiles','SELECT')` returns **true**.
+- Expected restrictive policy `marketing_provider_profiles_confirmed_auth_select` is absent.
+- RC479 source explicitly revokes direct anon SELECT while preserving curated discovery through trusted Edge Functions. The base-table anon SELECT boundary has not been applied.
+
+### 15.3 RC480 — digital_pages anon column allowlist is too wide
+
+RC480 source allowlist contains 10 columns: `id`, `page_type`, `slug`, `title`, `subtitle`, `description`, `seo_title`, `seo_description`, `status`, `version`.
+
+Direct `has_column_privilege('anon',...,'SELECT')` read returned **19** anon-readable columns:
+`business_id`, `created_at`, `created_by`, `description`, `digital_page_order_id`, `id`, `page_type`, `provider_profile_id`, `published_at`, `seo_description`, `seo_title`, `slug`, `status`, `subtitle`, `theme`, `title`, `updated_at`, `updated_by`, `version`.
+
+Nine extra columns remain readable by anon beyond the source allowlist: `business_id`, `created_at`, `created_by`, `digital_page_order_id`, `provider_profile_id`, `published_at`, `theme`, `updated_at`, `updated_by`. This is a verified column-grant mismatch, not just absence of a migration ID.
+
+### 15.4 RC481 — Legal Edge column grants are missing
+
+Direct column-level privilege checks for the RC481 service-role projections returned false on the sampled columns:
+- `legal_documents`: SELECT fields such as `id`, `document_type`, `title`, `status`, `published_at`, `effective_at`; INSERT `document_type`.
+- `legal_document_versions`: SELECT `id`, `content`; INSERT `document_id`.
+- `legal_requirements.action_key`: SELECT.
+- `user_consents.id` and `user_consents.user_id`: SELECT.
+- `consent_audit_log.actor_user_id`: INSERT.
+
+This sample directly establishes that the exact RC481 service-role grants are not present; the full source column list should be checked in a dedicated grant parity pass before any deployment. No Legal Edge operation was invoked.
+
+### 15.5 RC482 / RC483 — Legal root and atomic CMS functions
+
+- `private.legal_assert_admin_backend(uuid)` is absent.
+- `public.legal_create_document_backend(uuid,text,text,text[],boolean,boolean,text[],text)` is absent.
+- `public.legal_create_draft_version_backend(uuid,uuid,integer,text)` is absent.
+- Both Legal CMS RPCs therefore have no service_role EXECUTE (the functions themselves are absent).
+- This agrees with the previously inspected legacy helpers: `private.legal_is_admin()` and `private.legal_is_admin(uuid)` both remain; the UUID helper reads `public.user_memberships`, not `private.platform_admins`.
+- Consequently RC483's atomic write + consent audit path is not installed, and RC482's private registry-root authorization contract is not installed.
+
+### 15.6 Scope
+
+These checks used only `has_table_privilege`, `has_column_privilege`, `to_regprocedure`, and `pg_policies`/catalog metadata via SELECT. No protected document/profile/page rows were selected. No RPC, Storage operation, Edge Function or user-facing Legal flow was called; no grants/policies were modified.
