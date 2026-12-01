@@ -22,6 +22,7 @@ const check = (name, fn) => {
 check("DEMO SQL sources are not production migrations", () => {
   assert.equal(fs.existsSync("supabase/migrations/20261201031247_demo_business_create_activation_order.sql"), false);
   assert.equal(fs.existsSync("supabase/migrations/20261201031339_demo_business_create_trim_runtime_fix.sql"), false);
+  assert.equal(fs.existsSync("supabase/functions/demo-public-catalog/index.ts"), false, "DEMO handler must not live under shared function sources");
   assert.match(readme, /Do \*\*not\*\* copy these files into `supabase\/migrations\//);
 });
 
