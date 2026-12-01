@@ -59,7 +59,7 @@ assert.ok(bootstrapStart >= 0 && bootstrapEnd > bootstrapStart, "bootstrap block
 const bootstrapSource = connectedJs.slice(bootstrapStart, bootstrapEnd);
 assert.doesNotMatch(bootstrapSource, /provisionCustomer\(/, "login must not auto-create CUSTOMER membership");
 assert.match(connectedJs, /async function registerCustomerAccount\(/);
-assert.match(connectedJs, /data\.action === 'register-customer'/);
+assert.match(connectedJs, /button\.dataset\.action === 'register-customer'/);
 assert.match(connectedJs, /data\.onboardingChoice === 'OWNER'/);
 assert.match(connectedJs, /islam\.nagy2022@gmail\.com/);
 assert.match(connectedJs, /islam\.nagy3033@gmail\.com/);
