@@ -442,3 +442,11 @@ PR محل المراجعة: #1234
 - PR #376 القديم لا يزال Draft ومفتوحًا، ويحتوي تطبيق connected DEMO أقدمًا؛ يجب توحيد الملفات مع PR #1240 قبل الدمج. لم يتم دمج أي من PRs.
 
 **الحالة: لم تكتمل مهمة الجلسة 1.** بوابة نشر الكتالوج أصبحت مثبتة بالـHTTP، لكن حسابات المالك/الموظف/العميل لم تسجل دخولًا ولا توجد عضويات. الاختبارات العملية للأدوار وكتابة المنتجات والرابط/QR ما زالت معلقة على توضيح الحسابات وتوفير جلسات دخول آمنة. لا دمج ولا تغييرات Production.
+
+
+### 5. CORS actual HTTP checks
+- Request `5` with Origin `https://islamnagy2022-eng.github.io` reached the handler; returned expected business lookup HTTP 404 and response header `access-control-allow-origin` exactly matched the allowed origin.
+- Request `6` with Origin `https://example.invalid` returned HTTP **403** with `ORIGIN_NOT_ALLOWED` and no `access-control-allow-origin` header.
+- Both requests completed without timeout. No rows were created.
+
+The public route now has live HTTP evidence for unpublished block, published allow, allowed-origin CORS, denied-origin CORS, and unknown-business 404. Remaining gaps are authenticated member role tests, actual item create/edit through owner UI, public QR open/scan, and final CI.
