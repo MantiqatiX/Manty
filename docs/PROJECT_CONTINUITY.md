@@ -4098,3 +4098,11 @@ The 20261120193000 RC479 anonymous Auth-session SELECT guard was present in main
 - Production remains read-only; no merge, Production deployment, migration, secret change, or customer/business data operation performed. Release remains BLOCKED / NOT CERTIFIED.
 
 Next: re-read CI on the updated commit; investigate the public RPC 401 through approved secret/environment configuration without printing values; then rerun the failing checks. Keep PR open and Production unchanged.
+
+
+## 2026-12-01 — Pages artifact assertion correction (PR #1234)
+
+- PR #1234 branch `fix/catalog-api-business-branch-scope-20261130`; workflow-only correction commit `a9b24436c44414c1ac3a271cea8ef142f6215d76`.
+- The Pages workflow builds the rollback alias with `/MantiqatiX/legacy/`; its composition check incorrectly expected the root `/MantiqatiX/config.js` in the legacy index. Corrected the check to `/MantiqatiX/legacy/config.js`.
+- Prior exact-head `Vercel Preview Isolation` and `Catalog Admin CORS Boundary` passed, including live DEMO CORS preflights. Primary catalog build/browser E2E and forward migration replay were still running; Pages deploy was skipped after validation failed.
+- This change does not authorize or perform a deployment. PR remains open/unmerged; Production remains read-only. Rerun and inspect exact-head CI, then continue with safe open TODOs.
