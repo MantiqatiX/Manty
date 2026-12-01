@@ -6,6 +6,7 @@ on:
       - audit/session3-migration-safety-20261201
     paths:
       - ".github/workflows/session3-migration-replay.yml"
+      - "scripts/test-rc486-price-version-concurrency.sh"
 
 permissions:
   contents: read
