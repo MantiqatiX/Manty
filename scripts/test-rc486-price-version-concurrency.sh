@@ -160,7 +160,7 @@ fi
 # A duplicate under empty branch after a NULL-branch version-1 row must fail
 # with unique_violation (23505), proving the expression is null/empty-safe.
 psql "$db_url" -Xq -v ON_ERROR_STOP=1 <<SQL
-DO \\$rc486_null_empty\\$
+DO \$rc486_null_empty\$
 DECLARE
   v_rejected boolean := false;
 BEGIN
@@ -177,7 +177,7 @@ BEGIN
     RAISE EXCEPTION 'RC486_NULL_AND_EMPTY_BRANCH_KEYS_WERE_NOT_COLLAPSED';
   END IF;
 END;
-\\$rc486_null_empty\\$;
+\$rc486_null_empty\$;
 SQL
 
 summary="$(psql "$db_url" -XqAt -v ON_ERROR_STOP=1 -c \
