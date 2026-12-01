@@ -18,6 +18,7 @@
   let activeCategory = "ALL";
   let cart = new Map();
   let currentWhatsapp = "";
+  let currentWhatsappUrl = "";
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -52,6 +53,25 @@
     const dial = raw.replace(/[^\d+]/g, "");
     const digits = dial.replace(/\D/g, "");
     return digits.length >= 10 && digits.length <= 15 ? dial : "";
+  };
+
+  const normalizePublicWhatsappUrl = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    try {
+      const url = new URL(raw);
+      const host = url.hostname.toLowerCase();
+      if (url.protocol !== "https:" || url.username || url.password || url.port ||
+          !["wa.me", "api.whatsapp.com", "web.whatsapp.com"].includes(host)) return "";
+      const number = host === "wa.me"
+        ? url.pathname.replace(/^\/+|\/+$/g, "")
+        : String(url.searchParams.get("phone") || "").replace(/\D/g, "");
+      if (!/^\d{8,15}$/.test(number)) return "";
+      if (host !== "wa.me" && !/^\/send\/?$/i.test(url.pathname)) return "";
+      return url.toString();
+    } catch {
+      return "";
+    }
   };
 
   const normalizeSocialUrl = (value, platform) => {
@@ -145,10 +165,13 @@
   const updateWhatsappLinks = () => {
     const branch = currentBranch();
     currentWhatsapp = phoneToWhatsapp(branch?.phone || currentCatalog?.contactPhone || "");
+    currentWhatsappUrl = currentWhatsapp
+      ? "https://wa.me/" + currentWhatsapp
+      : normalizePublicWhatsappUrl(currentCatalog?.profile?.whatsappUrl);
     for (const id of ["whatsapp-link", "footer-whatsapp"]) {
       const link = $(id);
-      if (currentWhatsapp) {
-        link.href = "https://wa.me/" + currentWhatsapp;
+      if (currentWhatsappUrl) {
+        link.href = currentWhatsappUrl;
         link.hidden = false;
       } else {
         link.hidden = true;
@@ -387,8 +410,12 @@
 
   function openOrderDialog() {
     if (!cart.size) return;
-    if (!currentWhatsapp) {
-      setState("رقم واتساب النشاط غير متاح في بيانات الفرع، لذلك لم يتم فتح الطلب. تواصل مع إدارة النشاط لتحديث بيانات الاتصال.", true);
+    if (!currentWhatsappUrl) {
+      // Keep the public items visible when the owner has not consented to
+      // disclose a WhatsApp number. The page remains browseable and read-only.
+      state.textContent = "إرسال الطلب عبر واتساب غير متاح حاليًا؛ لم يفعّل النشاط إظهار رقم التواصل للزوار. يمكنك مواصلة تصفح الكتالوج.";
+      state.classList.add("error");
+      state.hidden = false;
       return;
     }
     const review = $("catalog-order-review");
@@ -412,7 +439,7 @@
 
   function submitWhatsappOrder(event) {
     event.preventDefault();
-    if (!currentWhatsapp || !cart.size) return;
+    if (!currentWhatsappUrl || !cart.size) return;
     const businessName = $("business-name").textContent.trim();
     const branch = currentBranch();
     const name = $("catalog-customer-name").value.trim();
@@ -440,8 +467,9 @@
       "الإجمالي التقديري: " + formatMoney(total) + (hasUnknown ? " (توجد عناصر تحتاج تأكيد السعر)" : ""),
       "يرجى تأكيد التوافر والإجمالي النهائي قبل التنفيذ. لا يوجد دفع إلكتروني من صفحة الكتالوج."
     ].filter(Boolean).join("\n");
-    const url = "https://wa.me/" + currentWhatsapp + "?text=" + encodeURIComponent(message);
-    window.open(url, "_blank", "noopener,noreferrer");
+    const url = new URL(currentWhatsappUrl);
+    url.searchParams.set("text", message);
+    window.open(url.toString(), "_blank", "noopener,noreferrer");
     orderDialog.close?.();
   }
 

@@ -54,13 +54,13 @@ assert.match(validateBlock, /cp -a "\$\{CATALOG_ROOT_DIST\}\/\." "\$\{SITE_DIR\}
   'The canonical catalog build must be the production index');
 assert.match(validateBlock, /cp -a apps\/catalog-frontend\/dist\/\. "\$\{SITE_DIR\}\/legacy\//,
   'The catalog rollback alias must remain available under the legacy subpath');
-assert.match(validateBlock, /test ! -e "\$\{SITE_DIR\}\/preview"/,
+assert.match(validateBlock, /check_absent "\$\{SITE_DIR\}\/preview"/,
   'The composed production site must not contain preview routes');
-assert.match(validateBlock, /test ! -e "\$\{SITE_DIR\}\/smm\.html"/,
+assert.match(validateBlock, /check_absent "\$\{SITE_DIR\}\/smm\.html"/,
   'The composed production site must not contain the SMM placeholder');
-assert.match(validateBlock, /test -s "\$\{SITE_DIR\}\/legacy\/index\.html"/,
+assert.match(validateBlock, /check_file "\$\{SITE_DIR\}\/legacy\/index\.html"/,
   'The retained legacy site must contain its original entry point');
-assert.match(validateBlock, /test -s "\$\{SITE_DIR\}\/v6-preview\/index\.html"/,
+assert.match(validateBlock, /check_file "\$\{SITE_DIR\}\/v6-preview\/index\.html"/,
   'The V6 preview alias must be retained alongside the production root');
 assert.doesNotMatch(validateBlock, /cp -a web\//,
   'Legacy web application must not be included in the production artifact');

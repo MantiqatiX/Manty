@@ -29,6 +29,8 @@ const required=[
   ["Order-create bounds customer name, phone, address, and notes", "INVALID_CUSTOMER_NAME", order],
   ["Order-create rejects unsupported client metadata keys", "UNSUPPORTED_ORDER_METADATA", order],
   ["Order creation uses backend RPC", 'rpc("create_order_backend"', api],
+  ["Legacy API order creation requires exact business and branch staff membership", '.eq("business_id", businessId)\n      .eq("branch_id", branchId)', api],
+  ["Legacy API marketplace orders require published catalogs", "CATALOG_NOT_PUBLISHED", api],
   ["Order creation validates catalog items", "CATALOG_ITEM_NOT_AVAILABLE", order],
   ["Order creation validates active pricing", "ACTIVE_PRICE_NOT_AVAILABLE", order],
   ["Order creation rejects duplicate or oversized selected options", "INVALID_ITEM_OPTIONS", order],
@@ -37,9 +39,17 @@ const required=[
   ["Order pricing rejects non-finite final totals", "if (!Number.isFinite(totalAmount))", order],
   ["Server requires branch when active branches exist", "BRANCH_REQUIRED", order],
   ["Server validates selected branch", "BRANCH_NOT_AVAILABLE", order],
-  ["Staff order creation is authorized for the exact selected branch", 'targetMembershipQuery.eq("branch_id", branchId)', order],
+  ["Staff order creation accepts only OWNER/SALES and bounded business scope", '.in("role", ["OWNER", "SALES"])', order],
+  ["Staff order writes require exact branch membership", 'targetMembershipQuery.eq("branch_id", branchId)', order],
+  ["Staff membership with no selected branch must be business-level only", 'targetMembershipQuery.is("branch_id", null)', order],
+  
+  ["Marketplace order requires at least one active branch", "NO_ACTIVE_BRANCH", order],
+  ["Marketplace customers may use CUSTOMER membership in another tenant", '.eq("role", "CUSTOMER")', order],
+  ["Marketplace order requires public catalog publication", "CATALOG_NOT_PUBLISHED", order],
+  ["Marketplace order requires active catalog operations", "CATALOG_NOT_AVAILABLE", order],
+  ["Marketplace order denies hidden or non-public catalog items", "PUBLIC_CATALOG_ITEM_NOT_AVAILABLE", order],
   ["Order creation resolves branch scope before membership authorization", 'const branchId = body.branchId ? String(body.branchId) : null;', order],
-  ["Catalog API exposes active branches", "branches: branches ?? []", api],
+  ["Customer catalog API exposes the public active-branch picker", "branches: responseBranches ?? []", api],
   ["Customer catalog requires branch selection", "mx-catalog-branch", app],
   ["Customer order requires branch", "if(!branchId)", app],
   ["Customer order sends selected branch", "branchId,clientIdempotencyKey", app],
@@ -95,7 +105,24 @@ const additionalRequired=[
 const failures=[];
 for(const [name,marker,source] of required) if(!source.includes(marker)) failures.push(name);
 for(const [name,marker,source] of additionalRequired) if(!source.includes(marker)) failures.push(name);
-const branchScopeIndex=order.indexOf('if (branchId) targetMembershipQuery = targetMembershipQuery.eq("branch_id", branchId);');
+
+const hasCustomerMembershipCheck = (source) =>
+  source.includes("isActiveCustomerMembership(tenantCustomerMembership")
+  || source.includes("isActiveMembership(tenantMembership");
+if (!hasCustomerMembershipCheck(order)) failures.push("Marketplace customer membership must be checked for active identity and tenant scope");
+if (!hasCustomerMembershipCheck(api)) failures.push("Legacy API customer membership must be checked for active identity and tenant scope");
+
+const hasPublicAvailabilityGate = (source) =>
+  source.includes("isPubliclyAvailableCatalogItem(item)")
+  || source.includes("item.metadata?.catalog_public?.is_available === true");
+const hasPublicPriceGate = (source) =>
+  source.includes("hasExplicitPublicPricePermission(item)")
+  || source.includes("item.metadata?.catalog_public?.show_price === true");
+if (!hasPublicAvailabilityGate(api)) failures.push("Legacy API marketplace orders must enforce public item availability");
+if (!hasPublicPriceGate(api)) failures.push("Legacy API marketplace orders must require explicit public price consent");
+if (!hasPublicAvailabilityGate(order)) failures.push("Marketplace orders must enforce public item availability");
+if (!hasPublicPriceGate(order)) failures.push("Marketplace orders must require explicit public price consent");
+const branchScopeIndex=order.indexOf('targetMembershipQuery.eq("branch_id", branchId)');
 const customerFallbackIndex=order.indexOf("if (!targetMembership)");
 if(branchScopeIndex<0||customerFallbackIndex<0||branchScopeIndex>customerFallbackIndex) failures.push("Staff branch scope must be checked before customer fallback authorization");
 if(order.split("const branchId = body.branchId").length-1!==1) failures.push("Order creation must define branch scope exactly once before membership authorization");

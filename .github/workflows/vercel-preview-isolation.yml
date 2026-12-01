@@ -1,0 +1,48 @@
+name: Vercel Preview Isolation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/catalog-frontend/index.html"
+      - "apps/catalog-frontend/public/config.js"
+      - "apps/catalog-frontend/vite.config.ts"
+      - "supabase/functions/_shared/mantiqatix-vercel-preview-origin.mjs"
+      - "supabase/functions/public-catalog-directory/index.ts"
+      - "supabase/functions/public-catalog/index.ts"
+      - "supabase/functions/catalog-admin/index.ts"
+      - "supabase/functions/catalog-platform-admin/index.ts"
+      - "apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs"
+      - "scripts/validate-vercel-preview-isolation.mjs"
+      - "scripts/test-vercel-preview-cors.mjs"
+      - ".github/workflows/vercel-preview-isolation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/catalog-frontend/index.html"
+      - "apps/catalog-frontend/public/config.js"
+      - "apps/catalog-frontend/vite.config.ts"
+      - "supabase/functions/_shared/mantiqatix-vercel-preview-origin.mjs"
+      - "supabase/functions/public-catalog-directory/index.ts"
+      - "supabase/functions/public-catalog/index.ts"
+      - "supabase/functions/catalog-admin/index.ts"
+      - "supabase/functions/catalog-platform-admin/index.ts"
+      - "apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs"
+      - "scripts/validate-vercel-preview-isolation.mjs"
+      - "scripts/test-vercel-preview-cors.mjs"
+      - ".github/workflows/vercel-preview-isolation.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Validate Vercel root paths and DEMO Supabase isolation
+        run: node scripts/validate-vercel-preview-isolation.mjs
+      - name: Verify DEMO Edge Function CORS preflights for trusted Vercel Preview
+        run: node scripts/test-vercel-preview-cors.mjs

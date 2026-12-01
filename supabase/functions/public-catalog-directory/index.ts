@@ -4,6 +4,7 @@ import { sanitizeActivityModuleOverrides } from "../_shared/activity-module-over
 import { filterRowsToPubliclyPricedItems, getExplicitlyPublicComparePrice } from "../_shared/public-price-visibility.mjs";
 import { getExplicitPublicContact } from "../_shared/public-contact-visibility.mjs";
 import { sanitizePublicPromotionalImages } from "../_shared/promotional-images.mjs";
+import { isAllowedMantiqatiXDemoVercelOrigin } from "../_shared/mantiqatix-vercel-preview-origin.mjs";
 import {
   PUBLIC_DIRECTORY_PAGE_SIZE,
   getNextDirectoryCursorPosition,
@@ -29,9 +30,10 @@ type PublicDirectoryFilters = {
 };
 
 const allowedOrigins = new Set(["https://islamnagy2022-eng.github.io", "http://localhost:3000", "http://localhost:5173", "http://localhost:8080", "http://127.0.0.1:3000", "http://127.0.0.1:5173", "http://127.0.0.1:8080"]);
+const isAllowedOrigin = (origin: string | null) => Boolean(origin && (allowedOrigins.has(origin) || isAllowedMantiqatiXDemoVercelOrigin(origin)));
 const headersFor = (origin: string | null) => ({
   "Content-Type": "application/json",
-  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://islamnagy2022-eng.github.io",
+  "Access-Control-Allow-Origin": origin && isAllowedOrigin(origin) ? origin : "https://islamnagy2022-eng.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, OPTIONS", "Vary": "Origin", "Cache-Control": "no-store",
 });
@@ -116,7 +118,7 @@ function resolveDefaultActivityImages(input: Omit<DefaultImageInput, "kind">) {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
-  if (origin && !allowedOrigins.has(origin)) return response(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
+  if (origin && !isAllowedOrigin(origin)) return response(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: headersFor(origin) });
   if (req.method !== "GET") return response(origin, { error: "METHOD_NOT_ALLOWED" }, 405);
   const supabaseUrl = Deno.env.get("SUPABASE_URL"), serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

@@ -31,7 +31,7 @@ const supabaseConfig = read("supabase/config.toml");
 const workflow = read(".github/workflows/pages.yml");
 
 check("production_entry_loads_catalog_module", () => {
-  includes(read("web/index.html"), "catalog-module.js?v=rc107-catalog-production");
+  includes(read("web/index.html"), "catalog-module.js?v=rc108-whatsapp-only-catalog");
   includes(read("web/index.html"), "config.js");
 });
 check("existing_google_oauth_unchanged", () => {
@@ -52,6 +52,7 @@ check("module_is_separate_and_role_gated", () => {
 check("module_writes_only_through_authenticated_edge_function", () => {
   includes(moduleJs, "/functions/v1/catalog-admin");
   includes(moduleJs, '"Authorization": "Bearer " + session.access_token');
+  includes(moduleJs, 'action: "ITEM_UPSERT"');
   includes(moduleJs, 'action: "ITEM_PRICE_UPSERT"');
   includes(moduleJs, 'action: "BUSINESS_PROFILE_UPSERT"');
   includes(moduleJs, 'action: "ITEM_STATUS_UPDATE"');
@@ -76,6 +77,42 @@ check("public_page_escapes_content_and_uses_whatsapp_only", () => {
   includes(publicJs, "https://wa.me/");
   includes(publicJs, "لا يوجد دفع إلكتروني");
   includes(publicJs, "navigator.share");
+  const whatsappSubmitStart = publicJs.indexOf("function submitWhatsappOrder(event)");
+  const whatsappSubmitEnd = publicJs.indexOf('branchSelect.addEventListener("change"', whatsappSubmitStart);
+  assert.ok(whatsappSubmitStart >= 0 && whatsappSubmitEnd > whatsappSubmitStart,
+    "public order form must have a dedicated WhatsApp submit handler");
+  const whatsappSubmit = publicJs.slice(whatsappSubmitStart, whatsappSubmitEnd);
+  for (const marker of [
+    "catalog-customer-name", "catalog-customer-phone", "catalog-customer-address",
+    "العناصر المطلوبة:", "الإجمالي التقديري:", "السعر عند الاستفسار",
+    "يرجى تأكيد التوافر والإجمالي النهائي قبل التنفيذ.",
+    "لا يوجد دفع إلكتروني من صفحة الكتالوج.",
+    "new URL(currentWhatsappUrl)", 'url.searchParams.set("text", message)', 'window.open(url.toString(), "_blank"',
+  ]) includes(whatsappSubmit, marker);
+  excludes(whatsappSubmit, /\b(?:fetch|rpc)\s*\(|paymob|create_order|order-create|checkout/i,
+    "public WhatsApp submission must not call an order API, payment gateway, or online checkout");
+  includes(publicJs, '$("catalog-order-form").addEventListener("submit", submitWhatsappOrder);');
+  includes(publicJs, "const normalizePublicWhatsappUrl = (value) =>");
+  includes(publicJs, '["wa.me", "api.whatsapp.com", "web.whatsapp.com"].includes(host)');
+  includes(publicJs, 'currentWhatsappUrl = currentWhatsapp');
+  includes(publicJs, 'normalizePublicWhatsappUrl(currentCatalog?.profile?.whatsappUrl)');
+  includes(whatsappSubmit, "new URL(currentWhatsappUrl)");
+  includes(whatsappSubmit, 'url.searchParams.set("text", message)');
+  includes(publicJs, 'if (!currentWhatsappUrl) {');
+  const publicOpenOrderStart = publicJs.indexOf("function openOrderDialog()");
+  const publicOpenOrderEnd = publicJs.indexOf("function submitWhatsappOrder(event)", publicOpenOrderStart);
+  assert.ok(publicOpenOrderStart >= 0 && publicOpenOrderEnd > publicOpenOrderStart,
+    "public cart checkout must have a dedicated WhatsApp-availability guard");
+  const noWhatsappBranch = publicJs.slice(
+    publicJs.indexOf("if (!currentWhatsappUrl) {", publicOpenOrderStart),
+    publicJs.indexOf("    const review =", publicOpenOrderStart),
+  );
+  includes(noWhatsappBranch, "state.hidden = false;");
+  includes(noWhatsappBranch, "يمكنك مواصلة تصفح الكتالوج.");
+  assert.ok(!noWhatsappBranch.includes("setState("),
+    "missing WhatsApp consent must not hide the catalog item list");
+  excludes(publicJs, /functions\/v1\/(?:order-create|api\/v1\/orders)|paymob|payment-intent/i,
+    "public catalogue must remain independent of online payment/order endpoints");
   excludes(publicJs, /from\(['"](?:catalog_items|catalog_item_prices|businesses)['"]\)\.(?:insert|update|delete)/,
     "public page must not mutate catalog tables directly");
   includes(publicCss, ".catalog-cart-bar");
@@ -162,6 +199,29 @@ check("catalog_price_pause_has_clear_arabic_feedback", () => {
   includes(productionMapper, message);
   includes(legacyMessageMapper, code);
   includes(legacyMessageMapper, message);
+});
+check("whatsapp_only_catalog_items_can_be_saved_without_online_payment", () => {
+  includes(moduleJs, 'id="mx-cat-item-price"');
+  includes(moduleJs, 'const unitPriceText = content.querySelector("#mx-cat-item-price").value.trim();');
+  includes(moduleJs, 'const unitPrice = unitPriceText === "" ? null : Number(unitPriceText);');
+  assert.ok(!/id="mx-cat-item-price"[^>]*required/.test(moduleJs), "catalog item price must be optional");
+  includes(moduleJs, 'if (unitPrice === null) {');
+  includes(moduleJs, 'action: "ITEM_UPSERT"');
+  includes(adminFn, 'if (action === "ITEM_UPSERT")');
+  includes(publicJs, "السعر عند الاستفسار");
+  includes(publicJs, "https://wa.me/");
+  includes(publicJs, 'window.open(url.toString(), "_blank"');
+  includes(publicFn, "paymentsEnabled: false");
+});
+check("public_catalog_whatsapp_number_requires_explicit_audited_consent", () => {
+  includes(moduleJs, 'id="mx-cat-profile-contact-public"');
+  includes(moduleJs, 'publicContactEnabled,');
+  includes(moduleJs, 'profile.public_contact_consent_audit_verified === true');
+  includes(adminFn, 'if (consentSubmitted)');
+  includes(adminFn, 'PUBLIC_CONTACT_CONSENT_GRANTED');
+  includes(adminFn, 'PUBLIC_CONTACT_CONSENT_AUDIT_FAILED');
+  includes(publicFn, "getExplicitPublicContact(profile, selectedBranch)");
+  includes(publicFn, "paymentsEnabled: false");
 });
 check("edge_function_auth_and_tenant_selection", () => {
   includes(adminFn, 'auth.getUser(token)');
