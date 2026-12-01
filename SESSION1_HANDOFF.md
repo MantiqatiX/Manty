@@ -393,7 +393,7 @@ PR محل المراجعة: #1234
 
 ### تحديث PR الكتالوج الأصلي #1234
 - الرأس الذي أعادته آخر قراءة: `0cb020f6a1a1f431818d0edb56dfe08283c10309`.
-- PR #1234 ما زال OPEN / NOT MERGED؛ مقارنة الفرع مع main أعادت `ahead_by=136`, `behind_by=0`.
+- PR #1234 ما زال OPEN / NOT MERGED؛ مقارنة الفرع مع main أعادت `ahead_by=147`, `behind_by=0`.
 - Primary Catalog Frontend Validation run `46568549513`: QUEUED.
 - بقية تشغيلات الرأس `0cb020f6`: Order Idempotency `46568549552`, Backend-only `46568549665`, Order Status Branch Scope `46568549720`, Module Professionalization `46568549656`, RC425 `46568549593`, MantiGO Privacy `46568549584`, Marketing `46568549657`, SMM `46568549622`, Legacy Catalog `46568549681`, Deploy Web `46568549691`: كلها QUEUED.
 - PR #1240 تشغيل CI على رأسه `741ab459`: DEMO Catalog Safety Contract `46568589572` QUEUED، ومعه خمس workflows حدود/نشر أخرى QUEUED. لا توجد نتيجة نهائية على الرأس الحالي لأي من PRs.
