@@ -22,7 +22,7 @@ console.log('DIRECTORY_LISTINGS_HOOK_ORDER=PASS');
 
 const appContext = readFileSync('src/context/AppContext.tsx', 'utf8');
 const directoryView = readFileSync('src/components/DirectoryView.tsx', 'utf8');
-assert.match(appContext, /setDirectoryInitialError\(error instanceof Error \? error\.message/,
+assert.match(appContext, /setDirectoryInitialError\('تعذر تحميل دليل الأنشطة المنشورة\.'/,
   'Initial public directory failures must be stored in UI state.');
 assert.match(directoryView, /directoryInitialError \? 'تعذر تحميل الأنشطة المنشورة'/,
   'The directory must distinguish a load failure from a genuinely empty catalog.');
