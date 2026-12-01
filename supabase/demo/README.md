@@ -30,3 +30,16 @@ This directory contains SQL and Edge Function sources intended only for the isol
 
 The CI contract in `.github/workflows/demo-catalog-safety.yml` validates these source
 boundaries and guards against moving DEMO SQL into the production migration folder.
+
+
+## Connected DEMO application and Vercel preview
+
+- The connected four-sector UI source of truth is under `web/demo/`.
+- The Vercel project uses `apps/catalog-frontend` as its root; matching static copies are therefore stored in `apps/catalog-frontend/public/demo/` and served under `/demo/`.
+- GitHub Actions runs `scripts/validate-demo-connected-preview.mjs` to require byte-for-byte parity between the source and Vercel public copies.
+- Open `/demo/connected.html` on the Vercel preview to use real Supabase DEMO Auth. The local simulator remains at `/demo/index.html`.
+- The browser config contains only the DEMO project URL and publishable key. It must never contain a service-role key or the LIVE project reference.
+- The DEMO Edge Functions allow the GitHub Pages origin, the documented localhost test origins, the stable `mnti-demo.vercel.app` host, and preview hosts matching this Vercel project/account only. Write/admin endpoints retain JWT verification; the public catalog endpoint still requires explicit business publication and synthetic DEMO records.
+- Email/password login is supported for existing confirmed DEMO accounts. Google OAuth is separate and is not required for password-based sign-in; do not enable or change OAuth providers without a separate configuration review.
+- After sign-in, the owner account creates the business through `demo-business-create`. It then adds the employee through `demo-membership-manage` as `STAFF`. The customer account must sign in and self-register through `demo-register-customer`.
+- No rows should be created by direct SQL in `user_memberships` or `auth.users`. Do not copy accounts, sessions, keys, or data from LIVE.
