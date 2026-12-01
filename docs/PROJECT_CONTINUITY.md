@@ -4076,3 +4076,13 @@ The 20261120193000 RC479 anonymous Auth-session SELECT guard was present in main
 - **Owner action:** set the same high-entropy `HEALTH_MONITOR_TOKEN` in GitHub Actions and Production Supabase Edge Function Secrets; then deploy the reviewed `health` source and verify its service-role response before rerunning the monitor. Do not paste the value into chat.
 - **Production boundary:** no DB/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement or customer/business-data mutation occurred.
 - **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. Do not replay or deploy payment/financial dependencies individually. Maintain the 315-row live ledger and 89-version source reconciliation, backup/restore, and coordinated release blockers.
+
+
+### Read-back update — 2026-12-01 — CI progress after config split
+
+- Source code remains at `04b8533631009d21b651c82b8d36007693a85ee3`; current PR HEAD is `d8558534797c03e7b0f3489bb2c3011415ca3804` after documentation-only tracker updates. PR #1234 is OPEN / NOT MERGED.
+- Exact source workflow `46582986698` Vercel Preview Isolation: SUCCESS. `46582986671` Catalog Admin CORS Boundary source-contract job: SUCCESS.
+- Additional completed checks: Public Directory Keyset Pagination `46582986804` SUCCESS; Flexible commission drafts `46582986755` SUCCESS; MantiGO Open Ride Privacy Boundary `46582986655` SUCCESS; Marketing Workspace Contract `46582986726` SUCCESS.
+- Primary Catalog Frontend Validation `46582986688`: build job QUEUED; browser E2E and employee RBAC PostgreSQL jobs CANCELLED, not passed. Deploy MantiqatiX Web `46582986913`: validation/deploy jobs CANCELLED; public-only check SKIPPED. Other workflows remain QUEUED or IN_PROGRESS. Do not report full CI green.
+- Vercel lookup for current docs-only HEAD `d8558534...`: no deployment found. Do not use an older READY Preview for testing. The known daily Vercel deployment quota remains an unresolved blocker.
+- Production remains read-only and release remains BLOCKED / NOT CERTIFIED.
