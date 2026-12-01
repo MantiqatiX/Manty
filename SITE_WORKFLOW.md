@@ -246,3 +246,15 @@ Percentages may be reported only when tied to a defined measurable checklist; la
 - Primary Catalog Frontend Validation `46582986688`: build job QUEUED; browser E2E and employee RBAC PostgreSQL jobs CANCELLED, not passed. Deploy MantiqatiX Web `46582986913`: validation/deploy jobs CANCELLED; public-only check SKIPPED. Other workflows remain QUEUED or IN_PROGRESS. Do not report full CI green.
 - Vercel lookup for current docs-only HEAD `d8558534...`: no deployment found. Do not use an older READY Preview for testing. The known daily Vercel deployment quota remains an unresolved blocker.
 - Production remains read-only and release remains BLOCKED / NOT CERTIFIED.
+
+
+### Read-back update — 2026-12-01 — catalog pilot base-path assertion repair
+
+- PR #1234 remains OPEN / NOT MERGED; branch `fix/catalog-api-business-branch-scope-20261130`. Source/test fix commit: `02c7a2cb1a6de48aab5cea5a585d1766a1f71b47`.
+- Exact-head Primary Catalog Frontend Validation run `46587422736`: browser E2E PASS and employee RBAC PostgreSQL PASS; build FAIL in `scripts/production/verify-catalog-pilot.mjs` because its assertion expected only the Pages subpath base, while Vite correctly selects `/` on Vercel and `/MantiqatiX/` for Pages. Updated the assertion to check the actual Vercel-vs-Pages base contract; rerun on the new head is pending.
+- Exact-head Deploy MantiqatiX Web run `46587422930`: deployed-origin redirect regression PASS; validation FAIL because the public sponsored-ad RPC returned HTTP 401 `Invalid API key`. Do not expose or guess credentials; the workflow's configured key/environment needs authorized review. Public-only and deploy jobs were SKIPPED.
+- Vercel Preview for prior commit `cfbc737fa3817290f1fa8447c4eb53ccc62775e8` is READY, but does not include the new test assertion commit. No test result is claimed for the new head yet.
+- Other exact-head checks: 15 workflows PASS, 2 failed (Primary Catalog Frontend Validation and Deploy MantiqatiX Web), and 2 are included in the 19-run set; see exact run list for current outcomes. Vercel Preview Isolation and Catalog Admin CORS Boundary PASS.
+- Production remains read-only; no merge, Production deployment, migration, secret change, or customer/business data operation performed. Release remains BLOCKED / NOT CERTIFIED.
+
+Next: re-read CI on the updated commit; investigate the public RPC 401 through approved secret/environment configuration without printing values; then rerun the failing checks. Keep PR open and Production unchanged.
