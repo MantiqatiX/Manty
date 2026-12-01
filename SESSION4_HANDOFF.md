@@ -967,3 +967,32 @@ Evidence:
 - Current PR: https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234
 - Exact-head check runs: https://api.github.com/repos/islamnagy2022-eng/MantiqatiX/commits/14a95ef92ad8d1f5159d65f55daae8ca4a884d78/check-runs?per_page=100
 - Workflow source: https://github.com/islamnagy2022-eng/MantiqatiX/blob/14a95ef92ad8d1f5159d65f55daae8ca4a884d78/.github/workflows/pages.yml
+
+
+## 20.6 Follow-up exact-head CI, browser E2E, and preview check — 2026-12-01 07:00 UTC
+
+Fresh GitHub read:
+- PR #1234 remains **OPEN / NOT MERGED**.
+- Current head: `4871b07d2a6c25a41a78b8e402a277c6e632e767`.
+- Exact-head check runs: **51 total — 49 success, 2 skipped, 0 failures, 0 queued, 0 in progress**.
+- Primary Catalog Frontend build: PASS.
+- Employee RBAC PostgreSQL fixture: PASS.
+- Professional dashboard browser E2E: PASS. Its log reports `PRIMARY_CATALOG_BROWSER_E2E=PASS` across directory/catalog routing, progressive 20-item pagination, location consent/manual fallback, owner/staff scope, role denial, promotional gallery, verified storefront, account portal and related UI scenarios. Activity share dialog E2E also passed focus trap, focus restoration, and direct-link checks.
+- The deploy job is SKIPPED in PR context; this is not a production deployment.
+
+Evidence:
+- PR: https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234
+- Exact-head checks: https://github.com/islamnagy2022-eng/MantiqatiX/commit/4871b07d2a6c25a41a78b8e402a277c6e632e767/checks
+- Browser E2E job: https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46594092694/job/142458804977
+- Build job: https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46594092694/job/142458804658
+
+## 20.7 Vercel preview freshness and HTTP asset check
+
+- Exact-SHA Vercel lookup for `4871b07d2a6c25a41a78b8e402a277c6e632e767` returned **no deployment found** at lookup time.
+- The latest READY deployment in the `mnti-demo` project is for older commit `3caf651553f4f9d5885b4e2bc4a5f5752ded1d0b`, not the current PR head: https://mnti-demo-idcer6bpz-islamnagy2022-6503.vercel.app/
+- Read-only fetches of that older preview returned HTTP 200 for the HTML, `/config.js`, its referenced JS bundle, and CSS. This is only an HTTP asset availability check; it does not prove browser runtime success or current-head preview availability.
+- The static HTML includes the initial “جارٍ تحميل الدليل…” shell. The successful current-head browser E2E is stronger evidence for the tested build, but it does not establish that a Vercel deployment exists for the exact current SHA.
+
+## 20.8 Updated disposition
+
+The exact-head automated build, RBAC fixture, and browser E2E gates now pass. **Release remains NO-GO / NOT CERTIFIED** because the PR's own release gate still requires authenticated owner/staff/customer smoke tests against a populated disposable DEMO fixture, Production migration/effect reconciliation and ordered prerequisites, and verified backup/restore/rollback evidence. No merge, deployment, Production mutation, or business/financial RPC was performed in this follow-up.
