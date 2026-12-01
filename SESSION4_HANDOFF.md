@@ -371,3 +371,65 @@ In progress:
 - RC425 MantiGO Paymob atomicity.
 
 Queued includes the primary Catalog build and Employee RBAC PostgreSQL fixture. Thus the current exact-head build is **not yet proven passed**, despite some independent checks having succeeded. The single skipped check is `validate_public_only`.
+
+
+## 8. Read-only continuation — 2026-12-01T03:18:51.570Z (UTC)
+
+### 8.1 Exact current PR and release governance snapshot
+
+- Fresh GitHub PR read: **OPEN / NOT MERGED**, base `main` at `dc9bcf05658692f17a65e614d6cc27c883a1e78a`, PR head `a9b4e00a8f929f997eaf2eb088335599e9045761`, 132 commits, 18 changed files. The head advanced during this audit; earlier check snapshots for older SHAs are superseded.
+- Exact-head check-run snapshot: **27 checks**; 27 queued, 0 in progress, 0 success, 0 failures, 0 cancelled, 0 skipped.
+- Current check-run detail list: https://api.github.com/repos/islamnagy2022-eng/MantiqatiX/commits/a9b4e00a8f929f997eaf2eb088335599e9045761/check-runs?per_page=100
+- main branch protection is disabled; required status-check enforcement: off; required contexts: [].
+- PR branch protection is disabled; required status-check enforcement: off; required contexts: [].
+- Submitted PR reviews returned 0; no approval review was present.
+- A Preview / workflow status does not replace required CI, independent review, Production readiness or deployment evidence. Branch protection being off means GitHub is not enforcing the release checks as a merge gate.
+
+### 8.2 Fresh direct Production / DEMO reads
+
+- Production project `moyhiluyhjsujhwlyeuu` is ACTIVE_HEALTHY (PostgreSQL 17.6.1.155). Direct SELECT of `supabase_migrations.schema_migrations`: **317** rows; latest `20261130214439 / rc929_orders_confirmed_auth_claim_guard`.
+- DEMO project `lkijdgqanbqjudiducjt` is ACTIVE_HEALTHY (PostgreSQL 17.11.0.003). Current direct row counts: businesses 0, branches 0, user_memberships 0, catalog_items 0, catalog_item_prices 0, orders 0. Owner/staff/customer authenticated smoke tests against an actual populated business remain unproven.
+
+### 8.3 New current Production source/effect read-back — RC425 through RC439
+
+Read-only SQL catalog checks were compared against source migrations from the PR branch. Findings:
+
+- **RC425:** `public.mantigo_payment_provider_events` and exact `process_verified_mantigo_payment_backend(text,text,text,boolean,numeric,text,text,jsonb)` are absent.
+- **RC426:** required provider-order-bound five-argument `finalize_digital_page_payment_intent_backend(uuid,uuid,text,text,text)` is absent. A four-argument legacy overload exists with `search_path=public, pg_temp`; it is not an equivalent.
+- **RC427:** `uq_payment_intents_one_active_per_order` partial unique index is absent.
+- **RC428:** exact `process_verified_provider_payment_failure(...)` contract is absent.
+- **RC429:** exact `process_verified_subscription_payment_failure(...)` contract is absent.
+- **RC430:** exact `process_verified_subscription_payment_backend(...)` success processor is absent.
+- **RC432:** `smm_wallet_transactions_reference_type_uidx` is absent and the required five-argument `smm_admin_credit_wallet(uuid,uuid,numeric,text,uuid)` is absent. Existing debit/refund/admin-credit routines are not full source parity: the debit/refund and four-argument admin-credit functions retain `search_path=public`.
+- **RC434:** exact `receive_purchase_stock_atomic_backend(varchar,varchar,uuid,varchar,varchar,varchar,uuid,numeric,numeric,uuid)` is absent.
+- **RC435:** `provider_creation_state` and `provider_creation_claimed_at` columns are absent from `subscription_payment_intents`; both `create_subscription_payment_intent_claimable_backend(...)` and `claim_subscription_provider_intent_creation_backend(uuid,uuid)` are absent.
+- **RC436:** `journal_entries.entry_number`, `total_debit`, `total_credit`, `posted_at` and `journal_entry_lines.line_number` are absent. Both source unique indexes and `post_financial_journal_atomic_backend(uuid,jsonb,jsonb)` are absent.
+- **RC437:** `erp_purchase_order_lines` and its line-aware set/receive functions are absent. The separate unique constraint `erp_purchase_orders_business_id_order_number_key` (business/order-number) is not a substitute for order-line schema, limits or receipt accounting.
+- **RC438:** `create_purchase_order_with_lines_backend(...)` is absent. Existing `update_purchase_order_status_backend(varchar,varchar)` is present but its live `search_path=public` and missing authenticated/service_role EXECUTE do not match the source contract.
+- **RC439:** encrypted checkout columns `client_secret_ciphertext`, `client_secret_iv`, and `client_secret_key_version` are absent.
+
+These source-specific observations supplement, rather than replace, the 89-file full-source comparison. An absent specific effect does not mean every statement in its source migration is absent.
+
+### 8.4 Fresh business / branch read-scope comparison — RC465 / RC466
+
+Direct `pg_policies` read-back shows existing permissive policies still use tenant membership without the source-required exact business / branch predicates:
+
+- **RC465:** `orders_member_select` remains tenant-wide (no `business_id` or `branch_id` predicate); `order_status_history_member_read` remains tenant-wide; customer history read checks parent order ID/customer but does not compare business and branch scope. `orders_provider_select_own_business` checks exact business but not the provider's branch.
+- **RC466:** `businesses_member_select`, `branches_member_read`, `departments_member_read`, `warehouses_member_read`, `stock_balances_member_read`, and `inventory_transactions_member_read` remain tenant-scoped without matching the row's business/branch hierarchy. The relevant predicates contain neither `business_id` nor `branch_id`; the expected platform registry guard is not in those predicates.
+
+This confirms policy drift by live policy definitions, not merely by migration-ID mismatch.
+
+### 8.5 Directory claim / settlement scope — RC472 / RC494
+
+- **RC472:** exact `review_directory_listing_claim_atomic(uuid,text,uuid,text,uuid,boolean,boolean)` is absent; `ux_user_memberships_user_business_branch_nullsafe` is absent. A different uniqueness construct must not be treated as equivalent without NULL-safe key semantics.
+- **RC494:** `settlement_transactions.business_id`, its FK and index are absent. The existing `create_settlement_and_post_journal(...)` is SECURITY DEFINER and service_role-executable, but live `search_path=pg_catalog, public` is non-empty and its body does not reference `private.platform_admins`. The helper `mnty_can_platform_admin()` also remains SECURITY DEFINER with `search_path=public, pg_temp`, does not reference the registry and retains legacy helper behavior; `private.platform_admins` FORCE RLS remains false.
+
+### 8.6 Interpretation of latest Session 2 summary
+
+The latest fetched `SESSION2_HANDOFF.md` blob at this checkpoint records **2 exact SQL matches / 5 effects proven by alternate evidence / 53 source files with at least one absent or incompatible required effect / 29 unresolved or partial**, totaling 89. Its embedded PR SHA is an earlier checkpoint (`b453a909bfe37f419d452994a24492d4ce8a2aad)); preserve that distinction and do not treat the embedded SHA as the current PR head.
+
+### 8.7 Safety and disposition
+
+- All Production checks above were read-only catalog/data SELECTs. No business RPC was invoked; no DDL/DML, migration, Edge Function deployment, Auth/Storage setting, branch protection, PR merge or Production deployment was performed.
+- This section is an audit update on `audit/session4-release-readiness-20261201` only. The PR branch and `main` were not modified by this handoff write.
+- **Disposition remains NO-GO / NOT CERTIFIED.** Keep PR #1234 open and unmerged pending exact-head CI completion, source/effect reconciliation, populated isolated DEMO owner/staff/customer smoke tests, independently reviewed branch-protection/release controls, and verified off-site backup + isolated restore + rollback evidence.
