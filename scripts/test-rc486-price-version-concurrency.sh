@@ -59,6 +59,12 @@ INSERT INTO public.catalog_items(
 )
 ON CONFLICT (id) DO NOTHING;
 
+-- A real empty-string branch row lets the NULL-versus-empty unique-key
+-- assertion reach the functional unique index rather than a missing FK.
+INSERT INTO public.branches(id,tenant_id,business_id,name,code,status)
+VALUES ('','$tenant_id','$business_id','Session 3 empty branch','SESSION3-RC486-EMPTY','ACTIVE')
+ON CONFLICT (id) DO NOTHING;
+
 INSERT INTO public.user_memberships(
   id,user_id,tenant_id,business_id,branch_id,role,status
 ) VALUES (
