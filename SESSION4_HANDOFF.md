@@ -1034,3 +1034,16 @@ Evidence:
 - Pages workflow: https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46595545574
 
 The PR description still references validation head `9f45c614...`; treat those historical claims as stale. Recheck the exact current SHA after the queued/in-progress jobs finish. **NO-GO / NOT CERTIFIED** remains in force: populated disposable DEMO authenticated smoke tests, Production migration/effect reconciliation and ordered prerequisites, verified backup/restore/rollback, and release approval remain outstanding. No merge, deployment, or Production mutation was performed in this check.
+
+
+## 20.11 Exact-head E2E completion and Vercel Preview ready — 2026-12-01 07:33 UTC
+
+Fresh read confirms PR #1234 remains **OPEN / NOT MERGED** at exact head `193ab1e585169f8c31f1123bea161b339dae35e5`.
+
+- Primary Catalog Frontend Validation: all 3 jobs completed successfully — build, employee RBAC PostgreSQL fixture, and professional-dashboard browser E2E.
+- Pages workflow: `validate` and deployed-origin redirect regression passed; `validate_public_only` and actual `deploy` were skipped in PR context. No Pages production deployment is implied.
+- Vercel now has an exact-SHA Preview deployment in **READY** state: https://mnti-demo-iv9o7xirf-islamnagy2022-6503.vercel.app
+- Deployment record: https://vercel.com/islamnagy2022-6503/mnti-demo/CqtQokq2JVVyq5bSkGRAbDMaFVGQ
+- This supersedes Section 20.10's prior “no deployment found” lookup and in-progress E2E state.
+
+**Disposition remains NO-GO / NOT CERTIFIED.** Automated checks and the current-head Preview are green, but populated disposable DEMO authenticated owner/staff/customer smoke tests, Production migration/effect reconciliation and ordered prerequisites, verified backup/restore/rollback, governance enforcement, and formal release approval remain outstanding. No merge, production deployment, or Production mutation was performed.
