@@ -175,3 +175,74 @@ Release can be reconsidered only after:
 ## 9. Safety record
 
 Session 4 did not merge PR #1234, close it, alter repository branch protection, re-run or mutate workflows, deploy to Production, change Production settings, apply migrations, or modify the Production database/Edge Functions. The only repository write was creating this separate audit branch and the handoff file on it.
+
+
+---
+
+# Session 4 continuation update — 2026-12-01
+
+**Latest PR head rechecked:** `428e6bf4e34612283301e435c8deb38d017eb8d5`  
+**PR state:** OPEN / NOT MERGED; 100 commits; target `main`.  
+**Audit branch:** `audit/session4-release-readiness-20261201` (kept separate; PR branch remains untouched).
+
+## A. Latest-head CI state
+
+The earlier Browser E2E run **46564533499** did finish successfully, but it is tied to the *previous* PR head `aad1aad427ed397815c49707c2057fd0a585da22`, not the current head. Result:
+https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46564533499/job/142360063734
+
+The PR then moved to 100 commits and new head `428e6bf4...`. On that exact head, the latest read returned **40 check runs: 9 success, 12 in progress, 18 queued, 1 skipped**. The Browser E2E job for the new head is queued, not passed:
+https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46565599862/job/142363709777
+
+Latest current-head runs:
+- Primary Catalog Frontend Validation: queued / starting; build has been seen in progress.
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46565599862
+- Deploy MantiqatiX Web: queued; Pages validation / deployed-origin regression still running at last read; actual deploy job is expected to be skipped in PR context.
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46565599583
+- Legacy Catalog Module Validation: completed success.
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46565599809
+- Order Idempotency Scope: completed success.
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46565599641
+- Marketing Workspace Contract: completed success.
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46565599794
+- SMM Deferred Storefront Contract: completed success.
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46565599573
+
+Recheck results after all current-head runs complete. Do not reuse the earlier E2E success as if it belonged to `428e6bf4...`.
+
+## B. Updated migration effect evidence
+
+Session 2 updated its live source/effect reconciliation. This changes the prior provisional classification:
+
+- Reported live ledger: 317 rows; latest `20261130214439`.
+- 89 source migrations fetched and compared with live stored statements.
+- RC928 and RC929 are exact statement aliases under alternate ledger versions.
+- Six high-risk source effects were inspected directly against live Production metadata and classified absent by evidence:
+  - RC464: registry-backed `mnty_can_platform_admin()` / FORCE RLS hardening absent.
+  - RC484: registry-backed SECURITY DEFINER `is_platform_admin()` change absent.
+  - RC485: none of the seven targeted catalog RPCs calls registry-root `is_platform_admin()`.
+  - RC486: required unique item/branch/version index absent; price writer lacks `pg_advisory_xact_lock`.
+  - RC923: three direct catalog RPCs lack the required `auth.jwt()` anonymous-session guard.
+  - RC925: 0/7 target RPCs apply the strict explicit-confirmed-identity guard.
+- The remaining 81 migrations are still unresolved individually. No conclusion that they are missing may be inferred from the full-file comparison alone.
+
+Evidence:
+- https://github.com/islamnagy2022-eng/MantiqatiX/blob/fix/catalog-api-business-branch-scope-20261130/docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md
+- https://github.com/islamnagy2022-eng/MantiqatiX/blob/fix/catalog-api-business-branch-scope-20261130/SESSION2_HANDOFF.md
+
+The above reads are reported in the repository's read-only Production reconciliation; Session 4 did not independently open a direct Production database session or execute any query. The report explicitly states no Production mutation.
+
+## C. Backup / restore / rollback status unchanged
+
+New evidence of an executed full backup, verified off-site retrieval, isolated PostgreSQL 17 restore, independent reviewer approval, rollback rehearsal, or measured RPO/RTO was not found.
+
+The manifest verifier and CI are only validation machinery. The runbook and verifier requirements do not prove that actual backup artifacts exist or are recoverable. The Recovery Verification Contract explicitly says a runbook is not proof of recoverability.
+
+Status remains **NOT VERIFIED / BLOCKING**.
+
+## D. Updated disposition
+
+**NO-GO — keep PR #1234 open and unmerged; do not deploy to Production.**
+
+The principal blockers now include direct evidence that the required RC464/RC484/RC485/RC486/RC923/RC925 effects are absent, 81 other source migrations unresolved, live browser E2E not yet rerun/passed on the current PR head, no authenticated smoke test against a populated DEMO fixture, and no completed backup/restore/rollback evidence.
+
+Session 4 continued only by reading public repository/CI/audit evidence and updating this handoff branch. No merge, deployment, branch protection change, workflow rerun, Production setting change, migration, or Production DB/Edge mutation was performed.
