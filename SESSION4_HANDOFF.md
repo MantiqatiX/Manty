@@ -917,3 +917,34 @@ This count supersedes the earlier 53/29 checkpoint in older sections. “78 abse
 **NO-GO / NOT CERTIFIED.** The 89-source migration/effect gate remains blocked; the directly observed privacy, confirmed-identity, tenant/business/branch scope, payment, journal, Legal, SMM, MantiGO and contact-consent gaps remain release blockers. The current PR head has no completed successful check runs, no submitted reviews, and no current Vercel Preview certification. The disposable DEMO database still lacks the six core business/catalog/order fixture sets required for realistic owner/staff/customer smoke tests. Backup/restore and rollback evidence remains unproven.
 
 All Production work in this section used catalog/privilege/function/policy/migration-ledger SELECT reads only. No Production DDL, DML, migration, ledger repair, RPC, Edge Function, payment, order, job, matrimony or MantiGO business operation was invoked. No PR merge, production deployment, branch-protection change, or workflow rerun was performed.
+
+
+## 20. Pages CI path assertion correction and refreshed PR head — 2026-12-01
+
+### 20.1 Reproduced and corrected the failing assertion on the PR branch
+
+- The exact-head `Deploy MantiqatiX Web / validate` job for PR head `4627fd93dbdf55342cc8f92d48607dd8f495fc16` failed after the two catalog Vite builds completed.
+- Workflow source `.github/workflows/pages.yml` built the legacy catalog with `VITE_BASE_PATH=/MantiqatiX/legacy/`, then incorrectly asserted `/MantiqatiX/config.js` in `dist/index.html`.
+- The app's `index.html` uses `%BASE_URL%config.js`; Vite correctly emits `/MantiqatiX/legacy/config.js` for that build. The failed assertion was therefore inconsistent with the configured base path, not a compile/type-check failure.
+- Applied a minimal workflow-only correction on PR branch `fix/catalog-api-business-branch-scope-20261130`: expected `/MantiqatiX/legacy/config.js`.
+- Fix commit: `10b797fc54d5a64057e74c78683ac6eb42e57fa2`; workflow blob `aee0ff4f0acbb9d023563f973e1f0a469635e073`.
+- This is a CI assertion correction only; it does not change app runtime code, backend, database, or deployment configuration.
+
+### 20.2 Prior-head evidence — do not transfer to the new head
+
+On prior PR head `4627fd93dbdf55342cc8f92d48607dd8f495fc16`:
+- The Vercel Preview Isolation workflow reached the live DEMO Edge CORS preflight stage after its root-path, DEMO Supabase isolation, host allowlist, fail-closed unknown-host, and production-config-preservation checks passed.
+- Trusted Vercel Preview origins returned HTTP 200 for `public-catalog-directory`, `public-catalog`, `catalog-admin`, and `catalog-platform-admin`.
+- Untrusted origins returned HTTP 403 for all four endpoints.
+- The workflow printed `DEMO_VERCEL_PREVIEW_CORS_PREFLIGHT=PASS`.
+- RC425 MantiGO Paymob atomicity, order-status branch-scope PostgreSQL test, directory contact-consent PostgreSQL test, and public catalog contact-privacy check passed on that prior head.
+- These results are evidence for that prior head only. They do not certify the new fix commit.
+
+### 20.3 Exact new PR head and gate
+
+Fresh read after the workflow correction:
+- PR #1234 remains OPEN and unmerged.
+- Head SHA: `10b797fc54d5a64057e74c78683ac6eb42e57fa2` (190 commits, 39 changed files).
+- Exact-head checks: 47 total; 42 queued, 4 in progress, 1 skipped, 0 completed success, 0 completed failure at this snapshot.
+- The new head's checks must finish before treating the CI assertion correction as verified.
+- No merge, deploy, Production DB/Auth/RLS/GRANT/Storage/Edge mutation, or business/financial RPC was performed.
