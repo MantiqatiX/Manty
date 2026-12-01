@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,6 +19,9 @@ const required = [
   "activity.js",
   "activity.css",
 ];
+
+const actualBuiltFiles = readdirSync(distDir).sort();
+assert.deepEqual(actualBuiltFiles, [...required].sort(), "dist/demo must contain only the isolated DEMO preview files");
 
 for (const name of required) {
   const src = path.join(sourceDir, name);
