@@ -1,6 +1,6 @@
 # SESSION 2 HANDOFF — migration source/effect reconciliation
 
-**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. The current primary source-by-source classifications are **2 exact SQL matches / 6 effects proven another way / 73 source files with at least one required effect absent by direct evidence / 8 unresolved or partial**. These categories sum to 89; an absent-effect classification does not mean every statement in that migration is absent.
+**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. The current primary source-by-source classifications are **2 exact SQL matches / 6 effects proven another way / 78 source files with at least one required effect absent or incompatible by direct evidence / 3 unresolved or partial**. These categories sum to 89; an absent-effect classification does not mean every statement in that migration is absent.
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
@@ -31,7 +31,7 @@ Do not replay or add duplicate ledger rows for either alias.
 ## 3. Current primary classification totals across the 89-source set
 - **Exact SQL match:** 2 (RC928 and RC929).
 - **Effect proven another way:** 6 (RC113 foundation, RC114, RC115, RC116, RC451 and Qadam seed data).
-- **At least one required source effect absent by direct evidence:** **73**.
+- **At least one required source effect absent or incompatible by direct evidence:** **78**.
 - **Unresolved / partial:** **8** (RC440, RC441, RC449, RC463, RC464B, RC495, RC921, RC922). These are not proven absent effects.
 
 The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its dispositions remain historical: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special. Do not describe those 82 rows as freshly re-run on 2026-12-01.
@@ -83,7 +83,7 @@ A further 15-migration group was inspected. **13** had a specific absent source 
 - Consolidated refresh of the seven additional migrations plus crosswalk explanation: `docs/audits/SESSION2_MIGRATION_RECONCILIATION_20261201.md`.
 - 82-source per-migration historical crosswalk: `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md`.
 - Authoritative 89-source list: `scripts/production/verify-production.mjs`.
-- The previous checkpoints 21/66, 25/62, 38/49, 50/37, 53/29 have been superseded by **2 exact / 6 proven another way / 73 absent by evidence / 8 unresolved or partial**. Do not read an absent-effect classification as meaning every object in a migration is absent.
+- The previous checkpoints 21/66, 25/62, 38/49, 50/37, 53/29 and 73/8 have been superseded by **2 exact / 6 proven another way / 78 absent or incompatible / 3 unresolved or partial**. Do not read an absent-effect classification as meaning every object in a migration is absent.
 
 ## 8. Reviewed inventory / last migration reached
 - Required migration files fetched and compared: **all 89**.
@@ -92,7 +92,7 @@ A further 15-migration group was inspected. **13** had a specific absent source 
 - The 82 earlier per-file rows are in the crosswalk; seven later files have fresh 2026-12-01 checks in the two audit reports.
 
 ## 9. Next safe action
-Continue read-only source/effect reconciliation of the **8 unresolved/partial** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
+Continue read-only source/effect reconciliation of the **3 unresolved/partial** required migrations: RC440, RC463 and RC464B. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
 
 ## 9A. Final source-by-source count correction
 
@@ -101,7 +101,7 @@ The 89-row matrix now includes three additional distinct source files whose requ
 - `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql`: restrictive policy `marketing_provider_profiles_confirmed_auth_select` is absent; the earlier RC479 REVOKE source and later RC926 strict source are distinct files.
 - `20261126020000_preserve_marketing_service_image_provenance.sql`: `marketing_services.image_url/image_source` and `mnty_default_image_url` are absent, leaving the source UPDATE prerequisites missing.
 
-Current primary classifications sum exactly to 89: **2 exact / 6 proven another way / 73 absent by evidence / 8 unresolved or partial**. The 6 alternative-effect proofs are RC113 foundation, RC114, RC115, RC116, RC451 and Qadam seed data. RC113's separate index migration is classified absent.
+Current primary classifications sum exactly to 89: **2 exact / 6 proven another way / 78 absent or incompatible by evidence / 3 unresolved or partial**. The 6 alternative-effect proofs are RC113 foundation, RC114, RC115, RC116, RC451 and Qadam seed data. RC113's separate index migration is classified absent.
 
 ## 10. Safety
 No Production mutation occurred. Do not run migrations on Production, change schema/data/RLS/GRANT/Auth/Storage/Edge, or rewrite/insert migration-history rows. Keep PR #1234 open and unmerged until source/effect reconciliation, current-checkpoint replay, backup/restore and rollback gates are satisfied.
@@ -130,7 +130,7 @@ These 12 sources each have at least one source-required effect absent or incompa
 - **20261126020000_preserve_marketing_service_image_provenance.sql** (SHA `f5297f8d3c7bf96a818ee9f375407696417b50e3`) is distinct from original RC117 `20261027070000`. Live `marketing_services.image_url` and `image_source` columns are both absent; exact `mnty_default_image_url(text,text,text,text)` function absent; all three source default-image triggers absent.
 - **20261027090000_rc113_user_membership_business_scope_idempotency.sql** (SHA `b068b3baf786691fcef7c1f2953710aa0f9bd006`) requires `ux_user_memberships_user_business_branch_nullsafe`; exact index absent. It is a separate source file from RC113 control-center foundation.
 
-This was an earlier checkpoint only. The latest primary classification is **2 exact / 6 proven another way / 73 absent by evidence / 8 unresolved or partial**.
+This was an earlier checkpoint only. The latest primary classification is **2 exact / 6 proven another way / 78 absent or incompatible by evidence / 3 unresolved or partial**.
 
 
 ## 6D. Third distinct source file in the corrected 53-effect absence count
@@ -176,3 +176,29 @@ A fresh aggregate-only read confirms the Qadam showcase business is present and 
 - Source files with at least one required effect absent by direct evidence: **73**.
 - Unresolved/partial: **8** (RC440, RC441, RC449, RC463, RC464B, RC495, RC921, RC922).
 - Total source files: **89**.
+
+
+## 12. Latest source-by-source reconciliation — five former unresolved effects closed (2026-12-01)
+
+Five source files previously left in the unresolved bucket now have direct current Production evidence of incompatible/missing source requirements:
+
+- **RC441 `20261010030000` and RC449 `20261010170000`:** `mnty_can_platform_admin()` still calls legacy `mnty_can('admin',NULL,NULL,NULL)` with `search_path=public, pg_temp`; all four MantiGO admin RPC paths remain non-empty. The source-required explicit MNTY-PLATFORM SUPER_ADMIN + PLATFORM scope + full_control rule is absent.
+- **RC495 `20261121020000`:** all five Storage policies exist, but the three platform-brand policies do not call `mnty_can_platform_admin()`, while the two profile-media policies lack the positive explicit identity condition `IS DISTINCT FROM`.
+- **RC921 `20261123010000` and RC922 `20261123221950`:** medical status RPC remains `search_path=public, pg_temp`; neither the assigned-provider guard nor forward-only status transition guard is present. The RC922 tenant-wide SERVICE_PROVIDER own-profile/exact-business boundary is also absent.
+
+The final **three** unresolved/partial source files are:
+- **RC440 `20261010020000`:** dynamic one-time SECURITY DEFINER search_path migration; current snapshot has 30 exposed functions still on `search_path=public` and 17 on `public, pg_temp`, but the historical candidate list at its execution time is not reconstructable from today's catalog alone.
+- **RC463 `20261031100000`:** both functions and their enabled triggers exist, and API/PUBLIC EXECUTE is denied. `capture_commission_rule_audit()` uses empty search_path, but `assign_default_owner_to_unowned_business()` remains `search_path=public, auth`; partial.
+- **RC464B `20261113220000`:** current preflight predicates pass (orders/history RLS and authenticated read grants, expected permissive SELECT policy counts 3 and 2). The migration creates no persistent artifact, so its historical execution remains unprovable; retain as preflight-state-pass / execution-unresolved.
+
+## 13. Latest primary classification
+
+| Classification | Count |
+|---|---:|
+| Exact SQL match | **2** |
+| Effect proven another way | **6** |
+| Required effect absent or incompatible | **78** |
+| Unresolved / partial | **3** |
+| **Total** | **89** |
+
+The 6 proven effects are RC113 foundation, RC114, RC115, RC116, RC451 and the Qadam seed data. The 78 absent/incompatible files include the 20 newly checked rows from section 11 and the five further current reads above. The 3 residual cases are RC440, RC463 and RC464B. Overall release status remains **BLOCKED / INCOMPLETE**. No production migration, DDL/DML, ledger repair, policy/grant, Edge deployment or business-data mutation was performed.
