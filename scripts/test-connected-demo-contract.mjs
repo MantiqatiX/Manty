@@ -98,6 +98,23 @@ assert.ok(app.includes('delete button.dataset.idempotencyQuantity'), 'resolved o
 assert.match(bootstrap, /demo_create_business_atomic/, 'bootstrap defines demo business creation');
 assert.ok(bootstrap.includes("'OWNER',") && bootstrap.includes('{"scope":"BUSINESS","demo":true}'), 'creator receives an OWNER membership scoped to the business they create');
 assert.match(bootstrap, /demo_register_customer_atomic/, 'bootstrap defines customer provisioning');
+
+const bootstrapStart = app.indexOf("async function bootstrap(session)");
+const bootstrapEnd = app.indexOf("async function createBusiness(form)", bootstrapStart);
+assert.ok(bootstrapStart >= 0 && bootstrapEnd > bootstrapStart, 'connected auth bootstrap exists');
+const authBootstrap = app.slice(bootstrapStart, bootstrapEnd);
+assert.doesNotMatch(authBootstrap, /provisionCustomer\\(/, 'sign-in must not automatically grant CUSTOMER to OWNER or STAFF');
+assert.match(app, /async function registerCustomerAccount\\(/, 'customer registration is explicit');
+assert.match(app, /button\\.dataset\\.action === 'register-customer'/, 'customer self-registration requires an explicit action');
+assert.match(app, /onboardingChoice === 'OWNER'/, 'owner sees a separate owner onboarding flow');
+assert.match(app, /islam\\.nagy2022@gmail\\.com/, 'owner UI is bound to the selected account');
+assert.match(app, /islam\\.nagy3033@gmail\\.com/, 'employee UI is bound to the selected account');
+assert.match(app, /islam\\.nagy4044@gmail\\.com/, 'customer UI is bound to the selected account');
+const ownerCreateFn = read('supabase/demo/functions/demo-business-create/index.ts');
+assert.ok(ownerCreateFn.includes('DEMO_OWNER_ACCOUNT_REQUIRED') && ownerCreateFn.includes('islam.nagy2022@gmail.com'), 'server limits business creation to the selected OWNER account');
+const customerRegisterFn = read('supabase/demo/functions/demo-register-customer/index.ts');
+assert.ok(customerRegisterFn.includes('DEMO_CUSTOMER_ACCOUNT_REQUIRED') && customerRegisterFn.includes('islam.nagy4044@gmail.com'), 'server limits customer registration to the selected CUSTOMER account');
+
 assert.match(primaryOwnerMigration, /v_email = 'islam\.nagy2022@gmail\.com'[\s\S]*?AND v_email_confirmed/, 'DEMO platform-owner access requires the confirmed configured email');
 assert.doesNotMatch(primaryOwnerMigration, /v_google_identity|raw_app_meta_data->>\s*'provider'/, 'DEMO platform owner does not require Google OAuth identity');
 assert.match(catalog, /demo_upsert_catalog_item_price_atomic/, 'catalog helper writes item and price atomically');
