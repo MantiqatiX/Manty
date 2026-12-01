@@ -190,3 +190,84 @@ A fresh Supabase Security Advisor read for `MANTIQATIX FINAL` completed with **0
 The targeted-advertisement RPC was read directly: it has an empty `search_path`, filters active and APPROVED ads by the active date window and optional ad space, and clamps the output limit to 1–50. Its anon execution appears to serve the intended public advertising projection. This review does not resolve the remaining function/policy warnings; those require per-function/per-policy scope verification. Do not mass-revoke SECURITY DEFINER execution or add blanket RLS policies.
 
 The zero-Critical Advisor result does **not** override the direct catalog migration read-back: RC464/RC484 registry-root helper contracts remain absent, RC485 prerequisites fail, RC486 serialization/index are absent, and RC923/RC925 confirmed-identity predicates remain absent.
+
+## Current reassessment — 2026-12-01 03:19 UTC
+
+This section supersedes the older point-in-time values above where they differ. The prior weighted score remains **50/100**, but the underlying evidence is now more specific.
+
+### PR #1234 and source/test freshness
+
+- Latest PR read: OPEN, not merged, not Draft, mergeable=true; current head `f239d944b89a9ae324fe223afea4130614c2970a`, base `dc9bcf05658692f17a65e614d6cc27c883a1e78a`, 129 commits ahead, 0 behind, 18 changed files.
+- The latest current-head workflow set contains 11 runs; several are still queued/pending and several earlier reruns on intermediate heads were cancelled. The current combined Vercel status is failure with the account's `api-deployments-free-per-day` limit.
+- Important comparability check: GitHub compare from the previously tested `9f45c6141136a675857cb42126a900d5ef4bc909` to `14a0f33d684c55d55933b8b29bc3b78762bea3c2` showed only 3 documentation files changed; compare from `14a0f33d684c55d55933b8b29bc3b78762bea3c2` to current `f239d944b89a9ae324fe223afea4130614c2970a` also showed only 3 documentation files changed. No application/source/test file changed in those intervals. Therefore the successful 11-workflow set on `9f45c614` remains applicable to the current code content, although the new latest-head workflow executions themselves have not all completed.
+- Successful old exact-code workflow evidence: run `46556662535` completed with build/TypeScript, isolated employee-RBAC PostgreSQL, and Professional Dashboard browser E2E all passing. Pages run `46556662174` passed validation and deployed-origin redirect regression; actual Pages `deploy` and `validate_public_only` were skipped for the PR event. Do not call this a new deployment.
+- The PR body still contains older point-in-time wording about `9f45c614`; use live PR metadata and the compare evidence above rather than treating that text as current.
+
+### DEMO refresh
+
+Read-only live state on `MantiqatiX-DEMO` (`lkijdgqanbqjudiducjt`):
+- `auth.users`: 1; email-confirmed Auth users: 1.
+- `public.tenants`: 1.
+- `businesses`, `branches`, `user_memberships`, `catalog_items`, `catalog_item_prices`, and `orders`: all 0.
+- `private.platform_admins`: 0.
+- Live migration ledger: 15 rows. In addition to the previous 12-row inventory, it now includes `20261201004253 / rc928_catalog_profile_promotional_gallery_atomic_write`, `20261201031247 / demo_business_create_activation_order`, and `20261201031339 / demo_business_create_trim_runtime_fix`.
+- Required history-only entry `20261128112652` is still absent. Its ACL effect is present, but the repository runbook still requires an authorized operator to use the interactive, DEMO-only Supabase CLI `migration repair` workflow. No direct SQL history edit or broad `db push`.
+- PR #1216 remains OPEN / DRAFT / unmerged; latest read head `744235366466b915c6cb616f4ff3e6b37141fa19`. It still requires the history repair, owner approval of the exact confirmed DEMO Auth account, then a live authenticated Super Admin save/read/reset plus audit test. The existence of one confirmed Auth user is not owner approval; no identity has been placed in the registry.
+- Security metadata: `private.mantiqatix_demo_bootstrap_ledger` is RLS=false / FORCE RLS=false, owner `postgres`, no policies, and direct SELECT privilege checks are false for `anon`, `authenticated`, and `service_role`. This is a Supabase table-inventory security warning requiring design review; do not auto-enable RLS without intended backend policies because that may break the bootstrap path.
+- DEMO Supabase Advisor read: six RLS-enabled tables without policies (INFO), 38 authenticated-callable SECURITY DEFINER warnings, one anon-callable SECURITY DEFINER warning for the bounded targeted-ad RPC, and leaked-password protection disabled (WARN). These require function/table-by-table triage, not blanket revokes.
+- DEMO has `api` ACTIVE v1, `catalog-admin` v1, `public-catalog` v2, `public-catalog-directory` v2, `catalog-platform-admin` v2, and `demo-order-create` v3. There is no `order-create` slug in the current DEMO Edge-function listing. The legacy `web/app.js` wrapper calls the literal `order-create` slug; confirm the actual preview's runtime configuration/route mapping before claiming the DEMO order path passed. No order was written.
+
+### Production refresh
+
+Read-only current Production counts remain:
+- Businesses 10; branches 10; memberships 34; catalog items 49; price rows 30; orders 0.
+- Migration ledger remains 317 rows through `20261130214439`.
+
+The authoritative 89-source reconciliation now classifies:
+- 2 exact whole-file source aliases (RC928, RC929);
+- 5 source effects positively proven by direct physical read-back;
+- 53 source files with at least one specific required effect absent by direct evidence;
+- 29 sources unresolved or partial.
+This is more informative than the earlier binary statement that 87 files did not match a single stored statement. The 53 are effect-level findings, not a claim that every effect in those migrations is absent.
+
+Current deployed Production Edge versions:
+- `api` v18, last updated 2026-10-05;
+- `order-create` v9, last updated 2026-09-29;
+- `catalog-admin` v24, last updated 2026-11-30;
+- `public-catalog` v13 and `public-catalog-directory` v22, last updated 2026-11-29.
+
+Direct source/deployed comparison confirms the current PR `order-create` source contains `canCreateOrderAsStaff` and exact business/branch staff checks; the deployed Production `order-create` v9 does not contain that helper. The PR fix is therefore not live in Production. The deployed Production `api` still contains an explicit CUSTOMER-role query, but is not byte-identical to the current source.
+Current Production Supabase Advisor summary: 10 RLS-enabled tables without policies (INFO), 66 authenticated-callable SECURITY DEFINER warnings, one anon-callable SECURITY DEFINER targeted-ad warning, 92 anonymous-access-policy findings (WARN), and leaked-password protection disabled (WARN). The targeted-ad RPC is documented as a bounded public discovery function; review it and all other warnings individually. Do not mass-revoke or blanket-enable policies.
+
+### Score reaffirmation
+
+**Readiness remains 50/100 — NOT PRODUCTION READY.** The score is unchanged because the source/test files are identical to the previously tested code, while no new evidence closes the live DEMO acceptance, the Production migration/authorization prerequisites, or the restore/backup gate.
+
+| Gate | Weight | Earned | Current basis |
+|---|---:|---:|---|
+| PR source and automated code validation | 20 | 20 | Current source equals the source from successful 9f45 code tests; later commits are documentation-only. |
+| Authorization and branch-scope regression coverage | 20 | 20 | Shared tests/static validator pass on that unchanged source; live deployed Production order-create still lacks the PR staff helper. |
+| Build and browser regression | 15 | 10 | Build, TypeScript, isolated RBAC PostgreSQL, dashboard browser E2E and Pages validation passed on unchanged code; no current PR deployment, Vercel quota failure remains. |
+| Populated DEMO role acceptance | 15 | 0 | Tables still empty; one confirmed Auth user, no approved identity, zero platform roots; live UI/order acceptance not done. |
+| Full 89-source Production effect reconciliation | 15 | 0 | 2 aliases + 5 physically proven + 53 with absent required effects + 29 unresolved/partial. |
+| Production platform-root/catalog RPC prerequisites | 10 | 0 | RC464/484/485/486/923/925 requirements remain unfulfilled by current live read-back. |
+| Encrypted backup/restore/rollback/RPO/RTO | 5 | 0 | No controlled encrypted backup and restore drill evidenced. |
+| Explicit controlled Production release approval | 5 | 0 | No action-specific approval; intentionally not performed. |
+| **Total** | **100** | **50** | **Blocked.** |
+
+### Last step completed
+
+Refreshed PR #1234 metadata, current-head workflow state and source-only commit deltas; re-read live DEMO migrations/counts, the confirmed Auth count and registry; rechecked the DEMO bootstrap ledger RLS/ACL; refreshed DEMO and Production Supabase Advisor warnings; read back Production Edge versions and verified that deployed Production `order-create` lacks the new PR staff-scope helper. All Supabase queries were read-only.
+
+### Next actions
+
+1. Authorized operator: complete only the interactive DEMO history repair for `20261128112652`, checking project ref `lkijdgqanbqjudiducjt` and version before confirming.
+2. Project owner: explicitly approve the exact confirmed DEMO Auth account; an authorized operator then performs the documented registry bootstrap and validates the Super Admin acceptance flow. Do not copy Production credentials or identity.
+3. Only after those operator gates, seed a clearly marked disposable DEMO fixture and run authenticated owner, branch-scoped staff, CUSTOMER, catalog read, price-consent, and order tests; verify the DEMO frontend function route mapping.
+4. Reconcile and correct the 53 absent source effects and 29 unresolved/partial sources in a disposable PostgreSQL 17 environment; re-run the full chronological replay and adversarial tests.
+5. Complete owner-controlled encrypted backup, separate Storage/Auth/Vault recovery, isolated restore/rollback, and measured RPO/RTO.
+6. Prepare a separate explicit Production change request only after all non-production gates pass. No Production migration, Edge deployment, merge, or public deployment without action-specific approval.
+
+## Safety for this reassessment
+
+No Production database/Edge/Auth/Storage write, migration, grant, RLS change, merge, or deployment was performed. All Supabase activity in this reassessment was read-only. The only write is this documentation update on `docs/session5-handoff-20261201`.
