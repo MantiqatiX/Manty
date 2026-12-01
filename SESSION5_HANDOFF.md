@@ -178,3 +178,15 @@ These are the catalog/platform-root migrations checked directly or by the fresh 
 - No Production database or migration was modified.
 - Readiness remains **50/100** under the same weighted gate method; no release gate gained points in this continuation.
 - Last safe action: refreshed DEMO/Auth/registry counts, reviewed PR #1216 and its operator runbook, compared deployed DEMO API/order Edge source with PR #1234, and reviewed the DEMO RLS-disabled advisory.
+
+### Production Security Advisor — fresh read-only snapshot
+
+A fresh Supabase Security Advisor read for `MANTIQATIX FINAL` completed with **0 Critical findings** in the returned security category. Warning-class findings included:
+- 1 anon-callable SECURITY DEFINER function: `public.get_mnty_targeted_advertisements(...)`.
+- 92 anonymous-access policy findings (policy-level linter warnings; not automatically proof of exposed sensitive rows).
+- 66 authenticated-callable SECURITY DEFINER functions.
+- Leaked Password Protection disabled.
+
+The targeted-advertisement RPC was read directly: it has an empty `search_path`, filters active and APPROVED ads by the active date window and optional ad space, and clamps the output limit to 1–50. Its anon execution appears to serve the intended public advertising projection. This review does not resolve the remaining function/policy warnings; those require per-function/per-policy scope verification. Do not mass-revoke SECURITY DEFINER execution or add blanket RLS policies.
+
+The zero-Critical Advisor result does **not** override the direct catalog migration read-back: RC464/RC484 registry-root helper contracts remain absent, RC485 prerequisites fail, RC486 serialization/index are absent, and RC923/RC925 confirmed-identity predicates remain absent.
