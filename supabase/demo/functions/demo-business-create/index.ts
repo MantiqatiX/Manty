@@ -40,6 +40,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: { user }, error: authError } = await admin.auth.getUser(auth.slice(7).trim());
   if (authError || !user || user.is_anonymous) return reply({ error: "UNAUTHORIZED" }, 401, origin);
+  if (String(user.email || "").trim().toLowerCase() !== "islam.nagy2022@gmail.com") return reply({ error: "DEMO_OWNER_ACCOUNT_REQUIRED" }, 403, origin);
 
   let body: Record<string, unknown>;
   try {
