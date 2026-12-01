@@ -288,3 +288,11 @@ Read-only GitHub PR/workflow read-back:
 - The build job's listed checks include TypeScript, isolated DEMO runtime, business identity/geographic validation, catalog/UI/API parity, privacy/consent contracts, RC928 database contract, explicit JWT boundaries, migration release gate, and public catalog smoke checks; all job steps completed successfully.
 
 This closes the previously pending **PR browser E2E CI** item only. It does not replace the separate populated disposable DEMO owner/staff/customer end-to-end smoke test described in the PR body, nor does it clear Production migration reconciliation, backup/restore, rollback, or release approval. PR remains open/unmerged; no deploy or Production mutation performed.
+
+
+## Latest verified checkpoint — 2026-12-01
+
+- PR #1234 current head: `4871b07d2a6c25a41a78b8e402a277c6e632e767` on `fix/catalog-api-business-branch-scope-20261130`.
+- All 19 workflows completed successfully on that exact head. Primary Catalog Frontend build, employee RBAC PostgreSQL, browser E2E, forward migration replay from production schema checkpoint, Vercel Preview Isolation, Catalog Admin CORS Boundary, and Pages validation/redirect regression passed.
+- The Pages `deploy` job was skipped for this PR run. This is CI validation only—not a production deployment. PR remains open/unmerged; production has not been mutated.
+- Remaining release blockers: populated disposable DEMO owner/staff/customer smoke tests; fresh, evidence-backed full 89-source migration reconciliation; production backup/restore/rollback proof and formal release approval.
