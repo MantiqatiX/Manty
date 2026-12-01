@@ -193,3 +193,15 @@ Read-only inspection of the Production trigger definition confirmed that a busin
 - New run [46569267812 — Session 3 Disposable Migration Replay](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46569267812) was queued on that workflow commit. Its final status and RC486 concurrency output must be recorded before calling the two-writer test passed.
 
 **Current disposition remains BLOCKED / NOT CERTIFIED for Production.** The 133-migration replay from the older schema-only checkpoint and RC464/RC484 PostgreSQL 17 parity runs remain successful historical evidence; neither they nor a successful RC486 race test would constitute a replay from the current 317-row Production checkpoint or an approval to deploy.
+
+
+## 11. Final read-only Production state recheck
+
+A fresh, read-only SQL check against the Production project after the disposable CI runs returned:
+- Migration ledger remains **317 rows**, latest version **20261130214439**.
+- `private.platform_admins`: RLS enabled, FORCE RLS **false**.
+- `public.is_platform_admin()`: SECURITY INVOKER, `search_path=public`, body does not reference `private.platform_admins`.
+- `public.upsert_catalog_price_backend(...)`: `search_path=public`, no `pg_advisory_xact_lock`.
+- `public.catalog_item_prices_item_branch_version_uidx`: absent.
+
+This confirms the test runs did not alter Production and that the specific RC484/RC486 Production contracts remain unapplied. It also confirms why the successful historical-checkpoint replay is not a Production release certificate.
