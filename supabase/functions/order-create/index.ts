@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { canCreateOrderAsStaff, hasExplicitPublicPricePermission, isActiveCustomerMembership, isPubliclyAvailableCatalogItem } from "../_shared/catalog-authorization.mjs";
+import { selectAuthoritativeCatalogPrice } from "../_shared/catalog-pricing.mjs";
 
 const allowedOrigin = "https://islamnagy2022-eng.github.io";
 const corsHeaders = {
@@ -269,13 +270,12 @@ Deno.serve(async (req: Request) => {
   if (priceError) return json({ error: "PRICING_READ_FAILED" }, 500);
 
   const priceMap = new Map<string, any>();
-  for (const row of priceRows ?? []) {
-    if (branchId && row.branch_id && String(row.branch_id) !== branchId) continue;
-    const key = String(row.catalog_item_id);
-    const existing = priceMap.get(key);
-    const score = (row.branch_id ? 1000000 : 0) + Number(row.version ?? 0);
-    const oldScore = existing ? (existing.branch_id ? 1000000 : 0) + Number(existing.version ?? 0) : -1;
-    if (score > oldScore) priceMap.set(key, row);
+  for (const itemId of itemIds) {
+    const selectedPrice = selectAuthoritativeCatalogPrice(
+      (priceRows ?? []).filter((row: any) => String(row.catalog_item_id) === itemId),
+      branchId,
+    );
+    if (selectedPrice) priceMap.set(itemId, selectedPrice);
   }
   if (priceMap.size !== itemIds.length) return json({ error: "ACTIVE_PRICE_NOT_AVAILABLE" }, 409);
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { selectAuthoritativeCatalogPrice } from "./catalog-pricing.mjs";
 import {
   canCreateOrderAsStaff,
   filterAuthorizedCatalogStaffMemberships,
@@ -126,4 +127,20 @@ test("public item availability and price disclosure require strict boolean opt-i
   assert.equal(hasExplicitPublicPricePermission({ metadata: { catalog_public: { show_price: true } } }), true);
   assert.equal(isPubliclyAvailableCatalogItem({ metadata: {} }), false);
   assert.equal(hasExplicitPublicPricePermission({ metadata: { catalog_public: null } }), false);
+});
+
+test("branch-specific effective prices outrank shared prices and use the database ordering", () => {
+  const rows = [
+    { id: "shared-high-version", branch_id: null, effective_from: "2026-05-01T00:00:00.000Z", version: 2500000 },
+    { id: "branch-b", branch_id: "branch-b", effective_from: "2026-06-01T00:00:00.000Z", version: 9999999 },
+    { id: "branch-a-older", branch_id: "branch-a", effective_from: "2026-01-01T00:00:00.000Z", version: 100 },
+    { id: "branch-a-newer-low-version", branch_id: "branch-a", effective_from: "2026-04-01T00:00:00.000Z", version: 1 },
+    { id: "branch-a-newer-high-version", branch_id: "branch-a", effective_from: "2026-04-01T00:00:00.000Z", version: 2 },
+  ];
+
+  assert.equal(selectAuthoritativeCatalogPrice(rows, "branch-a")?.id, "branch-a-newer-high-version");
+  assert.equal(selectAuthoritativeCatalogPrice(rows, "branch-b")?.id, "branch-b");
+  assert.equal(selectAuthoritativeCatalogPrice(rows, "branch-c")?.id, "shared-high-version");
+  assert.equal(selectAuthoritativeCatalogPrice(rows, null)?.id, "shared-high-version");
+  assert.equal(selectAuthoritativeCatalogPrice([], "branch-a"), null);
 });

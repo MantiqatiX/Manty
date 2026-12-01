@@ -78,6 +78,8 @@ assert.match(orderCreate, /\.in\("role", \["OWNER", "SALES"\]\)/,
   "canonical order staff writes must require an authorized staff role");
 assert.match(orderCreate, /targetMembershipQuery\.eq\("branch_id", branchId\)/,
   "canonical order staff writes must be constrained to the selected branch");
+assert.match(orderCreate, /selectAuthoritativeCatalogPrice\([\s\S]*priceRows/,
+  "canonical order totals must resolve branch-specific prices using the shared tested selector");
 assert.match(orderCreate, /canCreateOrderAsStaff\(targetMembershipCandidate/,
   "canonical order staff authorization must use the shared business/branch predicate");
 assert.match(orderCreate, /isActive(?:Customer)?Membership\(/,
