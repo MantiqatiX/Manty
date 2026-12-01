@@ -1,3 +1,19 @@
+## 2026-12-01 — Dashboard browser E2E now selects the intended Production runtime
+
+- The failed browser test extracted the first `supabaseUrl` and `supabaseKey` literals from `apps/catalog-frontend/public/config.js`. After DEMO isolation was introduced, the first values belonged to DEMO, but this E2E asserts persisted Production directory records.
+- Confirmed from the MantiqatiX-DEMO Edge log that the test request went to `lkijdgqanbqjudiducjt.supabase.co/functions/v1/public-catalog-directory` at `2026-12-01T03:42:05.623Z` and returned HTTP 200. It was querying the wrong project for its fixture assertions.
+- A read-only Production aggregate verified Sameh Market remains ACTIVE, has a boolean `catalog_public_enabled=true`, an active verified provider profile, one active branch, and two publicly available active catalog items. No Production record was changed.
+- Fixed `professional-dashboard.browser.e2e.mjs` to evaluate `public/config.js` with Node `vm` using the actual Pages hostname `islamnagy2022-eng.github.io`, and assert `MNTY_RUNTIME_ENV=PRODUCTION` plus `MNTY_DATA_SOURCE=WEBSITE_SUPABASE` before querying the read-only Production directory.
+- Extended `scripts/validate-vercel-preview-isolation.mjs` to detect first-literal parsing regressions and require the E2E's Production host/source assertions. Updated `.github/workflows/vercel-preview-isolation.yml` so changes to the browser E2E trigger the validator.
+- Source fix commit: `0515740fbdd281f4299f2b3bb2a946fddfa1809b`. It is included in the current PR #1234 head `c3ef2981d7108dcb2a16682cc6ec0758c78b4f6a`; PR remains OPEN / NOT MERGED.
+- Latest exact-head check read: 47 checks — 45 QUEUED, 1 IN_PROGRESS, 1 SKIPPED; no completed failures at this read. Vercel remains FAILURE due to `build-rate-limit`; GitHub Actions and Vercel are separate statuses.
+- **Production:** read-only evidence only; no Production SQL/data/schema/migration/Auth/RLS/GRANT/Storage/Edge/payment/customer-data mutation. Full platform release stays `BLOCKED / NOT CERTIFIED`.
+- **Next:** inspect exact-head `professional_dashboard_browser_e2e` and `Vercel Preview Isolation` results; once required checks are green, continue the Master TODO. The separate Vercel Preview quota blocker remains unresolved.
+
+---
+
+# Autonomous Progress — MantiqatiX
+
 ## 2026-12-01 — Vercel Preview loader and DEMO-isolation repair
 
 - Diagnosed the Vercel `mnti-demo` boot failure from exact deployment/source evidence: Vite was building with the GitHub Pages base path on a Vercel root deployment, while `index.html` loaded the Supabase config from a fixed `/MantiqatiX/config.js` path.
