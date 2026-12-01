@@ -4,7 +4,13 @@
 (() => {
   const host = String(window.location?.hostname || '').toLowerCase();
   const isVercelHost = host.endsWith('.vercel.app');
-  const isMantiqatiXDemoHost = isVercelHost && (host === 'mnti-demo.vercel.app' || host.startsWith('mnti-demo-'));
+  const demoStableHosts = new Set([
+    'mnti-demo.vercel.app',
+    'mnti-demo-islamnagy2022-6503.vercel.app',
+  ]);
+  const demoPreviewHostPattern = /^mnti-demo-[a-z0-9-]+-islamnagy2022-6503\.vercel\.app$/;
+  const isMantiqatiXDemoHost =
+    isVercelHost && (demoStableHosts.has(host) || demoPreviewHostPattern.test(host));
 
   if (isVercelHost && !isMantiqatiXDemoHost) {
     window.MNTY_RUNTIME_ENV = 'UNCONFIGURED';

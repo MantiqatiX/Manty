@@ -113,6 +113,7 @@ Percentages may be reported only when tied to a defined measurable checklist; la
 |---|---|---|---|
 | 2026-12-01 | Establish a mandatory site-work intake, TODO review, execution, and handoff workflow that does not require repeated user reminders. | IMPLEMENTED — committed on PR #1234; exact-head validation pending. | Governance files, README, Master TODO, Continuity, Session Log, and Autonomous Progress updated. Current exact-head read: 44 checks (42 QUEUED, 1 IN_PROGRESS, 1 SKIPPED); Vercel FAILURE due to build-rate-limit. No CI pass claimed. |
 | 2026-12-01 | Fix the Vercel DEMO Preview that remains on the loading screen; isolate Preview from Production. | SOURCE FIX COMMITTED — CI QUEUED; Preview deployment blocked by Vercel daily deployment quota. | PR #1234 remains open; exact Preview deployment/functional DEMO browser validation is blocked by the Vercel daily quota. No Production writes or deployment. |
+| 2026-12-01 | Tighten Vercel Preview hostname matching so unrelated `mnti-demo-*.vercel.app` sites cannot select DEMO config. | SOURCE HARDENING COMMITTED — exact-head validation pending. | Restrict runtime selection to the stable MantiqatiX hosts and aliases ending in `-islamnagy2022-6503.vercel.app`; add positive/negative regression assertions. Baseline was `f44e423b83c3e9130527edc0dce443f34845ed50`; no current-HEAD Vercel deployment, CI PASS, or live CORS preflight was verified. Production unchanged. |
 | 2026-12-01 | Fix the professional dashboard E2E selecting DEMO while asserting Production directory fixtures. | SOURCE FIX COMMITTED — exact-head CI pending. | Commit `0515740fbdd281f4299f2b3bb2a946fddfa1809b`; E2E evaluates the actual hostname-based Production config; isolation validator guards against first-literal parsing and is triggered when the E2E changes. |
 
 ## 11. Current request checkpoint — 2026-12-01
@@ -203,3 +204,11 @@ Percentages may be reported only when tied to a defined measurable checklist; la
 3. Keep PR open/unmerged and Production read-only.
 
 ---
+
+## 14. Current continuation — 2026-12-01 — strict Vercel host isolation
+
+- Read the mandatory entry gate and current TODO/checkpoints before implementation.
+- Baseline PR #1234 HEAD was `f44e423b83c3e9130527edc0dce443f34845ed50`, OPEN / NOT MERGED. The runtime config selector's prefix-only check was broader than the DEMO CORS origin allowlist; the fix restricts it to stable MantiqatiX DEMO hostnames and branch/deployment aliases under `-islamnagy2022-6503.vercel.app`.
+- Added regression checks for a valid branch Preview alias, a real deployment alias, foreign project-prefix hostnames, and the matching rejected CORS origins.
+- At baseline read-back 19 exact-head GitHub Actions runs were QUEUED. DEMO logs for the preceding 24-hour window contained no OPTIONS preflights or Vercel-origin requests for the four relevant functions. Vercel returned zero deployments for the baseline SHA; the visible READY Preview belonged to older commit `9f45c614...`.
+- Validation is pending on the new source commit. No Production change, merge, or deployment was performed.

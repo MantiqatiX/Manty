@@ -15,7 +15,7 @@ function evaluateForHost(hostname) {
   return window;
 }
 
-const demo = evaluateForHost('mnti-demo-git-fix-catalog-api-branch-preview.vercel.app');
+const demo = evaluateForHost('mnti-demo-git-fix-catalog-api-busines-5c6b08-islamnagy2022-6503.vercel.app');
 assert.equal(demo.MNTY_RUNTIME_ENV, 'DEMO');
 assert.equal(demo.MNTY_CONFIG, demo.MANTIQATIX_CONFIG);
 assert.equal(new URL(demo.MANTIQATIX_CONFIG.supabaseUrl).hostname, 'lkijdgqanbqjudiducjt.supabase.co');
@@ -25,17 +25,21 @@ assert.equal(demo.MNTY_DATA_SOURCE, 'DEMO_SUPABASE');
 const stableDemo = evaluateForHost('mnti-demo.vercel.app');
 assert.equal(stableDemo.MNTY_RUNTIME_ENV, 'DEMO');
 
-assert.throws(
-  () => evaluateForHost('unrelated-project.vercel.app'),
-  /unrecognized Vercel host/,
-  'Unknown Vercel projects must not silently receive Production credentials.',
-);
+const deploymentDemo = evaluateForHost('mnti-demo-fbrkwlgay-islamnagy2022-6503.vercel.app');
+assert.equal(deploymentDemo.MNTY_RUNTIME_ENV, 'DEMO');
 
-assert.throws(
-  () => evaluateForHost('mnti-demoevil.vercel.app'),
-  /unrecognized Vercel host/,
-  'A hostname that only shares the mnti-demo prefix without a delimiter must fail closed.',
-);
+for (const hostname of [
+  'unrelated-project.vercel.app',
+  'mnti-demoevil.vercel.app',
+  'mnti-demo-attacker.vercel.app',
+  'mnti-demo-other-team.vercel.app',
+]) {
+  assert.throws(
+    () => evaluateForHost(hostname),
+    /unrecognized Vercel host/,
+    'Unknown or lookalike Vercel projects must fail closed: ' + hostname,
+  );
+}
 
 const production = evaluateForHost('islamnagy2022-eng.github.io');
 assert.equal(production.MNTY_RUNTIME_ENV, 'PRODUCTION');
@@ -61,6 +65,7 @@ assert.ok(vite.includes("process.env.VITE_BASE_PATH || '/MantiqatiX/'"));
 
 console.log('VERCEL_PREVIEW_ROOT_PATH=PASS');
 console.log('VERCEL_DEMO_SUPABASE_ISOLATION=PASS');
+console.log('VERCEL_DEMO_HOST_ALLOWLIST=PASS');
 console.log('UNKNOWN_VERCEL_HOST_FAIL_CLOSED=PASS');
 console.log('GITHUB_PAGES_PRODUCTION_CONFIG_PRESERVED=PASS');
 console.log('PUBLIC_DIRECTORY_E2E_SELECTS_PRODUCTION_CONFIG=PASS');
@@ -83,6 +88,8 @@ for (const origin of [
   'https://mnti-demo.vercel.app:444',
   'https://user@mnti-demo.vercel.app',
   'https://mnti-demo.vercel.app.evil.test',
+  'https://mnti-demo-attacker.vercel.app',
+  'https://mnti-demo-other-team.vercel.app',
 ]) {
   assert.equal(isAllowedMantiqatiXDemoVercelOrigin(origin), false, origin + ' must be rejected');
 }

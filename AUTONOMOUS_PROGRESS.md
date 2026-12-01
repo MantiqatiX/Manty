@@ -1,3 +1,22 @@
+# Current verified checkpoint — 2026-12-01 — strict DEMO Vercel host isolation
+
+- Baseline PR #1234 read-back: branch `fix/catalog-api-business-branch-scope-20261130`, HEAD `f44e423b83c3e9130527edc0dce443f34845ed50`, OPEN / NOT MERGED. This is the source baseline immediately before the host-isolation hardening in this checkpoint.
+- Read-only Vercel lookup found **zero deployments for baseline HEAD**. The READY Preview alias `mnti-demo-git-fix-catalog-api-busines-5c6b08-islamnagy2022-6503.vercel.app` belongs to older commit `9f45c6141136a675857cb42126a900d5ef4bc909`; it is not proof of the current branch code.
+- The previous `config.js` selector accepted any `*.vercel.app` hostname beginning `mnti-demo-`, even when it did not belong to the MantiqatiX Vercel team suffix. This was broader than the DEMO CORS allowlist and the documented fail-closed isolation policy.
+- Hardened runtime selection to two explicit stable MantiqatiX DEMO hosts plus deployment/branch aliases ending exactly in `-islamnagy2022-6503.vercel.app`. Expanded `scripts/validate-vercel-preview-isolation.mjs` to accept the real deployment/branch host forms and reject foreign lookalikes such as `mnti-demo-attacker.vercel.app` and `mnti-demo-other-team.vercel.app`.
+- Exact-baseline GitHub Actions read: 19 runs QUEUED, including `Vercel Preview Isolation` [46574028880](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46574028880) and `Catalog Admin CORS Boundary` [46574028881](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46574028881). No PASS is claimed.
+- DEMO log window checked: `2026-11-30T04:12:00Z` through `2026-12-01T04:12:00Z`. No OPTIONS preflight records and no Vercel-origin requests were found for the four catalog/admin functions; live browser CORS remains NOT VERIFIED.
+- The prior READY Preview was built from `9f45c614...`, not the baseline HEAD. Do not use it for DEMO data-entry validation. New deployment remains subject to Vercel's previously reported daily deployment quota; do not bypass or change billing.
+- Production remains read-only. No Production DB, migration, Auth, RLS/GRANT, Storage, Edge Function, payment, wallet, settlement, or customer/business data was changed. PR remains unmerged.
+
+## Next actions
+
+1. Run the exact-head `Vercel Preview Isolation` and `Catalog Admin CORS Boundary` checks after this source change; review all queued validations rather than treating queued/skipped as PASS.
+2. Once the Vercel deployment quota is available, deploy only the exact current PR HEAD as Preview, verify the deployment SHA, and run browser boot plus the four live CORS preflights against DEMO.
+3. Populate only a disposable/approved DEMO fixture for authenticated owner/staff/customer smoke tests. Keep Production read-only and the PR unmerged until the independent release gates pass.
+
+---
+
 ## 2026-12-01 — Latest verification checkpoint after DEMO CORS deployment
 
 - Current PR #1234 HEAD: `00cb966055503d0e29b7f26642c8e91e6eb9cc1c`; OPEN / NOT MERGED.
