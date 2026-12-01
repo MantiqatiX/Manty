@@ -1,3 +1,13 @@
+## 2026-12-01 — Catalog initial-load failure recovery (IN PROGRESS)
+
+- Priority: P1 customer-facing availability / truthful error state.
+- Evidence: initial `fetchPublicDirectory()` catch in `apps/catalog-frontend/src/context/AppContext.tsx` logged only to console; `DirectoryView.tsx` subsequently presented the empty-catalog message after loading ended.
+- Acceptance: persist initial request error in context; distinguish failure from empty catalog; offer retry; add source-contract regression assertions; pass exact-head catalog build/tests; no production data or access-control changes.
+- Branch: `fix/catalog-initial-load-error-retry`. Implementation commits: `0aa2cea0ae96fc0f77a888353de7b177c3088637`, `45f6def99bea129e77e5e642ed6cceb38f67851e`.
+- Status: implementation and regression assertions added; CI and browser verification pending. Do not mark VERIFIED until CI and deployed route evidence exist.
+
+---
+
 # BUSINESS IDENTITY & LAUNCH SCOPE — USER-APPROVED — 2026-11-23
 
 **Tracking issue:** [#999 — MantiqatiX Digital Solutions legal identity and deferred compliance integrations](https://github.com/islamnagy2022-eng/MantiqatiX/issues/999)
