@@ -75,7 +75,7 @@ jobs:
           test -s web/catalog/index.html
           test -s web/catalog/catalog.css
           test -s web/catalog/catalog.js
-          grep -Fq 'catalog-module.js?v=rc107-catalog-production' web/index.html
+          grep -Fq 'catalog-module.js?v=rc108-whatsapp-only-catalog' web/index.html
           grep -Fq 'signInWithGoogle' web/app.js
           grep -Fq 'id="google-auth"' web/app.js
           ! grep -Eq 'signInWithOtp|verifyOtp|signInWithPassword' web/app.js
