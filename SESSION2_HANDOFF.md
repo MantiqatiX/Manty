@@ -266,3 +266,14 @@ Direct Supabase SQL was run again against project `moyhiluyhjsujhwlyeuu`; result
 - RC464B expected authenticated permissive SELECT policy counts remain **3/3** for orders and **2/2** for order_status_history.
 
 This confirms the previously recorded current-state observations, but does not establish historical execution of RC440 or RC464B. It also does not establish RC463's empty-search-path requirement for both functions; the previously observed incompatible path on assign_default_owner_to_unowned_business() remains a release blocker. No production writes or migration replay were performed. The full 89-source matrix has not been refreshed end-to-end in this continuation; overall Session 2 remains incomplete.
+
+
+## 20. Fresh catalog-root and price-serialization probes — 2026-12-01
+
+Additional read-only SQL against Production project `moyhiluyhjsujhwlyeuu`:
+- Ledger remains **317**, latest version **20261130214439**.
+- `private.platform_admins` reports RLS enabled but FORCE RLS disabled (`relrowsecurity=true / relforcerowsecurity=false`). This independently corroborates the FORCE-RLS prerequisite gap for the registry-root hardening sources; it does not by itself characterize every dependent policy or RPC.
+- Catalog price serialization: `catalog_item_prices_item_branch_version_uidx` absent (**0**); `upsert_catalog_price_backend` contains no `pg_advisory_xact_lock` (**0**). This directly corroborates the two source-required RC486 effects as currently absent, independent of the earlier report.
+- Initial name-based catalog RPC probe returned zero matches for the exact function-name list; because function names can differ from the expected source contract, that zero is **not** used as absence evidence for RC485/RC923/RC925. No conclusions drawn from those zero-match probes.
+
+This is a targeted evidence refresh, not a full 89-source rerun. No production writes, migration replay, ledger repair, schema/ACL/policy changes, or deployment occurred. Session 2 remains **INCOMPLETE / RELEASE BLOCKED**.
