@@ -533,3 +533,74 @@ All observations in this section came from source-file inspection and direct `pg
 - Other still-queued exact-head checks include catalog legacy validation without Pages deployment, order status branch-scope PostgreSQL, order idempotency PostgreSQL, RC425 MantiGO Paymob atomicity, RC450 financial journal integration, approval-action audit, MantiGO open-ride privacy, RC471 platform admin, RC479 provider-profile anonymous-read, RC480 digital-pages anonymous-column, RC481 Legal edge service-role ACL, RC482 Legal platform registry, RC483 atomic Legal CMS audit, and targeted-ads search-path integration.
 - Latest branch metadata still reports `main.protected=false` and PR branch `protected=false`; required status checks enforcement is `off`, with zero required contexts. PR review endpoint still has 0 submitted review(s). These are release-governance gaps independent of the queued tests.
 - No action was manually dispatched, cancelled, rerun or modified. This section is a status read-back only.
+
+
+## 12. RC488–RC493 strict-confirmed-identity guards, RC921–RC922 medical workflow, and RC924 agreement scope — 2026-12-01T03:25:36.837Z (UTC)
+
+### 12.1 Exact current PR checkpoint
+
+- PR #1234: **OPEN / NOT MERGED**, exact head `a3e9623b4617d97abd1c2125691a90a27e9c010f`, 134 commits.
+- Exact-head check-runs: 40 total; 38 queued, 1 in progress, 0 success, 0 failed, 0 cancelled, 1 skipped.
+- Latest observed Browser E2E job for this head completed SUCCESS; the primary build and employee RBAC jobs were still QUEUED. The other listed CI checks remain pending. This is not a complete release pass.
+
+### 12.2 RC488 — Storage write strict identity guard
+
+Live catalog inventory of `storage.objects` shows the three source policies are absent:
+- `storage_objects_confirmed_auth_insert`
+- `storage_objects_confirmed_auth_update`
+- `storage_objects_confirmed_auth_delete`
+
+No restrictive policies are currently installed on `storage.objects` in the direct inventory. Existing bucket and owner policies remain permissive. The required RC488 restrictive policies require the JWT `is_anonymous` claim to cast to boolean FALSE (missing/NULL claim intentionally denied); the strict write boundary is not installed. Existing profile-media owner INSERT uses COALESCE semantics, and its UPDATE permissive policy does not carry a matching strict identity condition. No Storage write was attempted.
+
+### 12.3 RC489 — Financial read strict identity guards
+
+All 15 source tables were directly read from `pg_policies` and `pg_class`: `commission_rules`, `commission_transactions`, `general_ledger`, `journal_entries`, `journal_entry_lines`, `payment_events`, `payment_financial_reconciliations`, `payment_intents`, `payment_provider_events`, `refund_transactions`, `settlement_attempts`, `settlement_transactions`, `subscription_payment_intents`, `wallet_accounts`, and `wallet_transactions`.
+
+- Each table exists and has both RLS and FORCE RLS enabled.
+- None has the restrictive `mnty_confirmed_auth_financial_read` policy from RC489.
+- The existing read policies are permissive tenant/membership role predicates; the RC489 extra restrictive check is absent. Thus RLS being enabled/forced does not establish the strict confirmed-Auth boundary specified by RC489.
+- No financial data was read through application-level roles; this was catalog policy metadata only.
+
+### 12.4 RC490 / RC491 — Medical appointments and support tickets
+
+- `medical_appointments` and `support_tickets` both exist with RLS and FORCE RLS enabled.
+- `mnty_confirmed_auth_medical_read` is absent from medical_appointments. Existing patient and provider SELECT policies are permissive and there is no restrictive read guard.
+- `mnty_confirmed_auth_support_select` is absent from support_tickets. Existing requester/assigned-agent/membership SELECT policy is permissive and there is no restrictive read guard.
+- This is a proven missing-policy/source-effect classification, not a demonstrated exploit against an actual anonymous account.
+
+### 12.5 RC492 — InDrive confirmed identity boundaries
+
+- `indrive_requests` and `indrive_bids` exist with RLS and FORCE RLS enabled.
+- All four required restrictive policies are absent: request INSERT/UPDATE/DELETE and bid SELECT.
+- The live permissive request INSERT/UPDATE/DELETE and bid SELECT/INSERT predicates do not collectively provide the source's strict FALSE claim check. Some read paths use COALESCE-style anonymous checks, while request writes and bid insertion do not each have the strict source guard.
+- The source's purpose is to reject anonymous Auth identities and also deny missing/NULL `is_anonymous` claims on these actions; this layer is not installed.
+
+### 12.6 RC493 — Private CRM, projects and notifications
+
+- `marketing_leads`, `marketing_projects`, and `notifications` exist, with RLS and FORCE RLS enabled.
+- The expected restrictive policy `rc493_confirmed_auth_select_guard` is absent on all three.
+- Current SELECT is supplied by permissive self/owner/membership/project-client policies; none of the three tables has any restrictive policy in the live policy inventory.
+- No actual private CRM/notification rows were queried as part of this test.
+
+### 12.7 RC921 / RC922 — Medical appointment state machine and assigned provider contract
+
+Exact live RPC `public.update_medical_appointment_status_backend(uuid,text,text)` exists and is SECURITY DEFINER, authenticated EXECUTE=true, anon EXECUTE=false. However:
+- Live `search_path=public, pg_temp`, not the source empty path.
+- Live body has no forward-only transition matrix guard `INVALID_MEDICAL_STATUS_TRANSITION`; it accepts target status among an allowed list but does not enforce BOOKED → CONFIRMED/CANCELLED and CONFIRMED → COMPLETED/NO_SHOW/CANCELLED state transitions.
+- Current staff membership predicate allows `um.business_id IS NULL OR um.business_id = appointment.business_id`, which is broader than RC921's exact tenant+business scope.
+- It does not verify that a SERVICE_PROVIDER owns the provider profile identified by `appointment.doctor_id`; the RC921/922 source requires the active provider profile, owner and appointment business/tenant binding.
+- Patient cancellation is not separately restricted to BOOKED/CONFIRMED in the current live body.
+- The routine does take a row lock on the appointment; retain this as present behavior rather than classifying every part of RC921 missing.
+- The source RPC is not invoked; the finding comes from function definition/catalog metadata.
+
+### 12.8 RC924 — Agreement participant correlation and Legal root identity
+
+- `agreements_confirmed_auth_select` restrictive policy is absent. Existing agreements have restrictive `mnt_non_anonymous_boundary` and `non_anonymous_authenticated_guard`, but their COALESCE predicates are weaker than the required strict `is_anonymous IS FALSE` contract.
+- The live `agreements_participant_read` policy predicate correlates `agreement_participants ap` by `ap.agreement_id = ap.id`, rather than `ap.agreement_id = agreements.id`. This is a direct parent-correlation defect in the participant visibility predicate.
+- Both `private.legal_is_admin()` and `private.legal_is_admin(uuid)` overloads still exist. The UUID overload remains membership-derived from `public.user_memberships`, not `private.platform_admins`; the zero-argument legacy overload remains present.
+- Consequently RC924's stated RC482 registry-backed helper precondition fails, and legal-admin authority is not bound to the private platform-admin registry.
+- `agreements` has RLS and FORCE RLS enabled. The issue is policy/helper semantics and missing strict guard, not absent RLS.
+
+### 12.9 Read-only scope and risk interpretation
+
+Every read in this section was a SELECT from `pg_policies`, `pg_class`, `pg_proc`, and function definitions. No appointment, agreement, Storage, InDrive, support, medical, CRM or financial RPC was invoked. No actual protected row was fetched to test access. These are schema/policy contract findings; they prove missing or mis-specified guards, not a completed exploit demonstration.
