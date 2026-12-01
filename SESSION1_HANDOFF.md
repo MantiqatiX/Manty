@@ -264,3 +264,18 @@ PR محل المراجعة: #1234
   - Order Idempotency `46566307797`, Order Status Branch Scope `46566307902`, Backend-only Module Boundary `46566307678`, SMM Deferred Storefront `46566307659`, RC425 Atomicity `46566307630`, Marketing Workspace `46566307576`, MantiGO Privacy `46566307579`, Module Professionalization `46566307628`: QUEUED أو PENDING.
 - لا توجد نتيجة نهائية على الرأس `f8e3379b` يمكن اعتمادها حتى هذه القراءة. تُهمل نتائج الرؤوس السابقة في اعتماد الاختبار النهائي.
 - تمت إعادة التحقق من ملف هذا التسليم بعد تحديثه؛ أول سطر ما زال `لم تكتمل مهمة الجلسة 1`.
+
+
+### آخر إعادة قراءة لرأس PR — 2026-12-01
+- أصبح رأس PR #1234 الأحدث وقت إعادة القراءة `29fc2804e2da14b22dd04432545db274fb39c200`، والحالة OPEN / not merged.
+- المقارنة مع `main` أعادت `ahead_by=111` و`behind_by=0`.
+- آخر commit `docs: refresh session 2 migration audit handoff`، وتغييره وثائقي في ملفات تدقيق الجلسة الثانية؛ لا يظهر تغيير كود كتالوج جديد في هذا الـcommit.
+- CI على الرأس `29fc2804` بدأ للتو؛ كل التشغيلات الـ11 كانت QUEUED عند القراءة:
+  - Primary Catalog Frontend Validation: `46566361855` — QUEUED.
+  - Legacy Catalog Module Validation: `46566361557` — QUEUED.
+  - Deploy MantiqatiX Web: `46566361971` — QUEUED.
+  - Order Idempotency: `46566361573`; Order Status Branch Scope: `46566361695`; Backend-only Module Boundary: `46566361686`; SMM Deferred Storefront: `46566361630`; RC425 Atomicity: `46566361577`; MantiGO Privacy: `46566361613`; Marketing Workspace: `46566361703`; Module Professionalization: `46566361641` — جميعها QUEUED.
+- هذا الرأس الأحدث supersedes `f8e3379b`؛ تشغيلات الرأس السابق أُلغيت/لم تعد صالحة للاعتماد على الرأس الحالي. لا توجد نتيجة Browser E2E ناجحة مثبتة على الرأس `29fc2804`.
+- ظل مشروع DEMO والجداول الستة دون تغيير: صفر صفوف في businesses وbranches وuser_memberships وcatalog_items وcatalog_item_prices وorders. لم تُجرَ أي كتابة جديدة أو تغيير Production.
+
+**النتيجة لا تتغير: لم تكتمل مهمة الجلسة 1.**
