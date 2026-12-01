@@ -604,3 +604,21 @@ Exact live RPC `public.update_medical_appointment_status_backend(uuid,text,text)
 ### 12.9 Read-only scope and risk interpretation
 
 Every read in this section was a SELECT from `pg_policies`, `pg_class`, `pg_proc`, and function definitions. No appointment, agreement, Storage, InDrive, support, medical, CRM or financial RPC was invoked. No actual protected row was fetched to test access. These are schema/policy contract findings; they prove missing or mis-specified guards, not a completed exploit demonstration.
+
+
+## 13. CI checkpoint correction — exact head `5852cd57e70343e5d596eb4d2d652b54e33e43e4`
+
+The PR head advanced after the prior handoff snapshot. At this latest read, PR #1234 is OPEN / NOT MERGED with 134 commits and head `5852cd57e70343e5d596eb4d2d652b54e33e43e4`.
+
+The exact-head API response reports **37 check-runs: 36 queued, 0 in progress, 0 success, 0 failed, 0 cancelled, 1 skipped**.
+
+- The current `professional_dashboard_browser_e2e` job is **IN PROGRESS**, not completed.
+- Current primary `build` and `professional_dashboard_employee_rbac_postgres` jobs are QUEUED.
+- `validate_public_only` is SKIPPED.
+- The prior Browser E2E SUCCESS observation was for the immediately preceding PR head `322eb36852e821b4deeca459c82fc871588e01df` and must not be attributed to this newer SHA.
+- Current exact-head job links:
+  - Browser E2E: https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46568409761/job/142373117340
+  - Build: https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46568409761/job/142373117026
+  - Employee RBAC: https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46568409761/job/142373117612
+
+This correction supersedes the earlier section 12 phrase that could imply the successful Browser E2E run belonged to the current head.
