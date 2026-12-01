@@ -54,3 +54,8 @@ boundaries and guards against moving DEMO SQL into the production migration fold
   - `islam.nagy4044@gmail.com`: explicitly press the customer activation action; it calls `demo-register-customer` to create CUSTOMER membership.
 - The UI gives each listed account only its matching onboarding path. The Edge Functions independently enforce that `demo-business-create` accepts the selected owner account and `demo-register-customer` accepts the selected customer account. The UI/email checks are not authorization boundaries; server-side identity checks are.
 - The employee account becomes operational only after an active STAFF membership is granted by the OWNER. A refresh reloads memberships after the owner invitation.
+
+
+## Downloadable DEMO preview artifact
+
+The DEMO Catalog Safety Contract builds the Vite application with the Vercel root/base configuration, then validates the exact `dist/demo/` output. GitHub Actions uploads only `apps/catalog-frontend/dist/demo/` as `mantiqatix-demo-connected-preview` for seven days. The artifact excludes the application-root `config.js` and the rest of the frontend. Download and extract it, start a static HTTP server in the extracted `demo` directory, and open `connected.html`. This route uses the isolated DEMO project URL and publishable key only.
