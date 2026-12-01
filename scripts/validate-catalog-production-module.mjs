@@ -89,11 +89,11 @@ check("public_page_escapes_content_and_uses_whatsapp_only", () => {
     "لا يوجد دفع إلكتروني من صفحة الكتالوج.",
     "https://wa.me/", "encodeURIComponent(message)", 'window.open(url, "_blank"',
   ]) includes(whatsappSubmit, marker);
-  excludes(whatsappSubmit, /\\b(?:fetch|rpc)\\s*\\(|paymob|create_order|order-create|checkout/i,
+  excludes(whatsappSubmit, /\b(?:fetch|rpc)\s*\(|paymob|create_order|order-create|checkout/i,
     "public WhatsApp submission must not call an order API, payment gateway, or online checkout");
   includes(publicJs, '$("catalog-order-form").addEventListener("submit", submitWhatsappOrder);');
   includes(publicJs, 'if (!currentWhatsapp) {');
-  excludes(publicJs, /functions\\/v1\\/(?:order-create|api\\/v1\\/orders)|paymob|payment-intent/i,
+  excludes(publicJs, /functions\/v1\/(?:order-create|api\/v1\/orders)|paymob|payment-intent/i,
     "public catalogue must remain independent of online payment/order endpoints");
   excludes(publicJs, /from\(['"](?:catalog_items|catalog_item_prices|businesses)['"]\)\.(?:insert|update|delete)/,
     "public page must not mutate catalog tables directly");
