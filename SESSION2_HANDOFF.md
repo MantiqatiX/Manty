@@ -277,3 +277,14 @@ Additional read-only SQL against Production project `moyhiluyhjsujhwlyeuu`:
 - Initial name-based catalog RPC probe returned zero matches for the exact function-name list; because function names can differ from the expected source contract, that zero is **not** used as absence evidence for RC485/RC923/RC925. No conclusions drawn from those zero-match probes.
 
 This is a targeted evidence refresh, not a full 89-source rerun. No production writes, migration replay, ledger repair, schema/ACL/policy changes, or deployment occurred. Session 2 remains **INCOMPLETE / RELEASE BLOCKED**.
+
+
+## 21. PR validation refresh — 2026-12-01 08:28 Egypt time
+
+Read-only GitHub PR/workflow read-back:
+- PR #1234 is still **OPEN / NOT MERGED**. Current PR head: `9f45c6141136a675857cb42126a900d5ef4bc909`.
+- All 11 PR-triggered workflow runs returned **completed / success**, including Primary Catalog Frontend Validation run `46556662535`.
+- Within that run, `professional_dashboard_employee_rbac_postgres`, `professional_dashboard_browser_e2e`, and `build` all completed successfully. Browser E2E is no longer pending at this snapshot.
+- The build job's listed checks include TypeScript, isolated DEMO runtime, business identity/geographic validation, catalog/UI/API parity, privacy/consent contracts, RC928 database contract, explicit JWT boundaries, migration release gate, and public catalog smoke checks; all job steps completed successfully.
+
+This closes the previously pending **PR browser E2E CI** item only. It does not replace the separate populated disposable DEMO owner/staff/customer end-to-end smoke test described in the PR body, nor does it clear Production migration reconciliation, backup/restore, rollback, or release approval. PR remains open/unmerged; no deploy or Production mutation performed.
