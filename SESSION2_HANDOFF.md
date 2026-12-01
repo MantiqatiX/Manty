@@ -200,3 +200,17 @@ The final **three** unresolved/partial source files are:
 | **Total** | **89** |
 
 The 6 proven effects are RC113 foundation, RC114, RC115, RC116, RC451 and the Qadam seed data. The 78 absent/incompatible files include the 20 newly checked rows from section 11 and the five further current reads above. The 3 residual cases are RC440, RC463 and RC464B. Overall release status remains **BLOCKED / INCOMPLETE**. No production migration, DDL/DML, ledger repair, policy/grant, Edge deployment or business-data mutation was performed.
+
+## 14. Final DO-block alias check for residual migrations (2026-12-01)
+
+Compared each complete procedural DO block separately against every stored Production ledger statement, using exact text equality:
+- RC440 (20261010020000): 1 block, **0** exact aliases.
+- RC464B (20261113220000): 1 block, **0** exact aliases.
+- RC463 (20261031100000): 3 blocks, **0** exact aliases.
+
+This does not prove that the blocks were never executed; they may have run outside the ledger or been reformatted, split, or superseded. Their status remains:
+- RC440: unresolved historical dynamic effect/candidate set.
+- RC463: partial; both triggers/functions are present and API/PUBLIC EXECUTE is denied, but assign_default_owner_to_unowned_business() still has search_path=public, auth.
+- RC464B: current read-only preflight predicates pass, but execution history remains unresolved because it leaves no durable artifact.
+
+Final 89-source classification remains **2 exact / 6 proven another way / 78 absent or incompatible / 3 unresolved or partial**. Do not infer migration execution from current preflight state, and do not replay any of these procedures on Production.
