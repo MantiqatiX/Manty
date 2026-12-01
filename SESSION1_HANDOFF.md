@@ -557,3 +557,54 @@ Auth users المؤكدة:
 5. التحقق من العضويات الثلاث على نفس نطاق DEMO، ثم اختبار صلاحيات القراءة والكتابة المسموحة والممنوعة.
 
 **لا دمج لأي PR، ولا تغييرات على MANTIQATIX FINAL، ولا بيانات اختبار دائمة.**
+
+
+---
+
+## متابعة ربط واجهة DEMO وإصلاح فصل العضويات — 2026-12-01
+
+### واجهة DEMO المتصلة على فرع المراجعة
+- تم تجميع واجهة DEMO المتصلة من PR #376 داخل فرع PR #1240 `fix/demo-business-create-activation-order-20261201`.
+- أُضيفت ملفات واجهة DEMO إلى `web/demo/`، ثم نُسخت إلى `apps/catalog-frontend/public/demo/` لأن جذر مشروع Vercel هو `apps/catalog-frontend`.
+- الملفات العشرة في المصدر والنسخة العامة متطابقة حرفيًا وفق Git blob SHAs.
+- مسار الواجهة المقصود على Preview هو `/demo/connected.html`، والمحاكي المحلي البحت يبقى `/demo/index.html`.
+- إعداد المتصفح يستخدم عنوان مشروع DEMO ومفتاح publishable فقط؛ لا يحتوي service_role أو عنوان Production.
+- تمت إضافة validator إلى `scripts/validate-demo-connected-preview.mjs` وتحديث workflow `DEMO Catalog Safety Contract` لاختبار تطابق النسختين، وإعداد المشروع، ومداخل Auth، وحدود CORS وبوابة النشر.
+
+### توسيع CORS بشكل مقيد إلى Vercel Preview
+- أضيفت سماحية لنطاق `mnti-demo.vercel.app` ولأسماء Preview المطابقة لنطاق مشروع/حساب Vercel المحدد؛ بقي GitHub Pages وlocalhost كما كانا.
+- تم نشر التحديث إلى وظائف DEMO الثماني فقط، وليس إلى Production.
+- جميع وظائف الكتابة والإدارة بقيت `verify_jwt=true`. القراءة العامة `demo-public-catalog` بقيت `verify_jwt=false` مع شرط `catalog_public_enabled === true` وفلترة السجلات الاصطناعية.
+- مقارنة المصدر مع المصدر المنشور في Supabase DEMO أكدت التطابق الحرفي للوظائف الثماني.
+
+### أدلة HTTP بعد CORS
+- Origin Preview تابع للنطاق المسموح وصل إلى `demo-public-catalog` وأعاد 404 المتوقع `DEMO_BUSINESS_NOT_FOUND` للنشاط الوهمي غير الموجود، مع `Access-Control-Allow-Origin` مطابق.
+- Origin `https://untrusted.example` أعاد HTTP 403 `ORIGIN_NOT_ALLOWED` دون allow-origin header.
+- سبعة مسارات الكتابة والإدارة أعادت HTTP 401 `UNAUTHORIZED_NO_AUTH_HEADER` عند غياب JWT.
+- بعد إضافة حواجز الهوية للمالك والعميل، أعادت `demo-business-create` و`demo-register-customer` و`demo-membership-manage` أيضًا HTTP 401 عند غياب التوكن. لا تُثبت هذه الاختبارات نجاحًا بعد تسجيل الدخول.
+
+### تصحيح عيب تهيئة الدور في الواجهة
+اكتُشف أن bootstrap القديم كان يستدعي `provisionCustomer()` تلقائيًا بعد أي تسجيل دخول. هذا كان سيضيف CUSTOMER إلى حساب المالك والموظف، مخالفًا التوزيع المعتمد. تم إزالة هذا الاستدعاء وإضافة مسار onboarding صريح:
+- OWNER 2022 فقط: يظهر له زر بدء إنشاء نشاط، ثم ينشئ `demo-business-create` عضوية OWNER مع النشاط والفرع.
+- STAFF 3033: لا يظهر له إنشاء نشاط أو تفعيل CUSTOMER؛ تظهر شاشة انتظار دعوة المالك وزر تحديث العضويات.
+- CUSTOMER 4044: يظهر له زر صريح لتفعيل عضوية العميل فقط، ويستدعي التسجيل الذاتي بعد ضغط المستخدم.
+- فُصلت الواجهة عن التنفيذ الآلي؛ تسجيل الدخول أصبح تحميلًا للعضويات الموجودة فقط.
+- أضيفت حواجز هوية خادمية إلى `demo-business-create` لقبول بريد OWNER المحدد، وإلى `demo-register-customer` لقبول بريد CUSTOMER المحدد. لم تعد الاعتمادات على فحوص الواجهة فقط.
+- نُشرت نسختا Edge Function المحدّثتان في DEMO فقط: `demo-business-create` v4 و`demo-register-customer` v4، وكلتاهما `verify_jwt=true`. أعادت قراءة المصدر المنشور تطابقه حرفيًا مع فرع PR #1240.
+- مصدر `web/demo/connected.js` ونسخته `apps/catalog-frontend/public/demo/connected.js` لهما Git blob SHA واحد `9cc7a4d22985a3a3b1fc15c4dddf560668abbf04`.
+- تم توسيع validator ليثبت عدم استدعاء `provisionCustomer()` داخل bootstrap، ووجود المسار الصريح للعميل وحواجز الهوية الخادمية.
+
+### عائق نشر Preview وحالة CI
+- PR #1240 ما زال OPEN / DRAFT / NOT MERGED.
+- رأس PR بعد تصحيح onboarding: `8507c64ba2d6416f9c6d683b32b46f3738812ec2`.
+- تشغيلات GitHub Actions على هذا الرأس (ومنها `DEMO Catalog Safety Contract`) كانت QUEUED عند آخر قراءة؛ لا يُسجل أي PASS قبل اكتمال التشغيل.
+- تم طلب Vercel Preview للفرع الموحد، لكن Vercel أعاد HTTP 402 `payment_required` بسبب حد `api-deployments-free-per-day` (أكثر من 100 نشر خلال اليوم، `retryAfter=86400`). لم تتم إعادة المحاولة، ولم يتم تغيير إعدادات الفوترة/الخطة.
+- لذلك لا يوجد حاليًا Preview جاهز للواجهة الموحّدة؛ لا يُستخدم Preview قديم من PR #1234 كأنه واجهة DEMO متصلة.
+
+### حالة Auth وبيانات DEMO بعد التعديلات
+- الحسابات الثلاثة لا تزال مؤكدة البريد لكن `last_sign_in_at=NULL`.
+- لم تنشأ أي عضوية أو نشاط أو فرع أو منتج/سعر/طلب.
+- أحدث قراءة: businesses=0، branches=0، memberships=0، catalog_items=0، catalog_item_prices=0، orders=0.
+- لا يوجد JWT صالح يمكن استخدامه من أدوات الاتصال، لذلك لا يمكن إنشاء عضويات Auth الحقيقية أو إثبات رحلة الدور بعد الدخول.
+
+**حالة الجلسة 1: غير مكتملة.** تم إصلاح خلط الأدوار في مصدر الواجهة وحواجز الخادم، ونشر تحديثات DEMO مع تحقق HTTP/CORS/JWT، لكن اختبار المتصفح الحقيقي وتسجيل دخول الحسابات وإنشاء النشاط وإضافة STAFF وتفعيل CUSTOMER وإنشاء المنتجات وفتح QR ما زالت متوقفة على توفير Preview بعد رفع حد النشر. لم يحدث دمج لأي PR، ولم تُجرَ تغييرات على MANTIQATIX FINAL، ولم تُترك بيانات fixture في DEMO.
