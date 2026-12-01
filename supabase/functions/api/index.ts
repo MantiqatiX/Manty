@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0"
-import { canCreateOrderAsStaff, filterAuthorizedCatalogStaffMemberships, hasExplicitPublicPricePermission, isActiveCustomerMembership, isPubliclyAvailableCatalogItem } from "../_shared/catalog-authorization.mjs";
+import { canCreateOrderAsStaff, filterAuthorizedCatalogStaffMemberships, filterPublicCatalogPriceAndOptionRows, hasExplicitPublicPricePermission, isActiveCustomerMembership, isPubliclyAvailableCatalogItem } from "../_shared/catalog-authorization.mjs";
 
 const allowedOrigin = "https://islamnagy2022-eng.github.io"
 const corsHeaders = {
@@ -203,11 +203,9 @@ serve(async (req) => {
     }
 
     if (publicCustomerAccess) {
-      const publicPriceItemIds = new Set(rawItems
-        .filter(hasExplicitPublicPricePermission)
-        .map((item: any) => String(item.id)));
-      priceRows = priceRows.filter((row: any) => publicPriceItemIds.has(String(row.catalog_item_id)));
-      optionRows = optionRows.filter((row: any) => publicPriceItemIds.has(String(row.catalog_item_id)));
+      const publicPriceRows = filterPublicCatalogPriceAndOptionRows(rawItems, priceRows, optionRows);
+      priceRows = publicPriceRows.prices;
+      optionRows = publicPriceRows.options;
       rawItems = rawItems.map((item: any) => {
         const source = item.metadata?.catalog_public && typeof item.metadata.catalog_public === "object"
           ? item.metadata.catalog_public : {};
