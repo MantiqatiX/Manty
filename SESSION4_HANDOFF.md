@@ -722,3 +722,30 @@ This sample directly establishes that the exact RC481 service-role grants are no
 ### 15.6 Scope
 
 These checks used only `has_table_privilege`, `has_column_privilege`, `to_regprocedure`, and `pg_policies`/catalog metadata via SELECT. No protected document/profile/page rows were selected. No RPC, Storage operation, Edge Function or user-facing Legal flow was called; no grants/policies were modified.
+
+
+## 16. RC930 / RC932 latest job-application and MantiGO open-ride read-back — 2026-12-01T03:28:22.354Z (UTC)
+
+### 16.1 Exact PR checkpoint
+
+- PR #1234 OPEN / NOT MERGED, exact head `d50daa0d610578349c95d792049176c02a5b3a03`, 139 commits.
+- Exact-head checks: 37 total; 36 queued, 0 in progress, 0 success, 0 failed, 0 cancelled, 1 skipped.
+
+### 16.2 RC930 — application submission/deactivation serialization
+
+- Exact live `public.submit_job_application_backend(uuid,uuid,text,text,text,text)` exists as SECURITY DEFINER, `search_path=public, pg_temp`, authenticated EXECUTE=true, anon EXECUTE=false.
+- Its current function body has **no `FOR SHARE`** lock on the parent `public.jobs` row.
+- Source RC930 locks the job row before reading `is_active`, duplicate checking and inserting, to serialize submission against concurrent employer deactivation. That serialization precondition is absent from the live function definition.
+- This proves the named RC930 lock effect is absent; no job application or job deactivation was executed.
+
+### 16.3 RC932 — explicit confirmed identity and eligible captain gate
+
+- Exact live `public.list_open_mantigo_rides_backend(uuid)` exists as SECURITY DEFINER, `search_path=public`, authenticated EXECUTE=true, anon EXECUTE=false.
+- The live body has no explicit `(auth.jwt()->>'is_anonymous') IS DISTINCT FROM 'false'` check.
+- It has no `mantigo_captain_profiles` lookup, no ACTIVE / VERIFIED / AVAILABLE profile gate, and no vehicle-category filter.
+- It returns open ride details including customer name, pickup location and destination based only on matching `p_user_id=auth.uid()`.
+- Therefore RC932's strict identity + eligible-captain + vehicle category boundary remains absent. This is a function-definition finding; no ride RPC was invoked and no location row was fetched.
+
+### 16.4 Read-only scope
+
+Only source files and PostgreSQL function/catalog metadata were inspected. No job application, job, ride, captain profile, user data, or other business row was modified or accessed through an application RPC.
