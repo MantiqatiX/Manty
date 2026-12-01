@@ -124,6 +124,9 @@ assert.match(primaryOwnerMigration, /v_email = 'islam\.nagy2022@gmail\.com'[\s\S
 assert.doesNotMatch(primaryOwnerMigration, /v_google_identity|raw_app_meta_data->>\s*'provider'/, 'DEMO platform owner does not require Google OAuth identity');
 assert.match(catalog, /demo_upsert_catalog_item_price_atomic/, 'catalog helper writes item and price atomically');
 assert.match(catalog, /grant execute on function public\.demo_upsert_catalog_item_price_atomic[\s\S]*?to service_role/i, 'catalog atomic helper is service-role only');
+const catalogRoleGates = catalog.match(/upper\(m\.role\) in \('OWNER','BUSINESS_OWNER','ADMIN','MANAGER'\)/gi) || [];
+assert.ok(catalogRoleGates.length >= 2, 'both item and price writes require OWNER/BUSINESS_OWNER/ADMIN/MANAGER');
+assert.doesNotMatch(catalog, /upper\(m\.role\) in \([^)]*'STAFF'/i, 'STAFF cannot create or update catalog item prices');
 assert.match(stock, /mantiqatix_demo_reserve_catalog_stock/, 'order creation reserves synthetic stock');
 assert.match(stock, /mantiqatix_demo_restore_catalog_stock/, 'order cancellation restores synthetic stock');
 assert.match(hardening, /payment|wallet|settlement/i, 'hardening covers payment paths');
