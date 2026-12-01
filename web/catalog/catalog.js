@@ -388,7 +388,11 @@
   function openOrderDialog() {
     if (!cart.size) return;
     if (!currentWhatsapp) {
-      setState("رقم واتساب النشاط غير متاح في بيانات الفرع، لذلك لم يتم فتح الطلب. تواصل مع إدارة النشاط لتحديث بيانات الاتصال.", true);
+      // Keep the public items visible when the owner has not consented to
+      // disclose a WhatsApp number. The page remains browseable and read-only.
+      state.textContent = "إرسال الطلب عبر واتساب غير متاح حاليًا؛ لم يفعّل النشاط إظهار رقم التواصل للزوار. يمكنك مواصلة تصفح الكتالوج.";
+      state.classList.add("error");
+      state.hidden = false;
       return;
     }
     const review = $("catalog-order-review");
