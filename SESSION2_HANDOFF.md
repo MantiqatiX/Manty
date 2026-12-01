@@ -4,7 +4,7 @@
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
-**PR head verified immediately before this handoff refresh:** `b453a909bfe37f419d452994a24492d4ce8a2aad`
+**PR head verified immediately before this handoff refresh:** `f239d944b89a9ae324fe223afea4130614c2970a`
 **Production Supabase project:** `moyhiluyhjsujhwlyeuu` (MANTIQATIX FINAL), PostgreSQL 17.6.1.155, `ACTIVE_HEALTHY`.
 
 ## 1. Fresh Production ledger read — 2026-12-01
@@ -28,10 +28,11 @@ Exact matches:
 - RC929 source `20261126030000`, blob `50df33df80bfa168e45e722f7d8ad7f1207cece9`, matches live `20261130214439 / rc929_orders_confirmed_auth_claim_guard`.
 Do not replay or add duplicate ledger rows for either alias.
 
-## 3. Current classification totals across the 89-source set
+## 3. Current primary classification totals across the 89-source set
 - **Exact SQL match:** 2 (RC928 and RC929).
-- **Source files with at least one specifically absent or incompatible required effect by direct evidence:** **52**. This includes the 21 previously identified, four further checks RC926/927/930/932, 13 further effects RC473/479/480/482/483/488–493/496/924, 12 financial/commission/payment/MantiGO checks RC449A/450/467–471/474–478, plus the distinct provenance repair 20261126020000 and the RC113 membership idempotency index migration 20261027090000.
-- **Remaining not fully resolved:** **35** (89 - 2 - 52). This bucket includes historical PASS/PARTIAL/special evidence, partial effects and source contracts not yet refreshed; it is not 37 proven absent effects.
+- **Effect proven another way:** 5 (RC113 foundation, RC114, RC115, RC116 and RC451). These are current physical/configuration read-backs, not full runtime E2E.
+- **Source files with at least one required effect absent by direct evidence:** **53**. This includes the 50-source targeted set plus three separate source files: RC113 membership idempotency index (20261027090000), RC479 strict provider-profile SELECT policy (20261120193000), and RC117 marketing-service provenance forward repair (20261126020000).
+- **Unresolved / partial:** **29** (89 - 2 - 5 - 53). These include historical PASS/PARTIAL/special evidence, present-but-incompatible contracts such as RC495/RC921/RC922, and checks requiring refresh. They are not 29 proven absent effects.
 
 The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its 82 dispositions count: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special (RC440 dynamic historical effect, RC444 policy drift, Qadam data effect present by idempotency key). This is historical evidence, not a fresh 2026-12-01 check. Qadam row had an ACTIVE business/owner/branch and 15 active products / 12 matching prices, while its source ID remains absent; a later repair version is recorded.
 
@@ -127,4 +128,10 @@ These 12 sources each have at least one source-required effect absent or incompa
 - **20261126020000_preserve_marketing_service_image_provenance.sql** (SHA `f5297f8d3c7bf96a818ee9f375407696417b50e3`) is distinct from original RC117 `20261027070000`. Live `marketing_services.image_url` and `image_source` columns are both absent; exact `mnty_default_image_url(text,text,text,text)` function absent; all three source default-image triggers absent.
 - **20261027090000_rc113_user_membership_business_scope_idempotency.sql** (SHA `b068b3baf786691fcef7c1f2953710aa0f9bd006`) requires `ux_user_memberships_user_business_branch_nullsafe`; exact index absent. It is a separate source file from RC113 control-center foundation.
 
-The corrected current source-level roll-up is **52 source files with a specifically missing/incompatible effect / 2 exact SQL aliases / 35 files not fully resolved**.
+The corrected current primary classification is **2 exact / 5 proven another way / 53 absent by evidence / 29 unresolved or partial**.
+
+
+## 6D. Third distinct source file in the corrected 53-effect absence count
+- **20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql**, source blob SHA `fa69eb82ae46594f49f08f0d6389d2328ad65d45`: expected policy `marketing_provider_profiles_confirmed_auth_select` is absent (0 rows), and anonymous raw SELECT on `public.marketing_provider_profiles` remains granted. This is distinct from RC479's earlier REVOKE source `20261118190000` and from RC926's stricter profile identity repair.
+
+The three distinct-source count additions are now explicit: RC113 index migration `20261027090000`, RC479 restrictive SELECT policy migration `20261120193000`, and RC117 provenance forward migration `20261126020000`. The separate RC113/RC114/RC115/RC116/RC451 alternate-effect proofs are five primary-classification rows, not source SQL exact matches.
