@@ -39,7 +39,7 @@ const runtime = (() => {
     'mnti-demo.vercel.app',
     'mnti-demo-islamnagy2022-6503.vercel.app',
   ]);
-  const demoPreviewHostPattern = /^mnti-demo-[a-z0-9-]+-islamnagy2022-6503\\.vercel\\.app$/;
+  const demoPreviewHostPattern = /^mnti-demo-[a-z0-9-]+-islamnagy2022-6503[.]vercel[.]app$/;
   const isMantiqatiXDemoHost =
     isVercelHost && (demoStableHosts.has(browserHostname) || demoPreviewHostPattern.test(browserHostname));
 
