@@ -1,3 +1,23 @@
+# Current verified checkpoint — 2026-12-01 — latest DEMO CORS verification
+
+## 2026-12-01 — Latest verification checkpoint after DEMO CORS deployment
+
+- Current PR #1234 HEAD: `00cb966055503d0e29b7f26642c8e91e6eb9cc1c`; OPEN / NOT MERGED.
+- DEMO Edge Functions read-back: `public-catalog-directory` v3 (JWT false), `public-catalog` v3 (JWT false), `catalog-admin` v2 (JWT true), `catalog-platform-admin` v3 (JWT false). All four ACTIVE, shared narrow Preview origin helper present, helper referenced by entrypoint, and `ORIGIN_NOT_ALLOWED` guard retained.
+- CORS allowlist accepts only the stable `mnti-demo` hostnames and deployment/branch aliases under `*-islamnagy2022-6503.vercel.app`; rejects unrelated Vercel projects, deceptive hostnames, credentials, non-HTTPS, and non-canonical origins. Local Node harness passed 4 allowed and 7 denied cases.
+- Added `scripts/test-vercel-preview-cors.mjs` to send live OPTIONS requests for the four DEMO Edge Functions using the branch Preview alias; checks successful status, exact `Access-Control-Allow-Origin`, allowed methods/headers, then checks HTTP 403 for an unrelated Vercel origin. Wired into `.github/workflows/vercel-preview-isolation.yml`.
+- Current `Catalog Admin CORS Boundary` run [46573458702](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573458702) is QUEUED. The related `Vercel Preview Isolation` run [46573158209](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573158209) remains QUEUED from the preceding CORS code commit. No CI pass or live preflight pass is claimed.
+- Direct container `curl` was attempted for all four OPTIONS endpoints but the environment could not resolve `lkijdgqanbqjudiducjt.supabase.co`; this is a local DNS limitation, not an HTTP result. Use the GitHub runner test as the live network probe.
+- Vercel has no deployment from current or CORS-fixed PR head. Most recent READY deployment `dpl_ALKF7dTpocRTmgPV5nTCu5wAwtfE` is from old code commit `d68f57bf...`; do not use it for DEMO data. Manual deployment is still blocked by Vercel `api-deployments-free-per-day` 402 quota.
+- Vercel env `VITE_BASE_PATH=/` remains Preview-only for this branch. No Production target or key was changed.
+- Production isolation is intact: no Production DB, Auth, Storage, RLS/GRANT, environment, Edge, payment, wallet, settlement, or business/customer data mutation. Full production release remains BLOCKED / NOT CERTIFIED.
+
+### Next
+1. Wait for `Catalog Admin CORS Boundary` and `Vercel Preview Isolation` workflows to complete; resolve any source-contract or live preflight failure.
+2. After Vercel quota reset/owner resolution, publish exactly the then-current PR HEAD as Preview and test browser boot, public directory, direct catalog, sign-in, and role-gated admin routes on DEMO only.
+3. Keep PR open/unmerged and Production read-only.
+
+---
 # Current verified checkpoint — 2026-12-01 — DEMO CORS repair
 
 ## 2026-12-01 — DEMO Vercel CORS repair and remote preflight validation
