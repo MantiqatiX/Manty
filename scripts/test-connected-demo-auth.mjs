@@ -10,7 +10,8 @@ const dom = new JSDOM(html, {
   pretendToBeVisual: true
 });
 const { window } = dom;
-const calls = { signup: null, login: null };
+const calls = { signup: null, login: null, recovery: null, updatePassword: null };
+let authStateListener = null;
 window.MANTIQATIX_DEMO_CONFIG = {
   supabaseUrl: 'https://lkijdgqanbqjudiducjt.supabase.co',
   supabaseKey: 'sb_publishable_demo_test_key',
@@ -26,6 +27,15 @@ window.supabase = {
     return {
       auth: {
         async getSession() { return { data: { session: null }, error: null }; },
+        onAuthStateChange(callback) { authStateListener = callback; return { data: { subscription: { unsubscribe() {} } } }; },
+        async resetPasswordForEmail(email, options) {
+          calls.recovery = { email, options };
+          return { data: {}, error: null };
+        },
+        async updateUser(args) {
+          calls.updatePassword = args;
+          return { data: { user: { id: 'test-user', email: 'test-owner@example.com' } }, error: null };
+        },
         async signUp(args) {
           calls.signup = args;
           return { data: { user: { id: 'test-user', email: args.email }, session: null }, error: null };
@@ -66,5 +76,25 @@ await new Promise(resolve => window.setTimeout(resolve, 25));
 assert.equal(calls.login.email, 'test-owner@example.com');
 assert.equal(calls.login.password, 'WrongPass123!');
 assert.match(window.document.querySelector('#app').textContent, /INVALID_CREDENTIALS_TEST/);
+window.document.querySelector('[data-action="auth-mode"][data-mode="recovery"]').click();
+await new Promise(resolve => window.setTimeout(resolve, 5));
+assert.equal(window.document.querySelector('#auth-form').dataset.mode, 'recovery');
+window.document.querySelector('#auth-email').value = 'islam.nagy2022@gmail.com';
+window.document.querySelector('#auth-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+await new Promise(resolve => window.setTimeout(resolve, 25));
+assert.equal(calls.recovery.email, 'islam.nagy2022@gmail.com');
+assert.equal(calls.recovery.options.redirectTo, 'https://islamnagy2022-eng.github.io/MantiqatiX/demo/connected.html');
+assert.match(window.document.querySelector('#app').textContent, /إذا كان هذا البريد مسجلًا/);
+assert.equal(typeof authStateListener, 'function');
+authStateListener('PASSWORD_RECOVERY', { access_token: 'recovery-session' });
+await new Promise(resolve => window.setTimeout(resolve, 5));
+assert.equal(window.document.querySelector('#auth-form').dataset.mode, 'update-password');
+assert.ok(!window.document.querySelector('#auth-email'), 'password update does not ask for the old password or email');
+window.document.querySelector('#auth-password').value = 'NewDemoPass123!';
+window.document.querySelector('#auth-password-confirm').value = 'NewDemoPass123!';
+window.document.querySelector('#auth-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+await new Promise(resolve => window.setTimeout(resolve, 25));
+assert.deepEqual(calls.updatePassword, { password: 'NewDemoPass123!' });
+assert.match(window.document.querySelector('#app').textContent, /تم تحديث كلمة المرور/);
 window.close();
-console.log('Connected DEMO password-auth tests PASS: signup request, email confirmation messaging, password sign-in, and no Google dependency.');
+console.log('Connected DEMO password-auth tests PASS: signup, password sign-in, password recovery email, recovery callback, password update, and no Google dependency.');
