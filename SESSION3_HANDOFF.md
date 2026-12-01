@@ -180,3 +180,16 @@ The 133-migration result starts from the schema checkpoint in the repository bas
 ### 2026-12-01 current Production ledger recheck
 
 A fresh read-only query against the Production project's `supabase_migrations.schema_migrations` returned **317 rows** and latest version **20261130214439**. The replay checkpoint remains the older 283-row / 20261008222845 snapshot; no claim of current-ledger replay or live migration application is made.
+
+
+## 10. RC486 concurrency-fixture correction and rerun
+
+The first run containing the two-writer RC486 regression, [46567393105](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46567393105), completed with **failure in the test fixture before either price writer ran**. The failure was `LEGAL_BUSINESS_OWNER_REQUIRED` while inserting the synthetic test business as `ACTIVE`. The migration replay and RC485/RC923, RC925 and RC486 structural integrations had all passed earlier in that same job; the exact failure occurred at the start of `RC486_PRICE_VERSION_CONCURRENCY`.
+
+Read-only inspection of the Production trigger definition confirmed that a business cannot be inserted/transitioned to `ACTIVE` unless an active `OWNER`/`BUSINESS_OWNER` membership is present and the legal activation requirements pass. The RC486 concurrency case does not need an active business; it only needs a synthetic business row, catalog item, owner membership, and the price RPC. The fixture now creates the synthetic business as `INACTIVE` and leaves the legal activation trigger enabled. No legal consent or approval is fabricated, and no trigger is bypassed.
+
+- Updated fixture commit: `33cb3f24aee1e73576e3a38a625ef14e8633bde5`.
+- Updated workflow path filter so a change to the RC486 concurrency test itself triggers the replay: `6ee80c9469c080d7bcc962ade76dc939437f2fbd`.
+- New run [46569267812 — Session 3 Disposable Migration Replay](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46569267812) was queued on that workflow commit. Its final status and RC486 concurrency output must be recorded before calling the two-writer test passed.
+
+**Current disposition remains BLOCKED / NOT CERTIFIED for Production.** The 133-migration replay from the older schema-only checkpoint and RC464/RC484 PostgreSQL 17 parity runs remain successful historical evidence; neither they nor a successful RC486 race test would constitute a replay from the current 317-row Production checkpoint or an approval to deploy.
