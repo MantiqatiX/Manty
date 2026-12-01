@@ -625,37 +625,6 @@ The 20 newly added absence classifications are distinct files within the origina
 **Overall task status: INCOMPLETE / BLOCKED.** Do not replay migrations on Production or change its ledger/schema/data/policies/ACL/Auth/Edge state.
 
 
-## 22. Current 2026-12-01 refresh — five further source contracts and three residual classifications
-
-A fresh read-only query was applied to five source files that had remained in the earlier unresolved bucket. All five have a specific required effect missing or incompatible in current Production.
-
-| Source | Source blob SHA | Current Production read-back | Classification |
-|---|---|---|---|
-| RC441 `20261010030000` | `2f8d6fa23f41df934069d29d110f783cf623f2a2` | `mnty_can_platform_admin()` still delegates to legacy `mnty_can('admin',NULL,NULL,NULL)` and remains `search_path=public, pg_temp`. The four MantiGO admin RPCs checked all retain non-empty search paths. The source's explicit active `MNTY-PLATFORM` SUPER_ADMIN + `scope=PLATFORM` + `full_control` condition is not present. | Required platform-scope effects absent/incompatible |
-| RC449 `20261010170000` | `41b9a07b4ec03f3672fa53ade8dd6417aa44d273` | The same current helper and same four RPC paths remain incompatible with the RC449 source contract; current helper still calls the legacy unscoped `mnty_can()`. | Required platform-scope effects absent/incompatible |
-| RC495 `20261121020000` | `a8c220b4974deac4a73abdc9685480140d245b81` | All five named Storage policies exist, but none of the three platform-brand policies references `mnty_can_platform_admin()`; the two profile-media policies lack the source's positive explicit confirmed-identity condition (`IS DISTINCT FROM`). | Policies present but required registry-root / strict-identity semantics absent |
-| RC921 `20261123010000` | `fd2710056a3914137fca40a14b18a8520b843218` | The status RPC exists but remains `search_path=public, pg_temp`; no assigned-provider profile guard or forward-only status transition guard appears in the live body. | Required appointment state-machine effects absent/incompatible |
-| RC922 `20261123221950` | `39b0136f5a938aa437ab3b73c5864dc74857e3d1` | The same live status RPC remains on the legacy definition/path and lacks RC922's tenant-wide SERVICE_PROVIDER check for the caller's own active profile in the exact appointment business. | Required forward-replacement effects absent/incompatible |
-
-### Residual records
-
-- **RC440 `20261010020000` — unresolved historical dynamic effect.** The migration is a read-only DO block that changes every exposed public SECURITY DEFINER routine whose path is exactly `public` to `public, pg_temp`. Current catalog snapshot: 30 exposed SECURITY DEFINER functions remain on exactly `search_path=public`, while 17 exposed functions are on `search_path=public, pg_temp`. The current names/configurations do not prove the historical candidate set at RC440's execution time, nor which later routines were created or changed afterward. Keep the source's execution/effect lineage unresolved; do not infer it from present-day counts alone.
-- **RC463 `20261031100000` — partial.** Both source trigger functions exist; both are attached to enabled triggers (`trg_assign_default_owner_to_unowned_business` on `businesses`, and `trg_commission_rules_audit` on `commission_rules`). PUBLIC/anon/authenticated/service_role EXECUTE are false for both. `capture_commission_rule_audit()` has empty search_path, but `assign_default_owner_to_unowned_business()` remains `search_path=public, auth`. ACL/trigger effect is present; function-path hardening is partial.
-- **RC464B `20261113220000` — preflight conditions currently pass, execution history unresolved.** The read-only preflight source requires orders/history RLS=true, authenticated SELECT on both tables, exactly three permissive SELECT policies on orders (all three expected names/roles), and exactly two permissive SELECT policies on order_status_history (both expected names/roles). Current catalog counts are 3/3 and 2/2 with RLS and SELECT grants present. Because RC464B deliberately creates no persistent object, this proves the current predicate set passes, not that the migration itself historically executed.
-
-### Latest mutually exclusive primary roll-up
-
-| Primary classification | Count |
-|---|---:|
-| Exact full-file SQL match | **2** |
-| Effect proven another way | **6** |
-| Required effect absent or incompatible by direct evidence | **78** |
-| Unresolved / partial | **3** |
-| **Total** | **89** |
-
-The three residual entries are RC440, RC463 and RC464B. This supersedes section 21's earlier 2/6/73/8 checkpoint. The 78 absent/incompatible files include five newly refreshed source contracts from this section, as well as the 20 entries in section 19. Do not replay any source migration on Production.
-
-
 ## 22. Current read-back of five remaining sources with incompatible live function/policy contracts
 
 The following source files were rechecked against their full source definitions and current Production catalog/function bodies. Each is moved from unresolved/partial to **required source effect absent or incompatible by direct evidence**:
