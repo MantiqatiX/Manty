@@ -138,3 +138,57 @@ The 82-source crosswalk and the 2026-12-01 refresh are intentionally time-stampe
 - Before any future release, complete the source-by-source reconciliation for the 87 unmatched full-file comparisons, reconcile forward-repair/partial-baseline evidence, and separately complete current-checkpoint chronological replay plus backup/restore and rollback proof.
 
 **Production mutation in this session: NONE.**
+
+
+## 10. Additional current source/effect rechecks (2026-12-01)
+
+This addendum follows the current detailed report's sections 13–16. All checks were catalog/function/policy/ACL reads only.
+
+### Policy and legal families
+
+| Source migrations | Live read-back | Classification |
+|---|---|---|
+| RC473 | Consent table and both source indexes absent. | Required effects absent |
+| RC479 | Anonymous role still has SELECT on `public.marketing_provider_profiles`. | Required REVOKE effect absent |
+| RC480 | Anonymous SELECT still reaches 19/19 `digital_pages` columns and 10/10 `digital_page_sections` columns. | Required allowlist/revoke effect absent |
+| RC482 | Legal helper overloads exist but neither reads `private.platform_admins`; `legal_assert_admin_backend(uuid)` absent. | Present but incompatible / required assertion absent |
+| RC483 | Both atomic Legal CMS creation RPC signatures absent. | Required effects absent |
+| RC488 / RC489 / RC490 / RC491 / RC492 / RC493 | Current counts of matching migration-specific strict policies: 0/3, 0/15, 0/1, 0/1, 0/4 and 0/3 respectively. | Required policy effects absent |
+| RC495 | All five target Storage policies exist but retain membership-SUPER_ADMIN and old filename predicates; profile-media policies use a weaker COALESCE claim guard. | Present but semantically stale |
+| RC496 | Unique one-accepted-bid-per-ride index absent; three bid RPCs remain `search_path=public`. | Required invariant/path effects absent |
+| RC921 / RC922 | Medical status RPC exists but remains `search_path=public, pg_temp`, broad-membership based and without exact assigned-provider/forward-transition semantics. | Present but incompatible |
+| RC924 | Restrictive `agreements_confirmed_auth_select` absent; legacy permissive participant policy has wrong self-comparison (`ap.agreement_id=ap.id`). | Required effect absent / existing policy incorrect |
+
+The current policies inventory also shows older generic restrictive Anonymous Auth guards using `COALESCE(..., false)`; these are not substitutes for source-required positive confirmed-identity predicates.
+
+### Financial / commission / payment / MantiGO families
+
+- **RC449A:** all six expected journal-entry columns, `journal_entry_lines.line_number`, and `general_ledger_running_balance_lookup_idx` are absent.
+- **RC450:** `post_financial_journal_backend(uuid,jsonb,jsonb)` exists but `search_path=public`, and anon/authenticated/service_role EXECUTE are all false; trigger function exists but is not SECURITY DEFINER and remains on `search_path=public`.
+- **RC467:** commission functions exist, but the live bodies rely on membership-derived `is_platform_admin()` / legacy membership checks rather than the source's canonical platform-root contract; `preview_commission_backend` remains `search_path=public`.
+- **RC468:** live claim/release/finalize procedures are legacy variants: finalizer has four parameters rather than required five; all use `search_path=public, pg_temp`, anon EXECUTE false/authenticated true/service_role false.
+- **RC469:** four shared global callers still invoke the legacy `mnty_can_platform_admin()` helper and keep non-empty paths.
+- **RC470:** digital-page provider processor exists but lacks source advisory lock, event/transaction mismatch guard and provider-order guard, and remains `search_path=public, pg_temp`.
+- **RC471:** four MantiGO global admin functions remain membership-based and lack the registry-root/empty-path behavior.
+- **RC474:** payment-intent function exists but remains `search_path=public, pg_temp`, lacks explicit branch input and branch-mismatch scope guard.
+- **RC475:** provider success processor exists but still uses `search_path=public` and lacks the source reconciliation mismatch guard.
+- **RC476:** captain earnings RPC still lacks required `gross_amount` / `captain_net_amount` source contract and remains `search_path=public`.
+- **RC477:** customer ride RPC serializes bid rows with `to_jsonb(b)` without ACCEPTED-only masking and remains `search_path=public`.
+- **RC478:** open-ride RPC lacks the required VERIFIED + AVAILABLE captain checks and remains `search_path=public`.
+
+### Additional positive / partial effects
+
+- **RC113:** custom-role tables, RLS+FORCE, no direct anon/authenticated SELECT/INSERT, two indexes, and three registry-backed admin RPCs are present; NULL-safe membership index remains absent (partial).
+- **RC114:** employee/job-position tables with RLS+FORCE, four source indexes and three scoped SECURITY DEFINER employee RPCs with empty search_path/authenticated EXECUTE are present. This is metadata-level proof only.
+- **RC115/RC116:** sampled permission/admin RPCs exist with empty path, authenticated-only EXECUTE and registry references in global admin routines. Runtime behavior is not thereby certified.
+- **RC451:** exact seven-argument targeted-ad RPC exists with empty search_path and intentional anon/authenticated EXECUTE retained.
+- **RC463:** both trigger functions and enabled triggers exist with all public/client EXECUTE denied; one uses empty path, while `assign_default_owner_to_unowned_business()` remains `search_path=public, auth` (partial).
+
+### Corrected roll-up
+
+- 89 source migrations in required set.
+- 2 exact full-file SQL matches (RC928, RC929).
+- **50 source files** have at least one specifically identified required effect missing or incompatible by direct evidence.
+- **37 sources** are not yet resolved to an unambiguous full current source/effect disposition (`89 - 2 - 50`). These include sampled passes, partial effects, stale contracts and historical evidence requiring refresh; 37 is not a count of absent effects.
+
+The preceding 82-source crosswalk remains historical at 2026-11-24. The latest current source/effect report is `docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md`; keep all Production release actions blocked pending per-source reconciliation and approved backup/restore/rollback.
