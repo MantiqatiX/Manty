@@ -4,7 +4,7 @@
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
-**PR head verified before the current audit-doc refresh:** `a3e9623b4617d97abd1c2125691a90a27e9c010f`
+**PR head verified immediately before this handoff update:** `058860c7d92b8fecce248c77e89fe169028c3c9d`
 **Production Supabase project:** `moyhiluyhjsujhwlyeuu` (MANTIQATIX FINAL), PostgreSQL 17.6.1.155, `ACTIVE_HEALTHY`.
 
 ## 1. Fresh Production ledger read — 2026-12-01
@@ -32,11 +32,9 @@ Do not replay or add duplicate ledger rows for either alias.
 - **Exact SQL match:** 2 (RC928 and RC929).
 - **Effect proven another way:** 6 (RC113 foundation, RC114, RC115, RC116, RC451 and Qadam seed data).
 - **At least one required source effect absent or incompatible by direct evidence:** **78**.
-- **Unresolved / partial:** **8** (RC440, RC441, RC449, RC463, RC464B, RC495, RC921, RC922). These are not proven absent effects.
+- **Unresolved / partial:** **3** (RC440, RC463, RC464B). These are not proven absent effects.
 
-The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its dispositions remain historical: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special. Do not describe those 82 rows as freshly re-run on 2026-12-01.
-
-The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its 82 dispositions count: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special (RC440 dynamic historical effect, RC444 policy drift, Qadam data effect present by idempotency key). This is historical evidence, not a fresh 2026-12-01 check. Qadam row had an ACTIVE business/owner/branch and 15 active products / 12 matching prices, while its source ID remains absent; a later repair version is recorded.
+The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its historical dispositions were 4 sampled PASS, 5 PARTIAL, 70 BLOCKED and 3 special. Do not describe those 82 rows as freshly re-run on 2026-12-01. The Qadam seed data effect has now been rechecked on 2026-12-01 and is classified in the six alternative-effect proofs.
 
 ## 4. The six requested high-risk migrations — fresh live check
 - **RC464** source SHA `0c2fcb49edcc37f1a24bb3b37ecf87957d8440fa`: private registry exists and RLS=true, but FORCE RLS=false. `mnty_can_platform_admin()` remains legacy `mnty_can('admin',NULL,NULL,NULL)`, SECURITY DEFINER, `search_path=public, pg_temp`. Registry-only root effect is absent.
@@ -173,8 +171,8 @@ A fresh aggregate-only read confirms the Qadam showcase business is present and 
 ### Final current classification
 - Exact SQL matches: **2** (RC928/RC929).
 - Effect proven another way: **6** (RC113 foundation, RC114, RC115, RC116, RC451, Qadam data effect).
-- Source files with at least one required effect absent by direct evidence: **73**.
-- Unresolved/partial: **8** (RC440, RC441, RC449, RC463, RC464B, RC495, RC921, RC922).
+- Source files with at least one required effect absent or incompatible by direct evidence: **78**.
+- Unresolved/partial: **3** (RC440, RC463, RC464B).
 - Total source files: **89**.
 
 
