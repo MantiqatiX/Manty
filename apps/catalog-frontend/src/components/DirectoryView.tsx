@@ -179,6 +179,7 @@ export const DirectoryView: React.FC = () => {
     directoryBusinesses,
     directoryProducts,
     directoryLoading,
+    directoryInitialError,
     directoryHasMore,
     directoryLoadingMore,
     directoryLoadMoreError,
@@ -1367,16 +1368,23 @@ export const DirectoryView: React.FC = () => {
                 <Store className="w-8 h-8" />
               </div>
               <h3 className="font-bold text-slate-800 text-base">
-                {directoryLoadingForView ? 'جارٍ تحميل الأنشطة المنشورة' : businesses.length === 0 ? 'لا توجد أنشطة متاحة للعرض حاليا' : 'لا توجد أنشطة مطابقة للبحث'}
+                {directoryLoadingForView ? 'جارٍ تحميل الأنشطة المنشورة' : directoryInitialError ? 'تعذر تحميل الأنشطة المنشورة' : businesses.length === 0 ? 'لا توجد أنشطة متاحة للعرض حاليا' : 'لا توجد أنشطة مطابقة للبحث'}
               </h3>
               <p className="text-xs text-slate-500 max-w-lg mx-auto">
                 {directoryLoadingForView
                   ? 'يتم الآن تحميل الأنشطة المنشورة من المنصة، وستظهر هنا تلقائيًا.'
+                  : directoryInitialError
+                  ? 'حدث خطأ أثناء الاتصال بدليل الأنشطة. تحقق من اتصالك بالإنترنت ثم أعد المحاولة.'
                   : businesses.length === 0
                   ? 'ستظهر هنا الأنشطة النشطة المتاحة للزوار. تواصل مع إدارة المنصة إذا كنت تبحث عن نشاط غير موجود.'
                   : 'جرب تغيير كلمات البحث أو القطاع أو المحافظة أو ابحث باسم المركز أو القرية أو المنطقة.'}
               </p>
-              {!directoryLoadingForView && businesses.length === 0 && catalogRequestPhone && (
+              {!directoryLoadingForView && directoryInitialError && (
+                <button type="button" onClick={() => window.location.reload()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#ead5c5] bg-white px-5 py-3 text-xs font-bold text-[#7a0000] hover:bg-[#fff3e0]">
+                  إعادة المحاولة
+                </button>
+              )}
+              {!directoryLoadingForView && businesses.length === 0 && !directoryInitialError && catalogRequestPhone && (
                 <a
                   href={`https://wa.me/${catalogRequestPhone}?text=${encodeURIComponent('مرحبًا، أريد تفعيل كتالوج لنشاطي على MantiqatiX')}`}
                   target="_blank"
