@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (relativePath) => readFileSync(path.join(root, relativePath), 'utf8');
+const configSource = read('apps/catalog-frontend/public/config.js');
+
+function evaluateForHost(hostname) {
+  const window = { location: { hostname } };
+  vm.runInNewContext(configSource, { window, console: { error() {} } });
+  return window;
+}
+
+const demo = evaluateForHost('mnti-demo-git-fix-catalog-api-branch-preview.vercel.app');
+assert.equal(demo.MNTY_RUNTIME_ENV, 'DEMO');
+assert.equal(demo.MNTY_CONFIG, demo.MANTIQATIX_CONFIG);
+assert.equal(new URL(demo.MANTIQATIX_CONFIG.supabaseUrl).hostname, 'lkijdgqanbqjudiducjt.supabase.co');
+assert.match(demo.MANTIQATIX_CONFIG.supabaseKey, /^sb_publishable_/);
+assert.equal(demo.MNTY_DATA_SOURCE, 'DEMO_SUPABASE');
+
+const stableDemo = evaluateForHost('mnti-demo.vercel.app');
+assert.equal(stableDemo.MNTY_RUNTIME_ENV, 'DEMO');
+
+assert.throws(
+  () => evaluateForHost('unrelated-project.vercel.app'),
+  /unrecognized Vercel host/,
+  'Unknown Vercel projects must not silently receive Production credentials.',
+);
+
+const production = evaluateForHost('islamnagy2022-eng.github.io');
+assert.equal(production.MNTY_RUNTIME_ENV, 'PRODUCTION');
+assert.equal(new URL(production.MANTIQATIX_CONFIG.supabaseUrl).hostname, 'moyhiluyhjsujhwlyeuu.supabase.co');
+assert.equal(production.MNTY_DATA_SOURCE, 'WEBSITE_SUPABASE');
+
+const html = read('apps/catalog-frontend/index.html');
+assert.ok(html.includes('<script src="%BASE_URL%config.js"></script>'));
+assert.ok(!html.includes('src="/MantiqatiX/config.js"'));
+
+const vite = read('apps/catalog-frontend/vite.config.ts');
+assert.ok(vite.includes("process.env.VERCEL === '1' ? '/'"));
+assert.ok(vite.includes("process.env.VITE_BASE_PATH || '/MantiqatiX/'"));
+
+console.log('VERCEL_PREVIEW_ROOT_PATH=PASS');
+console.log('VERCEL_DEMO_SUPABASE_ISOLATION=PASS');
+console.log('UNKNOWN_VERCEL_HOST_FAIL_CLOSED=PASS');
+console.log('GITHUB_PAGES_PRODUCTION_CONFIG_PRESERVED=PASS');
