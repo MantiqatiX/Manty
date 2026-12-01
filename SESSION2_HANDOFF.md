@@ -1,72 +1,83 @@
 # SESSION 2 HANDOFF — migration source/effect reconciliation
 
-**Status:** INCOMPLETE — all 89 source files compared against the live statement ledger; six high-risk migrations received live effect checks; the remaining 66 source migrations still require per-effect reconciliation; 15 additional sources now have specific missing effects.
+**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. Two exact SQL aliases are proven; 25 source-required effects are specifically absent by evidence; 62 other source migrations remain not fully resolved (some have historical PASS/PARTIAL or special evidence that needs current refresh).
 **Repository:** `islamnagy2022-eng/MantiqatiX`
-**PR:** https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234
+**PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
+**PR head immediately before this handoff update:** `f8e3379bd45df714ec82b194b35908b1409a6acb`
 **Production Supabase project:** `moyhiluyhjsujhwlyeuu` (MANTIQATIX FINAL), PostgreSQL 17.6.1.155, `ACTIVE_HEALTHY`.
-**Latest PR head known before this handoff update:** `405890e5160c4409431e8decb917ff5dfd248c9a` (the report-file commit; refresh PR metadata after handoff commit).
 
-## 1. Live ledger read-back
-Read-only Supabase `list_migrations` plus direct SELECT on `supabase_migrations.schema_migrations` agreed:
-- Ledger rows: **317**.
-- Latest version/name: `20261130214439 / rc929_orders_confirmed_auth_claim_guard`.
-- Required source files from `scripts/production/verify-production.mjs`: **89**.
-- Exact source-version ID intersection: **0/89**; IDs absent exactly: **89/89**.
-- Exact ID mismatch alone is not evidence that an effect is absent.
+## 1. Fresh Production ledger read — 2026-12-01
+Read-only Supabase `list_migrations` plus separate SQL aggregate:
+- Live ledger: **317 rows**.
+- Latest row: `20261130214439 / rc929_orders_confirmed_auth_claim_guard`.
+- The prior reconciliation JSON snapshot reporting 315 rows through `20261128075604` is stale for current count.
+- Required source migrations in `scripts/production/verify-production.mjs`: **89**.
+- Exact required source version IDs present in the live ledger: **0/89**; exact ID mismatches: 89/89.
+- Version ID mismatch is an identity fact only, not an absence-of-effect conclusion.
 
-## 2. Full-file SQL comparison
-Fetched all 89 source SQL files from `supabase/migrations/` on the PR branch and compared the entire source text against each individual element in the live `schema_migrations.statements` array using read-only SQL and `unnest(statements)`.
-- Files fetched/compared: **89/89**.
+## 2. Complete SQL statement comparison
+- Fetched every source file in the authoritative required list from `supabase/migrations/` at this branch.
+- Compared complete source text against every individual `unnest(supabase_migrations.schema_migrations.statements)` row in six batches.
+- Files compared: **89/89**.
 - Exact complete-file-to-single-statement matches: **2**.
-- No exact full-file match: **87**.
-- RC928 source version `20261126010000` is an exact alias of ledger row `20261130214332 / rc928_catalog_profile_promotional_gallery_atomic_write`; source blob SHA `d9ffde5d6dbc853fa80091b17aa5089972bb7769`.
-- RC929 source version `20261126030000` is an exact alias of ledger row `20261130214439 / rc929_orders_confirmed_auth_claim_guard`; source blob SHA `50df33df80bfa168e45e722f7d8ad7f1207cece9`.
-- 87 unmatched full files are **not** classified as absent effects: source SQL may have been split, renamed, or represented by forward repairs.
+- No exact complete-file match: **87**; these remain unclassified by this narrow exact test alone.
 
-## 3. Six high-risk migrations individually checked against live effects
+Exact matches:
+- RC928 source `20261126010000`, blob `d9ffde5d6dbc853fa80091b17aa5089972bb7769`, matches live `20261130214332 / rc928_catalog_profile_promotional_gallery_atomic_write`.
+- RC929 source `20261126030000`, blob `50df33df80bfa168e45e722f7d8ad7f1207cece9`, matches live `20261130214439 / rc929_orders_confirmed_auth_claim_guard`.
+Do not replay or add duplicate ledger rows for either alias.
 
-All six have no exact source ID and no complete-file statement match. Live Production catalog/function/ACL/policy metadata and read-only SQL yielded:
+## 3. Current classification totals across the 89-source set
+- **Exact SQL match:** 2 (RC928 and RC929).
+- **Specific source-required effects absent by direct evidence:** **25**. This count includes the 21 directly documented in the earlier detailed report plus new direct read-backs for RC926, RC927, RC930 and RC932. RC117 provenance repair is one of the previous 21, not a new addition.
+- **Remaining not fully resolved:** **62** (89 - 2 - 25). This bucket includes historical PASS/PARTIAL/special and BLOCKED evidence that needs fresh source-specific attribution or validation. It must not be interpreted as 62 effects proven absent.
 
-- **RC464** source blob `0c2fcb49edcc37f1a24bb3b37ecf87957d8440fa`: `private.platform_admins` exists and has RLS, but FORCE RLS=false. `mnty_can_platform_admin()` remains SECURITY DEFINER, search_path `public, pg_temp`, body delegates to `mnty_can('admin',NULL,NULL,NULL)` rather than registry-only logic. Classification: **effect absent by evidence** for RC464's core hardening effect.
-- **RC484** SHA `b98f8c2cefa3f3f669c41e4d09a0bce74a3fa915`: `is_platform_admin()` remains non-SECURITY DEFINER, search_path `public`, reads active `user_memberships` ADMIN/SUPER_ADMIN instead of `private.platform_admins`; FORCE RLS=false. 57 policies across 24 tables still reference helper. Classification: **effect absent by evidence**.
-- **RC485** SHA `20655fa589acf689c470bfe89eca2db8a1000d48`: all 7 target catalog RPC definitions do not call `is_platform_admin()`; registry-root platform-authority changes are not reflected. Classification: **effect absent by evidence**.
-- **RC486** SHA `ef5a8e98991fdd64dd9907e20f5cef5e876f69c6`: required `catalog_item_prices_item_branch_version_uidx` absent; live `upsert_catalog_price_backend` has no `pg_advisory_xact_lock`. Table has 30 rows, 0 NULL versions, 0 NULL prices, 0 duplicate item/branch/version groups. Classification: **effect absent by evidence** for lock + unique-index effects; clean data does not replace them.
-- **RC923** SHA `447a19ddf46492dcfdc6c458dbeda6b8d44c8fe2`: the three direct RPCs `upsert_catalog_item_backend`, `upsert_catalog_price_backend`, `update_catalog_item_status_backend` do not use `auth.jwt()`; anon EXECUTE=false/authenticated EXECUTE=true is not proof that Anonymous Auth sessions are blocked. Classification: **effect absent by evidence**.
-- **RC925** SHA `603e6f3a43f2cd4e63f644ddc9390e90649e2b40`: 0/7 target RPCs apply `is_anonymous IS DISTINCT FROM 'false'`; four have weaker `coalesce(...,'false')='true'` checks that do not reject a missing claim, and three do not inspect JWT. Registry-root/RC486 prerequisites also fail. Classification: **effect absent by evidence** for strict confirmed identity.
+The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its 82 dispositions count: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special (RC440 dynamic historical effect, RC444 policy drift, Qadam data effect present by idempotency key). This is historical evidence, not a fresh 2026-12-01 check. Qadam row had an ACTIVE business/owner/branch and 15 active products / 12 matching prices, while its source ID remains absent; a later repair version is recorded.
 
-## 4. Overall current classification
-- **Exact SQL match:** RC928 and RC929 under alternate ledger versions.
-- **Effect proven by another method:** none additional independently proven in this session.
-- **Effect absent by evidence:** RC464, RC484, RC485, RC486, RC923, RC925 (specific source-defined effects described above).
-- **Effect absent by evidence:** 21 source migrations: RC464, RC484, RC485, RC486, RC923, RC925, plus RC425, RC426, RC427, RC428, RC429, RC430, RC432, RC434, RC435, RC436, RC437, RC438, RC439, RC117, RC472. For the last 15, exact source-defined tables/functions/indexes/columns are absent in live catalog probes.
-- **Unresolved:** 66 other migrations, plus alternative forward implementations for the 21 missing source effects still need review.
+## 4. The six requested high-risk migrations — fresh live check
+- **RC464** source SHA `0c2fcb49edcc37f1a24bb3b37ecf87957d8440fa`: private registry exists and RLS=true, but FORCE RLS=false. `mnty_can_platform_admin()` remains legacy `mnty_can('admin',NULL,NULL,NULL)`, SECURITY DEFINER, `search_path=public, pg_temp`. Registry-only root effect is absent.
+- **RC484** SHA `b98f8c2cefa3f3f669c41e4d09a0bce74a3fa915`: `is_platform_admin()` remains SECURITY INVOKER, `search_path=public`, membership-derived; FORCE RLS=false. 57 policy references across 24 tables remain. Registry-root effect absent.
+- **RC485** SHA `20655fa589acf689c470bfe89eca2db8a1000d48`: all seven catalog RPCs exist, but current function bodies do not use the registry-backed `is_platform_admin()` path. Registry-root effect absent.
+- **RC486** SHA `ef5a8e98991fdd64dd9907e20f5cef5e876f69c6`: `catalog_item_prices_item_branch_version_uidx` absent; price writer has no advisory xact lock and retains `search_path=public`. Data: 30 rows, zero NULL versions/prices, zero duplicate item/branch/version groups. Serialization effect absent despite clean current data.
+- **RC923** SHA `447a19ddf46492dcfdc6c458dbeda6b8d44c8fe2`: three direct catalog RPCs do not implement the anonymous Auth claim guard; they remain nonempty search_path. Required guard absent.
+- **RC925** SHA `603e6f3a43f2cd4e63f644ddc9390e90649e2b40`: none of seven RPCs implements `is_anonymous IS DISTINCT FROM 'false'`; four retain weaker COALESCE guards, three have no claim check; prerequisite registry-root/RC486 contracts also fail. Strict confirmed-identity effect absent.
 
-## 4A. Three additional exact aliases outside the 89-file manifest
+## 5. Seven source files added after the 82-source crosswalk — current checks
+- **RC926** `20261125110000`, SHA `b91b89bd1160856b493431a85b75300e612a9aca`: expected `marketing_provider_profiles_confirmed_auth_select` absent (0); raw anon SELECT remains granted. Effect absent.
+- **RC927** `20261125120000`, SHA `8fc92688d4f83dbadf4001f5def39e6136f56441`: expected restrictive policies on digital_pages and digital_page_sections both absent (0/2). Effect absent.
+- **RC928** exact alias described above; atomic business-profile RPC exists with empty search_path, SECURITY DEFINER, anon EXECUTE=false/authenticated EXECUTE=true.
+- **RC117 provenance repair** `20261126020000`, SHA `f5297f8d3c7bf96a818ee9f375407696417b50e3`: no exact statement match; marketing_services.image_url and image_source columns absent and no default-image trigger found. Prerequisite/effect absent.
+- **RC929** exact alias described above; both strict order and history policies exist (one each).
+- **RC930** `20261127010000`, SHA `181108a8a17ed3e3a0faca14ca49d97a7a57b296`: submit_job_application_backend exists, but search_path is public, pg_temp and source-required FOR SHARE job-row lock is absent. Required concurrency effect absent.
+- **RC932** `20261127235334`, SHA `47f58e7e1e9b8ba7edf51ea06182f8bcd2da2b8e`: list_open_mantigo_rides_backend exists, but strict confirmed-identity guard is absent and search_path remains public. Required guard absent.
 
-The source files were fetched and compared directly with current live ledger target rows:
-- RC424 `20261009010000` → `20261008222845`, 1 statement / 7,208 bytes, exact equality, blob SHA `49f46e3e159e6306534adbf61f626901c2d73488`. Live RPC exists, retains event/order/amount safeguards and row locking, anon/authenticated EXECUTE=false, service_role EXECUTE=true. Companion publish RPC exists and retains actor/order/page scope guards; separate weaker platform helper/search_path hardening remains.
-- Marketing-contact `20261027100000` → `20261027041411`, 1 statement / 1,114 bytes, exact equality, blob SHA `1b85c341c0c9329e71f4fdbf36f2f852687994aa`. One matching business row exists and expected contact/WhatsApp/catalog-profile/quote-pricing JSON keys exist; values were not inspected.
-- Directory evidence `20261101150000` → `20261101140105`, 1 statement / 3,558 bytes, exact equality, blob SHA `3f2e0a480d7234171c3ea5359a21d3451b92d150`. Table exists with RLS+FORCE RLS, three total indexes (PK plus two source indexes), source update trigger, 25 constraints, anon/authenticated SELECT=false, service_role SELECT=true.
-These three source IDs are still absent exactly; target history rows remain. Alias identity reconciliation is not the same as formal ledger-repair completion. No history write or replay.
+## 6. Other aliases and object-presence snapshot
+Three older exact aliases outside the required 89 set:
+- RC424 `20261009010000` → `20261008222845` (7,208 bytes exact).
+- Marketing contact `20261027100000` → `20261027041411` (1,114 bytes exact; same source blob SHA).
+- Directory rights `20261101150000` → `20261101140105` (3,558 bytes exact).
+All three have source/effect evidence; formal history repair remains pending at 0/3. Do not replay.
 
-## 4B. Release object inventory baseline
-The 79 unique contract objects in `scripts/production/live-reconciliation-contract.mjs` (32 core, 14 payment, 33 control-center) were probed using exact function signatures, function names, exact columns, relations/indexes and triggers. Result: **37 present / 42 missing**. This inventory is not yet mapped one-to-one to the remaining 66 unresolved sources and must not be used by itself to assign a migration classification.
+Five separate catalog-media aliases outside the 89 set have exact statement/MD5 matches and `source_effect_verified=true`: source versions 20261128070000, 20261128071000, 20261128072000, 20261128080000, 20261128081000 to live rows 20261128070726, 20261128070924, 20261128071208, 20261128075601, 20261128075604. No duplicate history rows are needed.
 
-## 5. Durable report
-Created:
-`docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md`
-Report commit: `405890e5160c4409431e8decb917ff5dfd248c9a`.
-The report contains all 89 filenames and classifications, live evidence, 21 missing source-effect mappings, three further historical aliases, 79-object baseline, and limitations.
+A fresh 2026-12-01 probe of the 79 unique objects declared by `REQUIRED_CORE_OBJECTS`, `REQUIRED_PAYMENT_CONTRACT_OBJECTS`, and `REQUIRED_CONTROL_CENTER_OBJECTS` returned **37 present / 42 absent**. This is curated object presence only; exact semantics, signatures, ACL, RLS, scope and runtime remain separate.
 
-## 6. Reviewed migration inventory / last source
-- All **89** required source migration filenames were resolved and fetched from the PR branch.
-- Last files fetched in the comparison batch include RC930 and RC932; the six focus migrations were fetched separately.
-- Latest migration by required source chronology: `20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql`.
-- The last live-applied ledger row is RC929 at `20261130214439`.
+## 7. Durable audit documents
+- Detailed report and 89-file/SQL results: `docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md` (refreshed with this session's addendum).
+- Consolidated refresh of the seven additional migrations plus crosswalk explanation: `docs/audits/SESSION2_MIGRATION_RECONCILIATION_20261201.md`.
+- 82-source per-migration historical crosswalk: `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md`.
+- Authoritative 89-source list: `scripts/production/verify-production.mjs`.
+- The previous count of 21 absent / 66 unresolved has been superseded by **25 specific absent effects / 62 not fully resolved / 2 exact SQL aliases**.
 
-## 7. Next safe action
-Continue read-only effect checks for the **66 unresolved migrations**, mapping each migration's source DDL to exact live tables, columns, constraints, indexes, functions, triggers, policies, ACLs, and runtime state. The 79-object baseline is 37 present / 42 missing; all 42 absent object names are now mapped to source DDL in this 15-migration group, subject to checking any functionally equivalent differently named forward repairs. Fifteen additional source migrations now map to absent objects: RC425, RC426, RC427, RC428, RC429, RC430, RC432, RC434, RC435, RC436, RC437, RC438, RC439, RC117 and RC472. RC117's three source-named triggers and default-image function were directly checked and absent; RC435's provider_creation_state/claimed_at columns are also absent. Validate alternate forward implementations, then inspect the 67 still-unresolved migrations. Preserve per-migration evidence and avoid using similar object names as proof. Do not replay migrations.
+## 8. Reviewed inventory / last migration reached
+- Required migration files fetched and compared: **all 89**.
+- Highest source version reviewed: `20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql`.
+- Last applied live ledger row: RC929 `20261130214439`.
+- The 82 earlier per-file rows are in the crosswalk; seven later files have fresh 2026-12-01 checks in the two audit reports.
 
-## 8. Safety constraints
-No Production migration was applied. No Production schema/data/Edge Function/ledger was changed. Do not replay any of the 89 source migrations on Production. Do not modify ledger history. Do not infer absence from version mismatch or full-file statement mismatch alone. Keep PR #1234 unmerged pending the production release gate.
+## 9. Next safe action
+Continue read-only source/effect reconciliation of the **62 not-fully-resolved** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
+
+## 10. Safety
+No Production mutation occurred. Do not run migrations on Production, change schema/data/RLS/GRANT/Auth/Storage/Edge, or rewrite/insert migration-history rows. Keep PR #1234 open and unmerged until source/effect reconciliation, current-checkpoint replay, backup/restore and rollback gates are satisfied.
