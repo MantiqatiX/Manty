@@ -320,5 +320,5 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - Current-main evidence: `apps/catalog-frontend/src/context/AppContext.tsx` swallowed the initial `fetchPublicDirectory()` error after console logging and always ended loading; `DirectoryView.tsx` then rendered its empty-catalog copy. This could mislead customers during a network/API outage.
 - Implemented on `fix/catalog-initial-load-error-retry`: added `directoryInitialError` to context state, record the initial load failure, show explicit failure copy, and add a retry button that reloads the directory route. No data, API contract, permissions, RLS, or production configuration changed.
 - Added source-contract assertions to `directory-listings-hook-order.test.ts` for the error state, truthful failure copy, and retry action.
-- Status: IMPLEMENTED ON BRANCH; local build/test and exact-head CI NOT RUN/NOT VERIFIED; PR not yet opened; no deployment.
+- Status: IMPLEMENTED ON BRANCH; draft PR #1241 open. GitHub checks are running; Vercel Preview failed because the daily deployment quota was exceeded. Build/test/browser verification remains NOT VERIFIED; no deployment.
 - Next: open draft PR, inspect exact-head checks, and only merge after required CI/review pass. Production remains BLOCKED / NOT CERTIFIED.
