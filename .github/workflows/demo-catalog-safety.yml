@@ -10,6 +10,12 @@ on:
       - 'apps/catalog-frontend/public/demo/**'
       - 'apps/catalog-frontend/package.json'
       - 'scripts/validate-demo-connected-preview.mjs'
+      - 'scripts/test-connected-demo-auth.mjs'
+      - 'scripts/test-connected-demo-contract.mjs'
+      - 'scripts/test-connected-catalog-page.mjs'
+      - 'scripts/test-connected-demo-live-smoke.mjs'
+      - 'scripts/test-demo-workflow.mjs'
+      - 'scripts/validate-demo-isolation.mjs'
       - 'scripts/validate-demo-catalog-safety.mjs'
       - '.github/workflows/demo-catalog-safety.yml'
   push:
@@ -22,6 +28,12 @@ on:
       - 'apps/catalog-frontend/public/demo/**'
       - 'apps/catalog-frontend/package.json'
       - 'scripts/validate-demo-connected-preview.mjs'
+      - 'scripts/test-connected-demo-auth.mjs'
+      - 'scripts/test-connected-demo-contract.mjs'
+      - 'scripts/test-connected-catalog-page.mjs'
+      - 'scripts/test-connected-demo-live-smoke.mjs'
+      - 'scripts/test-demo-workflow.mjs'
+      - 'scripts/validate-demo-isolation.mjs'
       - 'scripts/validate-demo-catalog-safety.mjs'
       - '.github/workflows/demo-catalog-safety.yml'
   workflow_dispatch:
@@ -49,5 +61,19 @@ jobs:
           node --check web/demo/activity.js
           node --check apps/catalog-frontend/public/demo/connected.js
           node --check apps/catalog-frontend/public/demo/activity.js
+      - name: Install isolated DOM test dependency
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund jsdom@26.1.0
+      - name: Validate local DEMO simulator behavior
+        run: |
+          node scripts/validate-demo-isolation.mjs
+          node scripts/test-demo-workflow.mjs
+      - name: Validate connected password Auth behavior
+        run: node scripts/test-connected-demo-auth.mjs
+      - name: Validate connected public catalog rendering and escaping
+        run: node scripts/test-connected-catalog-page.mjs
+      - name: Validate connected DEMO database and server contracts
+        run: node scripts/test-connected-demo-contract.mjs
+      - name: Smoke-test live DEMO CORS, Auth settings, and anonymous blocking
+        run: node scripts/test-connected-demo-live-smoke.mjs
       - name: Validate connected DEMO preview assets, Auth routes, CORS, and publication gate
         run: node scripts/validate-demo-connected-preview.mjs
