@@ -355,3 +355,53 @@ PR محل المراجعة: #1234
 5. إغلاق CI على رأس PR النهائي ومراجعة النتائج مجددًا قبل أي قرار دمج.
 
 **الحالة: لم تكتمل مهمة الجلسة 1.** لا دمج، لا تغييرات Production، ولا بيانات اختبار دائمة متروكة في DEMO.
+
+
+---
+
+## متابعة الجلسة — عزل أصول DEMO وفتح مراجعة منفصلة — 2026-12-01
+
+### مراجعة عزل ملفات النشر
+أثناء تجهيز الإصلاح للمراجعة، اتضح أن تخزين SQL الخاص بـDEMO داخل `supabase/migrations/` أو تخزين Edge Function داخل `supabase/functions/` قد يجعلها تدخل مسار النشر/الترحيلات المشترك مستقبلًا. تم تصحيح مكان المصدر قبل تسليم المراجعة:
+- ترحيل تهيئة OWNER: `supabase/demo/20261201031247_demo_business_create_activation_order.sql`.
+- إصلاح `btrim`: `supabase/demo/20261201031339_demo_business_create_trim_runtime_fix.sql`.
+- الدالة العامة: `supabase/demo/functions/demo-public-catalog/index.ts`.
+- أُزيلت النسخ من `supabase/migrations/` و`supabase/functions/` من فرع الإصلاح.
+- أُعيد `supabase/config.toml` إلى محتوى main الأصلي؛ لا يوجد إعداد بوابة DEMO جديد عالمي قد يغير إعدادات Production.
+- أضيف `supabase/demo/README.md` يوضح أن هذه الأصول تنشر يدويًا على MantiqatiX-DEMO فقط، ولا تُمرر عبر `supabase db push` أو سلسلة ترحيلات Production.
+
+### عقد CI جديد
+- أضيف `.github/workflows/demo-catalog-safety.yml` و`scripts/validate-demo-catalog-safety.mjs`.
+- الاختبارات الثابتة تتحقق من: عدم وجود ترحيلات DEMO داخل المسار الإنتاجي، وترتيب INSERT للنشاط/الفرع/OWNER قبل تفعيل النشاط، وتعديل `pg_catalog.trim` إلى `btrim`، وحصر EXECUTE في `service_role`، وشرط نشر الكتالوج قبل قراءة الفروع والعناصر، وحصر النتائج على DEMO synthetic-only، وعدم وجود إعداد عام لـ`demo-public-catalog` داخل config المشترك.
+- لم تُسجل نتيجة PASS لهذا الـworkflow بعد؛ التشغيل الحالي ما زال QUEUED.
+
+### مراجعة حدود الكتابة والنشر من الكود المنشور
+- `demo_upsert_catalog_item_atomic` يفحص المستخدم والـtenant والنشاط والفرع، ويتطلب عضوية ACTIVE مطابقة للفرع ودورًا من OWNER/BUSINESS_OWNER/ADMIN/MANAGER؛ كما يتحقق أن النشاط والفرع DEMO ونشطين.
+- `demo_upsert_catalog_price_atomic` يعيد التحقق من العضوية والنطاق والعنصر، ويقفل صف السعر الحالي قبل إنهائه وإضافة إصدار جديد.
+- RPCs الثلاثة الخاصة بكتابة المنتج والسعر بقيت EXECUTE لـ`service_role` فقط، دون EXECUTE لـanon/authenticated. دوال Edge هي واجهة التحقق من JWT.
+- `catalog-admin` يستقبل `publicEnabled` صراحة ويرسله إلى `upsert_catalog_business_profile_atomic_backend`، ما يتوافق مع شرط النشر الجديد في `demo-public-catalog`.
+- هذه أدلة مصدر/تعريف قاعدة بيانات؛ لا تستبدل اختبار JWT فعلي لكل دور أو HTTP 404/200 فعلي.
+
+### Draft PR مستقل لإصلاحات DEMO
+- تم فتح PR **#1240** بعنوان `[DRAFT] fix(demo): repair catalog bootstrap and publication gate`.
+- الرابط: https://github.com/islamnagy2022-eng/MantiqatiX/pull/1240
+- الرأس: `741ab4594a9bbfbb2d5e27c556bc4b3b71570821`.
+- المقارنة مع main: `ahead_by=23`, `behind_by=0`.
+- الملفات الستة الوحيدة في diff: workflow، validator، README، ترحيلان داخل `supabase/demo/`، ومصدر Edge Function داخل `supabase/demo/functions/`.
+- PR #1240 ما زال Draft / OPEN / NOT MERGED.
+- تنبيه تعارض محتمل: PR #376 القديم (Draft) يحتوي إصدارًا أقدم من مجلد connected DEMO ويستخدم بعض نفس المسارات. لا تدمج PR #1240 و#376 بشكل مستقل دون توحيد الملفات أولًا؛ فرع #376 متأخر عن main ويحتاج مراجعة/تحديث قبل قرار الدمج.
+
+### تحديث PR الكتالوج الأصلي #1234
+- الرأس الذي أعادته آخر قراءة: `0cb020f6a1a1f431818d0edb56dfe08283c10309`.
+- PR #1234 ما زال OPEN / NOT MERGED؛ مقارنة الفرع مع main أعادت `ahead_by=136`, `behind_by=0`.
+- Primary Catalog Frontend Validation run `46568549513`: QUEUED.
+- بقية تشغيلات الرأس `0cb020f6`: Order Idempotency `46568549552`, Backend-only `46568549665`, Order Status Branch Scope `46568549720`, Module Professionalization `46568549656`, RC425 `46568549593`, MantiGO Privacy `46568549584`, Marketing `46568549657`, SMM `46568549622`, Legacy Catalog `46568549681`, Deploy Web `46568549691`: كلها QUEUED.
+- PR #1240 تشغيل CI على رأسه `741ab459`: DEMO Catalog Safety Contract `46568589572` QUEUED، ومعه خمس workflows حدود/نشر أخرى QUEUED. لا توجد نتيجة نهائية على الرأس الحالي لأي من PRs.
+
+### حالة DEMO بعد المراجعة
+- `demo-public-catalog` الإصدار 3 ACTIVE مع `verify_jwt=false` وشرط `catalog_public_enabled === true` المؤكد من المصدر المنشور.
+- `public-catalog` بقيت v2، و`catalog-admin` بقي v1؛ لم يتم نشر Production.
+- businesses / branches / user_memberships / catalog_items / catalog_item_prices / orders جميعها صفر.
+- لا يوجد Auth JWT قابل للاستخدام من اتصال الأدوات، ولا توجد وظيفة connector لإنشاء أو تسجيل دخول حساب Auth. لم تُنشأ حسابات أو عضويات مباشرة.
+
+**الحالة: لم تكتمل مهمة الجلسة 1.** توجد إصلاحات DEMO موثقة ومراجعتها بدأت عبر PR Draft #1240، لكن لا تزال اختبارات الأدوار الفعلية، وHTTP للكتالوج المنشور/غير المنشور، والرابط وQR، وCI النهائي مطلوبة. لا دمج ولا تغييرات Production.
