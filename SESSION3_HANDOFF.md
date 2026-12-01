@@ -222,3 +222,19 @@ A fresh read-only Production query verified the same 7/7, 0/7, 3/7 privilege mat
 - Latest final replay run: [46569711000](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46569711000), status **QUEUED** at last check. It includes the inactive synthetic business fixture, corrected SQL dollar quoting, strict localhost host check, all seven ACL assertions, and RC486 two-writer contention test.
 
 Do not mark the ACL test or RC486 concurrency test passed until run 46569711000 completes and its logs show the explicit PASS markers. All earlier successful replay and RC464/RC484 evidence remains valid for the older checkpoint described above.
+
+
+## 13. 2026-12-01 latest PR and CI queue recheck
+
+A fresh GitHub API read after the previous handoff update confirms:
+
+- PR #1234 is **OPEN / NOT MERGED**, mergeable, base `main` at `dc9bcf05658692f17a65e614d6cc27c883a1e78a`, current head `eeda2f434040872ce37f05d939dbd4146c732f22`.
+- Comparing the current PR head against the Session 3 source-audit snapshot `aad1aad427ed397815c49707c2057fd0a585da22` reports 56 commits ahead and 16 changed paths. The returned changed-path list contains no `supabase/migrations/**` file; the migration source contracts reviewed in this session were not changed in that PR advance.
+- The checked-in `.github/workflows/forward-migration-chain-replay.yml` has the same blob SHA on `main` and this audit branch: `719c54cca949b988517e26b646a255089d9919b8`. Its workflow includes a `pull_request` trigger and its replay job creates a local isolated Supabase/PostgreSQL instance; it is not a Production migration execution. The separate Session 3 replay workflow remains scoped only to the audit branch.
+- The current PR head has 45 check runs observed: **43 queued**, **1 in progress**, and **1 skipped**. The in-progress `professional_dashboard_browser_e2e` job successfully completed its local production-preview build step; Playwright/Chromium installation was still in progress and the browser assertions had not started at the time of inspection. The employee RBAC PostgreSQL job and other queued validations are not yet results.
+- The commit status context `Vercel` is **failure** with the explicit description `Deployment rate limited — retry in 24 hours.` This is a Vercel deployment-rate-limit status, not evidence of a source build failure. Nevertheless, a fresh Preview deployment is not verified for this exact PR head, and the previously embedded PR-body claim of a READY preview / head `9f45c6141136a675857cb42126a900d5ef4bc909` is stale relative to current API head `eeda2f434040872ce37f05d939dbd4146c732f22`.
+- The PR-triggered forward-chain replay run [46570263115](https://github.com/islamnagy2022-eng/Mantiqix/actions/runs/46570263115) was **QUEUED**; both of its jobs, `replay-forward-chain` and `medical-appointment-status-state-machines`, were queued. Do not describe it as a replay pass.
+- The Session 3 final ACL + RC486 concurrency replay [46569711000](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46569711000) remained **QUEUED** on head `a8e5432b14cf6e97e58424007f30769b940a9a09`; its job had not started, so neither the new seven-RPC ACL integration nor the real two-writer concurrency test is certified yet.
+- The audit branch head at this recheck was `3edf6959c40d476d007c946e967d18230d96e81f`. This handoff update is appended on the same audit branch only.
+
+**Release and merge disposition:** keep PR #1234 open and unmerged. The queued replay/browser/RBAC checks, Vercel rate limit, lack of populated DEMO owner/staff/customer smoke evidence, incomplete 81-entry migration source/ledger reconciliation, older 283-row replay checkpoint versus the 317-row Production ledger, and missing current-state backup/restore rehearsal remain independent blockers. The Production database, DEMO database, and `main` branch were not modified by this recheck. Do not weaken or skip required checks to make the PR green.
