@@ -302,3 +302,44 @@ This is a **contract-object inventory**, not a migration-by-migration attributio
 - 79-object read-only contract inventory (37 present / 42 missing): section 8.
 
 **Safety:** All Production checks in this report were SELECT/metadata reads. No Production migration, schema, data, Edge Function, or migration ledger was modified.
+
+
+---
+
+## 12. Addendum — refreshed seven later source migrations and supporting crosswalk evidence (2026-12-01)
+
+This addendum supersedes the report's PR-head snapshot and the initial unresolved counts where this fresh read-back is more recent. It does not change the read-only/no-Production-mutation boundary.
+
+### 12.1 Seven sources added after the 82-migration historical crosswalk
+
+A current GitHub source fetch and fresh read-only Production query covered the seven required versions added after the 2026-11-24 82-source crosswalk:
+
+| Source | Source blob SHA | 2026-12-01 live evidence | Classification |
+|---|---|---|---|
+| RC926 `20261125110000` | `b91b89bd1160856b493431a85b75300e612a9aca` | `marketing_provider_profiles_confirmed_auth_select` absent; raw anon SELECT still granted on `public.marketing_provider_profiles`. | Required effect absent by evidence |
+| RC927 `20261125120000` | `8fc92688d4f83dbadf4001f5def39e6136f56441` | Both expected restrictive policies `digital_pages_confirmed_auth_identity` and `digital_page_sections_confirmed_auth_identity` absent. | Required effect absent by evidence |
+| RC928 `20261126010000` | `d9ffde5d6dbc853fa80091b17aa5089972bb7769` | Exact source statement alias remains live at `20261130214332`; atomic profile RPC exists with empty search_path and authenticated-only EXECUTE. | Exact SQL match; effect present |
+| RC117 provenance repair `20261126020000` | `f5297f8d3c7bf96a818ee9f375407696417b50e3` | No exact statement match; `marketing_services.image_url` and `image_source` columns are both absent; no marketing-services default-image trigger. | Source prerequisite/effect absent by evidence |
+| RC929 `20261126030000` | `50df33df80bfa168e45e722f7d8ad7f1207cece9` | Exact source statement alias remains live at `20261130214439`; both `orders_confirmed_auth_only` and `order_status_history_confirmed_auth_only` policies exist (one each). | Exact SQL match; effect present |
+| RC930 `20261127010000` | `181108a8a17ed3e3a0faca14ca49d97a7a57b296` | `submit_job_application_backend(uuid,uuid,text,text,text,text)` exists but has `search_path=public, pg_temp` and no source-required `FOR SHARE` row lock. | Function present; required concurrency effect absent |
+| RC932 `20261127235334` | `47f58e7e1e9b8ba7edf51ea06182f8bcd2da2b8e` | `list_open_mantigo_rides_backend(uuid)` exists but lacks `is_anonymous IS DISTINCT FROM 'false'`; live `search_path=public`. | Function present; required confirmed-identity effect absent |
+
+### 12.2 Re-counted migration classifications
+
+The original report had 21 specific source-contract effects absent by evidence. The four new missing-effect findings RC926, RC927, RC930 and RC932 increase that targeted count to **25**. RC117 was already included in the original 21. RC928 and RC929 remain the only **2** exact full-file SQL matches in the 89-source required set.
+
+The remaining **62** source migrations are not yet fully resolved by this exact-match plus targeted-absence inventory. This is not a claim that all 62 effects are absent: the 2026-11-24 per-source crosswalk already contains sampled PASS, PARTIAL, BLOCKED, and special outcomes, but those older read-backs need a migration-specific current refresh or approved equivalent-forward-effect proof before a final 2026-12-01 classification.
+
+### 12.3 82-source crosswalk and 79-object current probe
+
+The existing `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` provides one row for each of the earlier 82 source migrations. Its 2026-11-24 status counts are 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, and 3 special dispositions (RC440 dynamic historical effect, RC444 policy drift, and Qadam seed data effect present by idempotency key). These are historical dated findings, not all re-run on 2026-12-01.
+
+A direct 2026-12-01 catalog probe of the 79 contract objects in `scripts/production/live-reconciliation-contract.mjs` returned **37 present / 42 absent**. This is a curated object-presence inventory, not a semantic or complete per-migration release pass.
+
+### 12.4 Separate alias update
+
+Beyond the three historical aliases in section 7, the reconciliation manifest documents five additional catalog-media source aliases, each with byte/MD5-equal statement evidence and `source_effect_verified=true`: 20261128070000→20261128070726, 20261128071000→20261128070924, 20261128072000→20261128071208, 20261128080000→20261128075601, and 20261128081000→20261128075604. These five are outside the 89-source required list; their target rows are already in the current 317-row ledger and require no duplicate rows or replay.
+
+### 12.5 Updated disposition
+
+**Still INCOMPLETE / BLOCKED.** Do not replay any source migration on Production. Keep the 317 existing ledger rows intact. Continue with the 62 not-fully-resolved source migrations and verify any semantically equivalent forward repairs before assigning a definitive source/effect classification.
