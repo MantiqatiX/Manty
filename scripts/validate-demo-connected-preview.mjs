@@ -53,6 +53,17 @@ assert.match(connectedHtml, /connected\.js/);
 assert.match(activityHtml, /connected-config\.js/);
 assert.match(connectedJs, /signInWithPassword/);
 assert.match(connectedJs, /signUp\(/);
+const bootstrapStart = connectedJs.indexOf("async function bootstrap(session)");
+const bootstrapEnd = connectedJs.indexOf("async function createBusiness(form)", bootstrapStart);
+assert.ok(bootstrapStart >= 0 && bootstrapEnd > bootstrapStart, "bootstrap block must be present");
+const bootstrapSource = connectedJs.slice(bootstrapStart, bootstrapEnd);
+assert.doesNotMatch(bootstrapSource, /provisionCustomer\(/, "login must not auto-create CUSTOMER membership");
+assert.match(connectedJs, /async function registerCustomerAccount\(/);
+assert.match(connectedJs, /data\.action === 'register-customer'/);
+assert.match(connectedJs, /data\.onboardingChoice === 'OWNER'/);
+assert.match(connectedJs, /islam\.nagy2022@gmail\.com/);
+assert.match(connectedJs, /islam\.nagy3033@gmail\.com/);
+assert.match(connectedJs, /islam\.nagy4044@gmail\.com/);
 for (const endpoint of [
   "demo-business-create",
   "demo-membership-manage",
@@ -85,6 +96,13 @@ for (const name of fnNames) {
   assert.ok(source.includes("mnti-demo-[a-z0-9-]+-islamnagy2022-6503"), `${name} preview host allowlist must be scoped to this project`);
   assert.match(source, /ORIGIN_NOT_ALLOWED/);
 }
+const ownerCreateFn = read("supabase/demo/functions/demo-business-create/index.ts");
+assert.ok(ownerCreateFn.includes("DEMO_OWNER_ACCOUNT_REQUIRED"));
+assert.ok(ownerCreateFn.includes("islam.nagy2022@gmail.com"));
+const customerRegisterFn = read("supabase/demo/functions/demo-register-customer/index.ts");
+assert.ok(customerRegisterFn.includes("DEMO_CUSTOMER_ACCOUNT_REQUIRED"));
+assert.ok(customerRegisterFn.includes("islam.nagy4044@gmail.com"));
+
 const publicFn = read("supabase/demo/functions/demo-public-catalog/index.ts");
 const publishGate = publicFn.indexOf("business.settings?.catalog_public_enabled !== true");
 const branchRead = publicFn.indexOf("let branchQuery");
