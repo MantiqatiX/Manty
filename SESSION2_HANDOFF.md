@@ -30,8 +30,8 @@ Do not replay or add duplicate ledger rows for either alias.
 
 ## 3. Current classification totals across the 89-source set
 - **Exact SQL match:** 2 (RC928 and RC929).
-- **Source files with at least one specifically absent or incompatible required effect by direct evidence:** **50**. This includes the 21 previously identified, four further checks RC926/927/930/932, 13 further effects RC473/479/480/482/483/488–493/496/924, and 12 financial/commission/payment/MantiGO checks RC449A/450/467–471/474–478. RC117 is already part of the initial 21.
-- **Remaining not fully resolved:** **37** (89 - 2 - 50). This bucket includes historical PASS/PARTIAL/special evidence, partial effects and source contracts not yet refreshed; it is not 37 proven absent effects.
+- **Source files with at least one specifically absent or incompatible required effect by direct evidence:** **52**. This includes the 21 previously identified, four further checks RC926/927/930/932, 13 further effects RC473/479/480/482/483/488–493/496/924, 12 financial/commission/payment/MantiGO checks RC449A/450/467–471/474–478, plus the distinct provenance repair 20261126020000 and the RC113 membership idempotency index migration 20261027090000.
+- **Remaining not fully resolved:** **35** (89 - 2 - 52). This bucket includes historical PASS/PARTIAL/special evidence, partial effects and source contracts not yet refreshed; it is not 37 proven absent effects.
 
 The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its 82 dispositions count: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special (RC440 dynamic historical effect, RC444 policy drift, Qadam data effect present by idempotency key). This is historical evidence, not a fresh 2026-12-01 check. Qadam row had an ACTIVE business/owner/branch and 15 active products / 12 matching prices, while its source ID remains absent; a later repair version is recorded.
 
@@ -121,3 +121,10 @@ Current Production read-backs for 12 additional source migrations:
 - **RC478:** open-ride function lacks VERIFIED and AVAILABLE captain checks and retains search_path=public.
 
 These 12 sources each have at least one source-required effect absent or incompatible. Added to the previous 38, then the three distinct-source additions in section 9A, gives **53** files with a specific effect-level finding. Keep partial/incompatible classifications separate from wholly absent objects.
+
+
+## 6C. Two additional exact source-specific absence checks (2026-12-01)
+- **20261126020000_preserve_marketing_service_image_provenance.sql** (SHA `f5297f8d3c7bf96a818ee9f375407696417b50e3`) is distinct from original RC117 `20261027070000`. Live `marketing_services.image_url` and `image_source` columns are both absent; exact `mnty_default_image_url(text,text,text,text)` function absent; all three source default-image triggers absent.
+- **20261027090000_rc113_user_membership_business_scope_idempotency.sql** (SHA `b068b3baf786691fcef7c1f2953710aa0f9bd006`) requires `ux_user_memberships_user_business_branch_nullsafe`; exact index absent. It is a separate source file from RC113 control-center foundation.
+
+The corrected current source-level roll-up is **52 source files with a specifically missing/incompatible effect / 2 exact SQL aliases / 35 files not fully resolved**.
