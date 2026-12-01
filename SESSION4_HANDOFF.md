@@ -433,3 +433,44 @@ The latest fetched `SESSION2_HANDOFF.md` blob at this checkpoint records **2 exa
 - All Production checks above were read-only catalog/data SELECTs. No business RPC was invoked; no DDL/DML, migration, Edge Function deployment, Auth/Storage setting, branch protection, PR merge or Production deployment was performed.
 - This section is an audit update on `audit/session4-release-readiness-20261201` only. The PR branch and `main` were not modified by this handoff write.
 - **Disposition remains NO-GO / NOT CERTIFIED.** Keep PR #1234 open and unmerged pending exact-head CI completion, source/effect reconciliation, populated isolated DEMO owner/staff/customer smoke tests, independently reviewed branch-protection/release controls, and verified off-site backup + isolated restore + rollback evidence.
+
+
+## 9. Additional live authorization / storage read-back — 2026-12-01T03:21:03.252Z (UTC)
+
+### 9.1 Current exact PR checkpoint
+
+- PR #1234 at time of this handoff append: **OPEN / NOT MERGED**, exact head `322eb36852e821b4deeca459c82fc871588e01df`, 133 commits, base `main`.
+- Exact-head check-runs snapshot: **40** total; 38 queued, 1 in progress, 0 success, 0 failure, 0 cancelled, 1 skipped.
+- This is a checkpoint only; subsequent new commits supersede its check status.
+
+### 9.2 RC102 — Provider-service owner writes
+
+- Live privileges for `authenticated` on `public.marketing_provider_services`: INSERT=false, UPDATE=false, DELETE=false.
+- Live privileges for `anon`: INSERT=false, UPDATE=false, DELETE=false.
+- RC102 source grants those three write privileges only to `authenticated` and leaves RLS as the owner boundary. Therefore the required authenticated write grant effect is absent; the owner UI cannot perform the intended direct write even if its RLS predicate allows it. No broad anon grant is expected.
+
+### 9.3 RC103–RC106 — order scope, idempotency and verified Edge identity
+
+Current Production signatures are present, but their bodies do not match the later source hardening:
+
+- **RC103 / `update_order_status_backend(uuid,varchar,uuid,varchar,text)`:** live body has zero `branch_id` references, and keeps `search_path=public`. RC103 source requires business + exact branch authorization (with tenant-wide exception only for fully unscoped OWNER/ADMIN). The live implementation does not enforce the source branch condition.
+- **RC104 / `create_order_backend(...)`:** live body accepts `p_client_idempotency_key`, but has no `IDEMPOTENCY_KEY_CONFLICT` guard, no comparison of an existing row's customer/business/branch against incoming inputs, and no null-safe branch binding. The source requires replay identity to be the same customer + business + branch; that explicit contract is absent.
+- **RC105 / same create-order signature:** live body has no `auth.role()` / `service_role` branch and still requires `auth.uid() = p_customer_id` before continuing. The exact function is granted to service_role, but the source's verified Edge service identity path is not implemented in the live function body.
+- **RC106 / `update_order_status_backend(...)`:** live body similarly lacks `auth.role()` / `service_role` identity handling and requires `auth.uid() = p_user_id`; a service-role-only call with no end-user JWT will be rejected. This is a source-contract conclusion from the live function body, not a claim made by invoking the RPC (no RPC was invoked).
+- Both order functions remain SECURITY DEFINER with `search_path=public`, rather than using an empty search path.
+
+### 9.4 RC487 / RC496 — SMM bootstrap and MantiGO one-winner invariant
+
+- **RC487:** live `public.smm_bootstrap_first_admin()` function exists and `trg_smm_bootstrap_admin` trigger exists. The source drops both to prevent first-public-Auth-user privilege bootstrap. Required removal is absent.
+- **RC496:** `mantigo_bids_one_accepted_per_ride_idx` is absent. Live `accept_mantigo_bid_backend(uuid,text,text)`, `create_mantigo_bid_backend(...)`, and `lock_mantigo_fare_backend(uuid,text)` exist but retain `search_path=public`, not the source empty path; the acceptance routine does use a ride lock, so do not describe all RC496 serialization behavior as missing—only the exact unique-index/identity contract is not present from these reads.
+
+### 9.5 RC495 — Storage filename expression equivalence and actual policy drift
+
+- Existing branding and profile-media policies still use SUPER_ADMIN membership checks in `user_memberships` instead of the source-required canonical platform-admin helper on the branding policies.
+- Profile-media INSERT uses a permissive COALESCE-style anonymous claim check, not the source's strict `IS FALSE` predicate; profile-media UPDATE has no corresponding anonymous-claim predicate in its permissive `USING` expression.
+- **Important false-positive guard:** live filename regex writes the suffix as escaped `\\.`; RC495 source writes the equivalent literal-dot character class `[.]`. These two PostgreSQL regex forms both match a literal dot. The audit does **not** classify that spelling difference alone as a functional filename validation failure.
+- The platform-branding policies still bind authority to a broad membership role predicate and not to the private-registry-backed platform root. Registry hardening (RC464/RC484) is separately blocked as recorded above.
+
+### 9.6 Scope of this read-back
+
+All new database checks in this section used catalog/privilege/policy SELECTs. No RPC, trigger, Auth signup, migration or data mutation was executed. These findings do not authorize replaying historical migrations; forward fixes must be reviewed and deployed in the approved order on an isolated target first.
