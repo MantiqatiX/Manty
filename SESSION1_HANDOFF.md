@@ -339,11 +339,11 @@ PR محل المراجعة: #1234
 - لم تُنشأ حسابات Auth جديدة، ولم تتم كتابة صفوف مباشرة في `auth.users` أو منح عضويات دائمة. لا يتوفر في الأدوات الحالية Auth JWT لحساب DEMO، ولا يمكن إجراء رحلة مالك/موظف/عميل أو QR حقيقية دون حسابات مسجلة الدخول.
 
 ### 6. آخر حالة PR #1234 وCI
-- أحدث رأس تمت مراجعته: `b453a909bfe37f419d452994a24492d4ce8a2aad`.
+- أحدث رأس تمت مراجعته: `f239d944b89a9ae324fe223afea4130614c2970a`.
 - PR ما زال OPEN / غير مدمج.
-- المقارنة مع main: `ahead_by=124`, `behind_by=0`.
+- المقارنة مع main: `ahead_by=129`, `behind_by=0`.
 - آخر commit على الرأس وثائقي خاص بتدقيق الجلسة الثانية ولا يعدّل كود الكتالوج.
-- تشغيلات CI على الرأس `b453a909`: 11 تشغيلًا في الاستعلام؛ Primary Catalog Frontend Validation `46567251281` PENDING، وLegacy Catalog Module Validation `46567255339` QUEUED، وDeploy MantiqatiX Web `46567255331` QUEUED؛ بقية تشغيلات Order/Backend/Module/Marketing/SMM/MantiGO/RC425 كانت QUEUED. لا توجد نتيجة نهائية على هذا الرأس.
+- تشغيلات CI على الرأس `f239d944`: 11 تشغيلًا في الاستعلام، ولم يكتمل أي منها عند القراءة: Primary Catalog Frontend Validation `46567450187` PENDING؛ SMM Deferred Storefront Contract `46567450338` PENDING؛ Legacy Catalog Module Validation `46567450411` QUEUED؛ Deploy MantiqatiX Web `46567450193` QUEUED؛ RC425 Atomicity `46567450358`, MantiGO Privacy `46567450368`, Order Idempotency `46567450185`, Module Professionalization `46567450194`, Order Status Branch Scope `46567450189`, Marketing Workspace `46567450180`, Backend-only Module Boundary `46567450300` — كلها QUEUED. لا توجد نتيجة نهائية على هذا الرأس.
 - تشغيلات الرأس السابق `14a0f33d` أُلغيت عند تحديث PR، فلا تستخدم كدليل نجاح أو فشل نهائي.
 
 ### 7. الحدود النهائية والخطوة التالية
