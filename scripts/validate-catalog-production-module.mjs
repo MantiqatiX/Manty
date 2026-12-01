@@ -93,6 +93,18 @@ check("public_page_escapes_content_and_uses_whatsapp_only", () => {
     "public WhatsApp submission must not call an order API, payment gateway, or online checkout");
   includes(publicJs, '$("catalog-order-form").addEventListener("submit", submitWhatsappOrder);');
   includes(publicJs, 'if (!currentWhatsapp) {');
+  const publicOpenOrderStart = publicJs.indexOf("function openOrderDialog()");
+  const publicOpenOrderEnd = publicJs.indexOf("function submitWhatsappOrder(event)", publicOpenOrderStart);
+  assert.ok(publicOpenOrderStart >= 0 && publicOpenOrderEnd > publicOpenOrderStart,
+    "public cart checkout must have a dedicated WhatsApp-availability guard");
+  const noWhatsappBranch = publicJs.slice(
+    publicJs.indexOf("if (!currentWhatsapp) {", publicOpenOrderStart),
+    publicJs.indexOf("    const review =", publicOpenOrderStart),
+  );
+  includes(noWhatsappBranch, "state.hidden = false;");
+  includes(noWhatsappBranch, "يمكنك مواصلة تصفح الكتالوج.");
+  excludes(noWhatsappBranch, /setState\\(/,
+    "missing WhatsApp consent must not hide the catalog item list");
   excludes(publicJs, /functions\/v1\/(?:order-create|api\/v1\/orders)|paymob|payment-intent/i,
     "public catalogue must remain independent of online payment/order endpoints");
   excludes(publicJs, /from\(['"](?:catalog_items|catalog_item_prices|businesses)['"]\)\.(?:insert|update|delete)/,
