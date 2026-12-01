@@ -150,6 +150,8 @@ Supabase table inspection emitted a **critical RLS-disabled advisory** for `priv
 - 323 rows exist.
 - No RLS policies are defined for that table.
 - `anon` has no USAGE on schema `private`; direct table SELECT is false for `anon`, `authenticated`, and `service_role` in the checked privilege context. `authenticated` does have schema USAGE.
+- The Supabase Security Advisor (severity `info`) separately reports 1 anon-callable SECURITY DEFINER RPC, 38 authenticated-callable SECURITY DEFINER RPCs, 6 RLS-enabled tables with no policies, and leaked-password protection disabled. This is not proof that every flagged function is exploitable; it requires per-function review and explicit confirmation of intended public routes. Do not mass-revoke or add blanket policies.
+- The only anon-callable SECURITY DEFINER RPC identified in that report, `public.get_mnty_targeted_advertisements(...)`, uses an empty `search_path`, returns active/APPROVED ads inside their start/end window, and clamps the requested result limit to 1–50. Its public availability appears intentional for the ad surface; preserve it unless a separate reviewed decision changes that contract.
 - Supabase `get_issues(type=security,severity=critical)` returned no listed findings, so the table-inspection advisory and the project issue-list result differ.
 
 Treat this as an open defense-in-depth finding requiring review of intended callers, ACLs, and access model. Do not blindly enable RLS: doing so without deliberate policies could break legitimate operator workflows. No security DDL or policy change was made.
