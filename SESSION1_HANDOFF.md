@@ -648,7 +648,7 @@ Auth users المؤكدة:
 ### Auth readiness — قراءة فعلية من Supabase DEMO
 - `/auth/v1/settings` أعاد HTTP 200.
 - Email provider enabled = true.
-- Email signup enabled (`disable_signup=false)).
+- Email signup enabled (`disable_signup=false`).
 - Google provider enabled = false؛ واجهة الاختبار تستخدم email/password ولا تحتاج Google OAuth.
 - الحسابات الثلاثة مؤكدة البريد، ولديها password credential set = true، وغير محظورة؛ `last_sign_in_at` ما زال NULL لكل منها.
 - لم تُقرأ كلمات مرور أو تُرسل إلى المحادثة، ولم تتم إعادة تعيين أي كلمة مرور.
