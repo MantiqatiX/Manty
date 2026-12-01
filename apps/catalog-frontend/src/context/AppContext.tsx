@@ -385,7 +385,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
       .catch((error) => {
         console.warn('[MantiqatiX public directory]', error);
-        if (active) setDirectoryInitialError(error instanceof Error ? error.message : 'تعذر تحميل دليل الأنشطة المنشورة.');
+        if (active) setDirectoryInitialError('تعذر تحميل دليل الأنشطة المنشورة.');
       })
       .finally(() => { if (active) setDirectoryLoading(false); });
     return () => { active = false; };
