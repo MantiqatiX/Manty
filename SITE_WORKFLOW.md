@@ -99,8 +99,16 @@ Percentages may be reported only when tied to a defined measurable checklist; la
 - Production remains **BLOCKED / NOT CERTIFIED**. No Production migration, SQL write, Auth/RLS/GRANT change, Storage write, Edge deployment, payment, wallet, settlement, or customer/business data mutation was performed during this reconciliation.
 - First next action: refresh exact-head PR #1234 checks and resolve queued/failed validation and the documented DEMO owner/staff/customer E2E gap. Continue with the Master TODO in priority order; do not merge or deploy without the release gate.
 
-## 9. Request log
+## 9. Current exact-head validation — 2026-12-01
+
+- Governance implementation commit: `56905d3d405832c3b6093a78201f50e2e1b879a0` (parent was `f9bbe9df9da0c32990ec978ff3e2446dc039e11c`).
+- PR #1234 remained OPEN / NOT MERGED; exact head at this read-back was the governance implementation commit.
+- GitHub check-runs read-back: 44 total — 42 QUEUED, 1 IN_PROGRESS (`professional_dashboard_browser_e2e`), 1 SKIPPED (`validate_public_only`). No completed SUCCESS or FAILURE conclusions were returned in this check-runs page.
+- Combined Vercel status: FAILURE — account build rate limit. Treat this separately from GitHub Actions test results.
+- Validation status: PENDING. Do not mark this governance change or the PR as fully validated until exact-head required checks complete.
+
+## 10. Request log
 
 | Date | Request | Status | Evidence / next action |
 |---|---|---|---|
-| 2026-12-01 | Establish a mandatory site-work intake, TODO review, execution, and handoff workflow that does not require repeated user reminders. | IN PROGRESS — governance files being installed on PR #1234. | This file, root agent instructions, GitHub Copilot instructions, README, Master TODO, Continuity, Session Log, and Autonomous Progress are being aligned. |
+| 2026-12-01 | Establish a mandatory site-work intake, TODO review, execution, and handoff workflow that does not require repeated user reminders. | IMPLEMENTED — committed on PR #1234; exact-head validation pending. | Governance files, README, Master TODO, Continuity, Session Log, and Autonomous Progress updated. Current exact-head read: 44 checks (42 QUEUED, 1 IN_PROGRESS, 1 SKIPPED); Vercel FAILURE due to build-rate-limit. No CI pass claimed. |
