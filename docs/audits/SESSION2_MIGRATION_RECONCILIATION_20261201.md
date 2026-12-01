@@ -224,3 +224,23 @@ The three distinct-source count additions beyond the earlier 50-source roll-up a
 - `20261126020000_preserve_marketing_service_image_provenance.sql`: both marketing_services image provenance columns, default image helper, and expected triggers absent.
 
 The five alternative-effect proof rows are current metadata/ACL/configuration checks, not end-to-end runtime certification. The 29 unresolved/partial rows are not proven absent effects. Keep the overall task incomplete until the 29 are reconciled with source-specific current evidence and every final classification has a cited read-back.
+
+
+## 13. Final reconciled primary classifications — supersedes earlier checkpoint totals
+
+The later full 89-row source/effect matrix and read-only evidence add three distinct source-file effect gaps and separate five alternative-effect proofs. The authoritative mutually exclusive primary classifications are:
+
+| Primary status | Count |
+|---|---:|
+| Exact full-file SQL match | **2** |
+| Effect proven another way | **5** |
+| At least one required effect absent by direct evidence | **53** |
+| Unresolved / partial | **29** |
+| **Total required source files** | **89** |
+
+The five alternative-effect rows are RC113 foundation, RC114, RC115, RC116 and RC451. This is physical/configuration proof only, not complete behavioral E2E. The three separate source files that raise the absent-effect count beyond the earlier 50 checkpoint are:
+1. `20261027090000_rc113_user_membership_business_scope_idempotency.sql` — NULL-safe membership index absent.
+2. `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql` — strict provider-profile confirmed-auth policy absent while anon SELECT remains granted.
+3. `20261126020000_preserve_marketing_service_image_provenance.sql` — marketing-services image columns, default-image helper and triggers absent.
+
+This corrects/supersedes the earlier 50/37 and 52/35 checkpoint counts in prior sections. The 29 unresolved/partial rows include present-but-incompatible implementations and older checkpoint evidence requiring fresh, per-source proof; they are not 29 proven absent migrations.
