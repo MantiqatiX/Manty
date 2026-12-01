@@ -231,3 +231,17 @@ Final 89-source classification remains **2 exact / 6 proven another way / 78 abs
 - No Production mutation performed. No migration replay, ledger repair, or schema change performed.
 - Latest file read in this session: `docs/audits/PRODUCTION_CATALOG_READONLY_RECONCILIATION_20261201.md`; blob SHA `8ad6fe8958470936305385b0a83c994181dcc8cc`.
 - Next step: independently re-run read-only ledger and effect checks against the current Production checkpoint, compare each of the 89 authoritative source files to all relevant statements and live effects, then update the per-source classification matrix and report. Preserve the distinctions between exact SQL match, independently proven effect, unresolved, and effect absent by direct evidence.
+
+
+## 17. Fresh read-only continuation — 2026-12-01
+
+Fresh direct Supabase SQL read-back against project `moyhiluyhjsujhwlyeuu` (no mutation):
+- Ledger count: **317**; latest row remains `20261130214439 / rc929_orders_confirmed_auth_claim_guard`.
+- RC440 exact source predicate re-evaluated: **30** exposed public SECURITY DEFINER functions currently have function-level `search_path=public` and anon/authenticated EXECUTE. This matches the exact source predicate, correcting the broader exploratory count of 120 which included other search_path settings. The candidate list is captured in the tool evidence for this session; it does not reconstruct the historical candidate set at RC440's execution time.
+- RC463: both target functions exist and both expected triggers are enabled. ACL is postgres-only; effective EXECUTE for anon, authenticated, and service_role is false for both. `capture_commission_rule_audit()` has empty search_path; `assign_default_owner_to_unowned_business()` remains `search_path=public, auth`. Classification remains **partial / required empty-path effect absent for one function**, not wholly absent.
+- RC464B: current permissive SELECT/ALL counts match source predicates: orders 3/3 and history 2/2; authenticated SELECT grants true for both. This proves current preflight predicates pass, not historical execution. Classification remains **execution unresolved / preflight-state pass**.
+- Source definitions were re-fetched from branch `fix/catalog-api-business-branch-scope-20261130`: RC440 blob `8e7938f0edadb0d8c92431a6e4c1fc4751f31f18`; RC463 blob `83e9650c5be5bedbfe6ee113cb799abb96867031`; RC464B blob `9e96c12676c01bb982e23cba411e933246bb34fa`.
+- No migration was replayed; no schema, data, ACL, policy, or ledger change was made.
+
+### Session continuation boundary
+The three residuals now have fresh direct read-only checks, but the 89-source matrix has not been independently re-run end-to-end in this continuation. Do not claim the overall reconciliation complete. Next safe work: use the current authoritative 89-source manifest and audit report to refresh each per-source evidence row against the live checkpoint, then preserve the mutually exclusive categories and re-count.
