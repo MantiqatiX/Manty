@@ -492,3 +492,11 @@ Next: re-read CI on the updated commit; investigate the public RPC 401 through a
 - Corrected only that assertion to `/MantiqatiX/legacy/config.js`; this is a CI contract fix, not a production artifact/deployment.
 - Before correction, Vercel Preview Isolation and Catalog Admin CORS Boundary passed; live DEMO CORS preflight test passed. Employee RBAC PostgreSQL passed. Primary catalog browser E2E/build and forward migration replay were still running. Deploy workflow's deployment job was skipped because validation failed.
 - Exact-head rerun for `a9b24436...` is required. PR remains open/unmerged; Production unchanged. No migration, deploy, merge, or production mutation.
+
+
+### 2026-12-01 — Exact-head CI green after Pages assertion fix
+
+- Latest PR #1234 head verified: `4871b07d2a6c25a41a78b8e402a277c6e632e767` (branch `fix/catalog-api-business-branch-scope-20261130`).
+- All 19 workflows on this exact head completed successfully, including Primary Catalog Frontend Validation (build, employee RBAC PostgreSQL, browser E2E), forward migration chain replay from production schema checkpoint, Vercel Preview Isolation, Catalog Admin CORS Boundary, and Deploy MantiqatiX Web validation + deployed-origin redirect regression.
+- The Pages deploy job is **skipped** for this PR run; CI success is not a production deployment. PR remains open/unmerged. Production unchanged.
+- Still required: populated disposable DEMO owner/staff/customer smoke tests, fresh full 89-source migration reconciliation, and documented production backup/restore/rollback/release gate. No production migration or deploy performed.
