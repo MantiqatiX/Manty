@@ -749,3 +749,44 @@ These checks used only `has_table_privilege`, `has_column_privilege`, `to_regpro
 ### 16.4 Read-only scope
 
 Only source files and PostgreSQL function/catalog metadata were inspected. No job application, job, ride, captain profile, user data, or other business row was modified or accessed through an application RPC.
+
+
+## 17. RC447 / RC448 / RC453 / RC473 additional Production read-back — 2026-12-01T03:29:29.004Z (UTC)
+
+### 17.1 Exact PR checkpoint
+
+- PR #1234 OPEN / NOT MERGED, head `a46ca30aa363808593084504cf8dfa9573e49b9a`, 144 commits.
+- Exact-head check-run snapshot: 37 checks; 36 queued, 0 in progress, 0 successful, 0 failures, 0 cancelled, 1 skipped.
+
+### 17.2 RC447 — direct matrimony profile privacy and verification boundary
+
+- `matrimony_profiles` exists and authenticated has table SELECT and UPDATE.
+- Current permissive SELECT policy `matrimony_profiles_select` is only `COALESCE(auth.jwt()->>'is_anonymous','false') <> 'true'`; it does **not** restrict rows to `owner_user_id = auth.uid()` as required by RC447.
+- Authenticated has SELECT on sensitive base columns `direct_contact_phone`, `wali_contact_phone`, `wali_contact_name`, and `owner_user_id`. Therefore any authenticated session allowed by this permissive row policy can read those sensitive fields from profile rows; this is a direct profile-base-table privacy boundary failure, not an inference from migration IDs.
+- Authenticated also has UPDATE privilege on `matrimony_profiles.is_verified`, and the owner update policy permits the owner row. RC447's `private.guard_matrimony_profile_verification()` function and `matrimony_profile_verification_guard` trigger are both absent. Thus the DB currently has no RC447 trigger preventing an owner from self-asserting `is_verified` through an otherwise permitted profile update.
+- The curated `matrimony_discover_profiles_backend(integer,text,text)` and `matrimony_get_unlocked_contact_backend(uuid)` functions are absent.
+
+### 17.3 RC448 — request lifecycle authority and unlock idempotency
+
+- `matrimony_contact_unlocks_request_id_key` unique index is present.
+- `matrimony_requests_active_pair_unique` is absent.
+- The exact `matrimony_create_request_backend(uuid,text)`, `matrimony_respond_request_backend(uuid,boolean)`, `matrimony_unlock_contact_backend(uuid)`, and lifecycle-safe `matrimony_get_unlocked_contact_backend(uuid)` RPCs are absent.
+- Authenticated still has direct INSERT/UPDATE/DELETE on `matrimony_requests` and direct INSERT on `matrimony_contact_unlocks` (and the full table read previously returned UPDATE/DELETE unlock privileges too). The permissive client policies still authorize the request owner/recipient, with no RPC-only lifecycle authority.
+- This leaves request status changes and unlock creation directly writable by authenticated clients, which does not meet RC448's move-to-RPC authority contract.
+
+### 17.4 RC453 — internal marketing campaign workflow
+
+- `marketing_campaigns` and `marketing_campaign_participants` tables are absent.
+- `create_marketing_campaign_backend(...)` is absent.
+- Related update/invite/respond participant backend functions checked by name are absent.
+- The internal campaign collaboration workflow therefore is not installed. This source migration is explicitly an internal campaign workflow, not external Meta/TikTok/Google ad publication.
+
+### 17.5 RC473 — directory contact consent registry
+
+- `public_directory_listings` exists, but `directory_listing_contact_consents` is absent.
+- The RC473 active-consent unique index and consent audit schema therefore do not exist.
+- This read-back did not find `phone`, `secondary_phone`, or `address` columns in the current public-directory listing base table; therefore do not classify this as proof that raw listing phone/address is currently exposed. The proved RC473 gap is that the owner-controlled auditable consent registry is missing.
+
+### 17.6 Scope
+
+All checks were read-only metadata/privilege/policy SELECTs. No matrimony profile was read via application RPC, no verification value was changed, no request/unlock mutation was attempted, no marketing campaign was created, and no directory consent was written.
