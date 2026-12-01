@@ -192,3 +192,15 @@ The current policies inventory also shows older generic restrictive Anonymous Au
 - **37 sources** are not yet resolved to an unambiguous full current source/effect disposition (`89 - 2 - 50`). These include sampled passes, partial effects, stale contracts and historical evidence requiring refresh; 37 is not a count of absent effects.
 
 The preceding 82-source crosswalk remains historical at 2026-11-24. The latest current source/effect report is `docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md`; keep all Production release actions blocked pending per-source reconciliation and approved backup/restore/rollback.
+
+
+## 11. Two further source-specific absences confirmed (2026-12-01)
+
+- `20261126020000_preserve_marketing_service_image_provenance.sql` (SHA `f5297f8d3c7bf96a818ee9f375407696417b50e3`) is a separate forward repair from original RC117 `20261027070000`. The live database lacks both `marketing_services.image_url` and `image_source`, the exact `mnty_default_image_url(text,text,text,text)` function, and all three expected default-image triggers. This is an additional missing source effect; do not merge it into the RC117 original row.
+- `20261027090000_rc113_user_membership_business_scope_idempotency.sql` (SHA `b068b3baf786691fcef7c1f2953710aa0f9bd006`) requires `ux_user_memberships_user_business_branch_nullsafe`; the exact index is absent. This is distinct from RC113's earlier custom-role/control-center foundation migration.
+
+### Updated roll-up
+- Exact source-to-ledger SQL aliases: **2** (RC928 and RC929).
+- Source files with at least one specifically absent or incompatible required effect: **52**.
+- Source files not yet fully resolved: **35** (`89 - 2 - 52`). This is not 35 proven absent effects; some have sampled or historical partial evidence.
+- The Production ledger remains 317 rows through `20261130214439`; no Production mutation or replay occurred.
