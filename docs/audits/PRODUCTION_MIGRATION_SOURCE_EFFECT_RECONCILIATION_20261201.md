@@ -562,3 +562,71 @@ The last section titled “two additional source records separated from similarl
 The 29 unresolved/partial entries include present-but-incompatible source contracts (e.g. RC495, RC921, RC922), older checkpoint findings requiring fresh per-source read-back, and partial/sampled effect proof. They are not 29 proven absent migrations. The five alternative-effect proofs are physical/configuration evidence only and do not substitute for runtime E2E.
 
 **Task disposition:** still **INCOMPLETE / BLOCKED** until the 29 remaining partial/unresolved source entries each have a supported final classification and release gates are separately cleared. No Production migration, schema, data, ACL, policy, Edge function, or ledger mutation was performed in this session.
+
+
+## 19. Current 2026-12-01 read-back of 20 previously unresolved migration effects
+
+The following 20 source migrations were fetched and their expected effects were checked against current Production. Each has at least one source-required effect that is absent or not implemented by the live object/policy/grant. An existing object with an incompatible policy or body is recorded as an absent **required effect**, not as a missing object.
+
+| Source migration | Source blob SHA | Current Production evidence | Classification |
+|---|---|---|---|
+| RC431 `20261009180000` | `428c12f2eeb9a24b01789f3663eea94bbed396d0` | Exact digital-page provider processor exists but path remains `public, pg_temp`; required advisory lock, event/transaction mismatch guard and provider-order mismatch guard are absent. | Required forward-repair effects absent |
+| RC442 `20261010120000` | `a8579d1d8f8b4a2ef4c704e664f456a92a68c2a2` | `private.review_business_approval_atomic(uuid,character varying,character varying)` exists, but `approval_actions_member_insert` remains and authenticated direct INSERT on `approval_actions` remains true. | Direct-write removal effect absent |
+| RC446 `20261010060000` | `6c74b9a5ff1973c085651bbcd4461b016e4a8697` | `list_open_mantigo_rides_backend(uuid)` still uses `search_path=public`; source-required `MANTIGO_CAPTAIN_PROFILE_REQUIRED` gate absent. | Required open-ride access boundary absent |
+| RC444 `20261010140000` | `d14ac0da78a4080c02d59b12b5496dae244d21a0` | Both CRM manager policies exist, but current `marketing_leads` / `marketing_provider_profiles` predicates use broad active membership roles and do not bind the row to `requester_business_id` / `business_id` as the source requires; they also lack the explicit MNTY-PLATFORM full-control root predicate. | Policy names present, required business-scoped effect absent |
+| RC447 `20261010150000` | `49885338ae9555b8e6467cb647ce54a7de7f9714` | `matrimony_profiles` and SELECT policy exist, but both source RPCs `matrimony_discover_profiles_backend(integer,text,text)` and `matrimony_get_unlocked_contact_backend(uuid)` are absent. | Required backend privacy RPCs absent |
+| RC448 `20261010161000` | `5387b8eb792cd1313557e89f8973eb76a3ba0006` | All five requested create/respond/unlock/discover/get Matrimony RPC names are absent; `matrimony_requests_active_pair_unique` is absent. The contact-unlock unique index is present. | Required lifecycle RPC / active-pair uniqueness effects absent |
+| RC452 `20261010210000` | `bf60826008dbcb96316765a702c994097b5ee31f` | `Assigned providers view assigned marketing leads` policy is absent; current CRM manager policies remain broader than the tenant/business-scoped source predicates. | Required assigned-provider / CRM scope effects absent |
+| RC453 `20261010220000` | `26e065c7c74dc35b977d7adbbca3d4c91d36a6d4` | `marketing_campaigns` and `marketing_campaign_participants` tables are absent; the three required campaign backend RPC signatures are absent. | Required schema and backend effects absent |
+| RC525 `20261014230000` | `ca0ad8abae19711c2dd4d7ed75b199341d11184e` | Policy `digital_page_products_platform_admin_write` on `digital_page_products` is absent. | Required admin-write policy absent |
+| RC456 `20261011010000` | `26dcc38115863d3faff7227b2886cfaaa57507e1` | All source-required service_role grants are false: SELECT on smm_admins/providers/wallets; SELECT+INSERT+UPDATE on smm_services/orders; INSERT on smm_order_events. The expected denials on anon/authenticated and RPC-only credential/wallet-transaction tables remain, but the required positive service_role allowlist is missing. | Required service-role grant effects absent |
+| RC481 `20261118220000` | `92778cabbcc104eb3a2a6e512c2aea712b0c39f2` | Every source-listed service_role column privilege checked is false across legal_documents, legal_document_versions, legal_requirements, user_consents and consent_audit_log (all 57 expected read/insert column grants). | Required Legal Edge column-grant effects absent |
+| RC487 `20261120220000` | `b7156fb9dee30d6f63833325bb7f27789fd03893` | `public.smm_bootstrap_first_admin()` still exists and `auth.users.trg_smm_bootstrap_admin` remains enabled; `service_role` lacks the source-required SELECT on `public.smm_admins`. | Bootstrap-removal / allowlist grant effects absent |
+| RC494 `20261120290000` | `ac287d8b308ec81897b43dfdcf175c9934a4b588` | Settlement writer exists SECURITY DEFINER/service_role-only, but path is `pg_catalog, public`, its body does not reference `private.platform_admins`, helper path is `public, pg_temp`, and `settlement_transactions_business_id_idx` is absent. | Registry-root, empty-path and index effects absent |
+| RC465 `20261114010000` | `73b773626fc319b5c4f9dc18bb52cadd4cf7876a` | RLS/FORCE and read-only client grants exist, but current `orders_member_select`, `orders_provider_select_own_business`, and order-history membership predicates do not enforce the source's exact business + branch scope. Current policy checks found no branch_id binding in those predicates. | Required order-read business/branch scope absent |
+| RC466 `20261114020000` | `27b84dbff8424df8b57bb049ce24d9d8cc6bc05d` | Tables retain RLS/FORCE and expected read grants, but `businesses_member_select` has no business_id binding, `branches_member_read` has no business_id binding, and `branches_super_admin_write` does not call `mnty_can_platform_admin()`; inventory/warehouse membership policies remain tenant-wide. | Required business/branch and canonical platform-root policy effects absent |
+| RC102 `20261023020000` | `d027d4303d187b641e9fba3d8b26ad5505bb3407` | Authenticated INSERT/UPDATE/DELETE on `marketing_provider_services` are all false; source grants are missing. | Required owner UI write-grant effects absent |
+| RC103 `20261023030000` | `000cc51d2224ff8756b61706ab88804d9e23495e` | `update_order_status_backend` exists, but the live body selects only membership role/business_id and allows OWNER/ADMIN without requiring both business_id and branch_id to be NULL; operational roles are not checked against exact order.branch_id. Source `v_membership_branch` and branch-equality contract are absent. | Required exact branch-scope effect absent |
+| RC104 `20261023040000` | `fe7e20ace6a609fe4e50854f5b2def32aca5961a` | Live `create_order_backend` lacks the source's customer/business/branch comparison for an existing idempotency key and does not raise `IDEMPOTENCY_KEY_CONFLICT`. | Required idempotency scope effect absent |
+| RC105 `20261023050000` | `b0724e0b6e0ea4056692e7bfd964f157313a6035` | Live `create_order_backend` contains no `auth.role()='service_role'` exception; despite service_role-only EXECUTE, the source-required Edge service-role identity path is absent. | Required service-role identity exception absent |
+| RC106 `20261023060000` | `ac78be1fd3e2f43416b0c157d54531d3a7490769` | Live `update_order_status_backend` still requires `auth.uid()=p_user_id` with no `auth.role()='service_role'` bypass; service_role-only EXECUTE therefore lacks source-required actor identity bridge. | Required service-role identity exception absent |
+
+### RC464B preflight-only migration remains unresolved
+
+Source `20261113220000_rc464b_orders_select_policy_preflight.sql` is deliberately read-only: it executes catalog predicates and raises on mismatches but creates no durable object or policy. The current Production catalog happens to satisfy its counted permissive policy-set preconditions (3 authenticated orders SELECT policies and 2 order-history SELECT policies). That current predicate pass is not proof that the preflight migration was executed; no persistent artifact or exact ledger ID identifies execution. Keep its execution history **unresolved**, not “effect absent.”
+
+### RC103 / RC104 / RC105 / RC106 distinction
+
+These four migrations are separate source contracts over two shared functions:
+- RC103 requires exact branch-level membership matching in `update_order_status_backend`; it is absent even though tenant/business membership checks exist.
+- RC106 adds the explicit verified service-role actor path to the same status function; that later branch is also absent.
+- RC104 requires idempotency replay to reject customer/business/branch key reuse in `create_order_backend`; that guard is absent.
+- RC105 adds the verified service-role Edge caller path to the same create function; that role-specific exception is absent.
+Do not infer completion of a later source contract from presence of the function or an earlier migration's business logic.
+
+## 20. Qadam seed migration — current data effect proven another way
+
+Source `20261027093000_add_qadam_alsaad_homewares_store.sql` (blob SHA `7079bf2db9bda37aa15a155d2e53f0e1a5f7afa9`) was checked with a fresh aggregate-only SELECT against the keyed business record. Current result:
+- Business record present and ACTIVE.
+- Active OWNER membership exists.
+- Expected main branch exists and is ACTIVE.
+- 15 active catalog items.
+- 12 active price rows with no effective_to.
+
+This proves the requested data effect is currently present despite the source migration ID being absent. It is now classified **effect proven another way**, not unresolved or absent. No owner IDs or customer rows were selected.
+
+## 21. Final primary classification — supersedes section 18's earlier 2/5/53/29 checkpoint
+
+After the 20 current source-effect absences and the fresh Qadam data-effect proof, the mutually exclusive current primary categories across all 89 required source files are:
+
+| Primary classification | Count |
+|---|---:|
+| Exact full-file SQL match | **2** |
+| Effect proven another way | **6** (RC113 foundation, RC114, RC115, RC116, RC451, Qadam seed data) |
+| At least one required source effect absent by direct evidence | **73** |
+| Unresolved / partial | **8** (RC440, RC441, RC449, RC463, RC464B, RC495, RC921, RC922) |
+| **Total** | **89** |
+
+The 20 newly added absence classifications are distinct files within the original unresolved bucket. The six alternative-effect proofs are physical/configuration/data evidence only; they do not replace full runtime E2E. The eight remaining entries are not proven absent: RC440 needs dynamic effect mapping; RC441/RC449 overlap later helper hardening and need lineage attribution; RC463 is partial; RC464B is a read-only preflight with no execution artifact; RC495/RC921/RC922 are present but semantically stale/incompatible.
+
+**Overall task status: INCOMPLETE / BLOCKED.** Do not replay migrations on Production or change its ledger/schema/data/policies/ACL/Auth/Edge state.
