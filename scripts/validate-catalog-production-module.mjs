@@ -77,6 +77,24 @@ check("public_page_escapes_content_and_uses_whatsapp_only", () => {
   includes(publicJs, "https://wa.me/");
   includes(publicJs, "لا يوجد دفع إلكتروني");
   includes(publicJs, "navigator.share");
+  const whatsappSubmitStart = publicJs.indexOf("function submitWhatsappOrder(event)");
+  const whatsappSubmitEnd = publicJs.indexOf('branchSelect.addEventListener("change"', whatsappSubmitStart);
+  assert.ok(whatsappSubmitStart >= 0 && whatsappSubmitEnd > whatsappSubmitStart,
+    "public order form must have a dedicated WhatsApp submit handler");
+  const whatsappSubmit = publicJs.slice(whatsappSubmitStart, whatsappSubmitEnd);
+  for (const marker of [
+    "catalog-customer-name", "catalog-customer-phone", "catalog-customer-address",
+    "العناصر المطلوبة:", "الإجمالي التقديري:", "السعر عند الاستفسار",
+    "يرجى تأكيد التوافر والإجمالي النهائي قبل التنفيذ.",
+    "لا يوجد دفع إلكتروني من صفحة الكتالوج.",
+    "https://wa.me/", "encodeURIComponent(message)", 'window.open(url, "_blank"',
+  ]) includes(whatsappSubmit, marker);
+  excludes(whatsappSubmit, /\\b(?:fetch|rpc)\\s*\\(|paymob|create_order|order-create|checkout/i,
+    "public WhatsApp submission must not call an order API, payment gateway, or online checkout");
+  includes(publicJs, '$("catalog-order-form").addEventListener("submit", submitWhatsappOrder);');
+  includes(publicJs, 'if (!currentWhatsapp) {');
+  excludes(publicJs, /functions\\/v1\\/(?:order-create|api\\/v1\\/orders)|paymob|payment-intent/i,
+    "public catalogue must remain independent of online payment/order endpoints");
   excludes(publicJs, /from\(['"](?:catalog_items|catalog_item_prices|businesses)['"]\)\.(?:insert|update|delete)/,
     "public page must not mutate catalog tables directly");
   includes(publicCss, ".catalog-cart-bar");
