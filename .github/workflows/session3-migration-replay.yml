@@ -186,7 +186,10 @@ jobs:
           echo "RC486_CATALOG_PRICE_VERSION_SERIALIZATION_INTEGRATION"
           psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc486_catalog_price_version_serialization_integration.sql
 
-          echo "SESSION3_TARGET_MIGRATION_INTEGRATIONS=PASS (RC485/RC923, RC925, RC486)"
+          echo "RC486_PRICE_VERSION_CONCURRENCY"
+          bash scripts/test-rc486-price-version-concurrency.sh "$db_url"
+
+          echo "SESSION3_TARGET_MIGRATION_INTEGRATIONS=PASS (RC485/RC923, RC925, RC486 + concurrent writers)"
 
       - name: Stop isolated Supabase instance
         if: always()
