@@ -380,3 +380,14 @@ The code changes are committed to the open PR but are not yet deployed as a comp
 1. GitHub `Vercel Preview Isolation` must finish with all four trusted OPTIONS preflights passing and all unrelated-origin requests receiving 403.
 2. Vercel deployment quota must be reset/resolved by the account owner; create one Preview from the then-current PR HEAD and confirm the deployed SHA exactly matches it.
 3. Test browser root asset/config loading, public directory, direct catalog, auth, and owner/staff/customer flows only against DEMO. Do not claim readiness before these pass.
+
+
+## Latest final state — 2026-12-01 — PR head and queued CI
+
+- PR #1234 latest HEAD after tracker-only commits: `63985bef2094b9f0c457bba1661d050edec12452`; OPEN / NOT MERGED. Latest application/function/test changes are in parent code/test commit `00cb966055503d0e29b7f26642c8e91e6eb9cc1c` and earlier CORS implementation commit `9f17c5d8646265910ec3835d2393e4039062e21c`.
+- Exact code/test commit `00cb966...` latest run list: `Vercel Preview Isolation` [46573466528](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573466528) QUEUED; `Catalog Admin CORS Boundary` [46573466708](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573466708) QUEUED; `Primary Catalog Frontend Validation` [46573466841](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573466841) CANCELLED. Other workflows include QUEUED and cancelled items. No exact code/test-head PASS is available.
+- Current Preview deployment listing has no current PR code/test deployment. Latest READY branch deployment remains `dpl_ALKF7dTpocRTmgPV5nTCu5wAwtfE` on `d68f57bf...`, earlier than the final loader/config/CORS fixes. New deployment blocked by Vercel daily `api-deployments-free-per-day` quota.
+- Current branch-specific Vercel setting: `VITE_BASE_PATH=/`, Preview-only, exact branch `fix/catalog-api-business-branch-scope-20261130`; read-back verified. No Production target.
+- DEMO Edge function read-back versions: `public-catalog-directory` v3, `public-catalog` v3, `catalog-admin` v2, `catalog-platform-admin` v3. Their `verify_jwt` values remained false/false/true/false respectively. All are ACTIVE and use the narrow helper.
+- Live OPTIONS requests have not been verified by this tool environment because direct curl could not resolve the Supabase hostname. The new GitHub Actions script will provide this test if/when the queued workflow runs. Do not represent the CORS network test as passed yet.
+- Production remains unchanged and read-only. Existing production gate remains **50/100 — NOT READY FOR PRODUCTION**; this demo loader/CORS correction does not close the separate migration reconciliation, backup/restore, DEMO fixture, or release approval gates.
