@@ -654,3 +654,35 @@ A fresh read-only query was applied to five source files that had remained in th
 | **Total** | **89** |
 
 The three residual entries are RC440, RC463 and RC464B. This supersedes section 21's earlier 2/6/73/8 checkpoint. The 78 absent/incompatible files include five newly refreshed source contracts from this section, as well as the 20 entries in section 19. Do not replay any source migration on Production.
+
+
+## 22. Current read-back of five remaining sources with incompatible live function/policy contracts
+
+The following source files were rechecked against their full source definitions and current Production catalog/function bodies. Each is moved from unresolved/partial to **required source effect absent or incompatible by direct evidence**:
+
+| Source migration | Source blob SHA | Current Production evidence | Classification |
+|---|---|---|---|
+| RC441 `20261010030000` | `2f8d6fa23f41df934069d29d110f783cf623f2a2` | Source requires `mnty_can_platform_admin()` to require an active MNTY-PLATFORM SUPER_ADMIN with `scope=PLATFORM` and `full_control=true`, with empty search_path, and uses this helper for four MantiGO global RPCs. Live helper still delegates to `mnty_can('admin',NULL,NULL,NULL)`, has `search_path=public, pg_temp`, and live global RPCs remain on `search_path=public` without the source helper guard. | Required platform-scope / empty-path caller effect absent |
+| RC449 `20261010170000` | `41b9a07b4ec03f3672fa53ade8dd6417aa44d273` | Same source-required platform-root predicate and four caller path/guard requirements are not present in current function bodies/configuration. | Required MantiGO platform-admin scope effect absent |
+| RC495 `20261121020000` | `a8c220b4974deac4a73abdc9685480140d245b81` | All five named Storage policies exist, but all three platform-brand policies still use active user_memberships SUPER_ADMIN rather than `mnty_can_platform_admin()`; filename patterns remain the previous regex. Provider media INSERT/UPDATE still use COALESCE default-false claim checks rather than source's explicit `is_anonymous IS FALSE`. | Policies present; all source-required predicate repairs absent |
+| RC921 `20261123010000` | `fd2710056a3914137fca40a14b18a8520b843218` | Current medical status RPC is `search_path=public, pg_temp`; `ASSIGNED_PROVIDER_REQUIRED`, provider owner/profile match, and forward-only transition matrix are all absent. | Required assigned-provider/state-machine effect absent |
+| RC922 `20261123221950` | `39b0136f5a938aa437ab3b73c5864dc74857e3d1` | Current RPC allows a NULL-business SERVICE_PROVIDER membership in one predicate, but does not verify the same user's active owned provider profile and does not match the source assigned-profile binding; forward transition matrix remains absent and path remains `public, pg_temp`. | Required tenant-wide provider compatibility/assigned-profile guard incomplete |
+
+## 23. Final primary classification — supersedes earlier 2/6/73/8 checkpoint
+
+After those five source-specific contract checks, the mutually exclusive current primary categories across all 89 required source files are:
+
+| Primary classification | Count |
+|---|---:|
+| Exact full-file SQL match | **2** |
+| Effect proven another way | **6** (RC113 foundation, RC114, RC115, RC116, RC451, Qadam seed data) |
+| At least one required source effect absent or incompatible by direct evidence | **78** |
+| Unresolved / partial | **3** (RC440, RC463, RC464B) |
+| **Total** | **89** |
+
+Why three remain unresolved:
+- **RC440** is a dynamic one-time DO block. Current Production has 30 public SECURITY DEFINER functions still with bare `search_path=public`, while 17 exposed functions use `public, pg_temp`; this proves partial/currently divergent state but does not identify which functions qualified at the original execution time or whether newer functions were created later.
+- **RC463** has both target trigger functions and enabled triggers with PUBLIC/anon/authenticated/service_role EXECUTE revoked; one function has empty path while `assign_default_owner_to_unowned_business()` remains `search_path=public, auth`. Partial/mismatch, not wholly absent.
+- **RC464B** is a read-only preflight and leaves no durable artifact. Its current predicate counts pass, but there is no exact ledger ID or persistent effect proving it ran.
+
+**Task remains INCOMPLETE / BLOCKED.** No Production migration replay, ledger repair, schema/data/ACL/policy/Auth/Edge mutation was performed.
