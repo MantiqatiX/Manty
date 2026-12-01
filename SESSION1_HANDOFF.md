@@ -251,3 +251,16 @@ PR محل المراجعة: #1234
 - الخطوة الآمنة التالية: انتظار إغلاق CI على الرأس الحالي، ثم توفير/اعتماد Auth accounts ومسار seed معتمد لبيانات قابلة للتخلص داخل DEMO فقط، وإعادة تنفيذ المسارات الستة السابقة. إذا لم يتوفر ذلك، يبقى الحكم INCOMPLETE ولا يتم تجاوز الحواجز.
 
 **الحالة: لم تكتمل مهمة الجلسة 1. لا دمج، لا ترحيلات، لا نشر Edge Functions، ولا أي تعديل على Production.**
+
+
+### تصحيح الحالة بعد تحديث PR — 2026-12-01
+- إعادة القراءة التالية أكدت أن PR #1234 أصبح على الرأس `f8e3379bd45df714ec82b194b35908b1409a6acb`، وما زال OPEN وغير مدمج.
+- مقارنة الرأس مع main: `ahead_by=110`, `behind_by=0`.
+- آخر commit على هذا الرأس بعنوان `docs: refresh session 2 migration audit addendum`، ويقتصر على إضافة توثيق لمراجعة الجلسة الثانية؛ لا يظهر منه تعديل جديد في كود الكتالوج مقارنة بالرأس السابق.
+- تشغيلات CI التي تخص هذا الرأس عند آخر قراءة:
+  - Primary Catalog Frontend Validation `46566307647`: PENDING.
+  - Legacy Catalog Module Validation `46566307651`: QUEUED.
+  - Deploy MantiqatiX Web `46566307626`: QUEUED.
+  - Order Idempotency `46566307797`, Order Status Branch Scope `46566307902`, Backend-only Module Boundary `46566307678`, SMM Deferred Storefront `46566307659`, RC425 Atomicity `46566307630`, Marketing Workspace `46566307576`, MantiGO Privacy `46566307579`, Module Professionalization `46566307628`: QUEUED أو PENDING.
+- لا توجد نتيجة نهائية على الرأس `f8e3379b` يمكن اعتمادها حتى هذه القراءة. تُهمل نتائج الرؤوس السابقة في اعتماد الاختبار النهائي.
+- تمت إعادة التحقق من ملف هذا التسليم بعد تحديثه؛ أول سطر ما زال `لم تكتمل مهمة الجلسة 1`.
