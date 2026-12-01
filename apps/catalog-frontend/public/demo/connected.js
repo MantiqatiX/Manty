@@ -278,21 +278,39 @@
 
   function renderAuth(message = '', messageType = 'error') {
     const isSignup = authMode === 'signup';
+    const isRecovery = authMode === 'recovery';
+    const isPasswordUpdate = authMode === 'update-password';
+    const title = isSignup ? 'إنشاء حساب DEMO' : isRecovery ? 'استعادة كلمة المرور' : isPasswordUpdate ? 'تعيين كلمة مرور جديدة' : 'الدخول إلى نسخة DEMO';
+    const emailField = isPasswordUpdate ? '' :
+      '<div class="field"><label for="auth-email">البريد الإلكتروني (اسم الدخول)</label><input id="auth-email" name="email" type="email" required maxlength="180" autocomplete="username" placeholder="you@example.com"></div>';
+    const passwordField = isRecovery ? '' :
+      '<div class="field"><label for="auth-password">' + (isPasswordUpdate ? 'كلمة المرور الجديدة' : 'كلمة المرور') + '</label><input id="auth-password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="' + (isSignup || isPasswordUpdate ? 'new-password' : 'current-password') + '" placeholder="8 أحرف على الأقل"></div>';
+    const confirmField = isPasswordUpdate ?
+      '<div class="field"><label for="auth-password-confirm">تأكيد كلمة المرور الجديدة</label><input id="auth-password-confirm" name="passwordConfirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></div>' : '';
+    const switchPanel = isRecovery || isPasswordUpdate
+      ? '<div class="auth-switch"><button type="button" class="btn btn-secondary" data-action="auth-mode" data-mode="login">العودة لتسجيل الدخول</button></div>'
+      : '<div class="auth-switch"><button type="button" class="btn ' + (!isSignup ? 'active' : 'btn-secondary') + '" data-action="auth-mode" data-mode="login">تسجيل الدخول</button>' +
+        '<button type="button" class="btn ' + (isSignup ? 'active' : 'btn-secondary') + '" data-action="auth-mode" data-mode="signup">إنشاء حساب</button></div>';
+    const submitLabel = isSignup ? 'إنشاء حساب تجريبي' : isRecovery ? 'إرسال رابط الاستعادة' : isPasswordUpdate ? 'حفظ كلمة المرور الجديدة' : 'دخول';
+    const description = isRecovery
+      ? 'اكتب بريد حساب المالك وسنرسل إليه رابطًا آمنًا لاختيار كلمة مرور جديدة.'
+      : isPasswordUpdate
+        ? 'أدخل كلمة مرور جديدة لا تقل عن 8 أحرف. لن نطلب منك كلمة المرور القديمة.'
+        : 'اسم الدخول هو بريدك الإلكتروني. نظام تسجيل الدخول بـ Google في الإنتاج لم يتغير.';
     app.innerHTML =
       '<div class="auth-layout"><section class="hero-panel">' +
       '<div><span class="hero-label">MANTIQATIX · DATABASE DEMO</span><h1>كتالوج نشاطك في رابط واحد</h1>' +
       '<p>أنشئ حسابًا تجريبيًا بالبريد وكلمة مرور، وأنشئ نشاطك وأضف المنتجات والأسعار. كل البيانات هنا في قاعدة DEMO منفصلة عن الإنتاج.</p></div>' +
       '<div class="sector-list"><div class="sector-chip">🍽️ مطاعم وكافيهات</div><div class="sector-chip">⚕️ صيدليات</div><div class="sector-chip">🩺 أطباء وعيادات</div><div class="sector-chip">🛍️ متاجر</div></div>' +
       '<p class="tiny">استخدم بريدًا تملكه وكلمة مرور تجريبية. لا تستخدم كلمة مرور Gmail، ولا توجد مدفوعات حقيقية أو بيانات إنتاج في هذه البيئة.</p></section>' +
-      '<section class="panel"><h2 class="screen-title">' + (isSignup ? 'إنشاء حساب DEMO' : 'الدخول إلى نسخة DEMO') + '</h2>' +
-      '<p class="sub-title">اسم الدخول هو بريدك الإلكتروني. نظام تسجيل الدخول بـ Google في الإنتاج لم يتغير.</p>' +
-      '<div class="auth-switch"><button type="button" class="btn ' + (!isSignup ? 'active' : 'btn-secondary') + '" data-action="auth-mode" data-mode="login">تسجيل الدخول</button>' +
-      '<button type="button" class="btn ' + (isSignup ? 'active' : 'btn-secondary') + '" data-action="auth-mode" data-mode="signup">إنشاء حساب</button></div>' +
-      '<form id="auth-form" data-mode="' + (isSignup ? 'signup' : 'login') + '" class="form-stack">' +
+      '<section class="panel"><h2 class="screen-title">' + title + '</h2>' +
+      '<p class="sub-title">' + description + '</p>' +
+      switchPanel +
+      '<form id="auth-form" data-mode="' + authMode + '" class="form-stack">' +
       (isSignup ? '<div class="field"><label for="auth-name">الاسم</label><input id="auth-name" name="fullName" required maxlength="100" autocomplete="name" placeholder="اسمك أو اسم المسؤول"></div>' : '') +
-      '<div class="field"><label for="auth-email">البريد الإلكتروني (اسم الدخول)</label><input id="auth-email" name="email" type="email" required maxlength="180" autocomplete="username" placeholder="you@example.com"></div>' +
-      '<div class="field"><label for="auth-password">كلمة المرور</label><input id="auth-password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" placeholder="8 أحرف على الأقل"></div>' +
-      '<div class="form-actions"><button class="btn btn-primary" type="submit">' + (isSignup ? 'إنشاء حساب تجريبي' : 'دخول') + '</button></div></form>' +
+      emailField + passwordField + confirmField +
+      '<div class="form-actions"><button class="btn btn-primary" type="submit">' + submitLabel + '</button></div></form>' +
+      (!isSignup && !isRecovery && !isPasswordUpdate ? '<div class="auth-recovery-actions"><button type="button" class="btn btn-secondary btn-small" data-action="auth-mode" data-mode="recovery">نسيت كلمة المرور؟</button></div>' : '') +
       (message ? '<div id="auth-message" class="auth-confirm-card ' + (messageType === 'error' ? 'connected-error' : 'connected-success') + '" role="status">' + esc(message) + '</div>' : '') +
       '<p class="connected-note">قد يطلب Supabase تأكيد البريد الإلكتروني قبل أول دخول حسب إعدادات المشروع. لا يلزم تفعيل Google OAuth لاختبار DEMO.</p></section></div>';
   }
@@ -302,12 +320,44 @@
     const values = new FormData(form);
     const email = String(values.get('email') || '').trim().toLowerCase();
     const password = String(values.get('password') || '');
+    const passwordConfirm = String(values.get('passwordConfirm') || '');
     const fullName = String(values.get('fullName') || '').trim();
-    if (!email || password.length < 8) return renderAuth('أدخل بريدًا صحيحًا وكلمة مرور من 8 أحرف على الأقل.', 'error');
-    if (mode === 'signup' && !fullName) return renderAuth('أدخل الاسم لإنشاء الحساب.', 'error');
+    if (mode === 'recovery') {
+      if (!email) return renderAuth('أدخل البريد الإلكتروني المرتبط بحساب المالك.', 'error');
+    } else if (mode === 'update-password') {
+      if (password.length < 8) return renderAuth('كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.', 'error');
+      if (password !== passwordConfirm) return renderAuth('تأكيد كلمة المرور غير مطابق. أعد كتابة الكلمتين.', 'error');
+    } else {
+      if (!email || password.length < 8) return renderAuth('أدخل بريدًا صحيحًا وكلمة مرور من 8 أحرف على الأقل.', 'error');
+      if (mode === 'signup' && !fullName) return renderAuth('أدخل الاسم لإنشاء الحساب.', 'error');
+    }
     const button = $('button[type="submit"]', form);
     if (button) button.disabled = true;
     try {
+      if (mode === 'recovery') {
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (error) throw error;
+        authMode = 'login';
+        renderAuth('إذا كان هذا البريد مسجلًا، فستصله رسالة استعادة. افتح الرسالة من نفس البريد واتبع الرابط لاختيار كلمة مرور جديدة، وافحص مجلد الرسائل غير المرغوب فيها أيضًا.', 'success');
+        return;
+      }
+      if (mode === 'update-password') {
+        const { error } = await sb.auth.updateUser({ password });
+        if (error) throw error;
+        const { data: currentSession, error: sessionError } = await sb.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (currentSession?.session) {
+          authMode = 'login';
+          await bootstrap(currentSession.session);
+          toast('تم تحديث كلمة المرور بنجاح.', 'success');
+        } else {
+          authMode = 'login';
+          renderAuth('تم تحديث كلمة المرور. سجّل الدخول الآن باستخدام كلمة المرور الجديدة.', 'success');
+        }
+        return;
+      }
       if (mode === 'signup') {
         const { data: result, error } = await sb.auth.signUp({
           email,
@@ -331,7 +381,10 @@
       if (!result?.session) throw new Error('لم يتم إنشاء جلسة دخول. تحقق من تأكيد البريد ثم أعد المحاولة.');
       await bootstrap(result.session);
     } catch (error) {
-      renderAuth((mode === 'signup' ? 'تعذر إنشاء الحساب: ' : 'تعذر تسجيل الدخول: ') + errorText(error), 'error');
+      const prefix = mode === 'signup' ? 'تعذر إنشاء الحساب: ' :
+        mode === 'recovery' ? 'تعذر طلب الاستعادة: ' :
+        mode === 'update-password' ? 'تعذر تحديث كلمة المرور: ' : 'تعذر تسجيل الدخول: ';
+      renderAuth(prefix + errorText(error), 'error');
     } finally {
       if (button && button.isConnected) button.disabled = false;
     }
@@ -917,7 +970,8 @@
     const button = event.target.closest('[data-action]');
     if (!button) return;
     if (button.dataset.action === 'auth-mode') {
-      authMode = button.dataset.mode === 'signup' ? 'signup' : 'login';
+      const requestedMode = button.dataset.mode;
+      authMode = ['signup', 'recovery'].includes(requestedMode) ? requestedMode : 'login';
       return renderAuth();
     } else if (button.dataset.action === 'open-activity') {
       window.location.href = './activity.html?business=' + encodeURIComponent(button.dataset.businessId || '');
@@ -1023,10 +1077,24 @@
     sb = sdk.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
       auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
     });
+    let passwordRecoveryPending = routeParams.get('type') === 'recovery' ||
+      new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
+    sb.auth.onAuthStateChange(event => {
+      if (event === 'PASSWORD_RECOVERY') {
+        passwordRecoveryPending = true;
+        authMode = 'update-password';
+        renderAuth('تم التحقق من رابط الاستعادة. أدخل كلمة مرور جديدة للحساب.', 'success');
+      }
+    });
     const { data: sessionData, error } = await sb.auth.getSession();
     if (error) {
       data.dataError = errorText(error);
       renderAuth();
+      return;
+    }
+    if (passwordRecoveryPending) {
+      authMode = 'update-password';
+      renderAuth('تم التحقق من رابط الاستعادة. أدخل كلمة مرور جديدة للحساب.', 'success');
       return;
     }
     if (sessionData.session) await bootstrap(sessionData.session);
