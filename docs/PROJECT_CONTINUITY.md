@@ -1,3 +1,27 @@
+# Latest verified continuation — 2026-12-01 — DEMO CORS repair
+
+## 2026-12-01 — DEMO Vercel CORS repair and remote preflight validation
+
+- Read-only investigation found the DEMO Edge Functions for `public-catalog-directory`, `public-catalog`, `catalog-admin`, and `catalog-platform-admin` rejected Vercel Preview origins even after the UI loader was fixed. Their CORS allowlists previously allowed GitHub Pages and localhost only. `public-catalog-directory` was already returning server-side GET 200, but that did not prove browser CORS.
+- Added shared helper `supabase/functions/_shared/mantiqatix-vercel-preview-origin.mjs`. It permits only HTTPS origins from `mnti-demo.vercel.app`, `mnti-demo-islamnagy2022-6503.vercel.app`, and deployment/branch hosts matching `mnti-demo-<project-alias>-islamnagy2022-6503.vercel.app`. It rejects lookalike projects, other Vercel apps, credentials, non-HTTPS, non-canonical origins, and nonstandard ports.
+- Updated the four Edge Function source files to use the shared helper while preserving their existing allowed GitHub Pages/localhost origins, CORS methods/headers, `ORIGIN_NOT_ALLOWED` guards, authorization logic, and JWT configuration.
+- Deployed only to MantiqatiX-DEMO project `lkijdgqanbqjudiducjt`: `public-catalog-directory` v3 (`verify_jwt=false`), `public-catalog` v3 (`verify_jwt=false`), `catalog-admin` v2 (`verify_jwt=true` preserved), `catalog-platform-admin` v3 (`verify_jwt=false` preserved). Read-back confirmed all four ACTIVE, helper file present, helper used, and rejection guard retained.
+- Added helper acceptance/rejection assertions to `scripts/validate-vercel-preview-isolation.mjs`; added `scripts/test-vercel-preview-cors.mjs` to issue real `OPTIONS` preflights against all four DEMO functions from the branch Preview origin, validate ACAO/methods/headers, and verify an unrelated Vercel origin receives 403. Added it to `.github/workflows/vercel-preview-isolation.yml`.
+- Updated `scripts/validate-catalog-admin-cors-boundary.mjs` so its source contract allows only the GitHub Pages Production origin and the isolated DEMO Preview helper; wildcard CORS remains forbidden.
+- Local Node harness passed for the shared helper: 4 accepted MantiqatiX DEMO domains and 7 rejected hostile/invalid origins. Container `curl` could not resolve `lkijdgqanbqjudiducjt.supabase.co` (DNS unavailable in this execution environment), so live OPTIONS preflight has not yet been verified here.
+- Latest PR head at this checkpoint: `bd6aa6ee53cf4d0d0a7e15f04d4851a32dfa3e5d`, OPEN / NOT MERGED. GitHub Actions are queued, including `Vercel Preview Isolation` [46573158209](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573158209) and `Catalog Admin CORS Boundary` [46573152126](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573152126). No CI PASS is yet claimed.
+- No current Preview deployment from the latest PR head exists. Vercel's daily `api-deployments-free-per-day` limit still blocks new deployment; prior READY alias from commit `d68f57bf...` predates later loader/CORS fixes and must not be used for DEMO data entry.
+- Production isolation: no Production Edge Functions, Supabase database, Auth, Storage, RLS/GRANT, environment variables, payments, wallet, settlement, or business/customer records were changed. Production release remains BLOCKED / NOT CERTIFIED.
+
+### Next verification
+1. Wait for the current GitHub Actions to leave QUEUED and resolve any real failures.
+2. Confirm the `test-vercel-preview-cors.mjs` run passes all 4 trusted preflights and 4 untrusted-origin denials.
+3. After Vercel's daily quota is restored or the project owner resolves it, deploy exactly the then-current PR HEAD as Preview, confirm its deployed SHA matches, and perform browser smoke tests for page boot, public directory, login, catalog view, and admin API against DEMO.
+4. Keep Production read-only until the unrelated migration/restore/release gates are independently closed.
+
+---
+---
+
 # Latest verified continuation — 2026-12-01 — Vercel Preview branch env and browser-test isolation
 
 ## 2026-12-01 — Vercel Preview branch fallback and Production E2E config selection
