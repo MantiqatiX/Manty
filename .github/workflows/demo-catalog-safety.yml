@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'supabase/demo/**'
-      - 'supabase/functions/demo-public-catalog/**'
+      - 'supabase/demo/functions/demo-public-catalog/**'
       - 'scripts/validate-demo-catalog-safety.mjs'
       - '.github/workflows/demo-catalog-safety.yml'
   push:
@@ -13,7 +13,7 @@ on:
       - fix/demo-business-create-activation-order-20261201
     paths:
       - 'supabase/demo/**'
-      - 'supabase/functions/demo-public-catalog/**'
+      - 'supabase/demo/functions/demo-public-catalog/**'
       - 'scripts/validate-demo-catalog-safety.mjs'
       - '.github/workflows/demo-catalog-safety.yml'
   workflow_dispatch:
