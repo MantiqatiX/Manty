@@ -137,7 +137,7 @@ This was an earlier checkpoint only. The latest primary classification is **2 ex
 The three distinct-source count additions are now explicit: RC113 index migration `20261027090000`, RC479 restrictive SELECT policy migration `20261120193000`, and RC117 provenance forward migration `20261126020000`. The separate RC113/RC114/RC115/RC116/RC451 alternate-effect proofs are five primary-classification rows, not source SQL exact matches.
 
 
-## 11. Latest 2026-12-01 read-back — 20 additional source effects
+## 11. Current 2026-12-01 read-back — 20 additional source effects (checkpoint, superseded by sections 12–13)
 
 New direct Production evidence moves 20 of the former unresolved files into the absent-required-effect category:
 
