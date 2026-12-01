@@ -30,6 +30,12 @@ assert.throws(
   'Unknown Vercel projects must not silently receive Production credentials.',
 );
 
+assert.throws(
+  () => evaluateForHost('mnti-demoevil.vercel.app'),
+  /unrecognized Vercel host/,
+  'A hostname that only shares the mnti-demo prefix without a delimiter must fail closed.',
+);
+
 const production = evaluateForHost('islamnagy2022-eng.github.io');
 assert.equal(production.MNTY_RUNTIME_ENV, 'PRODUCTION');
 assert.equal(new URL(production.MANTIQATIX_CONFIG.supabaseUrl).hostname, 'moyhiluyhjsujhwlyeuu.supabase.co');
