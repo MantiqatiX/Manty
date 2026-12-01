@@ -31,7 +31,7 @@ const supabaseConfig = read("supabase/config.toml");
 const workflow = read(".github/workflows/pages.yml");
 
 check("production_entry_loads_catalog_module", () => {
-  includes(read("web/index.html"), "catalog-module.js?v=rc107-catalog-production");
+  includes(read("web/index.html"), "catalog-module.js?v=rc108-whatsapp-only-catalog");
   includes(read("web/index.html"), "config.js");
 });
 check("existing_google_oauth_unchanged", () => {
