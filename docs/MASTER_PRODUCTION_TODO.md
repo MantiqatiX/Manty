@@ -5831,3 +5831,11 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 - Production remains read-only; no merge, Production deployment, migration, secret change, or customer/business data operation performed. Release remains BLOCKED / NOT CERTIFIED.
 
 Next: re-read CI on the updated commit; investigate the public RPC 401 through approved secret/environment configuration without printing values; then rerun the failing checks. Keep PR open and Production unchanged.
+
+
+## 2026-12-01 — PR #1234 Pages validation repair
+
+- [x] Corrected the legacy artifact config-path assertion in `.github/workflows/pages.yml`: legacy is built with `/MantiqatiX/legacy/`, so its `config.js` reference must be `/MantiqatiX/legacy/config.js`.
+- Source-only workflow commit: `a9b24436c44414c1ac3a271cea8ef142f6215d76` on `fix/catalog-api-business-branch-scope-20261130`.
+- [ ] Verify exact-head rerun. Prior `Vercel Preview Isolation` and `Catalog Admin CORS Boundary` passed (including live DEMO CORS); Primary Catalog Frontend build/browser E2E and forward migration replay were in progress; Pages deployment was skipped because validation failed.
+- Production remains read-only; PR #1234 remains unmerged. Do not mark release ready based on this workflow-only correction.
