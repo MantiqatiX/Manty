@@ -4,6 +4,7 @@ import { selectAuthoritativeCatalogPrice } from "./catalog-pricing.mjs";
 import {
   canCreateOrderAsStaff,
   filterAuthorizedCatalogStaffMemberships,
+  filterPublicCatalogPriceAndOptionRows,
   hasExplicitPublicPricePermission,
   isActiveCustomerMembership,
   isActiveMembership,
@@ -127,6 +128,39 @@ test("public item availability and price disclosure require strict boolean opt-i
   assert.equal(hasExplicitPublicPricePermission({ metadata: { catalog_public: { show_price: true } } }), true);
   assert.equal(isPubliclyAvailableCatalogItem({ metadata: {} }), false);
   assert.equal(hasExplicitPublicPricePermission({ metadata: { catalog_public: null } }), false);
+});
+
+test("public price and option deltas are filtered by each item's explicit consent", () => {
+  const items = [
+    { id: "public-item", metadata: { catalog_public: { show_price: true } } },
+    { id: "hidden-price-item", metadata: { catalog_public: { show_price: false } } },
+    { id: "missing-consent-item", metadata: { catalog_public: {} } },
+  ];
+  const prices = [
+    { catalog_item_id: "public-item", unit_price: 50 },
+    { catalog_item_id: "hidden-price-item", unit_price: 20 },
+    { catalog_item_id: "missing-consent-item", unit_price: 10 },
+    { catalog_item_id: "unknown-item", unit_price: 5 },
+  ];
+  const options = [
+    { id: "public-option", catalog_item_id: "public-item", price_delta: 4 },
+    { id: "hidden-price-option", catalog_item_id: "hidden-price-item", price_delta: 7 },
+    { id: "missing-consent-option", catalog_item_id: "missing-consent-item", price_delta: 9 },
+    { id: "unknown-option", catalog_item_id: "unknown-item", price_delta: 11 },
+  ];
+
+  const result = filterPublicCatalogPriceAndOptionRows(items, prices, options);
+  assert.deepEqual(result.prices, [{ catalog_item_id: "public-item", unit_price: 50 }]);
+  assert.deepEqual(result.options, [
+    { id: "public-option", catalog_item_id: "public-item", price_delta: 4 },
+  ]);
+});
+
+test("public price and option filters fail closed for malformed input", () => {
+  assert.deepEqual(
+    filterPublicCatalogPriceAndOptionRows(null, [{ catalog_item_id: "x" }], [{ catalog_item_id: "x" }]),
+    { prices: [], options: [] },
+  );
 });
 
 test("branch-specific effective prices outrank shared prices and use the database ordering", () => {
