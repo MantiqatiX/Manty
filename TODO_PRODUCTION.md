@@ -3,8 +3,8 @@
 - Priority: P1 customer-facing availability / truthful error state.
 - Evidence: initial `fetchPublicDirectory()` catch in `apps/catalog-frontend/src/context/AppContext.tsx` logged only to console; `DirectoryView.tsx` subsequently presented the empty-catalog message after loading ended.
 - Acceptance: persist initial request error in context; distinguish failure from empty catalog; offer retry; add source-contract regression assertions; pass exact-head catalog build/tests; no production data or access-control changes.
-- Branch: `fix/catalog-initial-load-error-retry`. Implementation commits: `0aa2cea0ae96fc0f77a888353de7b177c3088637`, `45f6def99bea129e77e5e642ed6cceb38f67851e`.
-- Status: implementation and regression assertions added; exact-head PR #1241 checks completed successfully: build, validate, and professional dashboard browser E2E passed. Vercel Preview is blocked by the daily deployment quota; no deployed-origin verification. PR remains draft/open pending review. No production deployment.
+- Initial implementation branch: `fix/catalog-initial-load-error-retry` (PR #1241). Preferred safe follow-up: `fix/catalog-safe-error-copy` (PR #1242), which uses a fixed Arabic error message and does not expose raw backend error details.
+- Status: PR #1242 head `9d464f513f314b8ffa8e1b3b1fdc74e4706c2a6b` passed all 38 applicable CI/check jobs; two production-only workflow jobs were skipped for PR context. Vercel Preview deployed and reported Ready. PR #1242 remains draft pending review; no merge to `main` and no production deployment. PR #1241 is superseded by the safer follow-up.
 
 ---
 
