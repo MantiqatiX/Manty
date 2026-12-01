@@ -236,3 +236,13 @@ Percentages may be reported only when tied to a defined measurable checklist; la
 1. Inspect the exact-head `Vercel Preview Isolation`, `Primary Catalog Frontend Validation`, and `Deploy MantiqatiX Web` results; fix any source-level failures and rerun.
 2. After Vercel quota is restored/resolved by the project owner, deploy only the exact current PR HEAD as Preview, verify the deployed SHA, and run page boot, directory, login, catalog, and four live CORS preflights against DEMO.
 3. Keep PR open/unmerged and Production read-only; proceed to disposable owner/staff/customer fixtures only after Preview identity and isolation are confirmed.
+
+
+### Read-back update — 2026-12-01 — CI progress after config split
+
+- Source code remains at `04b8533631009d21b651c82b8d36007693a85ee3`; current PR HEAD is `d8558534797c03e7b0f3489bb2c3011415ca3804` after documentation-only tracker updates. PR #1234 is OPEN / NOT MERGED.
+- Exact source workflow `46582986698` Vercel Preview Isolation: SUCCESS. `46582986671` Catalog Admin CORS Boundary source-contract job: SUCCESS.
+- Additional completed checks: Public Directory Keyset Pagination `46582986804` SUCCESS; Flexible commission drafts `46582986755` SUCCESS; MantiGO Open Ride Privacy Boundary `46582986655` SUCCESS; Marketing Workspace Contract `46582986726` SUCCESS.
+- Primary Catalog Frontend Validation `46582986688`: build job QUEUED; browser E2E and employee RBAC PostgreSQL jobs CANCELLED, not passed. Deploy MantiqatiX Web `46582986913`: validation/deploy jobs CANCELLED; public-only check SKIPPED. Other workflows remain QUEUED or IN_PROGRESS. Do not report full CI green.
+- Vercel lookup for current docs-only HEAD `d8558534...`: no deployment found. Do not use an older READY Preview for testing. The known daily Vercel deployment quota remains an unresolved blocker.
+- Production remains read-only and release remains BLOCKED / NOT CERTIFIED.
