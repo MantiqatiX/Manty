@@ -293,3 +293,8 @@ The PR-triggered [Forward Migration Chain Replay run 46570263115](https://github
 - The 283-row checkpoint age, 81 unresolved source/ledger reconciliations, populated DEMO smoke tests, and current-state backup/restore rehearsal remain unresolved.
 
 **Disposition remains BLOCKED / NOT CERTIFIED.** No Production/DEMO data, DDL, function ACLs, RLS policies, Auth configuration, Edge Functions, or `main` changes were made while diagnosing or correcting this disposable test fixture.
+
+
+## 16. Current PR increment source-scope check
+
+Compared PR head `eeda2f434040872ce37f05d939dbd4146c732f22` with the newer observed PR head `f44e423b83c3e9130527edc0dce443f34845ed50`. The comparison reports 31 commits ahead and 17 changed paths; none is under `supabase/migrations/**`. The incremental changes are workflow/configuration, documentation, browser test, and catalog Edge/API source files. The six high-risk migration SQL files remain unchanged in this PR increment. PR #1234 remains open and unmerged; do not treat its queued checks as completed results.
