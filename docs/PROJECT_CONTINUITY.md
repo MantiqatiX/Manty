@@ -1,3 +1,22 @@
+# Latest verified continuation — 2026-12-01 — Vercel Preview loader repair
+
+## 2026-12-01 — Vercel Preview loader and DEMO-isolation repair
+
+- Diagnosed the Vercel `mnti-demo` boot failure from exact deployment/source evidence: Vite was building with the GitHub Pages base path on a Vercel root deployment, while `index.html` loaded the Supabase config from a fixed `/MantiqatiX/config.js` path.
+- The Vercel Preview config also previously selected the Production Supabase project. On PR #1234 branch `fix/catalog-api-business-branch-scope-20261130`, changed the Vercel Vite base to `/`, changed the config script URL to `%BASE_URL%config.js`, and isolated `mnti-demo` Vercel hostnames to MantiqatiX-DEMO (`lkijdgqanbqjudiducjt`). Unknown Vercel hosts fail closed. GitHub Pages keeps its existing Production config.
+- Tightened the hostname allowlist to exact `mnti-demo.vercel.app` or `mnti-demo-*` under `.vercel.app`; lookalikes such as `mnti-demoevil.vercel.app` are blocked.
+- Added `scripts/validate-vercel-preview-isolation.mjs` and `.github/workflows/vercel-preview-isolation.yml`, covering the DEMO and Production mappings, deceptive/unknown host rejection, and root asset/config paths.
+- Commits: `d68f57bf13f034e905a48bc7290a400590854335`, `ce877e2dd98ab9aa5476b98ff127f1481c079872`, `5b275f4a1ed9a824567d2044e0bf3ae7ae3e6a50`, `eeda2f434040872ce37f05d939dbd4146c732f22`, `4d83b9dbddeb2c2e313922e972ca77ed825f5585`, `3e2ee0f5c5eaf94e0d50484df423b8820ef3eab8`. Current PR head is `3e2ee0f5c5eaf94e0d50484df423b8820ef3eab8`; PR #1234 remains OPEN / NOT MERGED.
+- Local isolated Node runtime check: PASS for stable and deployment-specific `mnti-demo*.vercel.app` hostnames selecting DEMO, unrelated/deceptive Vercel hostnames failing closed, and the GitHub Pages host retaining Production mapping. This was a focused harness check, not a full Vite/browser test.
+- Exact-head GitHub Actions: 15 runs remain QUEUED, including `Vercel Preview Isolation` run [46570909807](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46570909807). No check is marked passed on this SHA yet.
+- Vercel automatic deployment `dpl_ALKF7dTpocRTmgPV5nTCu5wAwtfE` is READY only for earlier commit `d68f57bf13f034e905a48bc7290a400590854335`; it predates the final HTML/config and stricter hostname-guard changes. A manual deployment pinned to the then-current full head was rejected with HTTP 402 `api-deployments-free-per-day` (>100 deployments; retry-after 86400 seconds). No workaround or billing change was attempted.
+- Status: source repair committed; exact-head CI QUEUED; final Preview deployment and browser smoke test BLOCKED by Vercel quota. Do not use the older Preview for data entry. Do not merge or deploy Production. Production remains read-only and the full platform gate remains BLOCKED / NOT CERTIFIED.
+- Next: after exact-head GitHub workflows complete and Vercel quota is restored (or owner resolves the limit), deploy only the current PR head as Preview, confirm the actual built root paths and DEMO runtime, then test public directory, auth, catalog reads and role flows against DEMO only.
+- No Production mutations: no Production DB/SQL/migration, Auth, RLS/GRANT, Storage, Edge, payment, wallet, settlement, or customer/business data changes.
+
+---
+---
+
 # Latest verified continuation — 2026-12-01 — mandatory workflow and catalog release checkpoint
 
 - Mandatory operating contract: read [SITE_WORKFLOW.md](../SITE_WORKFLOW.md) before any site-related analysis or action. Root [AGENTS.md](../AGENTS.md) and [.github/copilot-instructions.md](../.github/copilot-instructions.md) enforce the same entry gate for repository agents.
