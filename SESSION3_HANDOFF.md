@@ -243,3 +243,53 @@ A fresh GitHub API read after the previous handoff update confirms:
 ## 14. Handoff document commit/read-back
 
 The Section 13 evidence was committed on the audit branch, then its PR replay URL typo was corrected. The resulting documentation commit is `99e37c13f266dcc165d040a5b45510d12070bee3`. A fresh read-back confirmed Section 13 is present and both CI runs remain queued; this documentation-only update does not trigger or alter either test workflow. No Production, DEMO, `main`, or PR #1234 source changes were made by this handoff update.
+
+
+## 15. RC485 ACL replay failure diagnosis and isolated fixture correction
+
+The final replay [46569711000](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46569711000) completed with **failure at the ACL integration step**, after all earlier migration work in that job had succeeded:
+
+- All six migration-source validators passed.
+- The historical 283-row schema-only checkpoint was restored.
+- All **133** later timestamp-ordered migrations applied successfully.
+- RC485/RC923 registry-root/FORCE-RLS/anonymous-session integration passed for seven functions.
+- RC925 confirmed-identity and missing-claim integration passed across all seven functions.
+- The new service-role ACL integration stopped on the first mismatch: `adjust_catalog_stock_backend(...)` had effective `service_role EXECUTE=true` in the disposable local instance, while Production's observed ACL is false. The script stopped before the RC486 structural/concurrency tests, so no RC486 writer-race result is certified from this run.
+
+### Root cause and evidence
+
+A fresh, strictly read-only Production query inspected `pg_proc.proacl`, expanded ACL entries, and effective privileges for all seven catalog RPC signatures. It confirmed:
+- `authenticated`: EXECUTE **7/7**.
+- `anon`: EXECUTE **0/7**.
+- `service_role`: EXECUTE **3/7**, only item, price, and settings upserts.
+- For `adjust_catalog_stock_backend`, Production ACL is `{postgres=X/postgres,authenticated=X/postgres}`; service_role has no effective EXECUTE.
+  
+The checked-in RC485, RC923, and RC925 function replacement sources do not contain GRANT/REVOKE statements for these ACLs. RC107's original adjust-stock migration explicitly revokes from PUBLIC and anon and grants authenticated, but does not explicitly revoke service_role. The isolated local Supabase role/ACL state therefore differed from the inspected Production state for this RPC; this is a test-fixture parity mismatch, not evidence that RC485 changed the Production ACL. Production's ledger and catalog were not changed.
+
+### Correction committed on the audit branch only
+
+Added `supabase/tests/baselines/production_live_catalog_rpc_service_role_acl_overlay_fixture.sql`. It:
+- Preflights the four exact signatures for which Production denies service_role.
+- Revokes service_role only from those four functions inside the disposable replay database.
+- Verifies those four remain executable by authenticated, denied to anon, and denied to service_role.
+- Leaves the three Production-approved service_role RPC grants intact.
+- Explicitly documents that this fixture must never run against Production or DEMO.
+
+Updated `.github/workflows/session3-migration-replay.yml` to apply this overlay immediately before `20261120200000_rc485_catalog_rpc_registry_root.sql`, then allow RC485/RC923/RC925 to replace the functions and let the post-replay integration assert that the effective Production ACL matrix was preserved. The workflow path filter now includes the overlay file so future edits trigger a replay.
+
+- Overlay fixture commit: `4e40613036fa679f1d9a93478ab05c1f798d0bde`.
+- Workflow correction commit: `10d80b3b6596596566669c22c34f031731fc745b`.
+- Corrected isolated replay: [46574229947](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46574229947), **QUEUED** at last read; its job had not started. Do not call the ACL or concurrency tests passed until its log has the expected PASS markers.
+
+### Independent PR forward-chain result
+
+The PR-triggered [Forward Migration Chain Replay run 46570263115](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46570263115) later completed **SUCCESS** on PR head `eeda2f434040872ce37f05d939dbd4146c732f22`. Both jobs succeeded: the complete 133-migration forward replay from the checked-in historical schema checkpoint, and RC921/RC922 PostgreSQL 17 behavior/concurrency checks. This is valid evidence for that earlier PR head and checkpoint only; it is not a replay from the current Production 317-row checkpoint.
+
+### Current PR head status at this recheck
+
+- PR #1234 is still **OPEN / NOT MERGED**, base SHA `dc9bcf05658692f17a65e614d6cc27c883a1e78a`, latest observed head `f44e423b83c3e9130527edc0dce443f34845ed50`.
+- Its latest observed check-run inventory contained 50 checks: 48 queued, one in progress, one skipped, and no failures at that read. Treat queued/in-progress checks as pending, not passes.
+- Production ledger recheck remained 317 rows, latest version `20261130214439`.
+- The 283-row checkpoint age, 81 unresolved source/ledger reconciliations, populated DEMO smoke tests, and current-state backup/restore rehearsal remain unresolved.
+
+**Disposition remains BLOCKED / NOT CERTIFIED.** No Production/DEMO data, DDL, function ACLs, RLS policies, Auth configuration, Edge Functions, or `main` changes were made while diagnosing or correcting this disposable test fixture.
