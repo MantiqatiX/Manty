@@ -128,20 +128,20 @@
 
 | Source version | Source file | التصنيف الحالي |
 |---|---|---|
-| `20261009120000` | `20261009120000_rc425_atomic_mantigo_paymob_payment.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009130000` | `20261009130000_rc426_digital_page_provider_order_binding.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009140000` | `20261009140000_rc427_one_active_payment_intent_per_order.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009150000` | `20261009150000_rc428_atomic_provider_failure_webhook.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009160000` | `20261009160000_rc429_atomic_subscription_failure_webhook.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009170000` | `20261009170000_rc430_atomic_subscription_success_webhook.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009120000` | `20261009120000_rc425_atomic_mantigo_paymob_payment.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009130000` | `20261009130000_rc426_digital_page_provider_order_binding.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009140000` | `20261009140000_rc427_one_active_payment_intent_per_order.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009150000` | `20261009150000_rc428_atomic_provider_failure_webhook.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009160000` | `20261009160000_rc429_atomic_subscription_failure_webhook.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009170000` | `20261009170000_rc430_atomic_subscription_success_webhook.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261009180000` | `20261009180000_rc431_harden_deployed_digital_page_payment_rpc.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261009190000` | `20261009190000_rc432_smm_wallet_transaction_idempotency.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009200000` | `20261009200000_rc434_atomic_erp_purchase_receiving.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009210000` | `20261009210000_rc435_subscription_provider_intent_claim.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009220000` | `20261009220000_rc436_atomic_financial_journal.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009230000` | `20261009230000_rc437_purchase_order_lines_receiving_limits.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261009240000` | `20261009240000_rc438_purchase_order_creation_with_lines.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261010010000` | `20261010010000_rc439_encrypted_checkout_recovery.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
+| `20261009190000` | `20261009190000_rc432_smm_wallet_transaction_idempotency.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009200000` | `20261009200000_rc434_atomic_erp_purchase_receiving.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009210000` | `20261009210000_rc435_subscription_provider_intent_claim.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009220000` | `20261009220000_rc436_atomic_financial_journal.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009230000` | `20261009230000_rc437_purchase_order_lines_receiving_limits.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261009240000` | `20261009240000_rc438_purchase_order_creation_with_lines.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261010010000` | `20261010010000_rc439_encrypted_checkout_recovery.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261010020000` | `20261010020000_rc440_exposed_security_definer_search_path.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261010030000` | `20261010030000_rc441_platform_admin_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261010060000` | `20261010060000_rc446_mantigo_open_ride_privacy_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
@@ -150,9 +150,9 @@
 | `20261010150000` | `20261010150000_rc447_matrimony_profile_privacy_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261010161000` | `20261010161000_rc448_matrimony_request_lifecycle_authority.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261010170000` | `20261010170000_rc449_mantigo_platform_admin_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010175000` | `20261010175000_rc449a_financial_journal_schema_prerequisites.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010180000` | `20261010180000_rc450_financial_journal_service_role_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010200000` | `20261010200000_rc451_targeted_ads_empty_search_path.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010175000` | `20261010175000_rc449a_financial_journal_schema_prerequisites.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261010180000` | `20261010180000_rc450_financial_journal_service_role_boundary.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261010200000` | `20261010200000_rc451_targeted_ads_empty_search_path.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
 | `20261010210000` | `20261010210000_rc452_marketing_crm_tenant_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261010220000` | `20261010220000_rc453_marketing_campaign_backend.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261011010000` | `20261011010000_rc456_smm_service_role_access_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
@@ -162,61 +162,61 @@
 | `20261023040000` | `20261023040000_rc104_order_idempotency_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261023050000` | `20261023050000_rc105_order_create_service_role_identity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261023060000` | `20261023060000_rc106_order_status_service_role_identity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261027030000` | `20261027030000_rc113_super_admin_control_center_foundation.sql` | أثر مثبت بطريقة أخرى: الجداول والفهارس والدوال المصدرية موجودة ببيانات وصفية وحدود أمنية مطابقة للعقد الرئيسي؛ راجع القسم 10 |
-| `20261027040000` | `20261027040000_rc114_business_employee_hiring_system.sql` | أثر مثبت بطريقة أخرى: الجداول والفهارس والدوال المصدرية موجودة ببيانات وصفية وحدود أمنية مطابقة للعقد الرئيسي؛ راجع القسم 10 |
-| `20261027050000` | `20261027050000_rc115_control_center_integration.sql` | أثر مثبت بطريقة أخرى: الجداول والفهارس والدوال المصدرية موجودة ببيانات وصفية وحدود أمنية مطابقة للعقد الرئيسي؛ راجع القسم 10 |
-| `20261027060000` | `20261027060000_rc116_business_subscriber_admin.sql` | أثر مثبت بطريقة أخرى: الجداول والفهارس والدوال المصدرية موجودة ببيانات وصفية وحدود أمنية مطابقة للعقد الرئيسي؛ راجع القسم 10 |
-| `20261027070000` | `20261027070000_rc117_default_images_and_activity_admin.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261027090000` | `20261027090000_rc113_user_membership_business_scope_idempotency.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027030000` | `20261027030000_rc113_super_admin_control_center_foundation.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
+| `20261027040000` | `20261027040000_rc114_business_employee_hiring_system.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
+| `20261027050000` | `20261027050000_rc115_control_center_integration.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
+| `20261027060000` | `20261027060000_rc116_business_subscriber_admin.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
+| `20261027070000` | `20261027070000_rc117_default_images_and_activity_admin.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261027090000` | `20261027090000_rc113_user_membership_business_scope_idempotency.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261027093000` | `20261027093000_add_qadam_alsaad_homewares_store.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261031100000` | `20261031100000_rc463_trigger_only_security_definer_acl.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261113214500` | `20261113214500_rc464_platform_admin_live_registry_hardening.sql` | أثر غائب بدليل: FORCE RLS غير مفعّل والدالة ما زالت تستدعي mnty_can('admin',NULL,NULL,NULL) |
+| `20261113214500` | `20261113214500_rc464_platform_admin_live_registry_hardening.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261113220000` | `20261113220000_rc464b_orders_select_policy_preflight.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261114010000` | `20261114010000_rc465_orders_read_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261114020000` | `20261114020000_rc466_business_branch_read_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261115010000` | `20261115010000_rc467_commission_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261115030000` | `20261115030000_rc468_digital_page_payment_claim_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261117010000` | `20261117010000_rc469_shared_platform_admin_caller_search_path.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261117020000` | `20261117020000_rc470_digital_page_webhook_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261117190000` | `20261117190000_rc471_mantigo_platform_admin_forward_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261118010000` | `20261118010000_rc472_directory_claim_review_atomicity.sql` | أثر مصدر محدد غائب بدليل من كتالوج الإنتاج؛ انظر فحص الأثر في القسم 9 |
-| `20261118020000` | `20261118020000_rc473_directory_listing_contact_consent.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261118030000` | `20261118030000_rc474_payment_intent_business_branch_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261118040000` | `20261118040000_rc475_paymob_atomic_webhook_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261118050000` | `20261118050000_rc476_mantigo_captain_earnings_live_ledger_columns.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261118060000` | `20261118060000_rc477_mantigo_customer_bid_contact_privacy.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261118070000` | `20261118070000_rc478_mantigo_open_ride_privacy_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261118190000` | `20261118190000_rc479_revoke_anon_provider_profile_base_read.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261118210000` | `20261118210000_rc480_digital_pages_anon_column_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261115010000` | `20261115010000_rc467_commission_scope_hardening.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261115030000` | `20261115030000_rc468_digital_page_payment_claim_hardening.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261117010000` | `20261117010000_rc469_shared_platform_admin_caller_search_path.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261117020000` | `20261117020000_rc470_digital_page_webhook_forward_repair.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261117190000` | `20261117190000_rc471_mantigo_platform_admin_forward_hardening.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261118010000` | `20261118010000_rc472_directory_claim_review_atomicity.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261118020000` | `20261118020000_rc473_directory_listing_contact_consent.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261118030000` | `20261118030000_rc474_payment_intent_business_branch_scope.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261118040000` | `20261118040000_rc475_paymob_atomic_webhook_forward_repair.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261118050000` | `20261118050000_rc476_mantigo_captain_earnings_live_ledger_columns.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261118060000` | `20261118060000_rc477_mantigo_customer_bid_contact_privacy.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261118070000` | `20261118070000_rc478_mantigo_open_ride_privacy_forward_repair.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261118190000` | `20261118190000_rc479_revoke_anon_provider_profile_base_read.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261118210000` | `20261118210000_rc480_digital_pages_anon_column_boundary.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261118220000` | `20261118220000_rc481_legal_edge_service_role_column_grants.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261119020000` | `20261119020000_rc482_legal_platform_admin_registry_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261119030000` | `20261119030000_rc483_atomic_legal_cms_create_audit.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261119040000` | `20261119040000_rc484_registry_backed_is_platform_admin.sql` | أثر غائب بدليل: is_platform_admin ليست SECURITY DEFINER وتقرأ user_memberships بدل private.platform_admins |
-| `20261120193000` | `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261120200000` | `20261120200000_rc485_catalog_rpc_registry_root.sql` | أثر غائب بدليل: الدوال السبع المستهدفة لا تستدعي is_platform_admin() |
-| `20261120210000` | `20261120210000_rc486_catalog_price_version_serialization.sql` | أثر غائب بدليل: فهرس item/branch/version غير موجود ودالة كتابة السعر بلا advisory xact lock |
+| `20261119020000` | `20261119020000_rc482_legal_platform_admin_registry_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261119030000` | `20261119030000_rc483_atomic_legal_cms_create_audit.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261119040000` | `20261119040000_rc484_registry_backed_is_platform_admin.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261120193000` | `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261120200000` | `20261120200000_rc485_catalog_rpc_registry_root.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261120210000` | `20261120210000_rc486_catalog_price_version_serialization.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120220000` | `20261120220000_rc487_remove_smm_first_user_admin_bootstrap.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261120230000` | `20261120230000_rc488_storage_anonymous_auth_write_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261120240000` | `20261120240000_rc489_financial_anonymous_auth_read_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261120250000` | `20261120250000_rc490_medical_anonymous_auth_read_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261120260000` | `20261120260000_rc491_support_anonymous_auth_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261120270000` | `20261120270000_rc492_indrive_anonymous_auth_write_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261120280000` | `20261120280000_rc493_private_crm_notification_read_guards.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120230000` | `20261120230000_rc488_storage_anonymous_auth_write_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261120240000` | `20261120240000_rc489_financial_anonymous_auth_read_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261120250000` | `20261120250000_rc490_medical_anonymous_auth_read_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261120260000` | `20261120260000_rc491_support_anonymous_auth_boundary.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261120270000` | `20261120270000_rc492_indrive_anonymous_auth_write_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261120280000` | `20261120280000_rc493_private_crm_notification_read_guards.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120290000` | `20261120290000_rc494_settlement_financial_atomic_registry_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261121020000` | `20261121020000_rc495_storage_filename_regex_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261121030000` | `20261121030000_rc496_mantigo_bid_accept_state_invariant.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261121030000` | `20261121030000_rc496_mantigo_bid_accept_state_invariant.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261123010000` | `20261123010000_rc921_medical_appointment_provider_state_machine.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
 | `20261123221950` | `20261123221950_rc922_medical_appointment_tenant_wide_provider_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261124121348` | `20261124121348_rc923_catalog_rpc_anonymous_auth_guard.sql` | أثر غائب بدليل: دوال item/price/status الثلاث لا تحتوي auth.jwt() |
-| `20261124140000` | `20261124140000_rc924_agreement_participant_read_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261124150000` | `20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql` | أثر غائب بدليل: 0/7 دوال تطبق is_anonymous IS DISTINCT FROM 'false' |
-| `20261125110000` | `20261125110000_rc926_provider_profile_confirmed_identity_strict_guard.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261125120000` | `20261125120000_rc927_digital_page_authenticated_identity_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261124121348` | `20261124121348_rc923_catalog_rpc_anonymous_auth_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261124140000` | `20261124140000_rc924_agreement_participant_read_scope.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261124150000` | `20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261125110000` | `20261125110000_rc926_provider_profile_confirmed_identity_strict_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261125120000` | `20261125120000_rc927_digital_page_authenticated_identity_scope.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261126010000` | `20261126010000_rc928_catalog_profile_promotional_gallery_atomic_write.sql` | تطابق SQL دقيق؛ أثر المصدر موجود في سجل 20261130214332 |
-| `20261126020000` | `20261126020000_preserve_marketing_service_image_provenance.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261126020000` | `20261126020000_preserve_marketing_service_image_provenance.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261126030000` | `20261126030000_rc929_orders_confirmed_auth_claim_guard.sql` | تطابق SQL دقيق؛ أثر المصدر موجود في سجل 20261130214439 |
-| `20261127010000` | `20261127010000_rc930_serialize_job_deactivation_and_application.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261127235334` | `20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261127010000` | `20261127010000_rc930_serialize_job_deactivation_and_application.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
+| `20261127235334` | `20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 
 ## 6. ما لم يثبت بعد
 
@@ -505,4 +505,17 @@ This follow-on read-back inspected the exact source files for RC449A, RC450, RC4
 | RC477 | `list_mantigo_customer_rides_backend(uuid,text)` exists, `search_path=public`, and serializes bid rows using `to_jsonb(b)`; no ACCEPTED-only contact/vehicle masking logic is present. | Function present; privacy masking effect absent |
 | RC478 | `list_open_mantigo_rides_backend(uuid)` exists, `search_path=public`, and its body lacks the source-required `verification_status='VERIFIED'` and `availability_status='AVAILABLE'` captain gate. | Function present; open-ride privacy eligibility gate absent |
 
-The twelve migrations in this batch each have at least one specific source-required effect missing or incompatible. Counting those twelve with the 38 source files enumerated in sections 4–15 yields **50 source files with a directly identified missing required effect**, plus the 2 exact aliases, leaving **37 not yet resolved to an unambiguous full source/effect disposition**. The 37 remainder includes partial or sampled-positive evidence and old checkpoint results; it is not a count of missing effects.
+The twelve migrations in this batch each have at least one specific source-required effect missing or incompatible. Their evidence is included in the final source-level roll-up in section 15.
+
+
+## 17. Three separate source-file effect gaps verified during count reconciliation
+
+These rows are in the required 89-source manifest and are distinct source files; they should not be silently collapsed into the neighboring migration that uses the same target object.
+
+| Source file | Source blob SHA | Live read-back | Classification |
+|---|---|---|---|
+| `20261027090000_rc113_user_membership_business_scope_idempotency.sql` | `b068b3baf786691fcef7c1f2953710aa0f9bd006` | Exact source index `ux_user_memberships_user_business_branch_nullsafe` is absent (`to_regclass` = NULL). | Required index effect absent |
+| `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql` | `fa69eb82ae46594f49f08f0d6389d2328ad65d45` | Policy `marketing_provider_profiles_confirmed_auth_select` absent (0 rows); anon raw SELECT remains granted. This is separate from RC479's earlier REVOKE file and RC926's stricter replacement. | Required policy effect absent |
+| `20261126020000_preserve_marketing_service_image_provenance.sql` | `f5297f8d3c7bf96a818ee9f375407696417b50e3` | Required columns `marketing_services.image_url` and `image_source` and `mnty_default_image_url(text,text,text,text)` are absent. Its source UPDATE prerequisites are not met. | Required prerequisite/effect absent |
+
+The first two rows add two source files beyond the previous 50-source absence tally. The third was already named as an absent prerequisite/effect in section 12 and is retained in the 50 tally; its old matrix row was stale and has now been corrected. The final 89-source primary-classification totals are therefore **2 exact / 5 proven another way / 52 absent by evidence / 30 unresolved or partial**.
