@@ -608,3 +608,57 @@ Auth users المؤكدة:
 - لا يوجد JWT صالح يمكن استخدامه من أدوات الاتصال، لذلك لا يمكن إنشاء عضويات Auth الحقيقية أو إثبات رحلة الدور بعد الدخول.
 
 **حالة الجلسة 1: غير مكتملة.** تم إصلاح خلط الأدوار في مصدر الواجهة وحواجز الخادم، ونشر تحديثات DEMO مع تحقق HTTP/CORS/JWT، لكن اختبار المتصفح الحقيقي وتسجيل دخول الحسابات وإنشاء النشاط وإضافة STAFF وتفعيل CUSTOMER وإنشاء المنتجات وفتح QR ما زالت متوقفة على توفير Preview بعد رفع حد النشر. لم يحدث دمج لأي PR، ولم تُجرَ تغييرات على MANTIQATIX FINAL، ولم تُترك بيانات fixture في DEMO.
+
+
+---
+
+## استعادة اختبارات DEMO وبناء حزمة تشغيل مستقلة — 2026-12-01
+
+### استعادة مصدر التطبيق وSQL واختبارات القبول
+تم استعادة ملفات المصدر التي كانت في الفرع القديم `demo/four-sector-isolated-20261026` إلى فرع PR #1240 الموحد، مع إبقائها داخل نطاق DEMO:
+- SQL/DB assets: bootstrap، catalog functions، stock guards، security hardening، appointment sector/time guards، Vault secret RPC restriction، security-definer grant alignment، out-of-scope RPC freeze، والاختبار غير المتلف لحارس مواعيد العيادات.
+- اختبارات: `test-connected-demo-auth.mjs`، `test-connected-demo-contract.mjs`، `test-connected-catalog-page.mjs`، `test-connected-demo-live-smoke.mjs`، `test-demo-workflow.mjs`، `validate-demo-isolation.mjs`.
+- لم تُنقل أي من ملفات SQL إلى `supabase/migrations/`، ولم يُشغّل `db push` أو ترحيل إنتاجي.
+
+### توسيع بوابات CI
+تم تحديث `.github/workflows/demo-catalog-safety.yml` ليشمل:
+1. عزل DEMO ونشر الكتالوج.
+2. فحص JavaScript syntax.
+3. تشغيل DOM tests باستخدام jsdom.
+4. اختبار المحاكي المحلي وتدفقات الحساب/النشاط/المنتج/الطلب.
+5. اختبار password Auth برسائل تأكيد البريد.
+6. اختبار صفحة الكتالوج العامة وHTML escaping.
+7. فحص عقود API/SQL وحدود المدفوعات.
+8. اختبار حي CORS preflight للـGitHub Pages وVercel Preview، ورفض Origin غير مصرح، ومنع POST غير المصادق.
+9. بناء Vite داخل `apps/catalog-frontend` باستخدام `VERCEL=1`.
+10. التحقق من أن ملفات `dist/demo` تطابق المصدر والنسخة العامة بايتًا ببايت، وأن المجلد لا يحوي إلا ملفات DEMO العشرة المتوقعة.
+
+### حزمة Preview بديلة عن Vercel
+- أُضيف `scripts/validate-demo-built-preview.mjs`.
+- بعد اكتمال Vite build، يرفع GitHub Actions Artifact باسم `mantiqatix-demo-connected-preview` لمدة 7 أيام.
+- مسار الرفع الوحيد هو `apps/catalog-frontend/dist/demo/`، وليس `dist/` بالكامل. هذا يستبعد ملف إعداد التطبيق الأساسي `config.js` الذي يشير إلى مشروع Production، وبقية ملفات الواجهة الرئيسية.
+- بعد نجاح التشغيل يمكن تنزيل ZIP من صفحة GitHub Actions وفكّه وتشغيل خادم static داخل مجلد `demo` وفتح `connected.html`. هذه حزمة تشغيل محلية وليست نشرًا عامًا.
+
+### تثبيت حدود دور الموظف
+- تمت إضافة فحوص عقد تؤكد أن `STAFF` لا يستطيع إنشاء/تعديل المنتجات أو الأسعار عبر دوال قاعدة البيانات.
+- أدوار كتابة الكتالوج المسموح بها هي `OWNER` و`BUSINESS_OWNER` و`ADMIN` و`MANAGER`.
+- إدارة أعضاء النشاط تتطلب `OWNER`، والمالك لا يمنح إلا `MANAGER` أو `STAFF`.
+- توزيع الحسابات كما حدده المستخدم يبقى: 2022 OWNER، 3033 STAFF، 4044 CUSTOMER.
+
+### Auth readiness — قراءة فعلية من Supabase DEMO
+- `/auth/v1/settings` أعاد HTTP 200.
+- Email provider enabled = true.
+- Email signup enabled (`disable_signup=false)).
+- Google provider enabled = false؛ واجهة الاختبار تستخدم email/password ولا تحتاج Google OAuth.
+- الحسابات الثلاثة مؤكدة البريد، ولديها password credential set = true، وغير محظورة؛ `last_sign_in_at` ما زال NULL لكل منها.
+- لم تُقرأ كلمات مرور أو تُرسل إلى المحادثة، ولم تتم إعادة تعيين أي كلمة مرور.
+
+### حالة CI/Vercel وقاعدة DEMO
+- أحدث رأس PR #1240 وقت التحديث: `b5183f5d3af971a2d6a3281f8b24ac495b8dde64`.
+- أحدث تشغيل `DEMO Catalog Safety Contract`: run `46574607728`، job `validate-demo-catalog-safety` ما زال QUEUED؛ لا توجد نتيجة PASS حتى الآن.
+- Vercel ما زال يرفض إنشاء Preview بسبب `api-deployments-free-per-day`؛ لا توجد محاولة جديدة بعد رد 402.
+- أحدث snapshot لقاعدة DEMO: businesses=0، branches=0، memberships=0، catalog_items=0، catalog_item_prices=0، orders=0.
+- لم يسجل أي حساب دخولًا حتى الآن. لذلك لم تُنفذ عضويات OWNER/STAFF/CUSTOMER ولم تُنشأ أنشطة أو منتجات/أسعار.
+- Production project `MANTIQATIX FINAL` لم يتغير، ولم يتم دمج أي PR.
+
+**حالة الجلسة: غير مكتملة.** أصبحت مصادر DEMO واختباراتها ومسار بناء حزمة محلية موحدة في PR #1240؛ المتبقي انتظار GitHub Actions وإنتاج الـArtifact أو رفع قيد Vercel، ثم تشغيل جلسات الحسابات الحقيقية والاختبارات النهائية للكتالوج وQR.
