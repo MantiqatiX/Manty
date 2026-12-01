@@ -31,7 +31,7 @@ for (const hostname of ['unrelated-project.vercel.app', 'mnti-demoevil.vercel.ap
 }
 
 assert.ok(!configSource.includes('lkijdgqanbqjudiducjt.supabase.co'));
-assert.ok(!configSource.includes('sb_publishable_'));
+assert.ok(!configSource.includes('sb_publishable_mBXMQYGKc6_K4q1YkIUqMw_9vNYRZ2s'), 'static Production config must not expose the DEMO publishable key');
 assert.ok(configSource.includes("host.endsWith('.vercel.app')"));
 
 const runtimeSource = read('apps/catalog-frontend/src/lib/production.ts');
