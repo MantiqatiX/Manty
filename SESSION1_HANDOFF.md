@@ -198,3 +198,15 @@ PR محل المراجعة: #1234
 - Module Professionalization Validation run `46565599782`: عدة وظائف قيد التنفيذ أو الانتظار.
 - MantiGO Open Ride Privacy Boundary run `46565599797`: في الانتظار.
 - لا تزال النتائج النهائية لرأس PR الحالي غير مكتملة. لا تستخدم نتائج الرأس السابق بدلًا منها.
+
+
+### متابعة بعد إعادة الفحص — 2026-12-01
+- رأس PR الحالي ما زال `428e6bf4e34612283301e435c8deb38d017eb8d5`، والحالة OPEN / not merged.
+- أعيد قراءة Primary Catalog Frontend Validation run `46565599862`: وظيفتا build و`professional_dashboard_employee_rbac_postgres` انتهتا SUCCESS؛ وظيفة `professional_dashboard_browser_e2e` لا تزال IN_PROGRESS داخل خطوة `Run dashboard browser checks against the built app`.
+- محاولة تنزيل logs للوظيفة أثناء استمرارها أعادت GitHub BlobNotFound؛ لذلك لا تتوفر logs نهائية بعد، ولا يصح إعلان PASS/FAIL للـbrowser E2E قبل إغلاق الوظيفة.
+- اكتملت على الرأس الحالي أيضًا: Legacy Catalog run `46565599809`, Order Idempotency `46565599641`, Order Status Branch Scope `46565599674`, Backend-only Module Boundary `46565599758`, Marketing Workspace `46565599794`, SMM Deferred Storefront `46565599573`, MantiGO Privacy `46565599797`, RC425 Atomicity `46565599823`, Module Professionalization `46565599782`; وجميعها SUCCESS في آخر قراءة.
+- Deploy MantiqatiX Web run `46565599583`: validate وredirect-regression SUCCESS، أما `deploy` و`validate_public_only` فـSKIPPED في PR؛ لا يوجد نشر Production من هذا التشغيل.
+- فحص Vercel exact-SHA على `428e6bf4` لم يعثر على deployment لهذا الـcommit حتى وقت الفحص. أحدث commit يضيف/يحدّث ملفات handoff فقط؛ لا يُسجل ذلك كفشل build أو نشر.
+- طلبا HTTP إلى Supabase Edge endpoints من web fetch غير متاحين (الأداة رفضت الوصول إلى المضيف)، ولم تُسجل أي استجابة HTTP. لا يزال 404 الخاص بالكتالوج غير المنشور غير مثبت باختبار HTTP.
+- إعادة قراءة جداول DEMO أكدت صفر صفوف في businesses وbranches وuser_memberships وcatalog_items وcatalog_item_prices وorders. لم تتبقَ بيانات الاختبار المؤقتة.
+- **الحالة لا تزال INCOMPLETE:** لا توجد حسابات Auth منفصلة أو memberships واقعية؛ ولا يوجد live HTTP proof أو اختبار مسح QR على بيانات منشورة. لا تدمج PR ولا تلمس Production.
