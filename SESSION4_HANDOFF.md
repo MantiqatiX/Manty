@@ -359,3 +359,15 @@ A second read of the same exact PR head `83307c3342c14e8a7166751acffd8c5d3d343b7
   https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46566417463
 
 This is the latest status observed in this continuation. It is not a completed build or Preview certification.
+
+
+### Latest check-run poll — exact head `83307c3342c14e8a7166751acffd8c5d3d343b7a`
+
+The most recent check-runs read in this continuation returned **40 total: 15 success, 3 in progress, 21 queued, 1 skipped**.
+
+In progress:
+- Professional dashboard Browser E2E.
+- Pages workflow `validate`.
+- RC425 MantiGO Paymob atomicity.
+
+Queued includes the primary Catalog build and Employee RBAC PostgreSQL fixture. Thus the current exact-head build is **not yet proven passed**, despite some independent checks having succeeded. The single skipped check is `validate_public_only`.
