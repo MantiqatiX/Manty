@@ -996,3 +996,21 @@ Evidence:
 ## 20.8 Updated disposition
 
 The exact-head automated build, RBAC fixture, and browser E2E gates now pass. **Release remains NO-GO / NOT CERTIFIED** because the PR's own release gate still requires authenticated owner/staff/customer smoke tests against a populated disposable DEMO fixture, Production migration/effect reconciliation and ordered prerequisites, and verified backup/restore/rollback evidence. No merge, deployment, Production mutation, or business/financial RPC was performed in this follow-up.
+
+
+## 20.9 Follow-up verification of completed workflow jobs — 2026-12-01
+
+Fresh read confirms PR #1234 remains **OPEN / NOT MERGED** at exact head `4871b07d2a6c25a41a78b8e402a277c6e632e767`.
+
+- All 19 PR-triggered workflow runs associated with this exact SHA are completed with success conclusions.
+- The Primary Catalog Frontend Validation run completed successfully in all three jobs: build, employee RBAC PostgreSQL fixture, and professional-dashboard browser E2E. Browser E2E step itself concluded success.
+- The Pages workflow validation and deployed-origin redirect regression jobs succeeded; `validate_public_only` and the actual `deploy` job were skipped in PR context. No Pages deployment is implied.
+- Vercel exact-SHA lookup still returns no deployment for this head.
+- This updates the earlier “51 checks” snapshot with a direct job-level read; it does not clear the remaining release blockers.
+
+Evidence:
+- Exact-head check list: https://github.com/islamnagy2022-eng/MantiqatiX/commit/4871b07d2a6c25a41a78b8e402a277c6e632e767/checks
+- Primary Catalog Frontend Validation: https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46594092694
+- Pages workflow: https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46594092689
+
+**Disposition remains NO-GO / NOT CERTIFIED.** Populated disposable DEMO owner/staff/customer smoke tests, Production migration/effect reconciliation and ordered prerequisites, verified backup/restore/rollback, and a current-head preview/deployment decision remain outstanding. No merge, deployment, or Production mutation was performed.
