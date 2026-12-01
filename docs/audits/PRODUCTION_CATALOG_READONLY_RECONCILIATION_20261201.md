@@ -95,3 +95,37 @@ The public WhatsApp checkout path remains read-only and does not invoke order/pa
 The frontend PR checks and browser E2E passed on PR head `0505f841ec96e514dca40ce44442d1b025f4a740`. The Pages workflow's validation completed, but its actual deployment job was skipped for the pull request. The Vercel check separately reported the account's daily deployment limit; it did not report an application build error.
 
 This addendum does not certify Production readiness, does not replace the formal 89-version migration reconciliation, and does not authorize Production DDL or Edge Function deployment.
+
+
+## 7. Expanded 89-file source-to-ledger comparison
+
+A read-only comparison fetched all 89 SQL files named in the release validator and tested whether each complete source file was byte-for-byte equal to any single stored SQL statement in any Production `schema_migrations.statements` entry.
+
+- Source files checked: **89**
+- Exact full-file statement matches: **2** (RC928 and RC929, already documented above)
+- No exact full-file statement match found: **87**
+
+This comparison is intentionally narrow. Supabase can store a migration as multiple statements, and earlier migrations may have been edited, renamed, replayed as forward repairs, or represented by aliases. Therefore, **87 unmatched full-file comparisons do not prove 87 missing database effects**. Each unmatched migration still requires object/policy/function/ACL evidence or an approved source-to-ledger alias before any replay decision.
+
+## 8. Current prerequisite read-back matrix
+
+A fresh read-only Production query evaluated the live contracts directly:
+
+| Required contract | Current result | Evidence |
+|---|---|---|
+| RC464 registry-backed `mnty_can_platform_admin()` | Not present | Helper still delegates to `public.mnty_can('admin',...)`; not registry-backed |
+| RC464 preflight | PASS | Registry RLS/owner, 4 global RPCs, 4 helper callers, 3 policy preconditions, and client-privilege checks pass |
+| RC484 registry-backed `is_platform_admin()` | Not present | Current helper still checks tenant `user_memberships`, uses `search_path=public`, and is not SECURITY DEFINER |
+| RC484 preflight | PASS | Registry UUID/RLS, matching BYPASSRLS owner, no client privileges, and 57 policies across 24 tables pass |
+| RC485 prerequisite | FAIL | `is_platform_admin()` does not yet reference `private.platform_admins` as a SECURITY DEFINER with empty search path |
+| RC486 price serialization | FAIL | No advisory xact lock, no lock-before-MAX, no empty search path, no required unique index |
+| RC923 direct RPC gate | FAIL | 0 of 3 current direct catalog RPCs meet the registry-root, empty-search-path, Auth-claim source contract |
+| RC925 strict seven-RPC gate | FAIL | The seven-RPC migration remains dependent on RC485/RC486/RC923 and has not been shown safe to apply directly |
+
+The price table currently has 30 rows, zero NULL versions, zero NULL prices, and zero duplicate `(catalog_item_id, coalesce(branch_id,''), version)` groups. Thus RC486's data preflight appears clean, but its missing index and function replacement are still required.
+
+## 9. Revised release decision
+
+The Production authorization repair is **not ready for direct execution**. RC464 and RC484 static/database preflights pass, but these are not migration approvals and do not establish that the earlier chronological release chain is reconciled. RC485, RC486, RC923, and RC925 fail their live prerequisites today.
+
+Next safe engineering action: complete a full source/effect reconciliation for the 87 unmatched migrations, preserve every existing ledger row, run the complete chronological replay against a disposable schema matching the Production checkpoint, and assemble backup/restore plus rollback evidence. Only after those proofs and explicit release authorization should any migration be applied to Production.
