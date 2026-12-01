@@ -1,10 +1,10 @@
 # SESSION 2 HANDOFF — migration source/effect reconciliation
 
-**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. Two exact SQL aliases are proven; 50 source files now have at least one specific required effect absent or incompatible by direct evidence; 2 are exact SQL aliases; 37 are not fully resolved to an unambiguous current source/effect disposition. The 37 bucket includes sampled PASS/PARTIAL and historical checks requiring refresh; it is not 37 proven absent effects.
+**Status:** INCOMPLETE / PRODUCTION RELEASE BLOCKED. The 89 source migrations have been fetched and compared with the live statement ledger. The primary source-by-source classifications are **2 exact SQL matches / 5 effects proven another way / 53 source files with at least one required effect absent by direct evidence / 29 unresolved or partial**. These categories sum to 89; an absent-effect classification does not mean every statement in that migration is absent.
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
-**PR head verified immediately before this handoff refresh:** `93704a58acba79fcc7d2901f6636c24ce3b84d92`
+**PR head verified immediately before this handoff refresh:** `b453a909bfe37f419d452994a24492d4ce8a2aad`
 **Production Supabase project:** `moyhiluyhjsujhwlyeuu` (MANTIQATIX FINAL), PostgreSQL 17.6.1.155, `ACTIVE_HEALTHY`.
 
 ## 1. Fresh Production ledger read — 2026-12-01
@@ -80,7 +80,7 @@ A further 15-migration group was inspected. **13** had a specific absent source 
 - Consolidated refresh of the seven additional migrations plus crosswalk explanation: `docs/audits/SESSION2_MIGRATION_RECONCILIATION_20261201.md`.
 - 82-source per-migration historical crosswalk: `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md`.
 - Authoritative 89-source list: `scripts/production/verify-production.mjs`.
-- The previous counts of 21/66, 25/62, and 38/49 have been superseded by **50 source files with at least one specific absent or incompatible effect / 37 not fully resolved / 2 exact SQL aliases**. Do not read 50 as whole migration files entirely absent.
+- The previous counts of 21/66, 25/62, 38/49, and 50/37 have been superseded by **53 absent-effect / 5 proven another way / 2 exact SQL / 29 unresolved or partial**. Do not read an absent-effect classification as meaning every object in a migration is absent.
 
 ## 8. Reviewed inventory / last migration reached
 - Required migration files fetched and compared: **all 89**.
@@ -89,7 +89,7 @@ A further 15-migration group was inspected. **13** had a specific absent source 
 - The 82 earlier per-file rows are in the crosswalk; seven later files have fresh 2026-12-01 checks in the two audit reports.
 
 ## 9. Next safe action
-Continue read-only source/effect reconciliation of the **37 not-fully-resolved** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
+Continue read-only source/effect reconciliation of the **29 unresolved/partial** required migrations. For each, inspect source DDL and live relation/function/policy/ACL/body/trigger state, then check forward migrations or semantically equivalent objects before calling anything absent. Freshen older PASS/PARTIAL/BLOCKED evidence from 2026-11-24 as required. Do not infer effect absence from version mismatch or full-file mismatch alone.
 
 ## 9A. Final source-by-source count correction
 
@@ -120,4 +120,4 @@ Current Production read-backs for 12 additional source migrations:
 - **RC477:** customer ride function serializes bid rows using to_jsonb(b) and lacks ACCEPTED-only masking for captain phone/vehicle plate.
 - **RC478:** open-ride function lacks VERIFIED and AVAILABLE captain checks and retains search_path=public.
 
-These 12 sources each have at least one source-required effect absent or incompatible. Added to the previous 38 gives **50** files with a specific effect-level finding. Keep partial/incompatible classifications separate from wholly absent objects.
+These 12 sources each have at least one source-required effect absent or incompatible. Added to the previous 38, then the three distinct-source additions in section 9A, gives **53** files with a specific effect-level finding. Keep partial/incompatible classifications separate from wholly absent objects.
