@@ -1,0 +1,109 @@
+name: Session 3 RC464 and RC484 PostgreSQL 17 Parity
+
+on:
+  push:
+    branches:
+      - audit/session3-migration-safety-20261201
+    paths:
+      - ".github/workflows/session3-high-risk-parity.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session3-high-risk-parity
+  cancel-in-progress: false
+
+jobs:
+  rc464:
+    name: RC464 platform-root helper and global RPC behavior
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: session3_rc464_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d session3_rc464_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate RC464 source contract
+        run: node scripts/validate-rc464-platform-admin-live-hardening.mjs
+      - name: Reproduce baseline, apply RC464 and verify callers on disposable PostgreSQL 17
+        shell: bash
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc449_mantigo_platform_admin_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/tests/rc464_platform_admin_live_baseline.sql "$pg_container:/tmp/live-baseline.sql"
+          docker cp supabase/migrations/20261113214500_rc464_platform_admin_live_registry_hardening.sql "$pg_container:/tmp/rc464.sql"
+          docker cp supabase/tests/rc449_mantigo_platform_admin_integration.sql "$pg_container:/tmp/integration.sql"
+          docker cp supabase/tests/mantigo_financial_report_live_columns.sql "$pg_container:/tmp/financial-report-test.sql"
+          docker cp supabase/tests/rc464_platform_admin_shared_helper_callers.sql "$pg_container:/tmp/shared-callers.sql"
+          docker exec "$pg_container" psql -U postgres -d session3_rc464_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d session3_rc464_test -v ON_ERROR_STOP=1 -f /tmp/live-baseline.sql
+          docker exec "$pg_container" psql -U postgres -d session3_rc464_test -v ON_ERROR_STOP=1 -f /tmp/rc464.sql
+          docker exec "$pg_container" psql -U postgres -d session3_rc464_test -v ON_ERROR_STOP=1 -f /tmp/integration.sql
+          docker exec "$pg_container" psql -U postgres -d session3_rc464_test -v ON_ERROR_STOP=1 -f /tmp/financial-report-test.sql
+          docker exec "$pg_container" psql -U postgres -d session3_rc464_test -v ON_ERROR_STOP=1 -f /tmp/shared-callers.sql
+
+  rc484:
+    name: RC484 registry-backed RLS helper behavior
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: session3_rc484_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d session3_rc484_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate RC484 source contract
+        run: node scripts/validate-rc484-platform-admin-rls-helper.mjs
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Build disposable tenant and platform-admin fixture
+        shell: bash
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql -h 127.0.0.1 -U postgres -d session3_rc484_test -v ON_ERROR_STOP=1 -f supabase/tests/rc484_platform_admin_fixture.sql
+      - name: Apply RC484 registry-backed helper
+        shell: bash
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql -h 127.0.0.1 -U postgres -d session3_rc484_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261119040000_rc484_registry_backed_is_platform_admin.sql
+      - name: Verify all policies and tenant-versus-platform behavior
+        shell: bash
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql -h 127.0.0.1 -U postgres -d session3_rc484_test -v ON_ERROR_STOP=1 -f supabase/tests/rc484_platform_admin_integration.sql
