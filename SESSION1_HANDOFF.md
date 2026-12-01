@@ -279,3 +279,79 @@ PR محل المراجعة: #1234
 - ظل مشروع DEMO والجداول الستة دون تغيير: صفر صفوف في businesses وbranches وuser_memberships وcatalog_items وcatalog_item_prices وorders. لم تُجرَ أي كتابة جديدة أو تغيير Production.
 
 **النتيجة لا تتغير: لم تكتمل مهمة الجلسة 1.**
+
+
+---
+
+## إصلاح عوائق تهيئة DEMO وحماية النشر العام — 2026-12-01
+
+### 1. عيب إنشاء نشاط DEMO وإسناد OWNER
+مراجعة Edge Functions المنشورة في مشروع `MantiqatiX-DEMO` كشفت أن المسار المقصود موجود فعلًا:
+- `demo-business-create` v2: يتحقق من Bearer JWT عبر `auth.getUser` ثم يستدعي `demo_create_business_atomic` بهوية المستخدم التي تم التحقق منها.
+- `demo-register-customer` v2: يتحقق من JWT ثم ينشئ عضوية CUSTOMER للمستخدم نفسه عبر RPC.
+- `demo-membership-manage` v2: يتطلب OWNER نشطًا في النشاط/الفرع، ويسمح بمنح MANAGER أو STAFF لحساب Auth موجود بعد تسجيل دخوله.
+- دوال RPC الحساسة `demo_create_business_atomic` و`demo_register_customer_atomic` وكتابة كتالوج DEMO كانت EXECUTE لـ`service_role` فقط؛ `anon` و`authenticated` لا يملكان EXECUTE مباشرًا. تبقى دوال Edge هي الواجهة التي تتحقق من المستخدم.
+
+تم العثور على خللين فعليين في `demo_create_business_atomic`:
+1. كانت تُدرج سجل النشاط بحالة ACTIVE قبل إنشاء OWNER membership؛ وTrigger `trg_legal_business_activation` يبحث عن OWNER نشط لهذا النشاط ويعيد `LEGAL_BUSINESS_OWNER_REQUIRED` إذا لم يجده.
+2. أثناء اختبار rollback-only ظهرت رسالة PostgreSQL `42883: function pg_catalog.trim(text) does not exist`. كانت الدالة تستعمل `pg_catalog.trim` في تهيئة المتغيرات، وهو استدعاء غير صالح.
+
+### 2. إصلاحات DEMO المطبقة
+فرع الإصلاح المنفصل: `fix/demo-business-create-activation-order-20261201`.
+فرع الإصلاح متقدم 9 commits عن main ومتأخر 0 في آخر مقارنة.
+
+الملفات:
+- `supabase/migrations/20261201031247_demo_business_create_activation_order.sql`
+- `supabase/migrations/20261201031339_demo_business_create_trim_runtime_fix.sql`
+- `supabase/functions/demo-public-catalog/index.ts`
+- تعديل `supabase/config.toml` لإعلان `verify_jwt = false` لدالة القراءة العامة ذات شرط النشر.
+
+تم تطبيق ترحيلين في مشروع DEMO فقط، وقراءة `list_migrations` أعادت:
+- `20261201031247 / demo_business_create_activation_order`
+- `20261201031339 / demo_business_create_trim_runtime_fix`
+
+الإصلاح الأول يدرج النشاط INACTIVE، ثم ينشئ الفرع وعضوية OWNER وملف المزود وإعدادات الكتالوج، ثم يحدّث النشاط إلى ACTIVE. بهذه الطريقة يعمل Trigger القانوني بعد أن تكون عضوية المالك موجودة. لم يتم تعطيل الـTrigger أو إنشاء قبول قانوني صوري. في وقت الاختبار كان عدد قواعد `BUSINESS_ACTIVATION` الإلزامية المفعلة صفرًا؛ وإذا أُضيفت قواعد قبول مستقبلًا فسيظل `legal_assert_action` مفعلًا عند الانتقال إلى ACTIVE.
+
+الإصلاح الثاني استبدل `pg_catalog.trim` بـ`pg_catalog.btrim`. إعادة القراءة أثبتت عدم بقاء أي استدعاء `pg_catalog.trim(` داخل تعريف الدالة، مع استمرار EXECUTE لـ`service_role` فقط.
+
+### 3. اختبار rollback-only لدالة إنشاء النشاط
+- المحاولة الأولى كشفت خطأ `pg_catalog.trim(text)` ووقعت قبل أي INSERT.
+- بعد إصلاح `btrim` استُدعيت الدالة داخل `BEGIN ... ROLLBACK` باستخدام حساب Auth مؤكد موجود، وأعادت نتيجة نجاح تتضمن business/branch/provider identifiers.
+- تم تنفيذ ROLLBACK في نفس المعاملة.
+- استعلام ما بعد التراجع أعاد صفرًا في: businesses, branches, user_memberships, marketing_provider_profiles, catalog_business_settings, catalog_items, catalog_item_prices, orders.
+- هذا يثبت أن RPC/ترتيب التفعيل يعمل على مستوى قاعدة البيانات، لكنه لا يثبت رحلة JWT عبر Edge Function أو واجهة المستخدم.
+
+### 4. عيب عدم فرض النشر على مسار DEMO العام
+مراجعة `demo-public-catalog` المنشورة قبل الإصلاح (v2، `verify_jwt=false`) أظهرت أنها تتحقق من كون النشاط/الفرع/item ضمن DEMO، لكنها لم تتحقق من `business.settings.catalog_public_enabled`. وبذلك كان بإمكان المسار العام إعادة بيانات DEMO غير المنشورة عند معرفة business UUID.
+
+تم إصلاحها ونشر `demo-public-catalog` v3 في مشروع `MantiqatiX-DEMO` فقط:
+- إذا لم تكن `business.settings?.catalog_public_enabled === true` تُرجع الدالة `CATALOG_NOT_PUBLISHED` بحالة 404 قبل قراءة الفرع أو العناصر.
+- بقي `verify_jwt=false` لأن هذا المسار عام للقراءة؛ سلطة النشر نفسها تأتي من مفتاح النشر الصريح الذي تحفظه واجهة `catalog-admin` بعد التحقق من OWNER/ADMIN.
+- إعادة قراءة Edge Function بعد النشر أكدت version=3 والشرط الجديد وstatus=ACTIVE.
+- `public-catalog` بقيت v2؛ `catalog-admin` بقيت v1. لم يتم نشر أو تعديل أي Edge Function في Production.
+
+**قيد الإثبات:** تم التحقق من المصدر المنشور read-back، لكن لم تتوفر وسيلة invoke HTTP من اتصال الأدوات لإثبات status code على طلب فعلي. لذلك يظل اختبار HTTP الفعلي للكتالوج غير المنشور غير منجز، ولا يُسجل PASS.
+
+### 5. حالة الحسابات والبيانات بعد الإصلاح
+- Auth users: 1 إجماليًا و1 confirmed.
+- `user_memberships`: 0.
+- businesses/branches/provider profiles/catalog settings/items/prices/orders: جميعها صفر بعد rollback.
+- لم تُنشأ حسابات Auth جديدة، ولم تتم كتابة صفوف مباشرة في `auth.users` أو منح عضويات دائمة. لا يتوفر في الأدوات الحالية Auth JWT لحساب DEMO، ولا يمكن إجراء رحلة مالك/موظف/عميل أو QR حقيقية دون حسابات مسجلة الدخول.
+
+### 6. آخر حالة PR #1234 وCI
+- أحدث رأس تمت مراجعته: `b453a909bfe37f419d452994a24492d4ce8a2aad`.
+- PR ما زال OPEN / غير مدمج.
+- المقارنة مع main: `ahead_by=124`, `behind_by=0`.
+- آخر commit على الرأس وثائقي خاص بتدقيق الجلسة الثانية ولا يعدّل كود الكتالوج.
+- تشغيلات CI على الرأس `b453a909`: 11 تشغيلًا في الاستعلام؛ Primary Catalog Frontend Validation `46567251281` PENDING، وLegacy Catalog Module Validation `46567255339` QUEUED، وDeploy MantiqatiX Web `46567255331` QUEUED؛ بقية تشغيلات Order/Backend/Module/Marketing/SMM/MantiGO/RC425 كانت QUEUED. لا توجد نتيجة نهائية على هذا الرأس.
+- تشغيلات الرأس السابق `14a0f33d` أُلغيت عند تحديث PR، فلا تستخدم كدليل نجاح أو فشل نهائي.
+
+### 7. الحدود النهائية والخطوة التالية
+أُصلحت الآن مشكلة provisioning في DEMO، وأُغلق bypass النشر في مسار `demo-public-catalog` على مستوى المصدر المنشور. ما زالت الجلسة غير مكتملة حتى:
+1. تسجيل دخول حساب OWNER موجود/معتمد عبر واجهة MantiqatiX DEMO واستخدام `demo-business-create` لإنشاء نشاط تجريبي.
+2. تسجيل حساب موظف منفصل وإسناد MANAGER/STAFF من مسار OWNER، وإنشاء/تسجيل حساب CUSTOMER مستقل.
+3. تنفيذ `CATALOG_READ` و`ITEM_UPSERT` ورفض الكتابة للموظف read-only واختبارات العميل بحسابات JWT حقيقية.
+4. اختبار HTTP على `demo-public-catalog` لنشاط غير منشور (المتوقع 404 `CATALOG_NOT_PUBLISHED`) ثم نشاط منشور (المتوقع 200)، واختبار الرابط وQR من جلسة عامة.
+5. إغلاق CI على رأس PR النهائي ومراجعة النتائج مجددًا قبل أي قرار دمج.
+
+**الحالة: لم تكتمل مهمة الجلسة 1.** لا دمج، لا تغييرات Production، ولا بيانات اختبار دائمة متروكة في DEMO.
