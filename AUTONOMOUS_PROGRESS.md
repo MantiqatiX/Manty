@@ -483,3 +483,12 @@ No SQL write, migration, grant, Auth setting, Edge deployment, or customer-data 
 - Production remains read-only; no merge, Production deployment, migration, secret change, or customer/business data operation performed. Release remains BLOCKED / NOT CERTIFIED.
 
 Next: re-read CI on the updated commit; investigate the public RPC 401 through approved secret/environment configuration without printing values; then rerun the failing checks. Keep PR open and Production unchanged.
+
+
+### 2026-12-01 — Pages workflow assertion correction
+
+- Current PR #1234 branch `fix/catalog-api-business-branch-scope-20261130`; source fix commit `a9b24436c44414c1ac3a271cea8ef142f6215d76`.
+- Exact-head Deploy MantiqatiX Web validation failed in the Pages artifact composition checks. Source comparison showed the legacy build is explicitly built with `VITE_BASE_PATH=/MantiqatiX/legacy/`, while the composition assertion incorrectly expected `/MantiqatiX/config.js` in `legacy/index.html`.
+- Corrected only that assertion to `/MantiqatiX/legacy/config.js`; this is a CI contract fix, not a production artifact/deployment.
+- Before correction, Vercel Preview Isolation and Catalog Admin CORS Boundary passed; live DEMO CORS preflight test passed. Employee RBAC PostgreSQL passed. Primary catalog browser E2E/build and forward migration replay were still running. Deploy workflow's deployment job was skipped because validation failed.
+- Exact-head rerun for `a9b24436...` is required. PR remains open/unmerged; Production unchanged. No migration, deploy, merge, or production mutation.
