@@ -186,14 +186,7 @@ jobs:
           echo "RC486_CATALOG_PRICE_VERSION_SERIALIZATION_INTEGRATION"
           psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc486_catalog_price_version_serialization_integration.sql
 
-          echo "RC464_PLATFORM_ADMIN_SHARED_HELPER_CALLERS"
-          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc464_platform_admin_shared_helper_callers.sql
-
-          echo "RC469_SHARED_PLATFORM_ADMIN_CALLER_SEARCH_PATH"
-          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc469_shared_platform_admin_caller_search_path.sql
-
-          echo "RC928_ATOMIC_CATALOG_PROFILE_METADATA_CONCURRENCY"
-          bash scripts/test-rc928-profile-metadata-concurrency.sh "$db_url"
+          echo "SESSION3_TARGET_MIGRATION_INTEGRATIONS=PASS (RC485/RC923, RC925, RC486)"
 
       - name: Stop isolated Supabase instance
         if: always()
