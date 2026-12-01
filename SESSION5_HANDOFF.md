@@ -271,3 +271,38 @@ Refreshed PR #1234 metadata, current-head workflow state and source-only commit 
 ## Safety for this reassessment
 
 No Production database/Edge/Auth/Storage write, migration, grant, RLS change, merge, or deployment was performed. All Supabase activity in this reassessment was read-only. The only write is this documentation update on `docs/session5-handoff-20261201`.
+
+
+## Preview loader repair — 2026-12-01
+
+### Diagnosis
+
+The Vercel project `mnti-demo` builds the Vite app from `apps/catalog-frontend` (deployment build events show the Vite build at the project root). The deployed app was configured for the GitHub Pages base path while Vercel serves the app at domain root:
+
+- `apps/catalog-frontend/vite.config.ts` defaulted to `/MantiqatiX/`, so built asset URLs were wrong for Vercel root hosting.
+- `apps/catalog-frontend/index.html` loaded `/MantiqatiX/config.js` as a fixed absolute path.
+- `apps/catalog-frontend/public/config.js` selected Production Supabase for all hostnames, including the `mnti-demo` Vercel Preview.
+
+### Code changes committed to PR #1234 branch
+
+Branch: `fix/catalog-api-business-branch-scope-20261130`
+Final observed HEAD: `eeda2f434040872ce37f05d939dbd4146c732f22`
+
+- `d68f57bf13f034e905a48bc7290a400590854335`: Vercel uses `/` as Vite base; GitHub Pages continues to use its configured `VITE_BASE_PATH`.
+- `ce877e2dd98ab9aa5476b98ff127f1481c079872`: config script loads through Vite's `%BASE_URL%`.
+- `5b275f4a1ed9a824567d2044e0bf3ae7ae3e6a50`: `mnti-demo*.vercel.app` hostnames use the DEMO project's publishable key; unknown Vercel hostnames fail closed; the canonical GitHub Pages host retains Production configuration.
+- `320a8405fe32cf010f4d2a0a56862813935786dc`: add `scripts/validate-vercel-preview-isolation.mjs`.
+- `eeda2f434040872ce37f05d939dbd4146c732f22`: add `.github/workflows/vercel-preview-isolation.yml`.
+
+### Validation and remaining blocker
+
+- Latest GitHub Actions read-back for HEAD `eeda2f434040872ce37f05d939dbd4146c732f22`: `Vercel Preview Isolation` and the other PR workflows were still queued; no passing result has yet been observed.
+- Vercel automatically created deployment `dpl_ALKF7dTpocRTmgPV5nTCu5wAwtfE` at commit `d68f57bf13f034e905a48bc7290a400590854335`. It is READY, but predates the HTML path and DEMO config commits, so it is not the completed fix and must not be presented as a verified working build.
+- Deployment build logs show the earlier hard-coded `/MantiqatiX/config.js` warning. This is the precise defect addressed by the later HTML/config commits.
+- A manual Preview deployment pinned to the final HEAD was refused by Vercel with HTTP 402: resource `api-deployments-free-per-day`, more than 100 deployments, `retryAfter=86400`. Do not attempt to bypass the limit or change billing automatically.
+- Reattempt one Preview deployment after the Vercel quota is restored (or after the account owner resolves the limit), pinned to the then-current PR HEAD. Then confirm READY, inspect the final built HTML and test directory browse, sign-in, business creation and catalog reads only against DEMO.
+- No Production Supabase writes, migrations, Edge Function deployment, merge, or Production deployment were performed for this repair.
+
+### Safe disposition
+
+The code changes are committed to the open PR but are not yet deployed as a complete Preview. Do not use the current Vercel alias for DEMO data entry until a deployment built from the complete final HEAD has passed the new isolation workflow and runtime smoke tests.
