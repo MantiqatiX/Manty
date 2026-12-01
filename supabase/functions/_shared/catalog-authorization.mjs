@@ -68,3 +68,23 @@ export const isPubliclyAvailableCatalogItem = (item) =>
 
 export const hasExplicitPublicPricePermission = (item) =>
   item?.metadata?.catalog_public?.show_price === true;
+
+/**
+ * Prevent public catalog reads from disclosing stored prices or option deltas
+ * unless the owning item has an explicit boolean show_price consent.
+ */
+export const filterPublicCatalogPriceAndOptionRows = (items, priceRows, optionRows) => {
+  const publicPriceItemIds = new Set(
+    (Array.isArray(items) ? items : [])
+      .filter(hasExplicitPublicPricePermission)
+      .map((item) => String(item?.id ?? ""))
+      .filter(Boolean),
+  );
+  const filterRows = (rows) => (Array.isArray(rows) ? rows : []).filter((row) =>
+    publicPriceItemIds.has(String(row?.catalog_item_id ?? ""))
+  );
+  return {
+    prices: filterRows(priceRows),
+    options: filterRows(optionRows),
+  };
+};
