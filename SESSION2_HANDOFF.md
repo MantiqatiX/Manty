@@ -255,3 +255,14 @@ Re-read the complete source SQL for RC440, RC463 and RC464B on this branch and c
 - **RC464B:** source is a read-only transactional preflight; current counts and authenticated grants satisfy its predicates. Because it leaves no durable schema artifact, the live state supports **preflight conditions currently pass**, not proof the migration executed. Keep execution **unresolved** and do not rerun merely to create history.
 
 The residual count remains 3; no category count changes. No Production mutation, replay, ledger repair, or deployment occurred. Next gate is still the full current-checkpoint 89-source evidence refresh and a safe isolated replay/backup-restore plan before any release certification.
+
+
+## 19. Fresh read-only confirmation — 2026-12-01 07:23 Egypt time
+
+Direct Supabase SQL was run again against project `moyhiluyhjsujhwlyeuu`; results are current at this check and read-only:
+- Migration ledger count remains **317**; latest version remains **20261130214439**.
+- RC440 exact candidate predicate returns **30** currently exposed public SECURITY DEFINER functions.
+- RC463 has **2/2** expected functions and **2/2** expected enabled triggers.
+- RC464B expected authenticated permissive SELECT policy counts remain **3/3** for orders and **2/2** for order_status_history.
+
+This confirms the previously recorded current-state observations, but does not establish historical execution of RC440 or RC464B. It also does not establish RC463's empty-search-path requirement for both functions; the previously observed incompatible path on assign_default_owner_to_unowned_business() remains a release blocker. No production writes or migration replay were performed. The full 89-source matrix has not been refreshed end-to-end in this continuation; overall Session 2 remains incomplete.
