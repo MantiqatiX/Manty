@@ -476,15 +476,26 @@ Both `assign_default_owner_to_unowned_business()` and `capture_commission_rule_a
 
 ## 15. Corrected roll-up of source-level classifications
 
-The 89-source set currently has:
-- **2 exact full-file SQL aliases** (RC928, RC929).
-- **50 source files with at least one specifically identified required effect absent by direct 2026-12-01 evidence.** This is an effect-level classification, not a claim that every object/effect in each migration is absent.
-- **37 files not fully resolved to an unambiguous current source/effect disposition** (`89 - 2 - 50`). This includes partial/sampled PASS results, present-but-incompatible contracts (RC495, RC921, RC922), historical evidence requiring refresh, and forward-equivalent candidates not yet fully reconciled. It does **not** mean 37 proven absent effects.
+The 89 required source files now have the following **mutually exclusive primary classifications**, counted directly from the 89-row matrix:
 
-The latest group comprised 15 migrations examined: 13 had specific source-required effects absent (RC473, RC479, RC480, RC482, RC483, RC488, RC489, RC490, RC491, RC492, RC493, RC496, RC924); two functions (RC921/RC922) were present but behaviorally/semantically incompatible. RC495 was also checked and is present but stale, separately from that group.
+| Primary classification | Count | Meaning |
+|---|---:|---|
+| Exact full-file SQL match | **2** | RC928 and RC929 exact source SQL aliases under alternate live ledger versions |
+| Effect proven another way | **5** | RC113 foundation, RC114, RC115, RC116 and RC451; live physical/configuration evidence, not full runtime E2E |
+| Required effect absent by evidence | **53** | At least one required source effect for each file is missing or incompatible in live Production; not every statement/effect in the file is necessarily absent |
+| Unresolved / partial | **29** | No complete source/effect disposition yet; includes sampled PASS/PARTIAL, present-but-incompatible contracts, and older crosswalk evidence requiring refresh |
+| **Total** | **89** | Full required manifest |
+
+The 53 absent-effect source rows include the original 50-source targeted tally plus three separate source files independently checked in section 17:
+- RC113 null-safe membership index source `20261027090000`.
+- RC479 restrictive provider-profile forward-policy source `20261120193000`.
+- RC117 marketing-service image-provenance UPDATE source `20261126020000`.
+
+These are separate source files in the manifest, even where they touch an object referenced by an adjacent migration. RC117 provenance prerequisites, RC113 index, and RC479 policy were absent on direct read-back. The 5 positive-effect rows are the RC113 foundation file, RC114, RC115, RC116 and RC451; RC113's separate idempotency-index file remains in the absent group.
+
+The preceding 50/37 two-bucket tally was a checkpoint before the three distinct source-file checks and before the 5 alternate-effect proofs were separated. The 29 unresolved/partial files are not 29 proven absent.
 
 **Overall disposition remains BLOCKED / INCOMPLETE.** No Production migration was replayed; no Production schema/data/ACL/policy/ledger was changed.
-
 
 ## 16. Current 2026-12-01 refresh — financial, commission, payment, and MantiGO source contracts
 
