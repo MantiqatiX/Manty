@@ -146,3 +146,16 @@ Percentages may be reported only when tied to a defined measurable checklist; la
 
 ---
 
+
+## 2026-12-01 — Vercel Preview branch fallback and Production E2E config selection
+
+- Added Vercel environment variable `VITE_BASE_PATH=/` with `target=preview` only and `gitBranch=fix/catalog-api-business-branch-scope-20261130`; Vercel env ID `hwoy8kTfABANveep`. Read-back confirmed exact branch and Preview target. No Production/Development target, Supabase key, or Production env was added/changed.
+- Verified current source runtime config on three real MantiqatiX Vercel hostname shapes: `mnti-demo.vercel.app`, `mnti-demo-82dldkslu-islamnagy2022-6503.vercel.app`, and `mnti-demo-git-fix-catalog-api-busines-5c6b08-islamnagy2022-6503.vercel.app` all select `DEMO` and `lkijdgqanbqjudiducjt.supabase.co`; `islamnagy2022-eng.github.io` selects `PRODUCTION` and `moyhiluyhjsujhwlyeuu.supabase.co`; `mnti-demoevil.vercel.app` and unrelated Vercel hosts fail closed.
+- Verified Vite base selector: `VERCEL=1` gives `/`; when that system variable is absent, the newly scoped Preview `VITE_BASE_PATH=/` supplies `/`; GitHub Pages fallback remains `/MantiqatiX/`. This is code/config harness evidence, not a full build/browser deployment test.
+- Updated `apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs` so its live Production directory smoke test evaluates `public/config.js` with `vm` against `islamnagy2022-eng.github.io`, asserts `MNTY_RUNTIME_ENV=PRODUCTION` and `MNTY_DATA_SOURCE=WEBSITE_SUPABASE`, and no longer parses the first literal key/URL (which now belongs to DEMO). Updated the Preview isolation validator to enforce these assertions.
+- Updated `.github/workflows/vercel-preview-isolation.yml` so changes to the dashboard browser E2E also trigger the validator on `push` to main, in addition to pull requests. Code/workflow commit: `e5e4073f076bafd3b57700ccc53a324847fdeed6`.
+- Current PR #1234 head at this checkpoint: `e5e4073f076bafd3b57700ccc53a324847fdeed6`, OPEN / NOT MERGED. Exact-head GitHub Actions: 19 runs are QUEUED, including `Vercel Preview Isolation` [46571839317](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46571839317) and `Primary Catalog Frontend Validation` [46571839289](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46571839289). No exact-head CI PASS is claimed.
+- Vercel has no deployment built from this current PR head. The latest READY deployment remains an earlier commit and is not the full fix. Manual Preview deployment remains blocked by the previously returned `api-deployments-free-per-day` HTTP 402 daily quota (>100 deployments; retry-after 86400 seconds). Do not use the older Preview for DEMO data entry and do not bypass the quota.
+- Production boundary: no Production Vercel env, Supabase database/SQL/migration, Auth/RLS/GRANT, Storage, Edge, payment, wallet, settlement, or customer/business data was changed. Full platform release remains BLOCKED / NOT CERTIFIED.
+
+---
