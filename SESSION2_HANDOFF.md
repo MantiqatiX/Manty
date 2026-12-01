@@ -4,7 +4,7 @@
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
-**PR head verified immediately before this handoff refresh:** `69234bcae4492aafe149edbf30d52b6210666454`
+**PR head verified immediately before this handoff refresh:** `93704a58acba79fcc7d2901f6636c24ce3b84d92`
 **Production Supabase project:** `moyhiluyhjsujhwlyeuu` (MANTIQATIX FINAL), PostgreSQL 17.6.1.155, `ACTIVE_HEALTHY`.
 
 ## 1. Fresh Production ledger read — 2026-12-01
@@ -30,8 +30,8 @@ Do not replay or add duplicate ledger rows for either alias.
 
 ## 3. Current classification totals across the 89-source set
 - **Exact SQL match:** 2 (RC928 and RC929).
-- **Specific source-required effects absent by direct evidence:** **25**. This count includes the 21 directly documented in the earlier detailed report plus new direct read-backs for RC926, RC927, RC930 and RC932. RC117 provenance repair is one of the previous 21, not a new addition.
-- **Remaining not fully resolved:** **37** (latest corrected calculation: 89 - 2 - 50). This bucket includes historical PASS/PARTIAL/special and BLOCKED evidence needing source-specific refresh; it must not be interpreted as 37 effects proven absent.
+- **Source files with at least one specifically absent or incompatible required effect by direct evidence:** **50**. This includes the 21 previously identified, four further checks RC926/927/930/932, 13 further effects RC473/479/480/482/483/488–493/496/924, and 12 financial/commission/payment/MantiGO checks RC449A/450/467–471/474–478. RC117 is already part of the initial 21.
+- **Remaining not fully resolved:** **37** (89 - 2 - 50). This bucket includes historical PASS/PARTIAL/special evidence, partial effects and source contracts not yet refreshed; it is not 37 proven absent effects.
 
 The original 82-source crosswalk `docs/release/REQUIRED_82_MIGRATION_SOURCE_OBJECT_CROSSWALK_20261124.md` has a row for each of its 82 sources (checkpoint 2026-11-24). Its 82 dispositions count: 4 sampled PASS, 5 PARTIAL, 70 BLOCKED, 3 special (RC440 dynamic historical effect, RC444 policy drift, Qadam data effect present by idempotency key). This is historical evidence, not a fresh 2026-12-01 check. Qadam row had an ACTIVE business/owner/branch and 15 active products / 12 matching prices, while its source ID remains absent; a later repair version is recorded.
 
