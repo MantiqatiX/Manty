@@ -244,3 +244,49 @@ The five alternative-effect rows are RC113 foundation, RC114, RC115, RC116 and R
 3. `20261126020000_preserve_marketing_service_image_provenance.sql` — marketing-services image columns, default-image helper and triggers absent.
 
 This corrects/supersedes the earlier 50/37 and 52/35 checkpoint counts in prior sections. The 29 unresolved/partial rows include present-but-incompatible implementations and older checkpoint evidence requiring fresh, per-source proof; they are not 29 proven absent migrations.
+
+
+## 14. Current read-back of 20 additional previously unresolved source effects
+
+The 2026-12-01 Production catalog checks and exact source inspection provide an additional 20 source-level absences/incompatible required effects:
+
+| Source | Current evidence | Classification |
+|---|---|---|
+| RC431 | Digital-page processor lacks source advisory lock, event/transaction mismatch check and provider-order binding; search_path remains public, pg_temp. | Required repair absent |
+| RC442 | Atomic approval function exists, but authenticated direct INSERT on approval_actions still succeeds and legacy member-insert policy remains. | Required direct-write revocation absent |
+| RC446 | Open MantiGO ride RPC remains search_path=public and lacks source captain-profile-required gate. | Required access gate absent |
+| RC444 | CRM manager read policies remain broad membership-based and do not bind each row to requester_business_id/business_id as the source requires. | Business-scoped policy effect absent |
+| RC447 | Matrimony profile table/policy exists, but the two required discovery/unlocked-contact RPCs are absent. | Required RPCs absent |
+| RC448 | Matrimony lifecycle/unlock RPCs absent; active-pair unique index absent (contact-unlock unique index exists). | Required lifecycle effects absent |
+| RC452 | Assigned-provider leads policy absent; CRM manager policy semantics remain broader than tenant/business source scope. | Required policy effects absent |
+| RC453 | marketing_campaigns and marketing_campaign_participants tables and expected RPCs absent. | Required effects absent |
+| RC525 | digital_page_products_platform_admin_write policy absent. | Required policy absent |
+| RC456 | Every expected service_role grant on SMM allowlist/services/orders/events tables is false. RPC-only denials remain; positive allowlist is missing. | Required grants absent |
+| RC481 | All source-listed service_role column grants checked across Legal documents, versions, requirements, consents and audit log are false. | Required grants absent |
+| RC487 | smm_bootstrap_first_admin() still exists and auth.users bootstrap trigger remains enabled; service_role SELECT on smm_admins missing. | Required removal/grant effects absent |
+| RC494 | Settlement writer remains search_path=pg_catalog, public, does not read private.platform_admins; helper remains public, pg_temp; business index absent. | Required registry-root/empty-path/index effects absent |
+| RC465 | RLS/FORCE and read-only grants are present, but orders and order-history policies lack required business + exact branch scope. | Required order scope absent |
+| RC466 | RLS/FORCE and grants present, but business/branch/warehouse/inventory policies lack source business/branch scope and canonical platform-root check. | Required scope policies absent |
+| RC102 | Authenticated INSERT/UPDATE/DELETE on marketing_provider_services are all false. | Required owner write grants absent |
+| RC103 | Status RPC exists but checks business only; no exact membership branch equality and owner/admin are not limited to fully unscoped membership. | Required branch-scope effect absent |
+| RC104 | Live create_order_backend lacks customer/business/branch idempotency-key replay conflict check and IDEMPOTENCY_KEY_CONFLICT. | Required idempotency effect absent |
+| RC105 | Live create_order_backend lacks the source auth.role() = service_role exception even though its ACL is service_role-only. | Required service-role actor bridge absent |
+| RC106 | Live update_order_status_backend similarly lacks the source service-role actor bridge. | Required service-role actor bridge absent |
+
+**RC464B** is not counted absent: it is explicitly read-only and produces no durable schema object. Current preflight counts (3 permissive orders SELECT policies and 2 history SELECT policies) match the source predicates, but this does not prove that its preflight was executed; execution remains unresolved.
+
+### Current classification roll-up — 2026-12-01
+
+| Primary category | Count |
+|---|---:|
+| Exact full-file SQL match | **2** |
+| Effect proven another way | **6** |
+| At least one required source effect absent by evidence | **73** |
+| Unresolved / partial | **8** |
+| **Total** | **89** |
+
+The six positive effect proofs are RC113 foundation, RC114, RC115, RC116, RC451 and the Qadam seed data effect below. The eight remaining unresolved/partial sources are RC440, RC441, RC449, RC463, RC464B, RC495, RC921 and RC922. Presence of some functions/policies does not certify these source contracts; no one is being labeled absent solely due to an ID mismatch.
+
+## 15. Fresh Qadam seed data effect read-back
+
+A current aggregate-only SELECT for the source key `MNTY-HOMEWARES-QADAM-ALSAAD` confirms: business present and ACTIVE; active OWNER membership; active main branch; 15 active catalog items; 12 active price rows. This proves the requested seed effect another way even though the original source version ID is absent. No user identifier or product/customer row payload was selected.
