@@ -344,3 +344,22 @@ The code changes are committed to the open PR but are not yet deployed as a comp
 - Production boundary unchanged: no Production DB/SQL/migration, Auth, RLS/GRANT, Storage, Edge, payments/wallet/settlement, public production deployment, or customer/business mutation. Full platform remains BLOCKED / NOT CERTIFIED.
 
 **Next action:** after GitHub Actions complete and Vercel's daily deploy limit is resolved/reset, deploy exactly the then-current PR HEAD as Preview, inspect root-built asset/config paths and DEMO runtime, then run public directory/auth/catalog/browser smoke tests against DEMO only.
+
+
+## DEMO Vercel CORS correction — 2026-12-01
+
+- Found a second independent Preview blocker: the active DEMO Edge Functions for `public-catalog-directory`, `public-catalog`, `catalog-admin`, and `catalog-platform-admin` rejected the Vercel Preview Origin even though the public directory backend returned HTTP 200 for its own GET requests. Browser CORS was not yet proven.
+- Added the shared helper `supabase/functions/_shared/mantiqatix-vercel-preview-origin.mjs` with an explicit allowlist for only `https://mnti-demo.vercel.app`, `https://mnti-demo-islamnagy2022-6503.vercel.app`, and `https://mnti-demo-<alias>-islamnagy2022-6503.vercel.app` deployments. Rejects lookalike/unrelated domains, credentials, ports, non-HTTPS, and non-canonical origins.
+- Source changes for all four functions and tests were committed to PR #1234 branch `fix/catalog-api-business-branch-scope-20261130`. The existing GitHub Pages/localhost origins and auth/function authorization guards are retained. Updated `scripts/validate-catalog-admin-cors-boundary.mjs` to assert the narrow DEMO exception without allowing wildcard CORS.
+- Applied the CORS-only patch to DEMO Edge Functions; read-back confirms ACTIVE versions: `public-catalog-directory` v3 (`verify_jwt=false` preserved), `public-catalog` v3 (`false` preserved), `catalog-admin` v2 (`true` preserved), and `catalog-platform-admin` v3 (`false` preserved). Every function's deployed index uses `isAllowedMantiqatiXDemoVercelOrigin`, preserves `ORIGIN_NOT_ALLOWED`, and includes the shared helper file.
+- Added `scripts/test-vercel-preview-cors.mjs` and a CI workflow step to send actual OPTIONS requests from the trusted Preview origin to all four functions, assert ACAO/method/header responses, and assert unrelated Vercel origins receive 403. `Vercel Preview Isolation` workflow is wired to run this script.
+- Local Node harness for the helper passed 4 allowed project hostnames and 7 rejected hostile/invalid origins. A direct container curl attempt could not resolve the Supabase hostname (DNS unavailable in the current execution environment), so no live OPTIONS result is claimed outside CI.
+- Current code commit that includes the CORS changes: `9f17c5d8646265910ec3835d2393e4039062e21c`; later test/tracker commits advanced the branch. PR #1234 remains OPEN / NOT MERGED.
+- Latest observed `Vercel Preview Isolation` workflow at code head `bd6aa6ee53cf4d0d0a7e15f04d4851a32dfa3e5d`: [46573158209](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573158209), QUEUED. `Catalog Admin CORS Boundary`: [46573152126](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573152126), QUEUED. Exact-head CI passes are not yet verified.
+- Vercel Preview deployment remains blocked by `api-deployments-free-per-day` 402 (>100 deployments/day; previous retryAfter 86400). Current READY branch alias was built from earlier commit `d68f57bf...`, before final loader/config/CORS changes. Do not use it for DEMO data entry.
+- No Production Edge function, Supabase DB, Auth, Storage, environment variable, migration, RLS/GRANT, payment, wallet, settlement, or business/customer data was changed. Production remains read-only and the release gate remains BLOCKED / NOT CERTIFIED.
+
+### Next steps
+1. Confirm the `Vercel Preview Isolation` run completes and reports all four trusted OPTIONS preflights PASS and all four unrelated-origin checks rejected with HTTP 403.
+2. After the Vercel quota is reset or owner-resolved, create a fresh Preview from the then-current PR HEAD, verify built root asset/config paths, and perform browser smoke tests against DEMO only.
+3. Keep PR #1234 open and unmerged; do not modify or deploy Production without a separate explicit release approval.
