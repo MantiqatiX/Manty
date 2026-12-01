@@ -1,3 +1,21 @@
+# Current verified checkpoint — 2026-12-01 — CORS Preview alias regex correction
+
+- Current PR #1234 baseline HEAD: `946051d7411801070ea4486951cfe2004d3ddee0`, branch `fix/catalog-api-business-branch-scope-20261130`, OPEN / NOT MERGED.
+- Functional inspection of the shared CORS origin helper found its deployment-alias regex contained a doubled escape before each dot. That pattern did not match actual Vercel hostnames, despite the intended allowlist contract.
+- Corrected the helper pattern to match literal dots in `.vercel.app`. The existing `scripts/validate-vercel-preview-isolation.mjs` imports the real helper and already asserts accepted branch/deployment Preview origins plus rejected lookalike origins; that behavioral check will now exercise the corrected pattern in CI.
+- The preceding strict runtime-host selector remains restricted to stable MantiqatiX hosts and `-islamnagy2022-6503.vercel.app` aliases. No wildcard `*.vercel.app` was introduced.
+- At last exact-head read, all 19 PR-triggered workflows were QUEUED. `professional_dashboard_browser_e2e` had setup/build/Playwright install complete and the browser check in progress, while its build and PostgreSQL RBAC jobs remained queued; no successful final workflow result was available.
+- DEMO live preflight remains unverified: the last 24-hour logs contained no OPTIONS or Preview-origin requests for the four functions. The Vercel project had zero deployments for the current code head, and the visible READY Preview was from older commit `9f45c614...`. Do not use it as a validation environment.
+- Production remains read-only. No Production database, migrations, Auth, RLS/GRANT, Storage, Edge Function, payment, wallet, settlement, or customer/business data was changed.
+
+## Next actions
+
+1. Wait for the exact-head `Vercel Preview Isolation` and `Catalog Admin CORS Boundary` jobs; confirm the real helper behavioral assertions pass.
+2. After Vercel quota clears, publish exactly the current PR HEAD as Preview and verify its commit SHA before testing the page and four live CORS preflights.
+3. Complete owner/staff/customer smoke tests only with disposable or explicitly approved DEMO fixtures; keep PR unmerged and Production read-only.
+
+---
+
 # Current verified checkpoint — 2026-12-01 — strict DEMO Vercel host isolation
 
 - Baseline PR #1234 read-back: branch `fix/catalog-api-business-branch-scope-20261130`, HEAD `f44e423b83c3e9130527edc0dce443f34845ed50`, OPEN / NOT MERGED. This is the source baseline immediately before the host-isolation hardening in this checkpoint.

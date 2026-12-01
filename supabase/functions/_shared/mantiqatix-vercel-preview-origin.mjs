@@ -2,7 +2,7 @@ const DEMO_STABLE_HOSTS = new Set([
   "mnti-demo.vercel.app",
   "mnti-demo-islamnagy2022-6503.vercel.app",
 ]);
-const DEMO_PREVIEW_HOST_PATTERN = /^mnti-demo-[a-z0-9-]+-islamnagy2022-6503\\.vercel\\.app$/;
+const DEMO_PREVIEW_HOST_PATTERN = /^mnti-demo-[a-z0-9-]+-islamnagy2022-6503\.vercel\.app$/;
 
 /**
  * CORS allowlist for the one isolated MantiqatiX DEMO Vercel project.
