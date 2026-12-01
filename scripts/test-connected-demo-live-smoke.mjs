@@ -18,7 +18,12 @@ const functions = [
   'demo-appointment-create',
   'demo-membership-manage',
 ];
-const allowedOrigin = 'https://islamnagy2022-eng.github.io';
+const allowedOrigins = [
+  'https://islamnagy2022-eng.github.io',
+  'https://mnti-demo-preview-check-islamnagy2022-6503.vercel.app'
+];
+const allowedOrigin = allowedOrigins[0];
+const previewOrigin = allowedOrigins[1];
 const deniedOrigin = 'https://not-an-approved-origin.example';
 
 async function preflight(slug, origin) {
@@ -30,20 +35,24 @@ async function preflight(slug, origin) {
 }
 
 for (const slug of functions) {
-  const allowed = await preflight(slug, allowedOrigin);
-  assert.equal(allowed.status, 200, `${slug}: allowed origin should pass preflight (got ${allowed.status})`);
-  assert.equal(allowed.headers.get('access-control-allow-origin'), allowedOrigin, `${slug}: allowed origin must be reflected`);
+  for (const origin of allowedOrigins) {
+    const allowed = await preflight(slug, origin);
+    assert.equal(allowed.status, 200, `${slug}: allowed origin ${origin} should pass preflight (got ${allowed.status})`);
+    assert.equal(allowed.headers.get('access-control-allow-origin'), origin, `${slug}: allowed origin must be reflected`);
+  }
 
   const denied = await preflight(slug, deniedOrigin);
   assert.equal(denied.status, 403, `${slug}: unapproved origin should be rejected (got ${denied.status})`);
 
   // This is deliberately a non-mutating request: no Authorization header and no body.
   // verify_jwt=true must reject it before any handler logic runs.
-  const unauthenticated = await fetch(`${url}/functions/v1/${slug}`, {
-    method: 'POST',
-    headers: { apikey: key, 'content-type': 'application/json', Origin: allowedOrigin },
-  });
-  assert.equal(unauthenticated.status, 401, `${slug}: unauthenticated call must be rejected (got ${unauthenticated.status})`);
+  for (const origin of allowedOrigins) {
+    const unauthenticated = await fetch(`${url}/functions/v1/${slug}`, {
+      method: 'POST',
+      headers: { apikey: key, 'content-type': 'application/json', Origin: origin },
+    });
+    assert.equal(unauthenticated.status, 401, `${slug}: unauthenticated call from ${origin} must be rejected (got ${unauthenticated.status})`);
+  }
 }
 
 
@@ -57,8 +66,9 @@ for (const slug of functions) {
   console.log('DEMO Auth readiness: PASS (email provider enabled; no user created).');
 
   // Public catalog reads are intentionally anonymous but read-only and strictly scoped.
-  const publicAllowed = await preflight('demo-public-catalog', allowedOrigin);
-  assert.equal(publicAllowed.status, 200, 'demo-public-catalog should allow the GitHub Pages origin');
+  const publicAllowed = await preflight('demo-public-catalog', previewOrigin);
+  assert.equal(publicAllowed.status, 200, 'demo-public-catalog should allow the Vercel preview origin');
+  assert.equal(publicAllowed.headers.get('access-control-allow-origin'), previewOrigin);
   const publicDenied = await preflight('demo-public-catalog', deniedOrigin);
   assert.equal(publicDenied.status, 403, 'demo-public-catalog should reject an unapproved origin');
   const invalidPublicRead = await fetch(url + '/functions/v1/demo-public-catalog', {
