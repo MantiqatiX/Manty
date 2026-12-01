@@ -134,7 +134,7 @@
 | `20261009150000` | `20261009150000_rc428_atomic_provider_failure_webhook.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261009160000` | `20261009160000_rc429_atomic_subscription_failure_webhook.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261009170000` | `20261009170000_rc430_atomic_subscription_success_webhook.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
-| `20261009180000` | `20261009180000_rc431_harden_deployed_digital_page_payment_rpc.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261009180000` | `20261009180000_rc431_harden_deployed_digital_page_payment_rpc.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
 | `20261009190000` | `20261009190000_rc432_smm_wallet_transaction_idempotency.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261009200000` | `20261009200000_rc434_atomic_erp_purchase_receiving.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261009210000` | `20261009210000_rc435_subscription_provider_intent_claim.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
@@ -143,37 +143,37 @@
 | `20261009240000` | `20261009240000_rc438_purchase_order_creation_with_lines.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261010010000` | `20261010010000_rc439_encrypted_checkout_recovery.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261010020000` | `20261010020000_rc440_exposed_security_definer_search_path.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010030000` | `20261010030000_rc441_platform_admin_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010060000` | `20261010060000_rc446_mantigo_open_ride_privacy_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010120000` | `20261010120000_rc442_approval_action_audit_atomicity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010140000` | `20261010140000_rc444_crm_business_scope_rls.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010150000` | `20261010150000_rc447_matrimony_profile_privacy_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010161000` | `20261010161000_rc448_matrimony_request_lifecycle_authority.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010170000` | `20261010170000_rc449_mantigo_platform_admin_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010030000` | `20261010030000_rc441_platform_admin_scope_hardening.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261010060000` | `20261010060000_rc446_mantigo_open_ride_privacy_boundary.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261010120000` | `20261010120000_rc442_approval_action_audit_atomicity.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261010140000` | `20261010140000_rc444_crm_business_scope_rls.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261010150000` | `20261010150000_rc447_matrimony_profile_privacy_boundary.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261010161000` | `20261010161000_rc448_matrimony_request_lifecycle_authority.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261010170000` | `20261010170000_rc449_mantigo_platform_admin_scope_hardening.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
 | `20261010175000` | `20261010175000_rc449a_financial_journal_schema_prerequisites.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261010180000` | `20261010180000_rc450_financial_journal_service_role_boundary.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261010200000` | `20261010200000_rc451_targeted_ads_empty_search_path.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
-| `20261010210000` | `20261010210000_rc452_marketing_crm_tenant_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261010220000` | `20261010220000_rc453_marketing_campaign_backend.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261011010000` | `20261011010000_rc456_smm_service_role_access_boundary.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261014230000` | `20261014230000_rc525_digital_page_product_platform_admin_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261023020000` | `20261023020000_rc102_provider_services_owner_write_grants.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261023030000` | `20261023030000_rc103_order_status_branch_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261023040000` | `20261023040000_rc104_order_idempotency_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261023050000` | `20261023050000_rc105_order_create_service_role_identity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261023060000` | `20261023060000_rc106_order_status_service_role_identity.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261010210000` | `20261010210000_rc452_marketing_crm_tenant_scope.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261010220000` | `20261010220000_rc453_marketing_campaign_backend.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261011010000` | `20261011010000_rc456_smm_service_role_access_boundary.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261014230000` | `20261014230000_rc525_digital_page_product_platform_admin_scope.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261023020000` | `20261023020000_rc102_provider_services_owner_write_grants.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261023030000` | `20261023030000_rc103_order_status_branch_scope.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261023040000` | `20261023040000_rc104_order_idempotency_scope.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261023050000` | `20261023050000_rc105_order_create_service_role_identity.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261023060000` | `20261023060000_rc106_order_status_service_role_identity.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
 | `20261027030000` | `20261027030000_rc113_super_admin_control_center_foundation.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
 | `20261027040000` | `20261027040000_rc114_business_employee_hiring_system.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
 | `20261027050000` | `20261027050000_rc115_control_center_integration.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
 | `20261027060000` | `20261027060000_rc116_business_subscriber_admin.sql` | أثر المصدر مثبت بطريقة أخرى بقراءة مباشرة للدوال/الجداول والفهارس وRLS/ACL؛ النطاق والقيود في القسم 14 |
 | `20261027070000` | `20261027070000_rc117_default_images_and_activity_admin.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261027090000` | `20261027090000_rc113_user_membership_business_scope_idempotency.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
-| `20261027093000` | `20261027093000_add_qadam_alsaad_homewares_store.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261031100000` | `20261031100000_rc463_trigger_only_security_definer_acl.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261027093000` | `20261027093000_add_qadam_alsaad_homewares_store.sql` | أثر البيانات مثبت بطريقة أخرى: السجل النشط والمالك والفرع و15 منتجًا و12 سعرًا؛ القسم 20 |
+| `20261031100000` | `20261031100000_rc463_trigger_only_security_definer_acl.sql` | أثر جزئي: كلا الـtrigger functions مرتبطان بـtriggers مفعّلة والـEXECUTE محجوب؛ دالة واحدة لا تزال search_path=public, auth؛ القسم 22 |
 | `20261113214500` | `20261113214500_rc464_platform_admin_live_registry_hardening.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
-| `20261113220000` | `20261113220000_rc464b_orders_select_policy_preflight.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261114010000` | `20261114010000_rc465_orders_read_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261114020000` | `20261114020000_rc466_business_branch_read_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261113220000` | `20261113220000_rc464b_orders_select_policy_preflight.sql` | شروط الـpreflight الحالية مستوفاة، لكن التنفيذ التاريخي غير قابل للإثبات لعدم وجود أثر دائم؛ القسم 22 |
+| `20261114010000` | `20261114010000_rc465_orders_read_scope_hardening.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261114020000` | `20261114020000_rc466_business_branch_read_scope_hardening.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
 | `20261115010000` | `20261115010000_rc467_commission_scope_hardening.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261115030000` | `20261115030000_rc468_digital_page_payment_claim_hardening.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261117010000` | `20261117010000_rc469_shared_platform_admin_caller_search_path.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
@@ -188,25 +188,25 @@
 | `20261118070000` | `20261118070000_rc478_mantigo_open_ride_privacy_forward_repair.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261118190000` | `20261118190000_rc479_revoke_anon_provider_profile_base_read.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261118210000` | `20261118210000_rc480_digital_pages_anon_column_boundary.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
-| `20261118220000` | `20261118220000_rc481_legal_edge_service_role_column_grants.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261118220000` | `20261118220000_rc481_legal_edge_service_role_column_grants.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
 | `20261119020000` | `20261119020000_rc482_legal_platform_admin_registry_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261119030000` | `20261119030000_rc483_atomic_legal_cms_create_audit.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261119040000` | `20261119040000_rc484_registry_backed_is_platform_admin.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120193000` | `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120200000` | `20261120200000_rc485_catalog_rpc_registry_root.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120210000` | `20261120210000_rc486_catalog_price_version_serialization.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
-| `20261120220000` | `20261120220000_rc487_remove_smm_first_user_admin_bootstrap.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120220000` | `20261120220000_rc487_remove_smm_first_user_admin_bootstrap.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
 | `20261120230000` | `20261120230000_rc488_storage_anonymous_auth_write_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120240000` | `20261120240000_rc489_financial_anonymous_auth_read_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120250000` | `20261120250000_rc490_medical_anonymous_auth_read_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120260000` | `20261120260000_rc491_support_anonymous_auth_boundary.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120270000` | `20261120270000_rc492_indrive_anonymous_auth_write_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261120280000` | `20261120280000_rc493_private_crm_notification_read_guards.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
-| `20261120290000` | `20261120290000_rc494_settlement_financial_atomic_registry_scope_hardening.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261121020000` | `20261121020000_rc495_storage_filename_regex_forward_repair.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261120290000` | `20261120290000_rc494_settlement_financial_atomic_registry_scope_hardening.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261121020000` | `20261121020000_rc495_storage_filename_regex_forward_repair.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
 | `20261121030000` | `20261121030000_rc496_mantigo_bid_accept_state_invariant.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
-| `20261123010000` | `20261123010000_rc921_medical_appointment_provider_state_machine.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
-| `20261123221950` | `20261123221950_rc922_medical_appointment_tenant_wide_provider_scope.sql` | غير محسوم: لا تطابق SQL كاملًا مع عبارة واحدة، ولم يُستكمل فحص كل الآثار الخاصة بهذا المصدر |
+| `20261123010000` | `20261123010000_rc921_medical_appointment_provider_state_machine.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
+| `20261123221950` | `20261123221950_rc922_medical_appointment_tenant_wide_provider_scope.sql` | أثر مطلوب غائب أو غير متوافق بدليل مباشر من تعريف المصدر وكتالوج الإنتاج؛ التفاصيل في القسم 22 |
 | `20261124121348` | `20261124121348_rc923_catalog_rpc_anonymous_auth_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261124140000` | `20261124140000_rc924_agreement_participant_read_scope.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
 | `20261124150000` | `20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql` | أثر مطلوب محدد غائب بدليل مباشر؛ تفاصيل الفحص في الإضافات اللاحقة |
@@ -476,24 +476,17 @@ Both `assign_default_owner_to_unowned_business()` and `capture_commission_rule_a
 
 ## 15. Corrected roll-up of source-level classifications
 
-The 89 required source files now have the following **mutually exclusive primary classifications**, counted directly from the 89-row matrix:
+The 89 required source files have the following **mutually exclusive primary classifications** after the latest fresh Production checks:
 
 | Primary classification | Count | Meaning |
 |---|---:|---|
 | Exact full-file SQL match | **2** | RC928 and RC929 exact source SQL aliases under alternate live ledger versions |
-| Effect proven another way | **5** | RC113 foundation, RC114, RC115, RC116 and RC451; live physical/configuration evidence, not full runtime E2E |
-| Required effect absent by evidence | **53** | At least one required source effect for each file is missing or incompatible in live Production; not every statement/effect in the file is necessarily absent |
-| Unresolved / partial | **29** | No complete source/effect disposition yet; includes sampled PASS/PARTIAL, present-but-incompatible contracts, and older crosswalk evidence requiring refresh |
+| Effect proven another way | **6** | RC113 foundation, RC114, RC115, RC116, RC451, and Qadam seed data; physical/configuration/data evidence, not full runtime E2E |
+| Required effect absent or incompatible by direct evidence | **78** | At least one source-required effect in each file is absent or incompatible with the live contract; not every effect in the file is necessarily absent |
+| Unresolved / partial | **3** | RC440 dynamic historical effect, RC463 partially matching trigger ACL/path state, and RC464B preflight execution history |
 | **Total** | **89** | Full required manifest |
 
-The 53 absent-effect source rows include the original 50-source targeted tally plus three separate source files independently checked in section 17:
-- RC113 null-safe membership index source `20261027090000`.
-- RC479 restrictive provider-profile forward-policy source `20261120193000`.
-- RC117 marketing-service image-provenance UPDATE source `20261126020000`.
-
-These are separate source files in the manifest, even where they touch an object referenced by an adjacent migration. RC117 provenance prerequisites, RC113 index, and RC479 policy were absent on direct read-back. The 5 positive-effect rows are the RC113 foundation file, RC114, RC115, RC116 and RC451; RC113's separate idempotency-index file remains in the absent group.
-
-The preceding 50/37 two-bucket tally was a checkpoint before the three distinct source-file checks and before the 5 alternate-effect proofs were separated. The 29 unresolved/partial files are not 29 proven absent.
+The 78 count comprises the prior 53 source files plus 20 freshly checked entries in section 19 and five further incompatible source contracts in section 22. The six alternative-effect proofs include RC113 foundation, RC114, RC115, RC116, RC451 and the Qadam seed data. The separate RC113 index migration remains in the absent group.
 
 **Overall disposition remains BLOCKED / INCOMPLETE.** No Production migration was replayed; no Production schema/data/ACL/policy/ledger was changed.
 
@@ -630,3 +623,34 @@ After the 20 current source-effect absences and the fresh Qadam data-effect proo
 The 20 newly added absence classifications are distinct files within the original unresolved bucket. The six alternative-effect proofs are physical/configuration/data evidence only; they do not replace full runtime E2E. The eight remaining entries are not proven absent: RC440 needs dynamic effect mapping; RC441/RC449 overlap later helper hardening and need lineage attribution; RC463 is partial; RC464B is a read-only preflight with no execution artifact; RC495/RC921/RC922 are present but semantically stale/incompatible.
 
 **Overall task status: INCOMPLETE / BLOCKED.** Do not replay migrations on Production or change its ledger/schema/data/policies/ACL/Auth/Edge state.
+
+
+## 22. Current 2026-12-01 refresh — five further source contracts and three residual classifications
+
+A fresh read-only query was applied to five source files that had remained in the earlier unresolved bucket. All five have a specific required effect missing or incompatible in current Production.
+
+| Source | Source blob SHA | Current Production read-back | Classification |
+|---|---|---|---|
+| RC441 `20261010030000` | `2f8d6fa23f41df934069d29d110f783cf623f2a2` | `mnty_can_platform_admin()` still delegates to legacy `mnty_can('admin',NULL,NULL,NULL)` and remains `search_path=public, pg_temp`. The four MantiGO admin RPCs checked all retain non-empty search paths. The source's explicit active `MNTY-PLATFORM` SUPER_ADMIN + `scope=PLATFORM` + `full_control` condition is not present. | Required platform-scope effects absent/incompatible |
+| RC449 `20261010170000` | `41b9a07b4ec03f3672fa53ade8dd6417aa44d273` | The same current helper and same four RPC paths remain incompatible with the RC449 source contract; current helper still calls the legacy unscoped `mnty_can()`. | Required platform-scope effects absent/incompatible |
+| RC495 `20261121020000` | `a8c220b4974deac4a73abdc9685480140d245b81` | All five named Storage policies exist, but none of the three platform-brand policies references `mnty_can_platform_admin()`; the two profile-media policies lack the source's positive explicit confirmed-identity condition (`IS DISTINCT FROM`). | Policies present but required registry-root / strict-identity semantics absent |
+| RC921 `20261123010000` | `fd2710056a3914137fca40a14b18a8520b843218` | The status RPC exists but remains `search_path=public, pg_temp`; no assigned-provider profile guard or forward-only status transition guard appears in the live body. | Required appointment state-machine effects absent/incompatible |
+| RC922 `20261123221950` | `39b0136f5a938aa437ab3b73c5864dc74857e3d1` | The same live status RPC remains on the legacy definition/path and lacks RC922's tenant-wide SERVICE_PROVIDER check for the caller's own active profile in the exact appointment business. | Required forward-replacement effects absent/incompatible |
+
+### Residual records
+
+- **RC440 `20261010020000` — unresolved historical dynamic effect.** The migration is a read-only DO block that changes every exposed public SECURITY DEFINER routine whose path is exactly `public` to `public, pg_temp`. Current catalog snapshot: 30 exposed SECURITY DEFINER functions remain on exactly `search_path=public`, while 17 exposed functions are on `search_path=public, pg_temp`. The current names/configurations do not prove the historical candidate set at RC440's execution time, nor which later routines were created or changed afterward. Keep the source's execution/effect lineage unresolved; do not infer it from present-day counts alone.
+- **RC463 `20261031100000` — partial.** Both source trigger functions exist; both are attached to enabled triggers (`trg_assign_default_owner_to_unowned_business` on `businesses`, and `trg_commission_rules_audit` on `commission_rules`). PUBLIC/anon/authenticated/service_role EXECUTE are false for both. `capture_commission_rule_audit()` has empty search_path, but `assign_default_owner_to_unowned_business()` remains `search_path=public, auth`. ACL/trigger effect is present; function-path hardening is partial.
+- **RC464B `20261113220000` — preflight conditions currently pass, execution history unresolved.** The read-only preflight source requires orders/history RLS=true, authenticated SELECT on both tables, exactly three permissive SELECT policies on orders (all three expected names/roles), and exactly two permissive SELECT policies on order_status_history (both expected names/roles). Current catalog counts are 3/3 and 2/2 with RLS and SELECT grants present. Because RC464B deliberately creates no persistent object, this proves the current predicate set passes, not that the migration itself historically executed.
+
+### Latest mutually exclusive primary roll-up
+
+| Primary classification | Count |
+|---|---:|
+| Exact full-file SQL match | **2** |
+| Effect proven another way | **6** |
+| Required effect absent or incompatible by direct evidence | **78** |
+| Unresolved / partial | **3** |
+| **Total** | **89** |
+
+The three residual entries are RC440, RC463 and RC464B. This supersedes section 21's earlier 2/6/73/8 checkpoint. The 78 absent/incompatible files include five newly refreshed source contracts from this section, as well as the 20 entries in section 19. Do not replay any source migration on Production.
