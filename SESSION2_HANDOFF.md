@@ -245,3 +245,13 @@ Fresh direct Supabase SQL read-back against project `moyhiluyhjsujhwlyeuu` (no m
 
 ### Session continuation boundary
 The three residuals now have fresh direct read-only checks, but the 89-source matrix has not been independently re-run end-to-end in this continuation. Do not claim the overall reconciliation complete. Next safe work: use the current authoritative 89-source manifest and audit report to refresh each per-source evidence row against the live checkpoint, then preserve the mutually exclusive categories and re-count.
+
+## 18. Source semantics review of the three residuals — 2026-12-01
+
+Re-read the complete source SQL for RC440, RC463 and RC464B on this branch and compared the required operations with the fresh live read-back in §17. This is a source-contract interpretation, not a new database write or migration replay.
+
+- **RC440:** source loops only over `public` SECURITY DEFINER functions whose function-level config contains exactly `search_path=public` and whose EXECUTE is available to anon or authenticated; it changes those to `public, pg_temp`. The fresh count of 30 functions still matching that exact predicate means the intended state is not currently true for those 30. However, without the historical candidate list / statement execution record, cannot prove whether RC440 ran against a different earlier set and was later changed. Keep **unresolved**; do not run the dynamic DO block on Production.
+- **RC463:** source preflight requires both trigger/function pairs to be complete, then hardens each present function to empty search_path and revokes API/service-role execution. Fresh state shows both enabled triggers and API-role EXECUTE denied, but one function still has `search_path=public, auth`. Therefore current source contract is **partial/incompatible**; it is not safe to call the migration historically successful, and re-running the full migration would fail its final verification unless state is corrected under a separately approved plan.
+- **RC464B:** source is a read-only transactional preflight; current counts and authenticated grants satisfy its predicates. Because it leaves no durable schema artifact, the live state supports **preflight conditions currently pass**, not proof the migration executed. Keep execution **unresolved** and do not rerun merely to create history.
+
+The residual count remains 3; no category count changes. No Production mutation, replay, ledger repair, or deployment occurred. Next gate is still the full current-checkpoint 89-source evidence refresh and a safe isolated replay/backup-restore plan before any release certification.
