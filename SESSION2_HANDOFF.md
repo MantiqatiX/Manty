@@ -214,3 +214,10 @@ This does not prove that the blocks were never executed; they may have run outsi
 - RC464B: current read-only preflight predicates pass, but execution history remains unresolved because it leaves no durable artifact.
 
 Final 89-source classification remains **2 exact / 6 proven another way / 78 absent or incompatible / 3 unresolved or partial**. Do not infer migration execution from current preflight state, and do not replay any of these procedures on Production.
+## 15. PR and CI snapshot (2026-12-01)
+
+- PR #1234 remains **OPEN / NOT MERGED**.
+- Branch head at this read-back: `9d219ffb0466eb8a2040c772a648be0df80aa4d3`.
+- Combined commit status: Vercel reports **failure** with target URL indicating `build-rate-limit` (`https://vercel.com/islamnagy2022-6503?upgradeToPro=build-rate-limit`). This is a build-rate-limit status, not evidence of a SQL migration test failure.
+- Nine PR-triggered GitHub Actions runs were queued or pending at this read-back. Their eventual conclusions were not available in this snapshot.
+- No merge or deployment action was taken. The migration release gate remains BLOCKED / NOT CERTIFIED independently of these CI statuses.
