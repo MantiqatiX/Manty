@@ -628,6 +628,13 @@
         event.preventDefault();
         const save = content.querySelector("#mx-cat-profile-save");
         if (save?.disabled) return;
+        const publicContactEnabled = content.querySelector("#mx-cat-profile-contact-public").checked;
+        const publicPhone = content.querySelector("#mx-cat-profile-phone").value.trim();
+        const publicPhoneDigits = publicPhone.replace(/\D/g, "");
+        if (publicContactEnabled && (publicPhoneDigits.length < 8 || publicPhoneDigits.length > 15)) {
+          setOperationStatus(root, "أدخل رقم واتساب أو هاتف صحيحًا قبل السماح بإظهاره للزوار.", true);
+          return;
+        }
         if (save) { save.disabled = true; save.textContent = "جارٍ الحفظ..."; }
         setOperationStatus(root, "جارٍ حفظ بيانات النشاط...");
         try {
@@ -650,7 +657,7 @@
             instagramUrl: content.querySelector("#mx-cat-profile-instagram").value.trim(),
             tiktokUrl: content.querySelector("#mx-cat-profile-tiktok").value.trim(),
             publicEnabled: content.querySelector("#mx-cat-profile-public").checked,
-            publicContactEnabled: content.querySelector("#mx-cat-profile-contact-public").checked,
+            publicContactEnabled,
           });
           setOperationStatus(root, "تم حفظ بيانات النشاط. افتح رابط الكتالوج العام لمراجعة الصفحة.", false, true);
           await loadAndRender(root, branchSelect?.value || data.selectedBranchId, search?.value || "");
@@ -693,8 +700,8 @@
         const oldPrice = currentItem ? activePriceFor(data, currentItem.id, branch) : null;
         if (!nameAr ||
             (unitPriceText !== "" && (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 100000000)) ||
-            (compareText !== "" && (!Number.isFinite(comparePrice) || comparePrice < 0 || comparePrice > 100000000))) {
-          setOperationStatus(root, "أدخل اسمًا صحيحًا، وتأكد من أن أي سعر تدخله رقم غير سالب.", true);
+            (compareText !== "" && (unitPrice === null || !Number.isFinite(comparePrice) || comparePrice < 0 || comparePrice > 100000000))) {
+          setOperationStatus(root, "أدخل اسمًا صحيحًا، وأدخل سعرًا أساسيًا قبل تحديد السعر قبل الخصم.", true);
           return;
         }
         if (imageUrl && !/^https:\/\//i.test(imageUrl)) {
@@ -711,8 +718,9 @@
           const itemPayload = {
             tenantId,
             businessId,
-            branchId: branch,
-            itemBranchId,
+            // Preserve business-wide catalog items instead of silently moving
+            // them into the currently selected branch when saving without price.
+            branchId: itemBranchId,
             id: itemId,
             itemType,
             nameAr,
