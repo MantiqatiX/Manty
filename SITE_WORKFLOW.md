@@ -116,6 +116,7 @@ Percentages may be reported only when tied to a defined measurable checklist; la
 | 2026-12-01 | Tighten Vercel Preview hostname matching so unrelated `mnti-demo-*.vercel.app` sites cannot select DEMO config. | SOURCE HARDENING COMMITTED — exact-head validation pending. | Restrict runtime selection to the stable MantiqatiX hosts and aliases ending in `-islamnagy2022-6503.vercel.app`; add positive/negative regression assertions. Baseline was `f44e423b83c3e9130527edc0dce443f34845ed50`; no current-HEAD Vercel deployment, CI PASS, or live CORS preflight was verified. Production unchanged. |
 | 2026-12-01 | Correct the DEMO Vercel CORS allowlist regex so real branch/deployment Preview origins are accepted without widening to other projects. | SOURCE FIX COMMITTED — exact-head validation pending. | Corrected the doubled escape in `mantiqatix-vercel-preview-origin.mjs`; existing Preview isolation validator functionally tests two valid alias origins and rejects foreign/lookalike hosts. Production unchanged. |
 | 2026-12-01 | Fix the professional dashboard E2E selecting DEMO while asserting Production directory fixtures. | SOURCE FIX COMMITTED — exact-head CI pending. | Commit `0515740fbdd281f4299f2b3bb2a946fddfa1809b`; E2E evaluates the actual hostname-based Production config; isolation validator guards against first-literal parsing and is triggered when the E2E changes. |
+| 2026-12-01 | Continue resolving the catalog Preview loader and isolation CI failures. | SOURCE CORRECTION COMMITTED — exact-head CI pending. | Static `public/config.js` is Production-only; app runtime selects DEMO only on allowlisted Vercel Preview hosts and fails closed elsewhere. Current source checkpoint `04b8533631009d21b651c82b8d36007693a85ee3`; 19 workflows queued/pending at read-back. No current-head Preview, live CORS/browser proof, merge, or Production change. |
 
 ## 11. Current request checkpoint — 2026-12-01
 
@@ -219,3 +220,19 @@ Percentages may be reported only when tied to a defined measurable checklist; la
 - Rechecked the shared helper as executable regex behavior, not merely source text. The prior doubled escape rejected real branch/deployment Vercel hostnames.
 - Corrected the pattern to match literal hostname dots. The Preview isolation validator calls the actual exported helper for branch and deployment aliases, so the existing positive/negative tests cover this regression.
 - Baseline was `946051d7411801070ea4486951cfe2004d3ddee0`; exact-head PR checks were queued/in progress. No current-head Vercel deployment or live OPTIONS preflight had been observed. Production remained unchanged.
+
+## 2026-12-01 — Vercel Preview static-config / runtime isolation correction
+
+- PR #1234 remains OPEN / NOT MERGED. Source checkpoint before this documentation update: `04b8533631009d21b651c82b8d36007693a85ee3`, branch `fix/catalog-api-business-branch-scope-20261130`.
+- Fixed the CI contradiction without weakening isolation: `apps/catalog-frontend/public/config.js` is now Production-only and contains no DEMO project URL or publishable key. It exposes only the runtime mode for approved Vercel DEMO hosts and fails closed for other Vercel hosts.
+- `apps/catalog-frontend/src/lib/production.ts` selects the DEMO project only for the approved stable MantiqatiX DEMO hosts and team-scoped Preview aliases; unknown Vercel hosts throw before Supabase client creation. Local Vite development retains its separate DEMO configuration and auth storage.
+- Updated `scripts/validate-vercel-preview-isolation.mjs` to evaluate the static config by hostname, verify the Production config is not exposed on Preview, and test accepted/rejected Vercel host behavior.
+- The previous exact-head Primary Catalog Frontend build failed at `validate-development-supabase-isolation.mjs` because the published static config included the DEMO URL. This source-level cause is addressed; exact-head validation for the new source has not completed yet.
+- New source commit chain is `758768d8` → `c9da568b` → `674a4413` → `0b95678b` → `ac838045` → `a767e17b` → `04b85336`. The latest exact-head workflow snapshot contains 19 runs: 18 QUEUED and Primary Catalog Frontend Validation PENDING; no new-head PASS is claimed.
+- Vercel Preview deployment remains blocked by the documented free-tier daily deployment limit. No current-head deployment or live browser/CORS test is verified.
+- Production remains read-only. No Production database, migration, Auth/RLS/GRANT, Storage, Edge Function, payment, wallet, settlement, customer/business data, or Production environment change was made. Full release remains BLOCKED / NOT CERTIFIED.
+
+### Next actions
+1. Inspect the exact-head `Vercel Preview Isolation`, `Primary Catalog Frontend Validation`, and `Deploy MantiqatiX Web` results; fix any source-level failures and rerun.
+2. After Vercel quota is restored/resolved by the project owner, deploy only the exact current PR HEAD as Preview, verify the deployed SHA, and run page boot, directory, login, catalog, and four live CORS preflights against DEMO.
+3. Keep PR open/unmerged and Production read-only; proceed to disposable owner/staff/customer fixtures only after Preview identity and isolation are confirmed.
