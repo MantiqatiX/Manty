@@ -204,3 +204,23 @@ The preceding 82-source crosswalk remains historical at 2026-11-24. The latest c
 - Source files with at least one specifically absent or incompatible required effect: **52**.
 - Source files not yet fully resolved: **35** (`89 - 2 - 52`). This is not 35 proven absent effects; some have sampled or historical partial evidence.
 - The Production ledger remains 317 rows through `20261130214439`; no Production mutation or replay occurred.
+
+
+## 12. Final 89-source primary classification matrix roll-up (2026-12-01)
+
+The later detailed report contains the completed primary classification count across all 89 manifest entries:
+
+| Primary classification | Count | Source entries |
+|---|---:|---|
+| Exact full-file SQL match | **2** | RC928 and RC929 |
+| Effect proven another way | **5** | RC113 foundation, RC114, RC115, RC116, RC451 |
+| At least one required effect absent by direct evidence | **53** | Source-level absences across schema, function, policy, ACL and forward-repair contracts; not every effect in each file is absent |
+| Unresolved / partial | **29** | Includes historical PASS/PARTIAL/special evidence, present-but-incompatible implementations and current checks still requiring refresh |
+| **Total** | **89** | All files in `scripts/production/verify-production.mjs` |
+
+The three distinct-source count additions beyond the earlier 50-source roll-up are:
+- `20261027090000_rc113_user_membership_business_scope_idempotency.sql`: exact NULL-safe membership index absent.
+- `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql`: strict `marketing_provider_profiles_confirmed_auth_select` policy absent while anon raw SELECT remains granted.
+- `20261126020000_preserve_marketing_service_image_provenance.sql`: both marketing_services image provenance columns, default image helper, and expected triggers absent.
+
+The five alternative-effect proof rows are current metadata/ACL/configuration checks, not end-to-end runtime certification. The 29 unresolved/partial rows are not proven absent effects. Keep the overall task incomplete until the 29 are reconciled with source-specific current evidence and every final classification has a cited read-back.
