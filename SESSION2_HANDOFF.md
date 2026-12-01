@@ -4,7 +4,7 @@
 **Repository:** `islamnagy2022-eng/MantiqatiX`
 **PR:** [#1234](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234)
 **Branch:** `fix/catalog-api-business-branch-scope-20261130`
-**PR head immediately before this handoff update:** `f8e3379bd45df714ec82b194b35908b1409a6acb`
+**PR head verified immediately before this handoff refresh:** `69234bcae4492aafe149edbf30d52b6210666454`
 **Production Supabase project:** `moyhiluyhjsujhwlyeuu` (MANTIQATIX FINAL), PostgreSQL 17.6.1.155, `ACTIVE_HEALTHY`.
 
 ## 1. Fresh Production ledger read — 2026-12-01
