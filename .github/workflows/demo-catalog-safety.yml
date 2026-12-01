@@ -1,0 +1,36 @@
+name: DEMO Catalog Safety Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/demo/**'
+      - 'supabase/functions/demo-public-catalog/**'
+      - 'scripts/validate-demo-catalog-safety.mjs'
+      - '.github/workflows/demo-catalog-safety.yml'
+  push:
+    branches:
+      - fix/demo-business-create-activation-order-20261201
+    paths:
+      - 'supabase/demo/**'
+      - 'supabase/functions/demo-public-catalog/**'
+      - 'scripts/validate-demo-catalog-safety.mjs'
+      - '.github/workflows/demo-catalog-safety.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-demo-catalog-safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Validate DEMO isolation and publication contract
+        run: node scripts/validate-demo-catalog-safety.mjs
