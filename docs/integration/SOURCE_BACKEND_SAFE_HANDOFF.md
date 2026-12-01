@@ -24,3 +24,10 @@
 - No source code or credentials copied yet.
 - No production settings, database, deployment, or default branch changed.
 - Next work is route-by-route backend inventory and compatibility mapping; credentials require owner-controlled secret-manager access.
+
+## Source-code security findings from initial route-file inspection
+- The source `server.ts` contains fallback literals for session signing, backup encryption, and payment webhook secrets. Do not reuse these defaults; remove fallback behavior and require high-entropy runtime secrets before any deployment. Rotate any corresponding live credentials if these defaults were ever used.
+- The source server initializes a local `.data/production-live-db.json` store and seed records. Treat it as demo/local data, not as a production database or a source of customer records.
+- The source environment template names provider credentials (Supabase service role, Gemini, WhatsApp, Meta, Paymob). Transfer names/configuration only; provision fresh values directly in each target secret manager. Never copy secret values into Git.
+- The destination already has a broad Supabase Edge Functions backend (including catalog, auth-adjacent, orders, payments, and financial functions). Do not import source Express routes wholesale; map each route to an existing contract and port only unique, reviewed behavior.
+- These findings are from static source inspection only. No secret values were copied or tested, and no live credentials were accessed.
