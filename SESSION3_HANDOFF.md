@@ -315,3 +315,26 @@ A fresh read after the Section 16 update confirms:
 **No new execution evidence has superseded Section 15.** The ACL parity repair has not yet been executed by CI, and neither RC486 concurrency nor its final PASS marker is certified. The older successful replay and RC921/RC922 test evidence remains valid only for the exact earlier commit/checkpoint noted in Section 15.
 
 **Release disposition remains BLOCKED / NOT CERTIFIED.** Do not merge PR #1234, apply Production migrations, or report Preview readiness until the current PR-head replay and checks pass, owner/staff/customer smoke tests on a populated disposable DEMO fixture are complete, the 81 unresolved migration source/ledger cases are reconciled, and the current Production checkpoint is backed up and successfully restore-rehearsed.
+
+
+## 18. Verified closeout: ACL parity, RC486 concurrency, and PR replay
+
+Fresh GitHub log review confirms the corrected Session 3 run [46574229947](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46574229947) completed **SUCCESS** on audit candidate `10d80b3b6596596566669c22c34f031731fc745b`. Its PostgreSQL 17 disposable job verified:
+
+- `FORWARD_MIGRATIONS_APPLIED=133`.
+- RC485/RC923 registry-root, FORCE RLS, and anonymous-session denial: PASS for seven functions.
+- RC925 confirmed-user and missing-claim boundaries: PASS across all seven catalog RPCs.
+- Catalog RPC ACL matrix: authenticated 7/7, anon 0/7, service_role 3/7 exactly as captured from Production.
+- RC486 lock/unique-index integration: PASS.
+- Real concurrent writers produced versions `1,2`; both writers were observed waiting on the same advisory key; NULL/empty branch uniqueness passed; final concurrency marker `RC486_PRICE_VERSION_CONCURRENCY=PASS`.
+- The disposable container cleanup step completed successfully.
+
+The corrected ACL overlay was used only inside the disposable local database. Production and DEMO were not changed.
+
+The current PR's forward replay [46580787739](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46580787739) also completed **SUCCESS** on PR head `02813340005f48cfe22d94ee8698c58b0f022cf9`, applying 133 migrations from the repository's historical 283-row schema checkpoint and passing RC485/RC923, RC925, RC932, RC926, RC927, RC486 structural, RC928 concurrency, and tenant-isolation integrations. The PR has since advanced to `4627fd93dbdf55342cc8f92d48607dd8f495fc16`; comparison shows its only incremental file is the documentation-only `SESSION2_HANDOFF.md`, with no migration SQL changed. Therefore the replay is relevant to the current migration source, but the current head's remaining CI checks are still pending.
+
+At the latest check-run read, PR #1234 is **OPEN / NOT MERGED** with 50 checks: 13 success, 1 skipped, 10 in progress, 26 queued, and no completed failures. Counts are a point-in-time snapshot and may change. This is not full PR CI completion.
+
+Production ledger read-back remains 317 rows through `20261130214439`. The 283-row replay checkpoint is historical; current-production checkpoint capture/replay, 81 source/ledger reconciliation cases, full backup/restore rehearsal, and release authorization remain outstanding.
+
+**Session 3 target migration tests are now verified complete.** Continue to the next P1 item: reconcile the exact 89-version source contract against Production ledger entries and physical object effects, without fabricating ledger rows or blindly replaying historical SQL. Production release remains **BLOCKED / NOT CERTIFIED**.
