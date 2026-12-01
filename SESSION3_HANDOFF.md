@@ -351,3 +351,12 @@ A new read-only comparison was run against current `main`'s `scripts/production/
 - Historical crosswalks document confirmed source/effect matches for the RC424 alias and the marketing-contact alias; the directory-source permission migration is an exact stored-statement alias. Formal migration-history repair remains a separate controlled task.
 
 No migration repair, DDL, DML, GRANT/REVOKE, RLS, Auth, Storage, Edge, or payment change was made. Do not run `supabase db push`, edit `schema_migrations` manually, or apply duplicate historical migrations. Next reconciliation unit is a per-version source/effect/alias evidence matrix, followed by a controlled supported migration-repair rehearsal only after the exact current-schema checkpoint and backup/restore gates are available.
+
+
+## 20. Latest PR-head movement after the migration replay
+
+A final refresh shows PR #1234 has advanced to `10b797fc54d5a64057e74c78683ac6eb42e57fa2`. The single-file increment from the prior checked head `4627fd93dbdf55342cc8f92d48607dd8f495fc16` changes only `.github/workflows/pages.yml`; no migration SQL changed in this increment.
+
+Current-head checks at the latest read: 50 total, 10 success, 1 skipped, 15 in progress, 24 queued, and no completed failures. The current-head forward replay run [46581250675](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46581250675) is in progress. Treat all unfinished checks as pending. The previous successful 133-migration replay remains applicable to the migration source because the only subsequent PR change is the Pages workflow, but it is not proof that all current-head checks have completed.
+
+PR #1234 remains **OPEN / NOT MERGED**. Production remains **BLOCKED / NOT CERTIFIED** pending the full release evidence gates.
