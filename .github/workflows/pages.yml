@@ -438,24 +438,27 @@ jobs:
           cp -a apps/catalog-frontend/dist/. "${SITE_DIR}/legacy/"
           cp -a apps/aistudio-v6/worktree/dist/. "${SITE_DIR}/v6-preview/"
           # apps/catalog-frontend is the canonical production root. Its same build is retained under /legacy/ as a rollback alias.
-          test -s "${SITE_DIR}/index.html"
-          test -s "${SITE_DIR}/config.js"
-          grep -Fq 'منصة إدارة الأنشطة والكتالوجات' "${SITE_DIR}/index.html"
-          grep -Fq 'rel="canonical" href="https://islamnagy2022-eng.github.io/MantiqatiX/"' "${SITE_DIR}/index.html"
-          grep -Fq '/MantiqatiX/assets/' "${SITE_DIR}/index.html"
-          grep -Fq '/MantiqatiX/config.js' "${SITE_DIR}/index.html"
-          test -s "${SITE_DIR}/legacy/index.html"
-          grep -Fq 'منصة إدارة الأنشطة والكتالوجات' "${SITE_DIR}/legacy/index.html"
-          grep -Fq '/MantiqatiX/legacy/assets/' "${SITE_DIR}/legacy/index.html"
-          grep -Fq '/MantiqatiX/legacy/config.js' "${SITE_DIR}/legacy/index.html"
-          test -s "${SITE_DIR}/v6-preview/index.html"
-          grep -Fq '/MantiqatiX/v6-preview/' "${SITE_DIR}/v6-preview/index.html"
-          test -d "${SITE_DIR}/assets"
-          test -d "${SITE_DIR}/legacy/assets"
-          test -d "${SITE_DIR}/v6-preview/assets"
-          test ! -e "${SITE_DIR}/web"
-          test ! -e "${SITE_DIR}/preview"
-          test ! -e "${SITE_DIR}/smm.html"
+          check_file() { if [ ! -s "$1" ]; then echo "PAGES_COMPOSITION=FAIL: expected non-empty file: $1"; exit 1; fi; }
+          check_contains() { if ! grep -Fq "$2" "$1"; then echo "PAGES_COMPOSITION=FAIL: missing expected text in $1: $2"; echo "--- file head ---"; sed -n '1,80p' "$1" || true; exit 1; fi; }
+          check_absent() { if [ -e "$1" ]; then echo "PAGES_COMPOSITION=FAIL: unexpected path exists: $1"; exit 1; fi; }
+          check_file "${SITE_DIR}/index.html"
+          check_file "${SITE_DIR}/config.js"
+          check_contains "${SITE_DIR}/index.html" 'منصة إدارة الأنشطة والكتالوجات'
+          check_contains "${SITE_DIR}/index.html" 'rel="canonical" href="https://islamnagy2022-eng.github.io/MantiqatiX/"'
+          check_contains "${SITE_DIR}/index.html" '/MantiqatiX/assets/'
+          check_contains "${SITE_DIR}/index.html" '/MantiqatiX/config.js'
+          check_file "${SITE_DIR}/legacy/index.html"
+          check_contains "${SITE_DIR}/legacy/index.html" 'منصة إدارة الأنشطة والكتالوجات'
+          check_contains "${SITE_DIR}/legacy/index.html" '/MantiqatiX/legacy/assets/'
+          check_contains "${SITE_DIR}/legacy/index.html" '/MantiqatiX/legacy/config.js'
+          check_file "${SITE_DIR}/v6-preview/index.html"
+          check_contains "${SITE_DIR}/v6-preview/index.html" '/MantiqatiX/v6-preview/'
+          check_file "${SITE_DIR}/assets"
+          check_file "${SITE_DIR}/legacy/assets"
+          check_file "${SITE_DIR}/v6-preview/assets"
+          check_absent "${SITE_DIR}/web"
+          check_absent "${SITE_DIR}/preview"
+          check_absent "${SITE_DIR}/smm.html"
           echo "PAGES_COMPOSITION=PASS: apps/catalog-frontend is the production root; /legacy/ rollback alias preserved; V6 preview remains isolated at /v6-preview/."
       - name: Install pinned Playwright for V6 Preview browser validation
         run: |
