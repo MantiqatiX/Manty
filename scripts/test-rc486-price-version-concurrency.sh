@@ -48,7 +48,7 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.businesses(id,tenant_id,name,code,status)
-VALUES ('$business_id','$tenant_id','Session 3 RC486 Test Business','SESSION3-RC486','ACTIVE')
+VALUES ('$business_id','$tenant_id','Session 3 RC486 Test Business','SESSION3-RC486','INACTIVE')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.catalog_items(
