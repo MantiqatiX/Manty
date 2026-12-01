@@ -41,6 +41,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: { user }, error: authError } = await admin.auth.getUser(auth.slice(7).trim());
   if (authError || !user || user.is_anonymous) return reply({ error: "UNAUTHORIZED" }, 401, origin);
+  if (String(user.email || "").trim().toLowerCase() !== "islam.nagy4044@gmail.com") return reply({ error: "DEMO_CUSTOMER_ACCOUNT_REQUIRED" }, 403, origin);
 
   const { data, error } = await admin.rpc("demo_register_customer_atomic", { p_user_id: user.id });
   if (error) {
