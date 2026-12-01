@@ -290,3 +290,31 @@ The six positive effect proofs are RC113 foundation, RC114, RC115, RC116, RC451 
 ## 15. Fresh Qadam seed data effect read-back
 
 A current aggregate-only SELECT for the source key `MNTY-HOMEWARES-QADAM-ALSAAD` confirms: business present and ACTIVE; active OWNER membership; active main branch; 15 active catalog items; 12 active price rows. This proves the requested seed effect another way even though the original source version ID is absent. No user identifier or product/customer row payload was selected.
+
+
+## 16. Final source/effect refresh for the last five incompatible migrations
+
+A fresh comparison of the complete RC441/RC449/RC495/RC921/RC922 source contracts against current Production confirms specific missing requirements:
+
+- **RC441:** live `mnty_can_platform_admin()` still delegates to broad `mnty_can('admin',NULL,NULL,NULL)`, not a MNTY-PLATFORM SUPER_ADMIN with explicit `scope=PLATFORM` and `full_control=true`; search_path remains `public, pg_temp`. Four MantiGO global callers remain `search_path=public` and do not carry the source helper.
+- **RC449:** same scoped-platform helper and empty-path caller changes are absent from the current live definitions.
+- **RC495:** all five named Storage policies exist, but platform-brand policies still use legacy SUPER_ADMIN membership and old filename matching; provider-media policies still use COALESCE anonymous-claim handling instead of the source's explicit confirmed-Auth test.
+- **RC921:** current medical status RPC remains `search_path=public, pg_temp`; assigned provider / owner-profile match and forward-only transition matrix markers are absent.
+- **RC922:** current medical RPC contains a partial tenant-wide SERVICE_PROVIDER NULL-business check, but does not check same-user active provider-profile ownership and does not implement the complete forward-only state matrix.
+
+Three entries remain unresolved/partial:
+- RC440: a dynamic DO block whose effect must be attributed to the set of functions that qualified at historical execution time; current live catalog includes 30 exposed SECURITY DEFINER functions with bare `search_path=public` and 17 exposed functions with `public, pg_temp`, but later function creation/changes make historical attribution uncertain.
+- RC463: one trigger function meets empty search_path while the other remains `public, auth`; ACL/trigger hardening is otherwise present.
+- RC464B: preflight-only, no durable artifact. Its current policy-count predicates pass, but execution itself is not proven.
+
+### Final mutually exclusive classification
+
+| Primary category | Count |
+|---|---:|
+| Exact full-file SQL match | **2** |
+| Effect proven another way | **6** |
+| At least one required source effect absent/incompatible by direct evidence | **78** |
+| Unresolved / partial | **3** |
+| **Total** | **89** |
+
+The six alternate-effect proofs are RC113 foundation, RC114, RC115, RC116, RC451 and Qadam seed data. The three unresolved/partial sources are RC440, RC463 and RC464B. The 78 effect-absence classifications do not mean that every object or every statement of each migration is missing; they mean at least one required source effect has not been observed or is incompatible. No Production mutation occurred.
