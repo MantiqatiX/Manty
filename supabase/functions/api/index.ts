@@ -91,7 +91,7 @@ serve(async (req) => {
     // Private workspace access is bound to an exact business membership and
     // either a business-wide membership or the requested branch membership.
     const { data: memberships, error: membershipError } = await supabaseAdmin.from("user_memberships")
-      .select("id,role,permissions,business_id,branch_id")
+      .select("id,user_id,tenant_id,role,permissions,business_id,branch_id")
       .eq("user_id", user.id).eq("tenant_id", tenantId)
       .eq("status", "ACTIVE").limit(250);
     if (membershipError) return json({ error: "Failed to verify catalog access" }, 500);
