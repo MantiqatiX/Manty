@@ -479,7 +479,7 @@ Both `assign_default_owner_to_unowned_business()` and `capture_commission_rule_a
 The 89-source set currently has:
 - **2 exact full-file SQL aliases** (RC928, RC929).
 - **50 source files with at least one specifically identified required effect absent by direct 2026-12-01 evidence.** This is an effect-level classification, not a claim that every object/effect in each migration is absent.
-- **37 files not fully resolved to an unambiguous current source/effect disposition** (`89 - 2 - 50`). This includes partial/sampled PASS results, present-but-incompatible contracts (RC495, RC921, RC922), historical evidence requiring refresh, and forward-equivalent candidates not yet fully reconciled. It does **not** mean 49 proven absent effects.
+- **37 files not fully resolved to an unambiguous current source/effect disposition** (`89 - 2 - 50`). This includes partial/sampled PASS results, present-but-incompatible contracts (RC495, RC921, RC922), historical evidence requiring refresh, and forward-equivalent candidates not yet fully reconciled. It does **not** mean 37 proven absent effects.
 
 The latest group comprised 15 migrations examined: 13 had specific source-required effects absent (RC473, RC479, RC480, RC482, RC483, RC488, RC489, RC490, RC491, RC492, RC493, RC496, RC924); two functions (RC921/RC922) were present but behaviorally/semantically incompatible. RC495 was also checked and is present but stale, separately from that group.
 
