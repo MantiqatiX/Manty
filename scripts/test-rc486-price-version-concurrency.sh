@@ -6,17 +6,16 @@ if [[ -z "$db_url" ]]; then
   echo "Usage: $0 <disposable-local-postgres-url>" >&2
   exit 2
 fi
-case "$db_url" in
-  *127.0.0.1*|*localhost*) ;;
-  *) echo "Refusing RC486 test against a non-local database URL." >&2; exit 2 ;;
+db_host="$(python -c 'import sys; from urllib.parse import urlparse; print(urlparse(sys.argv[1]).hostname or "")' "$db_url")"
+case "$db_host" in
+  127.0.0.1|localhost|::1) ;;
+  *) echo "Refusing RC486 test against a non-local database host: $db_host" >&2; exit 2 ;;
 esac
 
 tenant_id="MNTY-PLATFORM"
 actor_id="10000000-0000-4000-8000-000000000486"
 business_id="20000000-0000-4000-8000-000000000486"
 item_id="30000000-0000-4000-8000-000000000486"
-price_id_a="40000000-0000-4000-8000-000000000486"
-price_id_b="50000000-0000-4000-8000-000000000486"
 writer_a_log="$(mktemp)"
 writer_b_log="$(mktemp)"
 holder_log="$(mktemp)"
@@ -161,7 +160,7 @@ fi
 # A duplicate under empty branch after a NULL-branch version-1 row must fail
 # with unique_violation (23505), proving the expression is null/empty-safe.
 psql "$db_url" -Xq -v ON_ERROR_STOP=1 <<SQL
-DO $rc486_null_empty$
+DO \\$rc486_null_empty\\$
 DECLARE
   v_rejected boolean := false;
 BEGIN
@@ -178,7 +177,7 @@ BEGIN
     RAISE EXCEPTION 'RC486_NULL_AND_EMPTY_BRANCH_KEYS_WERE_NOT_COLLAPSED';
   END IF;
 END;
-$rc486_null_empty$;
+\\$rc486_null_empty\\$;
 SQL
 
 summary="$(psql "$db_url" -XqAt -v ON_ERROR_STOP=1 -c \
