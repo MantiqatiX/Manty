@@ -45,7 +45,7 @@ jobs:
           test -s dist/config.js
           test -d dist/assets
           grep -q '/MantiqatiX/legacy/assets/' dist/index.html
-          grep -Fq '/MantiqatiX/config.js' dist/index.html
+          grep -Fq '/MantiqatiX/legacy/config.js' dist/index.html
       - name: Test referral attribution and invite-link contract
         working-directory: apps/catalog-frontend
         run: npx tsx tests/referrals.test.ts
