@@ -87,7 +87,7 @@ check("public_page_escapes_content_and_uses_whatsapp_only", () => {
     "العناصر المطلوبة:", "الإجمالي التقديري:", "السعر عند الاستفسار",
     "يرجى تأكيد التوافر والإجمالي النهائي قبل التنفيذ.",
     "لا يوجد دفع إلكتروني من صفحة الكتالوج.",
-    "https://wa.me/", "encodeURIComponent(message)", 'window.open(url, "_blank"',
+    "new URL(currentWhatsappUrl)", 'url.searchParams.set("text", message)', 'window.open(url.toString(), "_blank"',
   ]) includes(whatsappSubmit, marker);
   excludes(whatsappSubmit, /\b(?:fetch|rpc)\s*\(|paymob|create_order|order-create|checkout/i,
     "public WhatsApp submission must not call an order API, payment gateway, or online checkout");
@@ -210,7 +210,7 @@ check("whatsapp_only_catalog_items_can_be_saved_without_online_payment", () => {
   includes(adminFn, 'if (action === "ITEM_UPSERT")');
   includes(publicJs, "السعر عند الاستفسار");
   includes(publicJs, "https://wa.me/");
-  includes(publicJs, 'window.open(url, "_blank"');
+  includes(publicJs, 'window.open(url.toString(), "_blank"');
   includes(publicFn, "paymentsEnabled: false");
 });
 check("public_catalog_whatsapp_number_requires_explicit_audited_consent", () => {
