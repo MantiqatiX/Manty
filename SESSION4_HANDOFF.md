@@ -246,3 +246,102 @@ Status remains **NOT VERIFIED / BLOCKING**.
 The principal blockers now include direct evidence that the required RC464/RC484/RC485/RC486/RC923/RC925 effects are absent, 81 other source migrations unresolved, live browser E2E not yet rerun/passed on the current PR head, no authenticated smoke test against a populated DEMO fixture, and no completed backup/restore/rollback evidence.
 
 Session 4 continued only by reading public repository/CI/audit evidence and updating this handoff branch. No merge, deployment, branch protection change, workflow rerun, Production setting change, migration, or Production DB/Edge mutation was performed.
+
+
+---
+
+# Session 4 continuation — fresh PR head and second migration-effect batch (2026-12-01)
+
+**Latest PR head at this read:** `83307c3342c14e8a7166751acffd8c5d3d343b7a`  
+**PR state:** OPEN / NOT MERGED; 113 commits; 18 changed files; base `main`.  
+**PR:** https://github.com/islamnagy2022-eng/MantiqatiX/pull/1234
+
+## 1. Latest-head CI state
+
+GitHub check-runs for exact head `83307c3342c14e8a7166751acffd8c5d3d343b7a` returned **40 checks: 38 queued, 1 in progress, 1 skipped, 0 completed successes at the snapshot time**. The only active job already running was the professional dashboard browser E2E; build and employee RBAC fixture were still queued.
+
+- Current professional dashboard browser E2E:
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46566417532/job/142366496634
+- Current primary catalog frontend workflow:
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46566417532
+- Current Pages workflow (validation / deployed-origin regression queued; PR deployment is not Production deployment):
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46566417463
+- Current legacy validation:
+  https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46566417492
+
+Previous run results must remain bound to their exact SHA. The 34-success / 6-cancelled / 1-skipped result seen on the immediately prior head is not a result for `83307c33...`. Earlier E2E successes on even older heads are also not transferable.
+
+## 2. Updated 89-source migration classification from the latest Session 2 read
+
+The current Session 2 handoff reports the following revised classification, based on its updated read-only source/effect work:
+
+- **2 exact full-file SQL aliases within the required 89:** RC928 and RC929.
+- **25 specific source-required effects absent by direct evidence.**
+- **62 required source migrations still not fully resolved.**
+- **0 migrations authorized for replay on Production.**
+
+The 25 count supersedes earlier totals of 20 or 21. The four newly added direct absence findings are RC926, RC927, RC930 and RC932. The 62 unresolved bucket includes older PASS/PARTIAL/special/BLOCKED evidence that needs current source-specific attribution; it does not mean 62 proven absent effects.
+
+Current Session 2 evidence:
+- https://github.com/islamnagy2022-eng/MantiqatiX/blob/fix/catalog-api-business-branch-scope-20261130/SESSION2_HANDOFF.md
+- https://github.com/islamnagy2022-eng/MantiqatiX/blob/fix/catalog-api-business-branch-scope-20261130/docs/audits/PRODUCTION_MIGRATION_SOURCE_EFFECT_RECONCILIATION_20261201.md
+- Additional refreshed batch report:
+  https://github.com/islamnagy2022-eng/MantiqatiX/blob/fix/catalog-api-business-branch-scope-20261130/docs/audits/SESSION2_MIGRATION_RECONCILIATION_20261201.md
+
+The same Session 2 read records **five catalog-media aliases outside the required 89** and three other historical aliases outside the required 89. These are already represented by other live ledger rows; no duplicate migration rows and no replay are warranted. The exact live ledger remains 317 rows through RC929.
+
+## 3. Session 4 direct read-only check of the next tranche
+
+I independently fetched the source files and read the Production catalogs/policies/function signatures with read-only SQL. Key findings:
+
+| Source | Production evidence | Classification |
+|---|---|---|
+| RC431 | The exact digital-page payment processor signature exists; it is SECDEF, anon/authenticated EXECUTE are false, service_role EXECUTE is true. But its live `search_path` is `public, pg_temp`, while source RC431 specifies an empty search path. | PARTIAL / required hardening not fully present |
+| RC440 | This migration dynamically adjusts the set of exposed SECURITY DEFINER functions whose path is exactly `public`. The current catalog still contains many later-created functions with that path; this alone cannot prove RC440 failed because later functions may post-date it. | UNRESOLVED; needs historical function-set attribution |
+| RC441 / RC449 | `mnty_can_platform_admin()` still uses legacy membership permission logic and `search_path=public, pg_temp`; four MantiGO admin/finance/settlement/expiry functions still use active tenant memberships and broad roles, not the explicit `MNTY-PLATFORM` SUPER_ADMIN boundary. | REQUIRED platform-scope effect absent |
+| RC446 | `list_open_mantigo_rides_backend(uuid)` remains SECURITY DEFINER and authenticated-executable; definition includes customer name, vehicle category, pickup and destination; no captain-profile availability/verification gate is referenced. | REQUIRED privacy effect absent |
+| RC442 | The private atomic approval function exists and is service-role-only, but authenticated can still INSERT into `approval_actions` and the member-insert policy remains. | PARTIAL; direct-write boundary not proven closed |
+| RC444 / RC452 | Current CRM read policies still accept broad roles based on user/status only and do not consistently bind same tenant/business; source requires scoped membership/business joins. | REQUIRED CRM scope effect absent |
+| RC447 | The expected matrimony discovery/unlocked-contact RPCs, private verification guard and profile verification trigger are absent. Current profile SELECT policy is only non-anonymous session gating. | REQUIRED profile privacy workflow absent |
+| RC448 | `matrimony_contact_unlocks_request_id_key` is present, but the active-pair unique index and the four lifecycle RPCs are absent. | PARTIAL; lifecycle authority not present |
+| RC449A | Required journal header fields `entry_number`, `total_debit`, `total_credit`, `posted_at`, `updated_at`, `reversed_by_entry_id`, and line `line_number` are absent. | REQUIRED journal schema effect absent |
+| RC450 | Journal posting trigger exists, but the posting backend lacks service_role EXECUTE and has `search_path=public`; RC450 schema preflight is blocked by missing RC449A fields. | PARTIAL; service-role posting boundary absent |
+| RC451 | `get_mnty_targeted_advertisements` has empty search_path. It remains anon/authenticated executable as a SECURITY DEFINER function; current Supabase Advisor reports one anon-executable SECURITY DEFINER warning. | Empty-path effect present; public-read intent/grant needs explicit review |
+| RC453 | `marketing_campaigns`, `marketing_campaign_participants`, and the related backend functions are absent. | REQUIRED campaign effect absent |
+| RC456 | Live privilege checks for service_role SELECT/INSERT/UPDATE on the target SMM tables returned false; source expects service_role grants and client revokes. | REQUIRED service-role grant effect absent |
+
+A possible equivalent object was identified for RC437's unique purchase order constraint: `erp_purchase_orders_business_id_order_number_key` is unique on `(business_id, order_number)`, so do not call that single constraint missing solely because its name differs. This does not supply RC437's absent order-line table, line functions, or scoped index.
+
+Other false-equivalence checks:
+- The existing 4-argument `finalize_digital_page_payment_intent_backend` is not the required 5-argument provider-order-bound function.
+- Existing generic payment webhook processors do not prove the missing exact RC425/RC428/RC429/RC430 source signatures.
+- Existing generic `receive_purchase_stock_backend` is not the order-line-aware RC437 function.
+- `uk_user_biz_branch` is not the NULL-safe `ux_user_memberships_user_business_branch_nullsafe` contract.
+- SMM wallet RPCs do not replace the missing reference-type unique index.
+
+These are catalog/metadata/function-definition inspections only. No RPC was invoked and no data or schema was changed.
+
+## 4. Current Supabase plan and Advisor findings
+
+Direct organization read confirms plan **Free**. Production remains ACTIVE_HEALTHY on PostgreSQL 17.6.1.155. DEMO remains ACTIVE_HEALTHY on PostgreSQL 17.11.0.003.
+
+Current Supabase issue read:
+- Critical issues: **0**.
+- Health warning issues: **0** (health checks complete).
+- Security/performance warnings remain, including one anon-executable SECURITY DEFINER function (`get_mnty_targeted_advertisements`), 92 anonymous-policy findings, leaked-password protection disabled, 377 RLS initplan performance findings, and 28 multiple permissive-policy findings. These are advisory flags requiring triage, not automatically 92 proven vulnerabilities. The targeted-advertising RPC may be an intentional public-read path but its privilege boundary needs reviewer approval.
+
+Official backup guidance says Free projects should regularly export via CLI and maintain off-site backups; managed daily backups are for paid plans. Current repo audits still do not evidence an actual owner-controlled encrypted export, independent off-site retrieval, isolated restore, rollback, or measured RPO/RTO:
+- https://supabase.com/docs/guides/platform/backups
+- https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore
+
+## 5. Updated DEMO evidence
+
+Current DEMO migration list has **13** rows, latest `20261201004253 / rc928_catalog_profile_promotional_gallery_atomic_write`. The live public-table inventory still shows **0 rows** in the core business/catalog/order fixture tables (including businesses, branches, user_memberships, catalog_items, catalog_item_prices and orders). A migration being present in DEMO is not a populated owner/staff/customer scenario. No authenticated realistic smoke test can be claimed from this fixture.
+
+## 6. Updated launch disposition
+
+**NO-GO — keep PR #1234 open and unmerged; no Production deployment.**
+
+The latest exact PR head has a browser E2E job in progress and 38 other check runs queued at last observation; no successful exact-head build result was yet visible. More importantly, Production still has specific missing migration effects and 62 migrations not fully resolved, no populated DEMO fixture for authenticated role smoke tests, and no verified backup/restore/rollback package.
+
+No Production SQL, migration, Edge deployment, settings or branch-protection changes were performed in this continuation. The only repository write remains this handoff on the separate Session 4 audit branch.
