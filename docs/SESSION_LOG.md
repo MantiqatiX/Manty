@@ -4782,3 +4782,12 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Production remains read-only; no merge, Production deployment, migration, secret change, or customer/business data operation performed. Release remains BLOCKED / NOT CERTIFIED.
 
 Next: re-read CI on the updated commit; investigate the public RPC 401 through approved secret/environment configuration without printing values; then rerun the failing checks. Keep PR open and Production unchanged.
+
+
+## 2026-12-01 — Fix Pages legacy config assertion in PR #1234
+
+- Read mandatory `SITE_WORKFLOW.md`, current continuity, session/progress trackers, Master TODO, and README before continuing.
+- Reviewed exact-head PR #1234 run `46591118194`. `validate` failed during Pages composition; the workflow builds legacy with base `/MantiqatiX/legacy/` but asserted `/MantiqatiX/config.js` in `legacy/index.html`. Corrected the assertion to `/MantiqatiX/legacy/config.js` only.
+- Commit: `a9b24436c44414c1ac3a271cea8ef142f6215d76`; file `.github/workflows/pages.yml`.
+- Exact-head checks on prior commit: Vercel Preview Isolation and Catalog Admin CORS Boundary passed, including live DEMO CORS preflights; RBAC PostgreSQL passed; several scoped contract checks passed. Primary Catalog Frontend build/browser E2E and forward migration replay were in progress; deploy skipped due validation failure.
+- No production deployment, migration, database write, merge, or credential change. Next: verify new-head workflows and address only evidenced source failures.
