@@ -363,3 +363,20 @@ The code changes are committed to the open PR but are not yet deployed as a comp
 1. Confirm the `Vercel Preview Isolation` run completes and reports all four trusted OPTIONS preflights PASS and all four unrelated-origin checks rejected with HTTP 403.
 2. After the Vercel quota is reset or owner-resolved, create a fresh Preview from the then-current PR HEAD, verify built root asset/config paths, and perform browser smoke tests against DEMO only.
 3. Keep PR #1234 open and unmerged; do not modify or deploy Production without a separate explicit release approval.
+
+
+## Latest CORS function deployment and pending real preflight — 2026-12-01
+
+- DEMO CORS source and deployment are complete for the four current catalog API functions. Deployed/verified versions: `public-catalog-directory` v3 (`verify_jwt=false` preserved), `public-catalog` v3 (`false` preserved), `catalog-admin` v2 (`true` preserved), and `catalog-platform-admin` v3 (`false` preserved). Read-back confirmed all ACTIVE, each includes `mantiqatix-vercel-preview-origin.mjs`, each entrypoint uses `isAllowedMantiqatiXDemoVercelOrigin`, and each retains `ORIGIN_NOT_ALLOWED`.
+- The allowlist admits HTTPS only for `mnti-demo.vercel.app`, `mnti-demo-islamnagy2022-6503.vercel.app`, and `mnti-demo-<alias>-islamnagy2022-6503.vercel.app`. It rejects any other Vercel project, lookalikes, user-info, non-HTTPS, ports, or non-canonical origins. This is not a wildcard `*.vercel.app` allowlist.
+- Added test `scripts/test-vercel-preview-cors.mjs` and a step in `Vercel Preview Isolation`. It performs actual OPTIONS preflights to all four DEMO function endpoints from the exact branch alias, checking status, exact ACAO, allowed method and headers, and verifies unrelated Vercel Origins get HTTP 403. Added coverage to source validator. Updated `scripts/validate-catalog-admin-cors-boundary.mjs` to accept only GitHub Pages Production + the exact isolated DEMO Preview policy, with no wildcard CORS.
+- Local Node harness for the shared helper passed four accepted and seven rejected origins. Direct HTTP `curl` attempts in this tool's container failed at DNS resolution (`Could not resolve host: lkijdgqanbqjudiducjt.supabase.co`); no live OPTIONS result is claimed outside CI.
+- PR #1234 latest code head for the CORS patch was `9f17c5d8646265910ec3835d2393e4039062e21c`; later commits added the CORS preflight test and refined the Catalog Admin source contract. Current PR head after documentation refresh is tracked in the branch and remains OPEN / NOT MERGED. At the last read, `Catalog Admin CORS Boundary` [46573458702](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573458702) was QUEUED, and `Vercel Preview Isolation` [46573158209](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46573158209) was QUEUED. No CI pass is claimed.
+- Vercel still has no Preview deployment from the current PR head. Latest available READY deployment is the earlier `dpl_ALKF7dTpocRTmgPV5nTCu5wAwtfE`, commit `d68f57bf...`, predating the full HTML/config/CORS fix. Manual deploy remains blocked by `api-deployments-free-per-day` 402. Do not use that old alias for DEMO data.
+- `VITE_BASE_PATH=/` remains scoped to Vercel Preview only and this exact branch. No Production Vercel environment setting, secret or key was changed.
+- No Production Supabase database, Auth, Storage, RLS/GRANT, Edge Function, payment, wallet, settlement, or business/customer data mutation occurred. Production remains read-only and the overall Production gate remains BLOCKED / NOT CERTIFIED.
+
+### Remaining proof required
+1. GitHub `Vercel Preview Isolation` must finish with all four trusted OPTIONS preflights passing and all unrelated-origin requests receiving 403.
+2. Vercel deployment quota must be reset/resolved by the account owner; create one Preview from the then-current PR HEAD and confirm the deployed SHA exactly matches it.
+3. Test browser root asset/config loading, public directory, direct catalog, auth, and owner/staff/customer flows only against DEMO. Do not claim readiness before these pass.
