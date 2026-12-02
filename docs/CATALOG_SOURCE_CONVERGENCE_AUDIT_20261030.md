@@ -6,9 +6,9 @@ Status: DEPLOYED / BROWSER VERIFIED for the catalog convergence scope; full plat
 Converge the uploaded legacy catalog snapshot and RC40 reference package into the current website-first MantiqaTix repository without replacing the deployed catalog UI, duplicating business logic, importing demo data, or weakening backend authorization.
 
 ## Authoritative baseline
-- Repository: `islamnagy2022-eng/MantiqaTix`
+- Repository: `MantiqatiX/MantiqaTix`
 - Baseline commit before this change: `0e8972e7db34b468902ed857d7362b40ea3e6821`
-- Primary website: `https://islamnagy2022-eng.github.io/MantiqaTix/`
+- Primary website: `https://MantiqatiX.github.io/MantiqaTix/`
 - Current catalog application: `apps/catalog-frontend`
 - Shared backend and live database contracts remain authoritative; archive contents are reference material, not production truth.
 
@@ -64,13 +64,13 @@ All 20 uploaded Markdown instructions are already preserved together in `docs/sp
 - Existing card badges, category counters, filters, card geometry, homepage, covers, routes, and storefront behavior are not redesigned.
 
 ## Validation contract
-- PR [#531](https://github.com/islamnagy2022-eng/MantiqatiX/pull/531) merged as `907e2448584015095de47432ee62ff61b9c1edf7`.
-- Exact-PR Primary Catalog Frontend Validation [run 41013793105](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41013793105) passed build/typecheck, employee RBAC PostgreSQL, and browser E2E, including the new verified/unverified count summary.
+- PR [#531](https://github.com/MantiqatiX/MantiqatiX/pull/531) merged as `907e2448584015095de47432ee62ff61b9c1edf7`.
+- Exact-PR Primary Catalog Frontend Validation [run 41013793105](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41013793105) passed build/typecheck, employee RBAC PostgreSQL, and browser E2E, including the new verified/unverified count summary.
 - Exact-PR supporting validation passed: RC425/MantiGO atomicity [41013793056], MantiGO privacy [41013792960], Backend-only/RC450/approval audit [41013793069], Module Professionalization [41013792970], Flexible Commission [41013793079], SMM deferred contract [41013792979].
-- Main Primary Catalog Frontend Validation [run 41013924236](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41013924236) passed build, employee RBAC PostgreSQL, and browser E2E.
-- Main Pages deployment [run 41013924305](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41013924305) passed validation, deployed the catalog to GitHub Pages, verified the primary catalog root, and passed the deployed-origin browser checks for dashboard routes, mobile layout, membership scopes, and permanent QR links.
+- Main Primary Catalog Frontend Validation [run 41013924236](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41013924236) passed build, employee RBAC PostgreSQL, and browser E2E.
+- Main Pages deployment [run 41013924305](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41013924305) passed validation, deployed the catalog to GitHub Pages, verified the primary catalog root, and passed the deployed-origin browser checks for dashboard routes, mobile layout, membership scopes, and permanent QR links.
 - Main supporting checks also passed: Backend-only/RC450/approval audit [41013924357], Module Professionalization [41013924285], MantiGO privacy [41013924219], SMM deferred contract [41013924296], and Production Health Monitor [41013924400].
-- The current deployed site is `https://islamnagy2022-eng.github.io/MantiqaTix/`. The verified-first summary is included in the built and deployed artifact.
+- The current deployed site is `https://MantiqatiX.github.io/MantiqaTix/`. The verified-first summary is included in the built and deployed artifact.
 - No Production database, migration, Auth/RLS/grant, Edge Function, secret, payment, wallet, or financial data mutation is authorized by this convergence task.
 
 ## Remaining integration and release gates
