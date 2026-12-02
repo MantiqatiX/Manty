@@ -4,7 +4,7 @@ Date: 2026-09-28
 
 ## Verified
 
-- Repository: islamnagy2022-eng/MantiqatiX
+- Repository: MantiqatiX/MantiqatiX
 - Branch: main
 - Release documentation commit under verification: a5e415e07a5bfaca2845cc1948c544d3e3b19508
 - GitHub Actions workflow: Deploy MantiqatiX Web
