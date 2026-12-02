@@ -1,7 +1,7 @@
 # Pass 1080–1089 — Post-merge deployment and R7 archive reconciliation
 
 **Date:** 2026-11-19  
-**Repository:** `islamnagy2022-eng/MantiqatiX`  
+**Repository:** `MantiqatiX/MantiqatiX`  
 **Main commit:** `b3a650c5823e5c817788d12e5871ca135797dbee`  
 **Disposition:** current catalog deployment verified; full platform remains **BLOCKED / NOT CERTIFIED**.
 
@@ -9,8 +9,8 @@
 
 - PR #849 (RC464B order-policy preflight) is merged to main.
 - Exact-head PR CI: 43 successful checks, 2 expected skipped deployment checks, 0 failures.
-- Post-merge Primary Catalog Frontend Validation run [44573397535](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44573397535) completed successfully, including build, employee RBAC PostgreSQL and professional-dashboard browser E2E.
-- GitHub Pages deployment run [44573397564](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44573397564) completed successfully. The deploy step and deployed-origin browser verification passed for the catalog root, legacy route, Preview alias, dashboard, mobile and QR routes.
+- Post-merge Primary Catalog Frontend Validation run [44573397535](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44573397535) completed successfully, including build, employee RBAC PostgreSQL and professional-dashboard browser E2E.
+- GitHub Pages deployment run [44573397564](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44573397564) completed successfully. The deploy step and deployed-origin browser verification passed for the catalog root, legacy route, Preview alias, dashboard, mobile and QR routes.
 
 ## 2. Exact R7 archive identity and inventory
 
