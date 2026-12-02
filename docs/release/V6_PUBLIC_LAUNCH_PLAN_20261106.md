@@ -72,7 +72,7 @@
 ### P3 — نشر Preview دون استبدال الموقع
 - [ ] تعديل Workflow \`pages.yml\` لبناء V6 داخل \`site/v6-preview/\` ضمن Artifact Pages الحالي.
 - [ ] إبقاء جذر الموقع كما هو.
-- [ ] عنوان Preview المستهدف بعد النشر: \`https://MantiqatiX.github.io/MantiqatiX/v6-preview/\`؛ ليس رابطًا منشورًا حاليًا.
+- [ ] عنوان Preview المستهدف بعد النشر: \`https://mantiqatix.github.io/mantiqatiX/v6-preview/\`؛ ليس رابطًا منشورًا حاليًا.
 - [ ] استخدام نفس origin الحالي، مع فحص CORS لكل Edge Function قبل اختبار المتصفح. لا تغيير CORS إنتاجي بالتخمين.
 - [ ] إبقاء تسجيل الدخول غير متاح للمستخدمين الحقيقيين حتى اختبار OTP والبريد والجلسة والعضوية حيًا. تصفح الدليل العام لا يحتاج تسجيل دخول.
 
@@ -129,9 +129,9 @@
 
 **Status: V6 is now the deployed public root.** The earlier P5 item above was completed by PR [#686](https://github.com/MantiqatiX/MantiqatiX/pull/686), merged on 2026-11-08.
 
-- Public root: https://MantiqatiX.github.io/MantiqatiX/
-- Previous catalog and authenticated workspace fallback: https://MantiqatiX.github.io/MantiqatiX/legacy/
-- V6 Preview alias: https://MantiqatiX.github.io/MantiqatiX/v6-preview/
+- Public root: https://mantiqatix.github.io/mantiqatiX/
+- Previous catalog and authenticated workspace fallback: https://mantiqatix.github.io/mantiqatiX/legacy/
+- V6 Preview alias: https://mantiqatix.github.io/mantiqatiX/v6-preview/
 - Merge commit: `bdc2c4567560dfa0882eab4611280d4a7a867004`; tested main head: `f86fa1b5c9a5b04eea40007c78b6ed47c00a735d`.
 - Pages deployment and post-deploy validation: [run 42502614593](https://github.com/MantiqatiX/MantiqatiX/actions/runs/42502614593), all jobs succeeded.
 - Acceptance markers: V6 primary root, previous catalog at `/legacy/`, Preview alias, legacy `businessId` QR and canonical `store` links, mobile 390px no-horizontal-overflow, and legacy dashboard/mobile/QR browser suite all passed.
