@@ -8,7 +8,7 @@ Converge the uploaded legacy catalog snapshot and RC40 reference package into th
 ## Authoritative baseline
 - Repository: `MantiqatiX/MantiqaTix`
 - Baseline commit before this change: `0e8972e7db34b468902ed857d7362b40ea3e6821`
-- Primary website: `https://MantiqatiX.github.io/MantiqaTix/`
+- Primary website: `https://mantiqatix.github.io/MantiqaTix/`
 - Current catalog application: `apps/catalog-frontend`
 - Shared backend and live database contracts remain authoritative; archive contents are reference material, not production truth.
 
@@ -70,7 +70,7 @@ All 20 uploaded Markdown instructions are already preserved together in `docs/sp
 - Main Primary Catalog Frontend Validation [run 41013924236](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41013924236) passed build, employee RBAC PostgreSQL, and browser E2E.
 - Main Pages deployment [run 41013924305](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41013924305) passed validation, deployed the catalog to GitHub Pages, verified the primary catalog root, and passed the deployed-origin browser checks for dashboard routes, mobile layout, membership scopes, and permanent QR links.
 - Main supporting checks also passed: Backend-only/RC450/approval audit [41013924357], Module Professionalization [41013924285], MantiGO privacy [41013924219], SMM deferred contract [41013924296], and Production Health Monitor [41013924400].
-- The current deployed site is `https://MantiqatiX.github.io/MantiqaTix/`. The verified-first summary is included in the built and deployed artifact.
+- The current deployed site is `https://mantiqatix.github.io/MantiqaTix/`. The verified-first summary is included in the built and deployed artifact.
 - No Production database, migration, Auth/RLS/grant, Edge Function, secret, payment, wallet, or financial data mutation is authorized by this convergence task.
 
 ## Remaining integration and release gates
