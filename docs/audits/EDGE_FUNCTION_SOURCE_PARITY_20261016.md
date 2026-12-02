@@ -5,7 +5,7 @@
 **Historical baseline audit. Follow-up production deployments are recorded in the addendum below; no financial-journal migration or SMM launch was performed.**
 
 Project: `moyhiluyhjsujhwlyeuu`  
-Repository: `islamnagy2022-eng/MantiqatiX`  
+Repository: `MantiqatiX/MantiqatiX`  
 Repository baseline checked: `main` at `e10a11794401e81e6d441498d91edeeaa328fff7`  
 Production migration ledger observed separately: 283 entries, latest applied version `20261008222845` (RC424).
 
