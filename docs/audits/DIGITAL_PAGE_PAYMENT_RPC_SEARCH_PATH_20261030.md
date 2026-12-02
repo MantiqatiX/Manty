@@ -31,12 +31,12 @@ It sets an empty `search_path` on the three named procedures. For the claim RPC,
 
 ## Merge and verification evidence
 
-- PR [#538](https://github.com/islamnagy2022-eng/MantiqatiX/pull/538) merged as `64ce588f2e3854e278cb19f18d90018788714d7e`.
-- Disposable PostgreSQL regression [run 41019320495](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41019320495): PASS.
-- Full isolated Supabase forward replay [run 41019320366](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41019320366): PASS; checkpoint `20261008222845`, 73 later migrations applied in timestamp order, including RC458.
-- Main post-merge RC458 integration [run 41019626515](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41019626515) and full replay [run 41019626775](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41019626775): PASS.
+- PR [#538](https://github.com/MantiqatiX/MantiqatiX/pull/538) merged as `64ce588f2e3854e278cb19f18d90018788714d7e`.
+- Disposable PostgreSQL regression [run 41019320495](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41019320495): PASS.
+- Full isolated Supabase forward replay [run 41019320366](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41019320366): PASS; checkpoint `20261008222845`, 73 later migrations applied in timestamp order, including RC458.
+- Main post-merge RC458 integration [run 41019626515](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41019626515) and full replay [run 41019626775](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41019626775): PASS.
 - Migration history immutability [run 41019320370], version uniqueness [run 41019320440] and cross-PR collision guard [run 41019320408]: PASS.
-- Issue [#269](https://github.com/islamnagy2022-eng/MantiqatiX/issues/269) closed for source remediation and isolated verification. Production rollout remains a separate release gate.
+- Issue [#269](https://github.com/MantiqatiX/MantiqatiX/issues/269) closed for source remediation and isolated verification. Production rollout remains a separate release gate.
 
 ## Regression coverage
 
@@ -62,6 +62,6 @@ The suite checks:
 - The first RC458 run caught the ambiguous `id` reference and failed as intended; the migration and fixture were corrected. The first full-chain attempt hit GitHub API/ECR rate limits; pinning Supabase CLI v2.122.0 resolved the CLI release lookup and the subsequent replay passed.
 - The live Production database was not changed. Its three procedures retain their previously observed `search_path=public, pg_temp` until a separately approved production migration rollout.
 - Do not apply RC458 directly to Production. Production rollout requires the full release gate, backup/restore and rollback evidence, and explicit approval.
-- Issue [#269](https://github.com/islamnagy2022-eng/MantiqatiX/issues/269) is closed for source remediation and isolated verification only.
-- Issue [#422](https://github.com/islamnagy2022-eng/MantiqatiX/issues/422) is separate: Leaked Password Protection still requires an authorized Supabase Auth dashboard change and a fresh Advisor check.
+- Issue [#269](https://github.com/MantiqatiX/MantiqatiX/issues/269) is closed for source remediation and isolated verification only.
+- Issue [#422](https://github.com/MantiqatiX/MantiqatiX/issues/422) is separate: Leaked Password Protection still requires an authorized Supabase Auth dashboard change and a fresh Advisor check.
 - Overall Production Gate remains **BLOCKED / NOT CERTIFIED**.
