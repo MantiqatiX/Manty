@@ -43,7 +43,7 @@ No credential values are reproduced in this audit.
 
 ## Source-of-truth reconciliation
 
-- **Current production implementation:** GitHub repository `islamnagy2022-eng/MantiqatiX`, `main` commit `777884bd76c75d792d9e7a565da26fc7e8fca4b7`.
+- **Current production implementation:** GitHub repository `MantiqatiX/MantiqatiX`, `main` commit `777884bd76c75d792d9e7a565da26fc7e8fca4b7`.
 - **Latest user-supplied UI/behavior candidate:** this exact R7 archive, SHA above. Keep it as a reference candidate; do not replace current main or deployed code with it.
 - **Older R7 archives:** retain as historical reference; do not assume they are identical to the current upload.
 - **Android:** preserve the wrapper files; do not delete them during source reconciliation.
