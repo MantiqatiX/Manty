@@ -2,7 +2,7 @@
 
 **Checked:** 2026-10-16 (UTC)  
 **Project:** `moyhiluyhjsujhwlyeuu`  
-**Repository:** `islamnagy2022-eng/MantiqatiX`  
+**Repository:** `MantiqatiX/MantiqatiX`  
 **Method:** read-only production SQL and Edge Function source inspection.
 
 ## Findings
