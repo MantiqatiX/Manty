@@ -6,7 +6,7 @@
 ## Verified repository and web deployment
 
 - Main commit checkpoint: `ca5924b6f5852b0cfc9ad77ebb331116e1163f65` — `docs: reconcile current release status and PR state`.
-- GitHub Pages workflow run [38057596069](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/38057596069) completed successfully.
+- GitHub Pages workflow run [38057596069](https://github.com/MantiqatiX/MantiqatiX/actions/runs/38057596069) completed successfully.
   - `validate`: SUCCESS.
   - `deploy`: SUCCESS.
   - The `Verify deployed site` step completed successfully, including checks for the published page and required assets.
