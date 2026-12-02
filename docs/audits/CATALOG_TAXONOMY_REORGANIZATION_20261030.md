@@ -41,9 +41,9 @@ A read-back query confirmed all 10 records have the intended domain and activity
 - Each of the eight changed rows received an `audit_logs` record with action `PLATFORM_DIRECTORY_LISTING_TAXONOMY_RECLASSIFIED` and result `SUCCESS`. Listing publication and claim states, names, phone numbers, source URLs, addresses and metadata were not changed.
 
 ## Source validation and deployment evidence
-- Exact-head Primary Catalog Frontend Validation [run 41020400819](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41020400819) passed build, employee RBAC PostgreSQL and browser E2E. The browser suite verified folder back-navigation, specialty selection, 390px overflow, and responsive 390/768/1440px layouts.
-- Main Primary Catalog Frontend Validation [run 41020608750](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41020608750) passed build, employee RBAC PostgreSQL and browser E2E.
-- Main Pages deployment [run 41020608742](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41020608742) passed deployment, primary catalog root verification and deployed-origin browser checks.
+- Exact-head Primary Catalog Frontend Validation [run 41020400819](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41020400819) passed build, employee RBAC PostgreSQL and browser E2E. The browser suite verified folder back-navigation, specialty selection, 390px overflow, and responsive 390/768/1440px layouts.
+- Main Primary Catalog Frontend Validation [run 41020608750](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41020608750) passed build, employee RBAC PostgreSQL and browser E2E.
+- Main Pages deployment [run 41020608742](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41020608742) passed deployment, primary catalog root verification and deployed-origin browser checks.
 - The mobile folder return path was stabilized and the final exact-head browser suite passed; the specialty breadcrumb assertion now targets the canonical `مسار المجال والنشاط` navigation rendered after returning to the main directory.
 
 ## Not yet completed
