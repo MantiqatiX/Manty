@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const allowedOrigin = "https://islamnagy2022-eng.github.io";
+const allowedOrigin = "https://MantiqatiX.github.io";
 const maxBodyBytes = 20000;
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
