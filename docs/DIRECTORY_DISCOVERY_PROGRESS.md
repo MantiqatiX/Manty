@@ -8,7 +8,7 @@ Only Berket El Sabaa city and the villages, hamlets, and administrative dependen
 
 ## Initial verified audit
 
-- Repository: `islamnagy2022-eng/MantiqatiX`, default branch `main`.
+- Repository: `MantiqatiX/MantiqatiX`, default branch `main`.
 - Canonical taxonomy source: `apps/catalog-frontend/src/data/productionDefaults.ts`.
 - Code currently defines 18 functional groups and 221 `CATEGORY_SEEDS` entries. This is the source seed count, not a claim about the effective categories loaded by the live UI or saved settings.
 - Medical taxonomy has 17 seeds: 9 activity categories and 8 profession categories.
