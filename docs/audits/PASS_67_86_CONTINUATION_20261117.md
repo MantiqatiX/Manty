@@ -1,6 +1,6 @@
 # MantiqatiX — Pass 67–86 execution record
 Date: 2026-11-17
-Repository: `islamnagy2022-eng/MantiqatiX`
+Repository: `MantiqatiX/MantiqatiX`
 Production Supabase project: `moyhiluyhjsujhwlyeuu`
 R7 archive: `bizcatalog-manager (11).zip`
 Release state: **BLOCKED / NOT CERTIFIED** pending database, Edge, R7 auth and DR reconciliation.
@@ -9,7 +9,7 @@ Release state: **BLOCKED / NOT CERTIFIED** pending database, Edge, R7 auth and D
 
 | Pass | Status | Evidence / result |
 |---|---|---|
-| 67 | VERIFIED | RC470 commit `7c19f52e3cec5581d28eccfb136878a81bf8d3f8` deployed to GitHub Pages. Deploy workflow's deployed-origin browser smoke checks passed for V6 root, retained legacy catalog, preview alias, dashboard/mobile/QR routes. Published origin: https://islamnagy2022-eng.github.io/MantiqatiX/ |
+| 67 | VERIFIED | RC470 commit `7c19f52e3cec5581d28eccfb136878a81bf8d3f8` deployed to GitHub Pages. Deploy workflow's deployed-origin browser smoke checks passed for V6 root, retained legacy catalog, preview alias, dashboard/mobile/QR routes. Published origin: https://MantiqatiX.github.io/MantiqatiX/ |
 | 68 | MERGED | PR #751 corrected a stale static validator expectation. The RC456 behavioral integration test correctly denies a non-platform caller with `PLATFORM_ADMIN_REQUIRED` and uses `RC456_UNAUTHORIZED_RESOLUTION_WAS_ALLOWED` as its fail-if-allowed sentinel; validator now checks the actual sentinel. No runtime SQL/ACL behavior changed. Merge: `108a6f6434da764a5272781a4598dd7e83f27314`. Exact PR checks: 17 success, 2 expected skips. |
 | 69 | MERGED | PR #750 refreshed maintenance default artwork on current main. Maintenance/plumbing/carpentry/metalwork/air-conditioning match before generic home/real-estate matching. Existing dedicated local SVG asset and activity/product mappings retained. Added validator assertion. Merge: `2b63a4cf17632faf3ec2ab023daa2ba9486074f0`. Exact PR checks: 20 success, 2 expected skips. |
 | 70 | MERGED | PR #752 lazy-loads `DirectoryListingsView` only on listing detail and `ActivityModuleView` only on activity-module entry, with an accessible Arabic Suspense fallback. Merge: `a536d778b29c45a01d1f13dc1ab8dcaaded67af6`. Exact PR checks: 21 success, 2 expected skips. |
