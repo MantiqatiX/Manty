@@ -65,7 +65,7 @@ These UI checks are only complete after the corresponding GitHub Actions run rep
 ## Final production-site verification — 2026-10-31
 
 - Main commit: `2bccd5d5464406dff090038256df63c59adcd360` (PR #590 merged).
-- GitHub Actions run #41177980566 completed the scoped Pages deployment. The deployed root check emitted `MANTIQATIX_CATALOG_PRIMARY_ROOT_DEPLOY=PASS` for `https://islamnagy2022-eng.github.io/MantiqatiX/`; retired demo/SMM routes remained unpublished.
+- GitHub Actions run #41177980566 completed the scoped Pages deployment. The deployed root check emitted `MANTIQATIX_CATALOG_PRIMARY_ROOT_DEPLOY=PASS` for `https://MantiqatiX.github.io/MantiqatiX/`; retired demo/SMM routes remained unpublished.
 - The same main-branch deployed-origin browser job emitted `PRIMARY_CATALOG_BROWSER_E2E=PASS`, including:
   - `sameh-market-verified-badge-and-live-product-rendered`
   - `burger-fakher-verified-badge-and-live-product-rendered`
