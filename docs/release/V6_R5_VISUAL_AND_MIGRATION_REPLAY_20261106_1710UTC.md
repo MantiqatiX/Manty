@@ -2,9 +2,9 @@
 
 ## Scope and exact PR head
 
-- Repository: `islamnagy2022-eng/MantiqaTix`
+- Repository: `MantiqatiX/MantiqaTix`
 - Branch: `feat/v6-r5-preview-foundation-20261106`
-- PR: [#685](https://github.com/islamnagy2022-eng/MantiqaTix/pull/685) — OPEN / DRAFT / NOT MERGED.
+- PR: [#685](https://github.com/MantiqatiX/MantiqaTix/pull/685) — OPEN / DRAFT / NOT MERGED.
 - PR head for this checkpoint: `b6b7de66b481a644b2f9249e7e287aa6074980d5`.
 - Validated V6 application/source head remains `0de8917431d2e2ecf5e4cd833cd08d4286e682e8`; later commits in this checkpoint changed CI/test harness and documentation, not V6 application source.
 - Existing public catalog remains the Pages root. V6 remains a subpath Preview at `/MantiqaTix/v6-preview/`.
@@ -15,15 +15,15 @@ All nine PR-triggered workflow runs associated with `b6b7de6` completed successf
 
 | Workflow | Run | Result |
 |---|---:|---|
-| Pages validation | [42249793006](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793006) | Validate/composition, V6 browser E2E and screenshot capture — PASS; deploy jobs SKIPPED for PR event |
-| Primary Catalog Frontend Validation | [42249793161](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793161) | Build, employee/RBAC PostgreSQL and browser E2E — PASS |
-| V6 Preview Source Validation | [42249793282](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793282) | PASS |
-| Forward Migration Chain Replay | [42249793248](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793248) | Ephemeral local Supabase replay and targeted contracts — PASS |
-| Backend-only Module Boundary | [42249793077](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793077) | Approval/audit and RC450 financial-journal integration — PASS |
-| Module Professionalization Validation | [42249793270](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793270) | Targeted-ads search-path and matrimony privacy PostgreSQL tests — PASS |
-| RC425 MantiGo Paymob Atomicity | [42249793187](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793187) | PASS |
-| MantiGO Open Ride Privacy Boundary | [42249793286](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793286) | PASS |
-| SMM Deferred Storefront Contract | [42249793491](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793491) | PASS |
+| Pages validation | [42249793006](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793006) | Validate/composition, V6 browser E2E and screenshot capture — PASS; deploy jobs SKIPPED for PR event |
+| Primary Catalog Frontend Validation | [42249793161](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793161) | Build, employee/RBAC PostgreSQL and browser E2E — PASS |
+| V6 Preview Source Validation | [42249793282](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793282) | PASS |
+| Forward Migration Chain Replay | [42249793248](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793248) | Ephemeral local Supabase replay and targeted contracts — PASS |
+| Backend-only Module Boundary | [42249793077](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793077) | Approval/audit and RC450 financial-journal integration — PASS |
+| Module Professionalization Validation | [42249793270](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793270) | Targeted-ads search-path and matrimony privacy PostgreSQL tests — PASS |
+| RC425 MantiGo Paymob Atomicity | [42249793187](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793187) | PASS |
+| MantiGO Open Ride Privacy Boundary | [42249793286](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793286) | PASS |
+| SMM Deferred Storefront Contract | [42249793491](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793491) | PASS |
 
 Pages validation passed and produced a composed artifact, but `validate_public_only` and `deploy` were skipped because this was a pull-request event. The Preview is therefore validated as an artifact, not publicly deployed.
 
@@ -31,7 +31,7 @@ Pages validation passed and produced a composed artifact, but `validate_public_o
 
 The Pages browser test now captures three screenshots from the composed artifact using a synthetic, intercepted public-directory response. Artifact:
 
-- [V6 Preview visual review ZIP — artifact 13521016183](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793006/artifacts/13521016183)
+- [V6 Preview visual review ZIP — artifact 13521016183](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793006/artifacts/13521016183)
 - SHA-256: `8364d68f2a3b3ff54f6fa7fa050f2717a9939bcdff5e8a323b20583c88a7a45e`
 - Expiration: 2026-11-20 (14-day screenshot retention).
 
@@ -52,7 +52,7 @@ Automated browser E2E passed; axe logged zero critical and zero non-critical vio
 
 ## Isolated forward migration-chain replay
 
-Run [42249793248](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/42249793248), exact PR head `b6b7de6`, completed successfully. The workflow:
+Run [42249793248](https://github.com/MantiqatiX/MantiqaTix/actions/runs/42249793248), exact PR head `b6b7de6`, completed successfully. The workflow:
 
 1. Started a fresh local Supabase instance with repository migrations disabled at startup.
 2. Loaded the captured **schema-only** Production checkpoint whose manifest version is `20261008222845`.
