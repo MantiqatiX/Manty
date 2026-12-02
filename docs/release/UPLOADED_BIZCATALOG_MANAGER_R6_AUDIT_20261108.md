@@ -73,7 +73,7 @@ The mobile UI inside the uploaded archive and the native Android/Kotlin project 
 
 The earlier publication-status section above is a historical snapshot and is superseded by the later V6 launch event:
 
-- V6 public application is now the deployed GitHub Pages root after PR [#686](https://github.com/islamnagy2022-eng/MantiqatiX/pull/686); Pages run [42502614593](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/42502614593) completed successfully.
+- V6 public application is now the deployed GitHub Pages root after PR [#686](https://github.com/MantiqatiX/MantiqatiX/pull/686); Pages run [42502614593](https://github.com/MantiqatiX/MantiqatiX/actions/runs/42502614593) completed successfully.
 - The previous catalog/workspace is preserved at `/legacy/`, the V6 Preview alias remains at `/v6-preview/`, and deployed-origin tests verified the root, mobile viewport and legacy dashboard/mobile/QR routes.
 - **The R6 archive itself was not deployed or substituted for the V6 root.** It remains an immutable UI/feature reference pending module-by-module adoption.
 - Keep every P0 finding in this audit active until its relevant server-side replacement is implemented and tested. In particular: no local JSON as production state, no unauthenticated snapshot/CRUD/backup endpoints, no request-supplied role minting, no browser-authoritative permissions, and no fallback secrets.
