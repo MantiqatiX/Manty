@@ -7,8 +7,8 @@
 
 - PR #851 merged as `75b2e1060c3b1c71a3837d139a5c875927af2467`.
 - Post-merge main checks: 33 success, 0 failures.
-- GitHub Pages run [44576045283](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44576045283) completed successfully. Deploy, root/legacy/Preview checks and deployed-origin browser verification passed, including legacy catalog root and dashboard/mobile/QR routes.
-- Primary Catalog Frontend Validation run [44576045269](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44576045269) completed successfully, including build, employee RBAC PostgreSQL and professional-dashboard browser E2E.
+- GitHub Pages run [44576045283](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44576045283) completed successfully. Deploy, root/legacy/Preview checks and deployed-origin browser verification passed, including legacy catalog root and dashboard/mobile/QR routes.
+- Primary Catalog Frontend Validation run [44576045269](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44576045269) completed successfully, including build, employee RBAC PostgreSQL and professional-dashboard browser E2E.
 - PR #854 documentation checkpoint merged as `ab93522aed69fca49ea151cbd8d8cb6bd1def2864`; exact-head checks 30 success, 2 expected skipped, 0 failures.
 
 ## Migration identity and physical-object gate
