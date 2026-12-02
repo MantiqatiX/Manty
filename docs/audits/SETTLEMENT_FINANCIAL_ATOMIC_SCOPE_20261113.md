@@ -42,7 +42,7 @@ The candidate changes only the Edge Function and adds a pure authorization modul
 - malformed or absent membership data fails closed;
 - source contract uses verified user identity and performs scope authorization before the privileged RPC.
 
-Node authorization suite: **10/10 PASS** on the latest successful PR CI run [43511550191](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/43511550191).  
+Node authorization suite: **10/10 PASS** on the latest successful PR CI run [43511550191](https://github.com/MantiqatiX/MantiqaTix/actions/runs/43511550191).  
 Deno 2.9.8 type-check for the Edge Function: **PASS** in the same run.  
 CORS preflight/origin regression check: **PASS** in the same run.  
 The earlier Deno run exposed two type errors (nullable business scope and untyped Supabase membership rows); explicit JSDoc and membership-row types were added before the successful rerun.
