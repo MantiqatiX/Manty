@@ -23,7 +23,7 @@ Do not overwrite the current site, copy the old repository over the candidate, o
 
 - Current repository `main` at review: `f2fa0dd8fc04a1c0eabd4f67f0f8d901c20eaf11`.
 - V4 catalog presentation PR #662 is merged. Its UI merge is `12cd89a96b42868cdf6ff20ecba83f6f7840cf48`; post-merge catalog mapper correction is `fe9e9f57b780b01c49940349dccf3bbac67efaae`.
-- Main build/browser/RBAC validation [41916803905](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41916803905), Pages deploy [41916804007](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41916804007) and Health Monitor [41916803979](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41916803979) passed for the **scoped catalog pilot**, not the standalone V6 source.
+- Main build/browser/RBAC validation [41916803905](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41916803905), Pages deploy [41916804007](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41916804007) and Health Monitor [41916803979](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41916803979) passed for the **scoped catalog pilot**, not the standalone V6 source.
 - The supplied `DEPLOYMENT_STATUS_AR.md` statements that main was at `36a98b...` and PR #662 was still Draft are superseded by the later GitHub state above.
 - Do not conflate candidate Edge snapshots (`directory-listings` v16 and `public-catalog-directory` v15, as written in the supplied candidate status) with the later V4 audit's separately named live public endpoints. Re-read exact live function slugs, versions and source hashes before any future deployment.
 
