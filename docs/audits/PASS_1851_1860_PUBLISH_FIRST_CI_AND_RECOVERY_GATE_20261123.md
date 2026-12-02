@@ -1,7 +1,7 @@
 # PASS 1851–1860 — Publish-first CI and recovery gate continuation
 
 **Date:** 2026-11-23  
-**Repository:** `islamnagy2022-eng/MantiqatiX`  
+**Repository:** `MantiqatiX/MantiqatiX`  
 **Base evidence head:** `6990ce4a53b4ced8f6334f1ad328900ecc0d887f`  
 **Scope:** GitHub exact-head workflow inspection, release-contract inspection, and operator recovery prerequisite review.  
 **Production impact:** NONE — no Supabase query or mutation was performed in this continuation; no DDL/DML, migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement or customer-data operation was invoked.
