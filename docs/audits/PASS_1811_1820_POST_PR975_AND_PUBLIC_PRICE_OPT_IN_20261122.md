@@ -8,16 +8,16 @@
 ## Verified work
 
 ### PR #975 — explicit price disclosure regression contract
-- PR [#975](https://github.com/islamnagy2022-eng/MantiqatiX/pull/975) merged to main at `cf21e768d0384c55ffde93ae741febcd3c738112`.
+- PR [#975](https://github.com/MantiqatiX/MantiqatiX/pull/975) merged to main at `cf21e768d0384c55ffde93ae741febcd3c738112`.
 - Exact tested head: `8ee1f678185459fbba86087cf4d300d0854dc540`.
 - Exact-head check runs: 28 successful, 2 skipped, no failures.
-- Main Production Health Monitor run [45070154362](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45070154362) passed.
-- Main Pages deployment run [45070154380](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45070154380) passed, including deployed-origin route validation.
-- Main Primary Catalog Frontend Validation run [45070154418](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45070154418) passed, including build, employee RBAC PostgreSQL checks and browser E2E.
+- Main Production Health Monitor run [45070154362](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45070154362) passed.
+- Main Pages deployment run [45070154380](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45070154380) passed, including deployed-origin route validation.
+- Main Primary Catalog Frontend Validation run [45070154418](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45070154418) passed, including build, employee RBAC PostgreSQL checks and browser E2E.
 - Change is test/workflow-only. No Production database, Auth/RLS/GRANT, Storage, Edge Function, payment, wallet or customer data was changed by PR #975.
 
 ### PR #976 — fail-closed public price opt-in correction
-- PR [#976](https://github.com/islamnagy2022-eng/MantiqatiX/pull/976) is open and targets main.
+- PR [#976](https://github.com/MantiqatiX/MantiqatiX/pull/976) is open and targets main.
 - Current tested head: `75d0293c19825345e07ad08fbce1c2fcced0d48e`.
 - `apps/catalog-frontend/src/lib/catalogPricing.ts` now treats only `metadata.show_price === true` as permission to expose a numeric public price. Missing, false and malformed values resolve as quote-only; explicit unavailability still wins.
 - Added regression cases for missing and malformed permission, explicit price permission and availability overrides.
