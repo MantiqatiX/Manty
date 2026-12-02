@@ -22,7 +22,7 @@ jobs:
       - name: Check GitHub Pages
         run: |
           set -euo pipefail
-          URL="https://islamnagy2022-eng.github.io/MantiqatiX/"
+          URL="https://MantiqatiX.github.io/MantiqatiX/"
           BODY="$(curl --fail --silent --show-error --location --retry 4 --retry-delay 2 "$URL")"
           grep -Fq "MantiqatiX" <<<"$BODY"
 
@@ -64,7 +64,7 @@ jobs:
             exit 0
           fi
 
-          CONFIG_URL="https://islamnagy2022-eng.github.io/MantiqatiX/config.js"
+          CONFIG_URL="https://MantiqatiX.github.io/MantiqatiX/config.js"
           CONFIG="$(curl --fail --silent --show-error --location --retry 4 --retry-delay 2 "$CONFIG_URL")"
           SUPABASE_URL="$(sed -nE "s/.*supabaseUrl: '([^']+)'.*/\\1/p" <<<"$CONFIG" | head -n1)"
           SUPABASE_ANON_KEY="$(sed -nE "s/.*supabaseKey: '([^']+)'.*/\\1/p" <<<"$CONFIG" | head -n1)"
@@ -80,7 +80,7 @@ jobs:
       - name: Check production root and retained legacy catalog
         run: |
           set -euo pipefail
-          SITE_ROOT="https://islamnagy2022-eng.github.io/MantiqatiX"
+          SITE_ROOT="https://MantiqatiX.github.io/MantiqatiX"
           ROOT="${SITE_ROOT}/"
           HTML="$(curl --fail --silent --show-error --location --retry 4 --retry-delay 2 "$ROOT")"
           grep -Fq "MantiqatiX" <<<"$HTML"
@@ -89,7 +89,7 @@ jobs:
           ! grep -Fq "home.js" <<<"$HTML"
           ROOT_ASSETS="$(grep -oE '(src|href)="/MantiqatiX/assets/[^" ]+\.(js|css)"' <<<"$HTML" | sed -E 's/^(src|href)="([^"]+)"/\2/' | sort -u)"
           test -n "$ROOT_ASSETS"
-          while IFS= read -r asset; do curl --fail --silent --show-error --location --retry 4 --retry-delay 2 --head "https://islamnagy2022-eng.github.io$asset" >/dev/null; done <<<"$ROOT_ASSETS"
+          while IFS= read -r asset; do curl --fail --silent --show-error --location --retry 4 --retry-delay 2 --head "https://MantiqatiX.github.io$asset" >/dev/null; done <<<"$ROOT_ASSETS"
 
           LEGACY_URL="${SITE_ROOT}/legacy/"
           LEGACY_HTML="$(curl --fail --silent --show-error --location --retry 4 --retry-delay 2 "$LEGACY_URL")"
@@ -97,7 +97,7 @@ jobs:
           grep -Fq "/MantiqatiX/legacy/assets/" <<<"$LEGACY_HTML"
           LEGACY_ASSETS="$(grep -oE '(src|href)="/MantiqatiX/legacy/assets/[^" ]+\.(js|css)"' <<<"$LEGACY_HTML" | sed -E 's/^(src|href)="([^"]+)"/\2/' | sort -u)"
           test -n "$LEGACY_ASSETS"
-          while IFS= read -r asset; do curl --fail --silent --show-error --location --retry 4 --retry-delay 2 --head "https://islamnagy2022-eng.github.io$asset" >/dev/null; done <<<"$LEGACY_ASSETS"
+          while IFS= read -r asset; do curl --fail --silent --show-error --location --retry 4 --retry-delay 2 --head "https://MantiqatiX.github.io$asset" >/dev/null; done <<<"$LEGACY_ASSETS"
           echo "MANTIQATIX_PRODUCTION_ROOT_AND_LEGACY_ASSETS=PASS"
 
       - name: Health summary
