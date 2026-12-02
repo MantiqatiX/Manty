@@ -8,7 +8,7 @@
 
 - PR #819 added `supabase/tests/pg17_default_acl_owner_scope_regression.sql` and `.github/workflows/pg17-default-acl-owner-scope.yml`.
 - The isolated PostgreSQL 17 fixture reproduces separate `postgres` and `supabase_admin` defaults, tests the narrow candidate revoke for the `postgres` owner only, confirms pre-existing relation ACLs remain unchanged, and confirms the separate `supabase_admin` defaults remain unchanged.
-- Exact-head workflow run [44422319909](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44422319909): **PASS**.
+- Exact-head workflow run [44422319909](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44422319909): **PASS**.
 - Same-head validation also passed: RC479 provider profile, RC480 digital-page anonymous columns, RC481 legal Edge service-role ACL, RC482 legal platform-admin registry, RC483 legal CMS atomic create/audit, RC471 platform-admin PostgreSQL, targeted-ad search path, matrimony privacy, MantiGO open-ride privacy, Paymob atomicity, financial journal RC450, approval-action audit, and static validation.
 - The Pages PR validation passed but the PR deploy job was correctly skipped. This PR did not deploy the site.
 - PR #819 is merged; main now contains the test and workflow. No production migration was created.
