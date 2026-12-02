@@ -1,12 +1,12 @@
 # Pass 1546–1555 — post-merge directory privacy guard and live release recheck
 
 Date: 2026-11-21  
-Repository: `islamnagy2022-eng/MantiqaTix`  
+Repository: `MantiqatiX/MantiqaTix`  
 Main after source merge: `3084283da8e83c9f216631248b3a06a0e5ca3431`
 
 ## 1. Source change and exact-head validation
 
-PR [#952](https://github.com/islamnagy2022-eng/MantiqaTix/pull/952) merged to main as `3084283da8e83c9f216631248b3a06a0e5ca3431`.
+PR [#952](https://github.com/MantiqatiX/MantiqaTix/pull/952) merged to main as `3084283da8e83c9f216631248b3a06a0e5ca3431`.
 
 The change closes a fail-closed consistency gap in address-consent pagination: a rejected page-fetch promise now causes all partial consent IDs to be discarded and returns `ready:false`. The regression covers a successful first page followed by a thrown second-page fetch.
 
