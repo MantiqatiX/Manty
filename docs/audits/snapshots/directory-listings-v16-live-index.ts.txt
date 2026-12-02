@@ -17,7 +17,7 @@ import {
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const allowedOrigins = new Set([
-  "https://islamnagy2022-eng.github.io",
+  "https://MantiqatiX.github.io",
   "http://localhost:8080",
   "http://127.0.0.1:8080",
   "http://localhost:5173",
@@ -25,7 +25,7 @@ const allowedOrigins = new Set([
 ]);
 const cors = (origin: string | null) => ({
   "Content-Type": "application/json",
-  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://islamnagy2022-eng.github.io",
+  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://MantiqatiX.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Vary": "Origin",
