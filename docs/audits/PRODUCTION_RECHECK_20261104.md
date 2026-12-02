@@ -6,11 +6,11 @@
 **Full MantiqatiX platform: BLOCKED / NOT CERTIFIED.**
 
 - Main commit: `fe9e9f57b780b01c49940349dccf3bbac67efaae`
-- Pages workflow: [41916804007](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41916804007) — success
-- Primary frontend validation: [41916803905](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41916803905) — build, PostgreSQL employee RBAC, and Playwright succeeded
+- Pages workflow: [41916804007](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41916804007) — success
+- Primary frontend validation: [41916803905](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41916803905) — build, PostgreSQL employee RBAC, and Playwright succeeded
 - Deployed-origin browser tests: success
-- Production health monitor: [41916803979](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41916803979) — success
-- Public site: https://islamnagy2022-eng.github.io/MantiqatiX/
+- Production health monitor: [41916803979](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41916803979) — success
+- Public site: https://MantiqatiX.github.io/MantiqatiX/
 
 The deployed Playwright run covered the public directory/home, 20-item progressive pagination, medical directory filters, guest route denial, owner and employee membership scopes, branch-owner and unsupported-manager denial, responsive owner dashboards, QR permanent links, GPS consent and denial behavior, verified storefronts, real product catalogs, activity-specialty routes, and guest account-portal denial. Accessibility checks reported no critical or serious WCAG 2.1 violations.
 
@@ -46,7 +46,7 @@ Do not run either alias as a new migration or fabricate migration-history rows.
 
 ## Isolated migration replay
 
-[GitHub Actions run 41914489055](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41914489055) succeeded on 2026-11-04:
+[GitHub Actions run 41914489055](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41914489055) succeeded on 2026-11-04:
 
 - Restored checkpoint `20261008222845` in a disposable isolated Supabase instance.
 - Applied 76 later source migrations in timestamp order.
