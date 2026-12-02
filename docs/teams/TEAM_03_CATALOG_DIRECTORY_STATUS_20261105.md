@@ -26,9 +26,9 @@
 
 The repository's release reconciliation records the scoped Catalog Pilot as deployed, separate from the full-platform gate. Workflow job records were queried directly:
 
-- Primary validation run [41916803905](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/41916803905): build/TypeScript/taxonomy/geography/OAuth/catalog contracts, Playwright browser E2E, and isolated PostgreSQL employee/RBAC jobs all completed successfully.
-- Pages deployment run [41916804007](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/41916804007): validation and deploy jobs completed successfully; deployed-origin browser checks and live directory keyset pagination smoke test completed successfully.
-- Health monitor run [41916803979](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/41916803979): Pages, Supabase health, read-only database probe, and catalog root/assets checks completed successfully.
+- Primary validation run [41916803905](https://github.com/MantiqatiX/MantiqaTix/actions/runs/41916803905): build/TypeScript/taxonomy/geography/OAuth/catalog contracts, Playwright browser E2E, and isolated PostgreSQL employee/RBAC jobs all completed successfully.
+- Pages deployment run [41916804007](https://github.com/MantiqatiX/MantiqaTix/actions/runs/41916804007): validation and deploy jobs completed successfully; deployed-origin browser checks and live directory keyset pagination smoke test completed successfully.
+- Health monitor run [41916803979](https://github.com/MantiqatiX/MantiqaTix/actions/runs/41916803979): Pages, Supabase health, read-only database probe, and catalog root/assets checks completed successfully.
 - Product rendering/price-boundary correction is present in commit `fe9e9f57b780b01c49940349dccf3bbac67efaae`; preserve this correction.
 
 These are evidence for the scoped catalog pilot and the recorded release commit(s), not a claim that every later documentation-only main commit received a fresh full CI run.
