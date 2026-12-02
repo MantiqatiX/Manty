@@ -54,8 +54,8 @@ The repository already contains `20261031100000_rc463_trigger_only_security_defi
 
 At this tested source head, all **12/12 PR checks** completed successfully. Key evidence:
 
-- RC464 dedicated PostgreSQL 16 run: [43517025450](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/43517025450) — source contract, weak-behavior reproduction, RC464 migration commit, RC462 integration suite, and RC464 shared-helper caller suite all passed.
-- Complete forward migration replay from the captured production schema checkpoint: [43517025336](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/43517025336) — checkpoint/static inventory validation passed, isolated Supabase instance started without repository migrations, all later migrations (including RC464) replayed in timestamp order, and isolated instance stopped successfully.
+- RC464 dedicated PostgreSQL 16 run: [43517025450](https://github.com/MantiqatiX/MantiqaTix/actions/runs/43517025450) — source contract, weak-behavior reproduction, RC464 migration commit, RC462 integration suite, and RC464 shared-helper caller suite all passed.
+- Complete forward migration replay from the captured production schema checkpoint: [43517025336](https://github.com/MantiqatiX/MantiqaTix/actions/runs/43517025336) — checkpoint/static inventory validation passed, isolated Supabase instance started without repository migrations, all later migrations (including RC464) replayed in timestamp order, and isolated instance stopped successfully.
 - Migration-history immutability, version uniqueness, PR collision guard, RC425 Paymob atomicity, MantiGO privacy, MantiGO platform-admin scope, backend-only boundaries, module validation, and approval-action atomicity: all passed.
 - The `Deploy MantiqaTix Web` workflow on the PR event ran validation only. Its actual Pages deployment job is guarded to require a push to `main` or an explicit `workflow_dispatch`; no live site deployment occurred.
 
