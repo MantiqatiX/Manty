@@ -5,7 +5,7 @@ The catalog provides a review-before-save import flow for the **activity owner's
 ## Required Meta app configuration
 
 1. Create or choose a Meta developer app and enable Facebook Login for the Web.
-2. Configure the JavaScript SDK site/domain for `https://islamnagy2022-eng.github.io` and the catalog URL `https://islamnagy2022-eng.github.io/MantiqatiX/`.
+2. Configure the JavaScript SDK site/domain for `https://MantiqatiX.github.io` and the catalog URL `https://MantiqatiX.github.io/MantiqatiX/`.
 3. Request the minimum Page permissions used by this flow: `pages_show_list` and `pages_read_engagement`. Meta may require app review/Advanced Access before real users outside app roles can use the permissions.
 4. Put the **public** Meta App ID in `apps/catalog-frontend/public/config.js` as `facebookAppId`. This is an identifier, not a secret.
 5. Add the **secret** values to the Supabase project Edge Function secrets, never to source code or browser config:
