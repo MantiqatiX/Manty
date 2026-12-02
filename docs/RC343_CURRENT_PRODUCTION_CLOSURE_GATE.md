@@ -9,7 +9,7 @@ This record is the current evidence boundary for the **MantiqatiX** production r
 **Brand rule:** MantiqatiX is the sole official public brand name. Legacy `MNTY` identifiers appearing in backend functions, migrations, validation contracts, or other internal implementation surfaces are technical identifiers and are not customer-facing branding.
 
 Project baseline:
-- Repository: islamnagy2022-eng/MantiqatiX
+- Repository: MantiqatiX/MantiqatiX
 - Branch: main
 - Current main commit: b2029281b6019a6f11c42dfd53947dcfd2b4f234
 - Supabase project: moyhiluyhjsujhwlyeuu
