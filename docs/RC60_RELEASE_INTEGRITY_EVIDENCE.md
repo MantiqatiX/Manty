@@ -4,7 +4,7 @@ Date: 2026-09-28
 
 ## Current repository evidence
 
-- Repository: islamnagy2022-eng/MantiqatiX
+- Repository: MantiqatiX/MantiqatiX
 - Default branch: main
 - Repository is public and not archived.
 - The production Pages workflow contains a validation stage covering JavaScript syntax, web assets, production security/auth/module/catalog validators, public-secret validation, web configuration, and Android parity catalog validation.
