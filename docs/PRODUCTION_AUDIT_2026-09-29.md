@@ -1,7 +1,7 @@
 # MNTY Production Audit — 2026-09-29
 
 ## Verified baseline
-- Repository: islamnagy2022-eng/MantiqatiX
+- Repository: MantiqatiX/MantiqatiX
 - Branch: main
 - Supabase project: moyhiluyhjsujhwlyeuu
 - Supabase status: ACTIVE_HEALTHY
