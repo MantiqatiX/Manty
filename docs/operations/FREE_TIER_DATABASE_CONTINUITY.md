@@ -94,14 +94,14 @@ Do not restore over Production. Use a disposable local PostgreSQL/Supabase envir
 - [Supabase backup and restore with the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
 - [Supabase database backups](https://supabase.com/docs/guides/platform/backups)
 
-**Current status (2026-10-31):** Supabase reports the project `ACTIVE_HEALTHY`, and a direct read-only SQL `SELECT 1` succeeded at `2026-10-31 01:57:01.957862+00 UTC` (evidence: `docs/audits/DB_CONNECTION_PROBE_20261031.md`). This confirms database connectivity at that instant, not the scheduled GitHub Actions PostgREST probe. The latest run [41160088237](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41160088237) verified the PostgREST probe. Failure-notification delivery remains NOT VERIFIED. No Production backup or restore rehearsal has yet been evidenced. Production remains **BLOCKED / NOT CERTIFIED**.
+**Current status (2026-10-31):** Supabase reports the project `ACTIVE_HEALTHY`, and a direct read-only SQL `SELECT 1` succeeded at `2026-10-31 01:57:01.957862+00 UTC` (evidence: `docs/audits/DB_CONNECTION_PROBE_20261031.md`). This confirms database connectivity at that instant, not the scheduled GitHub Actions PostgREST probe. The latest run [41160088237](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41160088237) verified the PostgREST probe. Failure-notification delivery remains NOT VERIFIED. No Production backup or restore rehearsal has yet been evidenced. Production remains **BLOCKED / NOT CERTIFIED**.
 
 
 ## Current-main verification update — 2026-10-31 02:30 UTC
 
-The latest current-main Production Health Monitor run [41160201368](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41160201368) completed successfully. Job `124415873930` logged `SUPABASE_DATABASE_READ_ONLY_PROBE=PASS`; the PostgREST GET returned HTTP 200. The same run verified the primary catalog root/assets and Edge health endpoint. This is point-in-time evidence, not an uptime guarantee and not proof that failure notifications are delivered.
+The latest current-main Production Health Monitor run [41160201368](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41160201368) completed successfully. Job `124415873930` logged `SUPABASE_DATABASE_READ_ONLY_PROBE=PASS`; the PostgREST GET returned HTTP 200. The same run verified the primary catalog root/assets and Edge health endpoint. This is point-in-time evidence, not an uptime guarantee and not proof that failure notifications are delivered.
 
-The latest Pages deployment [41160201369](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41160201369) also completed successfully, including deployed-origin browser E2E. Its full-platform verifier still returned `FULL_PLATFORM_GATE=BLOCKED` while the scoped catalog pilot returned PASS. These results do not replace the required local Production backup and disposable restore rehearsal. No Production mutation was performed; no paid resources were created.
+The latest Pages deployment [41160201369](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41160201369) also completed successfully, including deployed-origin browser E2E. Its full-platform verifier still returned `FULL_PLATFORM_GATE=BLOCKED` while the scoped catalog pilot returned PASS. These results do not replace the required local Production backup and disposable restore rehearsal. No Production mutation was performed; no paid resources were created.
 
 
 ## Current Production release checkpoint — 2026-11-18
@@ -119,7 +119,7 @@ Read-only Supabase Edge read-back on 2026-11-30 found that Production `health` i
 
 Current main `supabase/functions/health/index.ts` checks the bearer token before creating the service-role client, then performs a minimal `businesses.id` read and returns only fixed health metadata. The deployed function must be updated before the monitor can prove service-role database connectivity.
 
-Main Production Health Monitor run [46350564598](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564598) failed closed because the GitHub Actions secret was absent. As a result it did not call the currently deployed Edge endpoint; it passed only the legacy anonymous read-only fallback. The failure is correct and is not a Pages availability failure.
+Main Production Health Monitor run [46350564598](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46350564598) failed closed because the GitHub Actions secret was absent. As a result it did not call the currently deployed Edge endpoint; it passed only the legacy anonymous read-only fallback. The failure is correct and is not a Pages availability failure.
 
 **Required order:** (1) set the same high-entropy `HEALTH_MONITOR_TOKEN` in GitHub repository Actions secrets and Production Supabase Edge Function Secrets; (2) deploy the reviewed `health` function source from main; (3) invoke it with the token and confirm `database.status=ok` plus `database.mode=service_role_read_only`; (4) rerun the hourly/manual monitor and confirm it no longer uses the anon fallback. Never paste the secret into chat, logs, issues, or source.
 
