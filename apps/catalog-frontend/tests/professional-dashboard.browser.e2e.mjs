@@ -536,7 +536,7 @@ const results = [];
 // Exercise the exact production share URL against the live public-catalog API.
 // Keep this production-origin-only: local preview origins are intentionally not
 // allowlisted by the public Edge Function's CORS policy.
-if (new URL(baseUrl).origin === 'https://islamnagy2022-eng.github.io') {
+if (new URL(baseUrl).origin === 'https://MantiqatiX.github.io') {
   const businessId = '41b42921-d111-4514-bc47-380d7f048980';
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   try {
