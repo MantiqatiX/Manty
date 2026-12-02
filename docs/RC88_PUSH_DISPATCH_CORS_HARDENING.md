@@ -14,7 +14,7 @@ Before:
 Change:
 - Deployed version 2.
 - CORS is now restricted to the MantiqatiX GitHub Pages origin:
-  `https://MantiqatiX.github.io`.
+  `https://mantiqatix.github.io`.
 - JWT verification remains disabled because the function retains custom authentication using `x-mnty-push-secret`.
 - The private secret is checked before subscription lookup or dispatch.
 - The function continues to use the service-role client only inside the server-side function.
