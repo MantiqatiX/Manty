@@ -5,7 +5,7 @@
 
 This is a dated read-only evidence refresh. Historical checkpoints are retained. Sources: current GitHub main, GitHub Actions, Supabase project metadata, live migration inventory, Security/Performance Advisors, and exact UTF-8 comparison of deployed Edge entrypoints against current main source (line endings normalized only).
 
-- Repository: `islamnagy2022-eng/MantiqatiX`
+- Repository: `MantiqatiX/MantiqatiX`
 - Main commit: `25d486c592d6ed9b057f8ef179fbbeae1fc79ba5`
 - Supabase project: `moyhiluyhjsujhwlyeuu`
 - Supabase status: `ACTIVE_HEALTHY`
@@ -14,10 +14,10 @@ This is a dated read-only evidence refresh. Historical checkpoints are retained.
 
 ## Scoped catalog release
 
-- PR #650 merged: https://github.com/islamnagy2022-eng/MantiqatiX/pull/650
+- PR #650 merged: https://github.com/MantiqatiX/MantiqatiX/pull/650
 - Merge commit: `25d486c592d6ed9b057f8ef179fbbeae1fc79ba5`
-- Pages deployment run [41433049776](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41433049776): SUCCESS.
-- Main validation run [41433049782](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41433049782): SUCCESS.
+- Pages deployment run [41433049776](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41433049776): SUCCESS.
+- Main validation run [41433049782](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41433049782): SUCCESS.
 - Verified scope includes build, employee RBAC PostgreSQL, browser E2E, deployed root, dashboard routes, mobile layout, membership scopes and permanent QR journeys.
 - This is a scoped catalog release only, not full-platform production certification.
 
@@ -81,7 +81,7 @@ Other manifest functions observed at exact source parity: `directory-listings` v
 
 ## Latest full release-verifier snapshot
 
-The main Pages verifier in run [41433049776](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41433049776), at 2026-11-02 10:59 UTC, recorded:
+The main Pages verifier in run [41433049776](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41433049776), at 2026-11-02 10:59 UTC, recorded:
 
 - `CATALOG_PILOT_GATE=PASS`; `FULL_PLATFORM_GATE=BLOCKED`.
 - 32 of 60 selected physical-object checks non-PASS.
