@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-19  
 **Base:** `1b118bf5db4dbc75d470018a1149dfe8b6e8d9a7`  
-**Merged PR:** [#870](https://github.com/islamnagy2022-eng/MantiqaTix/pull/870)  
+**Merged PR:** [#870](https://github.com/MantiqatiX/MantiqaTix/pull/870)  
 **Merge commit:** `902e4059c76da7b5da3c6ca354a11eefdd36ed4f`  
 **Production:** BLOCKED / NOT CERTIFIED. No Production writes.
 
@@ -20,10 +20,10 @@
 
 ## Exact PR-head CI — all passed
 
-- [Platform Admin RLS Helper Registry Hardening](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44598309128) — PASS. Disposable PostgreSQL 17 fixture, RC484 migration and adversarial RLS tests passed.
-- [Forward Migration Chain Replay from Production Schema Checkpoint](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44598309101) — PASS. The isolated checkpoint replay applied **99** later migrations in timestamp order; the RC484 Storage policy overlay and tenant-isolation/regression tests passed.
-- [Deploy MantiqatiX Web validation](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44598309226) — PASS. Catalog/V6 builds, public-bundle checks, OAuth/CORS and deployed-origin smoke tests, and desktop/mobile V6 Preview validation passed. This PR validation is not a claim of a Production deployment.
-- [Module Professionalization Validation](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44598309231) — PASS. All nine jobs passed, including RC471, RC479–RC483 and the associated PostgreSQL integrations.
+- [Platform Admin RLS Helper Registry Hardening](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44598309128) — PASS. Disposable PostgreSQL 17 fixture, RC484 migration and adversarial RLS tests passed.
+- [Forward Migration Chain Replay from Production Schema Checkpoint](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44598309101) — PASS. The isolated checkpoint replay applied **99** later migrations in timestamp order; the RC484 Storage policy overlay and tenant-isolation/regression tests passed.
+- [Deploy MantiqatiX Web validation](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44598309226) — PASS. Catalog/V6 builds, public-bundle checks, OAuth/CORS and deployed-origin smoke tests, and desktop/mobile V6 Preview validation passed. This PR validation is not a claim of a Production deployment.
+- [Module Professionalization Validation](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44598309231) — PASS. All nine jobs passed, including RC471, RC479–RC483 and the associated PostgreSQL integrations.
 - Migration version uniqueness/history immutability, open-PR collision guard, directory consent/claim, MantiGO privacy, Paymob atomicity, backend-only module boundary, approval audit and SMM contract workflows all passed on the exact PR head.
 
 The PR was squash-merged as `902e4059c76da7b5da3c6ca354a11eefdd36ed4f`. The connector did not return separate status rows for the post-merge main commit; therefore this record claims exact PR-head CI, not independently verified main-triggered CI.
