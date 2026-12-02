@@ -120,8 +120,8 @@ This is **NOT VERIFIED**, not a claim that no owner-created backup exists. The c
 
 ## 7. Repository change status
 
-- PR [#1101 — verify required MantiqatiX brand assets](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1101) remains **open / draft**. Its exact-head validation jobs passed; it has not been merged by this review.
-- PR [#1102 — align production release runbook to 83 migration versions](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1102) is **open / draft** and contains documentation-only changes. No CI status checks were returned for its commit at the time of this report. It is not merged or deployed.
+- PR [#1101 — verify required MantiqatiX brand assets](https://github.com/MantiqatiX/MantiqatiX/pull/1101) remains **open / draft**. Its exact-head validation jobs passed; it has not been merged by this review.
+- PR [#1102 — align production release runbook to 83 migration versions](https://github.com/MantiqatiX/MantiqatiX/pull/1102) is **open / draft** and contains documentation-only changes. No CI status checks were returned for its commit at the time of this report. It is not merged or deployed.
 
 ## 8. Release decision
 
