@@ -12,9 +12,9 @@
 
 PR #899 merged as `ef152fbb351db6a52a64c4913140394a9c29eca7`.
 
-- Encrypted Backup Manifest and Restore Evidence Gate run [44761709639](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44761709639): **14/14 PASS, 0 failures, 0 skipped**.
-- Module Professionalization Validation run [44761709703](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44761709703): all 9 jobs PASS, including RC479, RC480, RC481, RC482, RC483, RC471, targeted ads and matrimony integration.
-- Backend-only Module Boundary run [44761709863](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44761709863): all 3 jobs PASS, including RC450 and approval-action audit.
+- Encrypted Backup Manifest and Restore Evidence Gate run [44761709639](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44761709639): **14/14 PASS, 0 failures, 0 skipped**.
+- Module Professionalization Validation run [44761709703](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44761709703): all 9 jobs PASS, including RC479, RC480, RC481, RC482, RC483, RC471, targeted ads and matrimony integration.
+- Backend-only Module Boundary run [44761709863](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44761709863): all 3 jobs PASS, including RC450 and approval-action audit.
 - RC425 MantiGO Paymob Atomicity run [44761709778]: PASS.
 - MantiGO Open Ride Privacy Boundary run [44761709645]: PASS.
 - Deploy MantiqatiX Web run [44761709664]: validation, V6 desktop/mobile browser tests and screenshot/composed-site artifact steps PASS; actual deployment job was SKIPPED as expected for a PR.
