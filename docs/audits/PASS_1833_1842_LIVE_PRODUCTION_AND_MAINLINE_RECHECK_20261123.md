@@ -1,7 +1,7 @@
 # Pass 1833–1842 — Live Production and current-main recheck — 2026-11-23
 
 ## Scope and source
-- Canonical repository: `islamnagy2022-eng/MantiqatiX`, branch `main`.
+- Canonical repository: `MantiqatiX/MantiqatiX`, branch `main`.
 - Current main head observed: `3c24d840f279e0e2f5c0b66302a2ee12ddedab9c`.
 - Marketing route implementation commit: `58e42a5349c070e9ab99281487015824f60ef9a2`.
 - Browser E2E commit: `3c24d840f279e0e2f5c0b66302a2ee12ddedab9c`.
