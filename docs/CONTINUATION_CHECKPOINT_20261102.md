@@ -2,8 +2,8 @@
 
 ## Baseline and boundaries
 - Current main after the evidence refresh: `f3cc30c509f937fc6958bca43bb61936f9853cdf` (PR #651 merged).
-- PR #650 scoped catalog Pages deployment run: [41433049776](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41433049776).
-- PR #650 main validation run: [41433049782](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41433049782).
+- PR #650 scoped catalog Pages deployment run: [41433049776](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41433049776).
+- PR #650 main validation run: [41433049782](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41433049782).
 - Uploaded AI Studio archive SHA-256: `e49e202716c38c5564b8a82db9a74b4fe2c93ebbdecb4a347a7a110b799d6df2` (matches the prior request ledger).
 - Archive fixtures and persistence are reference-only: do not import `src/data/seedData.ts`, browser `localStorage` state, or in-process `server.ts` notification memory into production.
 - Preserve the live production activities and their authoritative data source. The archive is a UX reference, not a backend or database replacement.
