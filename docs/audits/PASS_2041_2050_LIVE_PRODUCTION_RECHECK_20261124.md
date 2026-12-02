@@ -1,6 +1,6 @@
 # PASS 2041–2050 — Live Production Recheck — 2026-11-24
 
-**Repository:** `islamnagy2022-eng/MantiqatiX`  
+**Repository:** `MantiqatiX/MantiqatiX`  
 **Main at inspection:** `e86fa555488cf95015d67654d69c6a0f0af8ad2e` (PR #1020 merge)  
 **Production Supabase project:** `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`  
 **Database:** PostgreSQL 17.6.1.155  
