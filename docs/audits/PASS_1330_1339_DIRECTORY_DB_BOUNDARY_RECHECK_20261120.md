@@ -28,7 +28,7 @@ The RC473 source migration currently has no `expires_at` column or expiry behavi
 ## Issue update
 
 Added the read-only findings and explicit expiry gap to P0 Issue #876:
-https://github.com/islamnagy2022-eng/MantiqatiX/issues/876
+https://github.com/MantiqatiX/MantiqatiX/issues/876
 
 ## Safety
 
