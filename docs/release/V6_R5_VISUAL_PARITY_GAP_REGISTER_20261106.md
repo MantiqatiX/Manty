@@ -118,7 +118,7 @@ The V6 public-root cutover is complete on `main`; this supersedes the earlier st
 - Geographic discovery: the public governorate explorer/filter is present. Map markers are administrative reference points only; no business pins or inferred coordinates are used.
 - Public published catalog: the live strip uses published, available product records, verified activity ownership and recorded visible prices; it does not fabricate popularity or sales.
 - Sponsored placements: the public rail now calls the existing read-only `get_mnty_targeted_advertisements` RPC for `HOME_SPONSORED`. Pages CI verifies CORS and sanitized active-ad output; browser E2E uses synthetic fixture rows to verify placement filtering, safe HTTPS links and creative rendering. The synthetic fixture count is not a claim about live inventory or campaign performance.
-- Root, `/legacy/`, and `/v6-preview/` were deployed and verified by Pages run [42502614593](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/42502614593). Deployed-origin browser checks cover legacy QR parameters, root mobile width and legacy dashboard/mobile routes.
+- Root, `/legacy/`, and `/v6-preview/` were deployed and verified by Pages run [42502614593](https://github.com/MantiqatiX/MantiqatiX/actions/runs/42502614593). Deployed-origin browser checks cover legacy QR parameters, root mobile width and legacy dashboard/mobile routes.
 
 ### Remaining intentional gaps and release boundaries
 
