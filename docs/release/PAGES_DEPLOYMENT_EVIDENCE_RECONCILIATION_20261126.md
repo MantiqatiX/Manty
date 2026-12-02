@@ -3,7 +3,7 @@
 ## Verified source and deployment
 
 - Canonical `main` source commit: `0d771ccb9f0fd5150ae936cfa1cc40efde3bdc43` (PR #1133).
-- GitHub Actions deployment run: [45753994611](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45753994611).
+- GitHub Actions deployment run: [45753994611](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45753994611).
 - Run conclusion: `success`; the `validate` and `deploy` jobs both completed successfully.
 - The validation job passed the catalog build/type-check, `dist/404.html` existence check, `scripts/test-pages-case-redirect.mjs`, canonical root build checks, and the configured application contract checks.
 - The deploy job passed its deployed-origin verification steps, including case-insensitive catalog URL checks and legacy catalog/dashboard/mobile/QR route checks.
