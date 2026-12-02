@@ -1,7 +1,7 @@
 # PASS 91–110 — Audited Public Contact Privacy
 
 Date: 2026-11-17
-Repository: islamnagy2022-eng/MantiqatiX
+Repository: MantiqatiX/MantiqatiX
 Candidate PR: #756 (source-only; not merged at report time)
 
 ## Objective
