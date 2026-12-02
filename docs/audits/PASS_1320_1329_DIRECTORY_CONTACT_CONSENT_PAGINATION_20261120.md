@@ -8,7 +8,7 @@ Correct the legacy `directory-listings` Edge Function contact-consent lookup so 
 
 ## Change merged
 
-PR #901: https://github.com/islamnagy2022-eng/MantiqatiX/pull/901
+PR #901: https://github.com/MantiqatiX/MantiqatiX/pull/901
 
 Merge commit: `a4c803a8d7e851ab9d591d70e6fdeb65c4e8ae19`
 
