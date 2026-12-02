@@ -4,7 +4,7 @@ Date: 2026-11-04
 ## Scope
 The V4 catalog interface update from PR #662 was squash-merged to main as:
 - Commit: 12cd89a96b42868cdf6ff20ecba83f6f7840cf48
-- PR: https://github.com/islamnagy2022-eng/MantiqatiX/pull/662
+- PR: https://github.com/MantiqatiX/MantiqatiX/pull/662
 
 This is a limited catalog-frontend pilot release. It is not the standalone AI Studio V6 source archive and does not certify every MantiqatiX module.
 
