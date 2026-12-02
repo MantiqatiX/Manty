@@ -4,7 +4,7 @@
 Initial read-only audit for the platform evolution request covering commission rules, catalog registration, subscription reuse, and safe reuse of the existing catalog architecture.
 
 ## Repository baseline
-- Repository: `islamnagy2022-eng/MantiqatiX`
+- Repository: `MantiqatiX/MantiqatiX`
 - Branch: `main`
 - Audited HEAD: `1a93658e7846a6b0917e0307bedac333077942f0`
 - React catalog entry: `apps/catalog-frontend`
