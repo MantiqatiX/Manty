@@ -2,7 +2,7 @@
 
 **Status: MANDATORY — applies to every project session, chat, continuation, and handoff.**
 
-Master request ledger: https://github.com/islamnagy2022-eng/MantiqatiX/issues/599
+Master request ledger: https://github.com/MantiqatiX/MantiqatiX/issues/599
 
 Canonical records:
 - Detailed execution register: [docs/MASTER_PRODUCTION_TODO.md](./MASTER_PRODUCTION_TODO.md)
