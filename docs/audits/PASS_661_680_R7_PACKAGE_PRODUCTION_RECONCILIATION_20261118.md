@@ -1,7 +1,7 @@
 # Pass 661–680 — R7 package and current production release reconciliation
 
 Date: 2026-11-18  
-Repository: `islamnagy2022-eng/MantiqatiX`  
+Repository: `MantiqatiX/MantiqatiX`  
 Main baseline: `e348061a087bdda3d77c4e886c357c7d7af81e07`  
 Production Supabase: `moyhiluyhjsujhwlyeuu`
 
