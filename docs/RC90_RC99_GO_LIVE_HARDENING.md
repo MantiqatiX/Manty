@@ -194,7 +194,7 @@ For commit `12e48883cfc44e562949e190ee9c0ce5ff169e64`, the available GitHub stat
 
 ### Public website smoke
 The public URL is configured as:
-https://MantiqatiX.github.io/MantiqatiX/
+https://mantiqatix.github.io/mantiqatiX/
 The external fetch available in this environment returned a cache miss, so live HTTP availability is **UNVERIFIED** from this environment.
 
 ## Current release decision
@@ -239,7 +239,7 @@ The project is not labeled Production Ready until all mandatory external evidenc
 - Branch: main
 - Freeze reference: 12e48883cfc44e562949e190ee9c0ce5ff169e64
 - Latest documentation commit: this RC98/RC99 update
-- Public site: https://MantiqatiX.github.io/MantiqatiX/
+- Public site: https://mantiqatix.github.io/mantiqatiX/
 
 ### Operational rule
 The public site may remain deployed, but deployment availability must not be confused with final Production Ready certification.
