@@ -10,7 +10,7 @@
 - Primary frontend validation: [41916803905](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41916803905) — build, PostgreSQL employee RBAC, and Playwright succeeded
 - Deployed-origin browser tests: success
 - Production health monitor: [41916803979](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41916803979) — success
-- Public site: https://MantiqatiX.github.io/MantiqatiX/
+- Public site: https://mantiqatix.github.io/mantiqatiX/
 
 The deployed Playwright run covered the public directory/home, 20-item progressive pagination, medical directory filters, guest route denial, owner and employee membership scopes, branch-owner and unsupported-manager denial, responsive owner dashboards, QR permanent links, GPS consent and denial behavior, verified storefronts, real product catalogs, activity-specialty routes, and guest account-portal denial. Accessibility checks reported no critical or serious WCAG 2.1 violations.
 
