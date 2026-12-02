@@ -8,7 +8,7 @@ Read-only verification of the Production media-library feature and cleanup pipel
 
 - PR #1212 (unified merchant media library and reference-aware cleanup) is merged as `8c058176dafb6d151b126808d7c8b55194205474`. All 19 PR-head workflow groups completed successfully.
 - PR #1213 (five-day clock starts when media becomes unreferenced, round-robin scan and final batch confirmation) is merged as `c6736d0f6233b8c2b68d3b819a39c59788c9a8ea`. All 15 PR-head workflow groups completed successfully, including Primary Catalog Frontend Validation and Forward Migration Chain Replay.
-- PR #1217 is merged as `8ed7c529afe2310cffa28b04bc55fe8906520962`. The main Pages deployment passed in run [46212701507](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46212701507); Primary Catalog validation passed in [46212701407](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46212701407); chronological forward migration replay passed in [46212701378](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46212701378).
+- PR #1217 is merged as `8ed7c529afe2310cffa28b04bc55fe8906520962`. The main Pages deployment passed in run [46212701507](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46212701507); Primary Catalog validation passed in [46212701407](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46212701407); chronological forward migration replay passed in [46212701378](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46212701378).
 
 ## Production read-back
 
