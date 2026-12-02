@@ -9,10 +9,10 @@
 
 - PR #821 merged as `02a2c5688e53ff023f086c5d3c66c4a72deb59fe`.
 - Updated `.github/workflows/mantigo-platform-admin-scope.yml` from PostgreSQL 16 to PostgreSQL 17, matching the Production major version; added a manual workflow-dispatch trigger and candidate-branch push path.
-- Exact-head dedicated workflow [44423269037](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44423269037): PASS. Static RC471/RC476/high-risk SECURITY DEFINER checks and disposable RC449 → RC462 → RC471 → RC476 migrations plus behavior tests passed.
+- Exact-head dedicated workflow [44423269037](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44423269037): PASS. Static RC471/RC476/high-risk SECURITY DEFINER checks and disposable RC449 → RC462 → RC471 → RC476 migrations plus behavior tests passed.
 - PR #821 exact-head aggregate CI: 28 successful checks, 2 expected skips (deployment and public-only job). No PR deployment was performed.
-- Post-merge main: MantiGO Platform Admin Scope Hardening [44423691940](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44423691940) PASS; Module Professionalization [44423691911](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44423691911) PASS; MantiGO Open Ride Privacy [44423692137](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44423692137) PASS; Backend-only Module Boundary [44423691971](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44423691971) PASS; Production Health Monitor [44423691996](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44423691996) PASS.
-- Main Pages deployment run [44423691917](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44423691917) was pending at the time of this checkpoint. Do not infer deployed-origin success from CI or health-monitor success.
+- Post-merge main: MantiGO Platform Admin Scope Hardening [44423691940](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44423691940) PASS; Module Professionalization [44423691911](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44423691911) PASS; MantiGO Open Ride Privacy [44423692137](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44423692137) PASS; Backend-only Module Boundary [44423691971](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44423691971) PASS; Production Health Monitor [44423691996](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44423691996) PASS.
+- Main Pages deployment run [44423691917](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44423691917) was pending at the time of this checkpoint. Do not infer deployed-origin success from CI or health-monitor success.
 
 ## 2. Fresh live MantiGO authorization recheck
 
