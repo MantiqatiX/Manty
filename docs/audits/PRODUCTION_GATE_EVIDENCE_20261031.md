@@ -2,7 +2,7 @@
 
 ## Evidence source
 
-GitHub Actions Pages workflow [run 41159666222](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41159666222), source commit `adf0680a3c151330656b9712a03849c796aa4c09`. The workflow's validation job ran the full production verifier. Its deployment job completed the scoped catalog pilot deployment and deployed-origin browser tests.
+GitHub Actions Pages workflow [run 41159666222](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41159666222), source commit `adf0680a3c151330656b9712a03849c796aa4c09`. The workflow's validation job ran the full production verifier. Its deployment job completed the scoped catalog pilot deployment and deployed-origin browser tests.
 
 ## Gate result
 
