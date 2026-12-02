@@ -66,6 +66,6 @@ No active non-registry ADMIN or SUPER_ADMIN was present in this aggregate snapsh
 6. Pin all SECURITY DEFINER callers to empty search_path and preserve least-privilege ACLs.
 7. Apply only after the exact 63-version migration chain and verified encrypted backup/restore/rollback gates.
 
-P0 issue [#867](https://github.com/islamnagy2022-eng/MantiqatiX/issues/867) tracks the remediation. No live function was invoked, no user identifiers were selected, and no Production mutation was performed.
+P0 issue [#867](https://github.com/MantiqatiX/MantiqatiX/issues/867) tracks the remediation. No live function was invoked, no user identifiers were selected, and no Production mutation was performed.
 
 **Status:** P0 latent authorization bypass; full platform remains **BLOCKED / NOT CERTIFIED**.
