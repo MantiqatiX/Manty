@@ -49,7 +49,7 @@ The applied dashboard bundle intentionally excludes RC117 image-column additions
 | RC436 + RC449A/RC450 | Atomic journal RPC and journal uniqueness indexes are absent; RC449A/RC450 are not recorded; five required journal columns are absent; neither legacy nor backend journal RPC grants EXECUTE to service_role. |
 | RC437/438 | Purchase-order lines table, line receiving/management RPCs, indexes, and create-with-lines RPC are absent. The existing two-argument `update_purchase_order_status_backend` has `search_path=public` and postgres-only EXECUTE. |
 
-The disposable PostgreSQL 16 RC449A→RC450 integration now passes in GitHub Actions run [40998426630](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/40998426630). This validates the migration/test chain in an isolated database; it does not change or certify Production.
+The disposable PostgreSQL 16 RC449A→RC450 integration now passes in GitHub Actions run [40998426630](https://github.com/MantiqatiX/MantiqatiX/actions/runs/40998426630). This validates the migration/test chain in an isolated database; it does not change or certify Production.
 
 ## 5. Marketing, CRM, SMM, and digital-page scope
 
