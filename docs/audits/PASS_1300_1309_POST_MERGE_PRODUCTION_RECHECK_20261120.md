@@ -3,7 +3,7 @@
 ## Source / CI verification
 
 - PR #897 is merged at `e5d5aa42152bdd41b49e2e0419122e831bc7301b`.
-- Exact workflow run [44683168406](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44683168406) reports both jobs completed successfully: `source-contract` and `consent-postgres`.
+- Exact workflow run [44683168406](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44683168406) reports both jobs completed successfully: `source-contract` and `consent-postgres`.
 - The merged endpoint tests cover authentication ordering, invalid scope/type inputs, published/claimed listing eligibility, owner/business membership binding, actor spoofing, idempotency/unique-index race behavior, and revocation attribution.
 - Latest repository commit observed: `a009bc83507fe0ffc0f6d8c599f924517f3d0193` (`docs(continuity): record RC473 endpoint test validation`).
 - Uploaded archive integrity: `bizcatalog-manager (11).zip` passes `unzip -t`; SHA-256 `210da1638eb9b1f02c9db9d27ff5ef14d22bd497fec8b2fc8d9ada0f98df2d8b`.
