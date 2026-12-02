@@ -1,11 +1,11 @@
 # MantiqaTix — Pass 1691–1700 — CI completion and deployed-origin verification — 2026-11-22
 
 ## Verified current-main results
-- Production Health Monitor run [44964216046](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44964216046): SUCCESS; health job completed successfully.
-- Module Professionalization Validation run [44964216048](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44964216048): all 9 jobs completed successfully, including RC471, RC479, RC480, RC481, RC482, RC483, matrimony privacy, targeted ads search-path integration and validation.
-- Backend-only Module Boundary run [44964216026](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44964216026): all 3 jobs completed successfully, including financial-journal RC450 integration and approval-action audit PostgreSQL tests.
-- Forward Migration Chain Replay run [44964216040](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44964216040): replay-forward-chain completed successfully in its isolated test environment. This is not a Production migration.
-- Web deployment run [44964216003](https://github.com/islamnagy2022-eng/MantiqaTix/actions/runs/44964216003): validate and deploy jobs completed successfully. Deployed-origin browser checks for legacy catalog root, dashboard, mobile and QR routes completed successfully. Public-only lane was skipped by its path classifier, not failed.
+- Production Health Monitor run [44964216046](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44964216046): SUCCESS; health job completed successfully.
+- Module Professionalization Validation run [44964216048](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44964216048): all 9 jobs completed successfully, including RC471, RC479, RC480, RC481, RC482, RC483, matrimony privacy, targeted ads search-path integration and validation.
+- Backend-only Module Boundary run [44964216026](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44964216026): all 3 jobs completed successfully, including financial-journal RC450 integration and approval-action audit PostgreSQL tests.
+- Forward Migration Chain Replay run [44964216040](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44964216040): replay-forward-chain completed successfully in its isolated test environment. This is not a Production migration.
+- Web deployment run [44964216003](https://github.com/MantiqatiX/MantiqaTix/actions/runs/44964216003): validate and deploy jobs completed successfully. Deployed-origin browser checks for legacy catalog root, dashboard, mobile and QR routes completed successfully. Public-only lane was skipped by its path classifier, not failed.
 - Supabase project moyhiluyhjsujhwlyeuu remains ACTIVE_HEALTHY, PostgreSQL 17.6.1.155.
 
 ## Interpretation
