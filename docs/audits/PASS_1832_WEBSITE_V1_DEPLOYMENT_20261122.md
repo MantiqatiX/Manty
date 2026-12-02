@@ -18,7 +18,7 @@
 - Main Pages workflow: [45076054135](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45076054135) — SUCCESS.
 - Pages validation, artifact upload and GitHub Pages deployment all succeeded.
 - Deployed-origin browser checks passed for the public root, dashboard, mobile layout and QR routes.
-- Root: https://MantiqatiX.github.io/MantiqatiX/
+- Root: https://mantiqatix.github.io/mantiqatiX/
 - Rollback copy: `/legacy/`; V6 preview alias: `/v6-preview/`.
 - Primary Catalog validation: [45076054161](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45076054161) — SUCCESS (build, browser E2E, employee RBAC PostgreSQL).
 - Forward migration replay: [45076054131](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45076054131) — SUCCESS; 112 migrations replayed on an isolated disposable PostgreSQL instance, tenant isolation passed. This is not a Production migration or restore.
