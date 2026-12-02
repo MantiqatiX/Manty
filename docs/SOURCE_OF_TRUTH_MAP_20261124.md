@@ -1,7 +1,7 @@
 # MantiqatiX — Unified Source of Truth Map
 **Checkpoint:** 2026-11-26 — main `d695316a69426d71c65891a6bbe2cd379b77a33d`; PR #1136 gallery-save safety guard merged and Pages + Primary Catalog/Backend/MantiGO post-merge CI passed. RC929 order confirmed-Auth guard is a source-only candidate on `security/rc929-orders-explicit-confirmed-auth-guard-20261126`; active release contract now has 87 versions, 0/87 present in the live ledger. Production remains BLOCKED / NOT CERTIFIED.  
 **Operating directive:** [MASTER_SOURCE_OF_TRUTH.md](./MASTER_SOURCE_OF_TRUTH.md)  
-**Canonical repository:** `islamnagy2022-eng/MantiqatiX`  
+**Canonical repository:** `MantiqatiX/MantiqatiX`  
 **Production Supabase:** `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`
 
 ## Authority order
@@ -185,7 +185,7 @@ Use `DISCOVER → IMPLEMENT → TEST → FIX → VERIFY → INTEGRATE → NEXT T
 
 ## 2026-11-26 — RC929 and post-merge verification
 
-- Main `d695316a69426d71c65891a6bbe2cd379b77a33d` includes PR #1136. GitHub Pages deployment [45779486714](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45779486714), Primary Catalog browser/build/RBAC [45779486990](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45779486990), Backend-only module boundary [45779486718](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45779486718), and MantiGO privacy [45779486734](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45779486734) passed.
+- Main `d695316a69426d71c65891a6bbe2cd379b77a33d` includes PR #1136. GitHub Pages deployment [45779486714](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45779486714), Primary Catalog browser/build/RBAC [45779486990](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45779486990), Backend-only module boundary [45779486718](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45779486718), and MantiGO privacy [45779486734](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45779486734) passed.
 - Production remains on 310 migration rows through `20261110150618`; RC928, RC117 repair and RC929 remain unapplied. The release manifest tracks 87 required IDs and 0/87 exact IDs are present.
 - Live `orders` and `order_status_history`: RLS=true, FORCE RLS=true, anon SELECT=false, authenticated SELECT=true; strict explicit-confirmed-Auth guard absent. RC929 is source-only and must pass dedicated PG17 baseline/negative/positive tests plus chronological replay before PR merge.
 - No Production SQL, RLS/GRANT, Edge, Storage, payment, order/customer data or backup mutation occurred. Backup/restore remains deferred and unverified.
