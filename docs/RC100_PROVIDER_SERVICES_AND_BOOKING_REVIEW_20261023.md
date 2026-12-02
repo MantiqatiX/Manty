@@ -1,7 +1,7 @@
 # RC100 / C3 — Provider Services and Order/Booking Review
 Date: 2026-10-23
 Branch: `work/module-parity-wave1-20261023`
-Related PR: https://github.com/islamnagy2022-eng/MantiqaTiX/pull/350
+Related PR: https://github.com/MantiqatiX/MantiqaTiX/pull/350
 
 ## Provider services
 - The current operations workspace implements add/edit/activate/deactivate/delete against the existing `marketing_provider_services` table.
