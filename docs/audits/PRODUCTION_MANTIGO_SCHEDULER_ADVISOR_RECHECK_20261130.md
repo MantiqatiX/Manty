@@ -98,7 +98,7 @@ No Advisor fix, Auth setting, SQL, function, grant, policy, index, extension, cr
 
 ## 6. Updated disposition
 
-- Public catalog Pages deployment and its browser route checks remain verified by main run [46350564493](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564493).
+- Public catalog Pages deployment and its browser route checks remain verified by main run [46350564493](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46350564493).
 - Full platform remains **BLOCKED / NOT CERTIFIED**.
 - MantiGO stale-ride automation remains **NOT AUTHORIZED / NOT DEPLOYED**.
 - The next safe step is the coordinated, backed-up registry/migration release; system actor and scheduler design follows it.
@@ -106,6 +106,6 @@ No Advisor fix, Auth setting, SQL, function, grant, policy, index, extension, cr
 
 ### Tracking
 
-- [Issue #92 — MantiGO stale-ride scheduler and finance readiness](https://github.com/islamnagy2022-eng/MantiqatiX/issues/92)
-- [Issue #98 — SECURITY DEFINER grants and search_path](https://github.com/islamnagy2022-eng/MantiqatiX/issues/98)
-- [Master TODO #599](https://github.com/islamnagy2022-eng/MantiqatiX/issues/599)
+- [Issue #92 — MantiGO stale-ride scheduler and finance readiness](https://github.com/MantiqatiX/MantiqatiX/issues/92)
+- [Issue #98 — SECURITY DEFINER grants and search_path](https://github.com/MantiqatiX/MantiqatiX/issues/98)
+- [Master TODO #599](https://github.com/MantiqatiX/MantiqatiX/issues/599)
