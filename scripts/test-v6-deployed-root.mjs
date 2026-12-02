@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 const playwrightSpecifier = process.env.PLAYWRIGHT_MODULE || 'playwright';
 const { chromium } = await import(playwrightSpecifier);
-const rootUrl = process.env.PAGE_URL || 'https://islamnagy2022-eng.github.io/MantiqatiX/';
+const rootUrl = process.env.PAGE_URL || 'https://MantiqatiX.github.io/MantiqatiX/';
 const root = new URL(rootUrl);
 assert.equal(root.pathname, '/MantiqatiX/', 'the new V6 production app must be deployed at the Pages root');
 
