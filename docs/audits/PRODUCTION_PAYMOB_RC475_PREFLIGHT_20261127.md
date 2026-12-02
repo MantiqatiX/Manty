@@ -40,7 +40,7 @@ RC475's own version `20261118040000` is not in the live ledger.
 
 ### RC475-focused PostgreSQL test
 
-GitHub Actions run [44302641312](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/44302641312) completed successfully on 2026-11-18. It ran the disposable fixture, RC475 migration, integration test, and two-session concurrent replay script.
+GitHub Actions run [44302641312](https://github.com/MantiqatiX/MantiqatiX/actions/runs/44302641312) completed successfully on 2026-11-18. It ran the disposable fixture, RC475 migration, integration test, and two-session concurrent replay script.
 
 The logs explicitly record:
 - `RC475 Paymob webhook forward-repair integration: PASS`
@@ -55,7 +55,7 @@ The workflow file has since changed: current main adds source-file path coverage
 
 ### Full chronological PostgreSQL 17 replay
 
-GitHub Actions run [46057076160](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46057076160) completed successfully on 2026-11-27 from candidate head `8053138572fadff00dd261db345db3ec54ec295e`. It used the Supabase PostgreSQL `17.11.0.006` image, restored the captured Production schema checkpoint into disposable infrastructure, validated the 87-version release contract, and replayed **127 forward migrations** in timestamp order. The log includes RC475 at `20261118040000`.
+GitHub Actions run [46057076160](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46057076160) completed successfully on 2026-11-27 from candidate head `8053138572fadff00dd261db345db3ec54ec295e`. It used the Supabase PostgreSQL `17.11.0.006` image, restored the captured Production schema checkpoint into disposable infrastructure, validated the 87-version release contract, and replayed **127 forward migrations** in timestamp order. The log includes RC475 at `20261118040000`.
 
 This proves that the reviewed source chain can replay from the captured test checkpoint. It does not prove Production has the same physical schema/data, and it did not mutate Production.
 
@@ -93,12 +93,12 @@ The current-main webhook source contains the corrected signed-order binding and 
 
 The live-read comparison also confirmed that the current-main `paymob-webhook` source has a MantiGO signed-order guard: it compares signed `order.id` with `mantigo.metadata.paymob_intention_order_id` before calling `process_verified_mantigo_payment_backend`.
 
-The initial `validate-paymob-webhook-order-binding.mjs` validator covered standard orders, digital pages, and subscriptions, but omitted the MantiGO branch. This audit branch now extends the validator to assert the MantiGO lookup, signed order extraction, stored-order equality guard, HTTP 409 mismatch response, and ordering before the atomic RPC. The updated validator passed on the exact PR #1189 head in the RC475 workflow run [46060385246](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46060385246). The log records: `Paymob signed provider-order binding (standard, digital-page, subscription, MantiGO): PASS`. The same run completed the RC475 disposable migration/integration and two-session concurrency tests successfully.
+The initial `validate-paymob-webhook-order-binding.mjs` validator covered standard orders, digital pages, and subscriptions, but omitted the MantiGO branch. This audit branch now extends the validator to assert the MantiGO lookup, signed order extraction, stored-order equality guard, HTTP 409 mismatch response, and ordering before the atomic RPC. The updated validator passed on the exact PR #1189 head in the RC475 workflow run [46060385246](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46060385246). The log records: `Paymob signed provider-order binding (standard, digital-page, subscription, MantiGO): PASS`. The same run completed the RC475 disposable migration/integration and two-session concurrency tests successfully.
 
 
 ### Exact-head follow-up validation on PR #1189
 
-The RC475 workflow run [46060385246](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46060385246) completed successfully on PR #1189 head `04df0ff141fa75048b2b32e82e72eb2d082613e5`. It passed:
+The RC475 workflow run [46060385246](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46060385246) completed successfully on PR #1189 head `04df0ff141fa75048b2b32e82e72eb2d082613e5`. It passed:
 - `validate-finance-boundaries.mjs`
 - `validate-payment-migration-wiring.mjs`
 - Updated `validate-paymob-webhook-order-binding.mjs`, including the MantiGO guard
