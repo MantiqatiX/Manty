@@ -1,6 +1,6 @@
 # MantiqatiX — Pass 47–66 execution record
 Date: 2026-11-17 (Africa/Cairo)
-Repository: `islamnagy2022-eng/MantiqaTix`
+Repository: `MantiqatiX/MantiqaTix`
 Production Supabase project: `moyhiluyhjsujhwlyeuu`
 Scope: source review, safe source integration, read-only Production verification, and R7 archive audit.
 Global release state: **BLOCKED / NOT CERTIFIED**.
