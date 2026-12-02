@@ -37,7 +37,7 @@ Exact-head CI on 2026-11-24 passed:
 - RC484 registry/RLS PostgreSQL 17 job, including post-migration FORCE RLS and registry/helper owner/BYPASSRLS parity assertions.
 - RC485/RC923 integration: all seven catalog RPCs reject Anonymous Auth sessions.
 - Tenant A/B isolation tests.
-- Full chronological disposable PostgreSQL 17 replay: **116 forward migrations passed** in timestamp order from the captured schema-only checkpoint; run [45393984396](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45393984396).
+- Full chronological disposable PostgreSQL 17 replay: **116 forward migrations passed** in timestamp order from the captured schema-only checkpoint; run [45393984396](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45393984396).
 
 ## 3. Why Production is still blocked
 
