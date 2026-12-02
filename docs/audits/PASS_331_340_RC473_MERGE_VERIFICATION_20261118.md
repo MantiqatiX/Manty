@@ -7,7 +7,7 @@ PR #758, security(directory): require owner consent for public contact disclosur
 
 - Merge commit: de0ebab80e624b86f3726a84d5757aefb66120eb
 - Exact PR head: 334e4258d14f229e2e6da110ec9a9bc8c54195ca
-- PR: https://github.com/islamnagy2022-eng/MantiqatiX/pull/758
+- PR: https://github.com/MantiqatiX/MantiqatiX/pull/758
 
 ## Implemented
 - Private, forced-RLS registry for four independently consented disclosure scopes: PHONE, SECONDARY_PHONE, ADDRESS and PRECISE_LOCATION.
