@@ -67,7 +67,7 @@ These two functions were not classified as platform-admin bypasses from the revi
 
 No live function was invoked. No Production DDL/DML, ACL, RLS, Auth, Edge, payment, wallet, settlement or data write was performed.
 
-Tracking: [Issue #852 — P0 shared platform-admin helper authorization gap](https://github.com/islamnagy2022-eng/MantiqatiX/issues/852).
+Tracking: [Issue #852 — P0 shared platform-admin helper authorization gap](https://github.com/MantiqatiX/MantiqatiX/issues/852).
 
 ## 5. Post-merge state at checkpoint
 
