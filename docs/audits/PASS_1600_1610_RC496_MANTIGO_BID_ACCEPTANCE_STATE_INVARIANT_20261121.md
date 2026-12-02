@@ -1,7 +1,7 @@
 # Pass 1600–1610 — RC496 MantiGO bid acceptance state invariant
 
 Date: 2026-11-21  
-Issue: [#912](https://github.com/islamnagy2022-eng/MantiqaTix/issues/912)  
+Issue: [#912](https://github.com/MantiqatiX/MantiqaTix/issues/912)  
 Source candidate: PR #958 — RC488–RC496 coordinated release branch  
 Migration: `20261121030000_rc496_mantigo_bid_accept_state_invariant.sql`
 
