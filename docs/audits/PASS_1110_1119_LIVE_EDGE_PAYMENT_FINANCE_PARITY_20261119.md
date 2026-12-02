@@ -48,7 +48,7 @@ These counts do not certify the Edge functions or broader order state.
 
 ## Release decision
 
-Issue [#857](https://github.com/islamnagy2022-eng/MantiqatiX/issues/857) tracks coordinated payment/order/finance Edge parity. No live Edge deployment, migration, GRANT, payment, journal, wallet, settlement or customer-data write was performed. Full platform remains **BLOCKED / NOT CERTIFIED**.
+Issue [#857](https://github.com/MantiqatiX/MantiqatiX/issues/857) tracks coordinated payment/order/finance Edge parity. No live Edge deployment, migration, GRANT, payment, journal, wallet, settlement or customer-data write was performed. Full platform remains **BLOCKED / NOT CERTIFIED**.
 
 
 ## Order-create identity follow-up
