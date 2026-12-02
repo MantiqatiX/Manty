@@ -194,7 +194,7 @@ For commit `12e48883cfc44e562949e190ee9c0ce5ff169e64`, the available GitHub stat
 
 ### Public website smoke
 The public URL is configured as:
-https://islamnagy2022-eng.github.io/MantiqatiX/
+https://MantiqatiX.github.io/MantiqatiX/
 The external fetch available in this environment returned a cache miss, so live HTTP availability is **UNVERIFIED** from this environment.
 
 ## Current release decision
@@ -235,11 +235,11 @@ Release authorization status: **BLOCKED / NOT CERTIFIED**.
 The project is not labeled Production Ready until all mandatory external evidence above is attached to the release record and the final regression/security gate passes.
 
 ### Release candidate reference
-- Repository: islamnagy2022-eng/MantiqatiX
+- Repository: MantiqatiX/MantiqatiX
 - Branch: main
 - Freeze reference: 12e48883cfc44e562949e190ee9c0ce5ff169e64
 - Latest documentation commit: this RC98/RC99 update
-- Public site: https://islamnagy2022-eng.github.io/MantiqatiX/
+- Public site: https://MantiqatiX.github.io/MantiqatiX/
 
 ### Operational rule
 The public site may remain deployed, but deployment availability must not be confused with final Production Ready certification.
