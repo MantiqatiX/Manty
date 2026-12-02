@@ -1,7 +1,7 @@
 # MNTY RC272 — Android / CI / Mutation Audit
 Date: 2026-10-03
 Branch: main
-Audited repository: islamnagy2022-eng/MantiqatiX
+Audited repository: MantiqatiX/MantiqatiX
 
 ## Findings
 
