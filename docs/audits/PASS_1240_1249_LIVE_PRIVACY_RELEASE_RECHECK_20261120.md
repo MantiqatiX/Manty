@@ -36,8 +36,8 @@ Observed at 2026-11-20 02:53:39 UTC:
 - 28 multiple-permissive-policy warnings. Review for semantic overlap and performance; do not delete policies based on warning count alone.
 
 ## Release blockers retained
-1. P0 directory contact consent boundary: issue [#876](https://github.com/islamnagy2022-eng/MantiqaTix/issues/876). Production consent registries are absent; deployed `directory-listings` is v16 and differs from current main. The complete compatible migration + Edge bundle must be released together after backup/restore and disposable replay.
-2. P1 provider profile direct anonymous read: issue [#882](https://github.com/islamnagy2022-eng/MantiqaTix/issues/882). RC479 exists in source but remains unapplied in Production.
+1. P0 directory contact consent boundary: issue [#876](https://github.com/MantiqatiX/MantiqaTix/issues/876). Production consent registries are absent; deployed `directory-listings` is v16 and differs from current main. The complete compatible migration + Edge bundle must be released together after backup/restore and disposable replay.
+2. P1 provider profile direct anonymous read: issue [#882](https://github.com/MantiqatiX/MantiqaTix/issues/882). RC479 exists in source but remains unapplied in Production.
 3. Payment, subscription, MantiGO, and financial-journal dependency contracts remain unreconciled. Do not hot-deploy the seven mismatched critical functions.
 4. Encrypted off-site database and Storage backup, independent PostgreSQL 17 restore, Vault recovery, RPO/RTO, and rollback rehearsal remain unverified. The repository verifier is evidence tooling only; it does not create or restore backups.
 
