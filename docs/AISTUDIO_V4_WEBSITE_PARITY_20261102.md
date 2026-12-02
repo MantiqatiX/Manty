@@ -149,7 +149,7 @@ PR #650 and PR #651 are merged into current `main`; PR #648 is closed as superse
 - Archive integrity and file inventory were inspected.
 - Current main and open pull requests were inspected.
 - This mapping is an initial source-level comparison; every individual action still requires line-level contract review.
-- Implemented on the convergence branch and merged through PR [#650](https://github.com/islamnagy2022-eng/MantiqatiX/pull/650): full-width storefront cover, current approved bright-by-default overlay behavior, dark owner-dashboard hero, and owner preview/add-item actions. Actions reuse existing application routes and the existing add-item modal; no database logic was changed.
+- Implemented on the convergence branch and merged through PR [#650](https://github.com/MantiqatiX/MantiqatiX/pull/650): full-width storefront cover, current approved bright-by-default overlay behavior, dark owner-dashboard hero, and owner preview/add-item actions. Actions reuse existing application routes and the existing add-item modal; no database logic was changed.
 - The final PR #650 source head was validated before merge; subsequent scoped Pages deployment and main validation completed successfully. Earlier intermediate branch-head runs below are retained as historical evidence only.
 - No production DB/Auth/RLS/GRANT/Edge/payment/finance changes were made by the visual parity slice. PR #650's website deployment was scoped to the merged catalog frontend.
 - Next: finish exact-head checks; visually inspect desktop/mobile behavior; then continue Wave A across the directory and top navigation before owner-dashboard functional additions.
