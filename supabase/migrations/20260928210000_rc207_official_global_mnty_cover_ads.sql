@@ -31,11 +31,11 @@ grant execute on function public.admin_create_global_ad(varchar,text,text,timest
 
 -- The public delivery RPC is extended in the production migration to prefer geographic ads and fall back to these global official ads.
 insert into public.platform_global_advertisements(title,creative_url,target_url,status,approval_status)
-select 'حوّل نشاطك إلى عملاء جدد','https://islamnagy2022-eng.github.io/MantiqatiX/assets/mnty-cover-ad-1.svg','https://islamnagy2022-eng.github.io/MantiqatiX/','ACTIVE','APPROVED'
+select 'حوّل نشاطك إلى عملاء جدد','https://MantiqatiX.github.io/MantiqatiX/assets/mnty-cover-ad-1.svg','https://MantiqatiX.github.io/MantiqatiX/','ACTIVE','APPROVED'
 where not exists(select 1 from public.platform_global_advertisements where title='حوّل نشاطك إلى عملاء جدد');
 insert into public.platform_global_advertisements(title,creative_url,target_url,status,approval_status)
-select 'سجّل نشاطك على MNTY','https://islamnagy2022-eng.github.io/MantiqatiX/assets/mnty-cover-ad-2.svg','https://islamnagy2022-eng.github.io/MantiqatiX/','ACTIVE','APPROVED'
+select 'سجّل نشاطك على MNTY','https://MantiqatiX.github.io/MantiqatiX/assets/mnty-cover-ad-2.svg','https://MantiqatiX.github.io/MantiqatiX/','ACTIVE','APPROVED'
 where not exists(select 1 from public.platform_global_advertisements where title='سجّل نشاطك على MNTY');
 insert into public.platform_global_advertisements(title,creative_url,target_url,status,approval_status)
-select 'فرصتك تبدأ هنا','https://islamnagy2022-eng.github.io/MantiqatiX/assets/mnty-cover-ad-3.svg','https://islamnagy2022-eng.github.io/MantiqatiX/','ACTIVE','APPROVED'
+select 'فرصتك تبدأ هنا','https://MantiqatiX.github.io/MantiqatiX/assets/mnty-cover-ad-3.svg','https://MantiqatiX.github.io/MantiqatiX/','ACTIVE','APPROVED'
 where not exists(select 1 from public.platform_global_advertisements where title='فرصتك تبدأ هنا');
