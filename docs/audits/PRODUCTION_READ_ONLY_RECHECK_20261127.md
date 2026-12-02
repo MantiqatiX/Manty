@@ -97,9 +97,9 @@ Evidence timestamp: `2026-11-27 02:42 UTC`.
 
 ## Main Pages deployment after Super Admin overview — 2026-11-27 02:52 UTC
 
-- [x] Confirmed the post-merge GitHub Pages deployment for main commit `7cb8e96ae1bf6a739039c0ec0e8673d0025ef4cb` completed successfully (workflow run [45930249106](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45930249106)).
+- [x] Confirmed the post-merge GitHub Pages deployment for main commit `7cb8e96ae1bf6a739039c0ec0e8673d0025ef4cb` completed successfully (workflow run [45930249106](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45930249106)).
 - [x] Deploy job completed successfully after deployed-origin checks, including the legacy catalog root and dashboard/mobile/QR routes.
-- [x] Main Primary Catalog Frontend Validation run [45930249165](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45930249165) completed successfully: build, professional dashboard browser E2E and employee-RBAC PostgreSQL job passed.
+- [x] Main Primary Catalog Frontend Validation run [45930249165](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45930249165) completed successfully: build, professional dashboard browser E2E and employee-RBAC PostgreSQL job passed.
 - **Scope:** website/Pages verification only. It does not close the separate Supabase migration, Edge Function authorization/parity, database ACL/RLS, privacy, finance, backup/restore, or rollback gates.
 
 
@@ -135,9 +135,9 @@ The current aggregate therefore found no non-registry account satisfying the liv
 
 ## Updated main health monitor and deployment check — 2026-11-27 02:59 UTC
 
-- [x] Main commit `036c6655b3796d649abd9e603c24f518f8ee361e` completed Production Health Monitor run [45931207565](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45931207565).
+- [x] Main commit `036c6655b3796d649abd9e603c24f518f8ee361e` completed Production Health Monitor run [45931207565](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45931207565).
 - [x] The corrected log explicitly reports **Edge Function /health: NOT CHECKED** because `HEALTH_MONITOR_TOKEN` is absent. The database probe passed only through the legacy anonymous read-only fallback. Do not report this as a successful protected Edge health check.
-- [x] Main Pages deployment validation (site build/validation phase) completed successfully for the same commit; deployed-origin browser verification of the legacy catalog root and dashboard/mobile/QR routes was still running at the time of this snapshot (run [45931067591](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45931067591)).
+- [x] Main Pages deployment validation (site build/validation phase) completed successfully for the same commit; deployed-origin browser verification of the legacy catalog root and dashboard/mobile/QR routes was still running at the time of this snapshot (run [45931067591](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45931067591)).
 - **Required owner-side follow-up:** configure the repository Actions secret `HEALTH_MONITOR_TOKEN` with the health function's protected bearer token so a future scheduled/manual monitor can actually query Edge `/health`. This task is not executable through the available GitHub connector and was not attempted. Do not paste the token into chat or source files.
 
 ## Follow-up direct PostgreSQL verification — 2026-11-27
@@ -183,7 +183,7 @@ This confirms the release identity gap only. It does **not** prove that all inte
 
 ## Main Pages deployment closeout — 2026-11-27
 
-- [x] Main commit `036c6655b3796d649abd9e603c24f518f8ee361e` GitHub Pages workflow [45931067591](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45931067591) completed successfully.
+- [x] Main commit `036c6655b3796d649abd9e603c24f518f8ee361e` GitHub Pages workflow [45931067591](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45931067591) completed successfully.
 - [x] The deploy job passed publishing and deployed-origin checks for the V6 root, legacy catalog rollback, Preview alias, case-insensitive catalog URLs, and dashboard/mobile/QR routes.
 - **Scope:** website deployment only. This does not deploy the Supabase database migrations or Edge Functions and does not clear the platform authorization, payment, privacy, or backup/restore release blockers.
 
