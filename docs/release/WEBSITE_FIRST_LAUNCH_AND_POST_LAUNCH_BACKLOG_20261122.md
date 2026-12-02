@@ -16,8 +16,8 @@ This overlay supersedes older migration-count and Production-state summaries bel
 ## Release result
 
 **Website V1 is deployed.**  
-Production URL: https://islamnagy2022-eng.github.io/MantiqatiX/  
-Latest deployment: [GitHub Pages run 45865039338](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45865039338) — SUCCESS on 2026-11-26. Deployed-origin browser checks passed for the public root, dashboard, mobile layout, QR routes and activity-share dialog keyboard accessibility.
+Production URL: https://MantiqatiX.github.io/MantiqatiX/  
+Latest deployment: [GitHub Pages run 45865039338](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45865039338) — SUCCESS on 2026-11-26. Deployed-origin browser checks passed for the public root, dashboard, mobile layout, QR routes and activity-share dialog keyboard accessibility.
 
 Latest main commit: `2cc6639fc0f8af04d04311910c94bc9b959e1d8b` (PR #1142).  
 Rollback copy: `/legacy/`. V6 preview: `/v6-preview/`.
@@ -89,9 +89,9 @@ This is a scoped website launch, not certification of every backend module. Full
 
 - PR #982, #984 and #985 merged; PR #972 closed as superseded.
 - PR #985 exact-head SHA `877a9635bea71e1cee2105af4170cb88a266f83a`: 11 workflow runs passed.
-- Main Primary Catalog validation [45076054161](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45076054161) — SUCCESS.
-- Main forward migration replay [45076054131](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45076054131) — SUCCESS; 112 migrations on disposable PostgreSQL, tenant isolation passed. Not Production restore evidence.
-- Production Health Monitor [45076054204](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45076054204) — SUCCESS.
+- Main Primary Catalog validation [45076054161](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45076054161) — SUCCESS.
+- Main forward migration replay [45076054131](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45076054131) — SUCCESS; 112 migrations on disposable PostgreSQL, tenant isolation passed. Not Production restore evidence.
+- Production Health Monitor [45076054204](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45076054204) — SUCCESS.
 
 ## Final release statement
 
