@@ -69,7 +69,7 @@ export function resolvePublicAdCreativeUrl(value: unknown): string {
     const url = new URL(safeUrl);
     const filename = url.pathname.split('/').pop() || '';
     if (
-      url.hostname === 'MantiqatiX.github.io' &&
+      url.hostname === 'mantiqatix.github.io' &&
       url.pathname.includes('/assets/') &&
       LOCAL_OFFICIAL_AD_ASSETS.has(filename)
     ) {
@@ -292,7 +292,7 @@ test('maps only unique, HTTPS, HOME_SPONSORED ad results', () => {
   assert.equal(result[0].advertisementId, 'GLOBAL-1');
   assert.equal(result[0].adSpaceId, 'HOME_SPONSORED');
   assert.equal(
-    mapPublicTargetedAds([{ ...ads[0], creative_url: 'https://MantiqatiX.github.io/MantiqatiX/assets/mnty-cover-ad-1.svg' }])[0].creativeUrl,
+    mapPublicTargetedAds([{ ...ads[0], creative_url: 'https://mantiqatix.github.io/mantiqatiX/assets/mnty-cover-ad-1.svg' }])[0].creativeUrl,
     '/v6-assets/mnty-cover-ad-1.svg',
     'Known official creatives must be served from the Preview app asset base',
   );
@@ -392,11 +392,11 @@ E2E_ROUTE = r'''  const requestedSponsoredAdScopes = [];
     assert.equal(body.p_ad_space_id, 'HOME_SPONSORED');
     assert.equal(body.p_limit, 8);
     await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify([
-      { advertisement_id: 'GLOBAL-fixture-1', title: 'إعلان اختبار 1', creative_url: 'https://MantiqatiX.github.io/MantiqatiX/assets/mnty-cover-ad-1.svg', target_url: 'https://MantiqatiX.github.io/MantiqatiX/', ad_space_id: 'HOME_SPONSORED', match_level: 'GLOBAL' },
-      { advertisement_id: 'GLOBAL-fixture-2', title: 'إعلان اختبار 2', creative_url: 'https://MantiqatiX.github.io/MantiqatiX/assets/mnty-cover-ad-2.svg', target_url: 'https://MantiqatiX.github.io/MantiqatiX/', ad_space_id: 'HOME_SPONSORED', match_level: 'GLOBAL' },
-      { advertisement_id: 'GLOBAL-fixture-3', title: 'إعلان اختبار 3', creative_url: 'https://MantiqatiX.github.io/MantiqatiX/assets/mnty-cover-ad-3.svg', target_url: 'https://MantiqatiX.github.io/MantiqatiX/', ad_space_id: 'HOME_SPONSORED', match_level: 'GLOBAL' },
-      { advertisement_id: 'GLOBAL-fixture-4', title: 'إعلان اختبار 4', creative_url: 'https://MantiqatiX.github.io/MantiqatiX/assets/mnty-ad-space-booking-banner.svg', target_url: 'https://MantiqatiX.github.io/MantiqatiX/', ad_space_id: 'HOME_SPONSORED', match_level: 'GLOBAL' },
-      { advertisement_id: 'NOT-SPONSORED', title: 'مساحة مختلفة', creative_url: 'https://MantiqatiX.github.io/MantiqatiX/assets/mnty-cover-ad-1.svg', target_url: 'https://MantiqatiX.github.io/MantiqatiX/', ad_space_id: 'HOME_HERO', match_level: 'GLOBAL' },
+      { advertisement_id: 'GLOBAL-fixture-1', title: 'إعلان اختبار 1', creative_url: 'https://mantiqatix.github.io/mantiqatiX/assets/mnty-cover-ad-1.svg', target_url: 'https://mantiqatix.github.io/mantiqatiX/', ad_space_id: 'HOME_SPONSORED', match_level: 'GLOBAL' },
+      { advertisement_id: 'GLOBAL-fixture-2', title: 'إعلان اختبار 2', creative_url: 'https://mantiqatix.github.io/mantiqatiX/assets/mnty-cover-ad-2.svg', target_url: 'https://mantiqatix.github.io/mantiqatiX/', ad_space_id: 'HOME_SPONSORED', match_level: 'GLOBAL' },
+      { advertisement_id: 'GLOBAL-fixture-3', title: 'إعلان اختبار 3', creative_url: 'https://mantiqatix.github.io/mantiqatiX/assets/mnty-cover-ad-3.svg', target_url: 'https://mantiqatix.github.io/mantiqatiX/', ad_space_id: 'HOME_SPONSORED', match_level: 'GLOBAL' },
+      { advertisement_id: 'GLOBAL-fixture-4', title: 'إعلان اختبار 4', creative_url: 'https://mantiqatix.github.io/mantiqatiX/assets/mnty-ad-space-booking-banner.svg', target_url: 'https://mantiqatix.github.io/mantiqatiX/', ad_space_id: 'HOME_SPONSORED', match_level: 'GLOBAL' },
+      { advertisement_id: 'NOT-SPONSORED', title: 'مساحة مختلفة', creative_url: 'https://mantiqatix.github.io/mantiqatiX/assets/mnty-cover-ad-1.svg', target_url: 'https://mantiqatix.github.io/mantiqatiX/', ad_space_id: 'HOME_HERO', match_level: 'GLOBAL' },
     ]) });
   });
 
