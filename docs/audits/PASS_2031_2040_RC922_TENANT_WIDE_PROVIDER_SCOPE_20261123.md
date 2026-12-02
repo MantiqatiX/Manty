@@ -18,7 +18,7 @@ RC921 required `user_memberships.business_id = appointment.business_id` before c
 ## Test evidence
 
 - Timestamp created by Supabase CLI v2.122.0 in CI: `20261123221950_rc922_medical_appointment_tenant_wide_provider_scope.sql`.
-- Disposable PostgreSQL 17 workflow [45278540531](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45278540531) passed CLI migration generation, source validator, RC921 fixture/migration/integration, RC922 fixture/migration/integration and row-lock concurrency regression.
+- Disposable PostgreSQL 17 workflow [45278540531](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45278540531) passed CLI migration generation, source validator, RC921 fixture/migration/integration, RC922 fixture/migration/integration and row-lock concurrency regression.
 - Positive case: tenant-wide SERVICE_PROVIDER updates an appointment only when its doctor profile is its own ACTIVE profile for the exact appointment business and tenant.
 - Negative cases: same-tenant cross-business appointment tied to another user's profile is denied; tenant-wide MANAGER, ADMIN and OWNER do not receive the SERVICE_PROVIDER exception.
 - Test concurrency runner now accepts `PGDATABASE`, preserving the prior default `rc921_test` while supporting a combined disposable suite.
