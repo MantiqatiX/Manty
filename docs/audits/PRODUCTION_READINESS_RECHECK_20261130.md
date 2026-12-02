@@ -1,7 +1,7 @@
 # Production readiness recheck — 2026-11-30
 
 **Disposition:** READ-ONLY / BLOCKED / NOT CERTIFIED  
-**Repository:** islamnagy2022-eng/MantiqatiX  
+**Repository:** MantiqatiX/MantiqatiX  
 **Source main at post-merge verification:** 050624992b5b2fbf38609ccb88d2ecda3289e918  
 **Production Supabase:** moyhiluyhjsujhwlyeuu (MANTIQATIX FINAL)  
 **Method:** read-only PostgreSQL catalogs, migration ledger, Edge Function source read-back, Supabase Advisors, GitHub Actions and deployment metadata. No customer, business, order, payment, or journal line-item data was read.
@@ -84,10 +84,10 @@ All Production database and Edge inspections were read-only. No Production migra
 
 ### Main-branch workflow results
 
-- GitHub Pages run [46350564493](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564493) completed SUCCESS. The catalog is deployed at the canonical Pages root; V6 Preview, retained `/legacy/` rollback, mixed-case catalog URLs, and deployed legacy/dashboard/mobile/QR routes all passed. All deploy-job steps completed successfully.
-- Primary catalog validation run [46350564445](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564445) completed its build, professional-dashboard browser E2E, and employee RBAC PostgreSQL jobs successfully.
-- Forward migration replay run [46350564541](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564541) completed SUCCESS on a disposable PostgreSQL 17/Supabase fixture. It still uses a 283-row checkpoint, not the current 315-row Production ledger; it is candidate-chain test evidence only, not current-Production replay or backup/restore proof.
-- Production Health Monitor run [46350564598](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46350564598) failed closed as designed. GitHub Pages and static assets passed, and the legacy anon read-only probe returned HTTP 200. Because the GitHub secret was absent, the workflow did not call Supabase `/health`; its service-role database probe remains NOT CHECKED.
+- GitHub Pages run [46350564493](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46350564493) completed SUCCESS. The catalog is deployed at the canonical Pages root; V6 Preview, retained `/legacy/` rollback, mixed-case catalog URLs, and deployed legacy/dashboard/mobile/QR routes all passed. All deploy-job steps completed successfully.
+- Primary catalog validation run [46350564445](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46350564445) completed its build, professional-dashboard browser E2E, and employee RBAC PostgreSQL jobs successfully.
+- Forward migration replay run [46350564541](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46350564541) completed SUCCESS on a disposable PostgreSQL 17/Supabase fixture. It still uses a 283-row checkpoint, not the current 315-row Production ledger; it is candidate-chain test evidence only, not current-Production replay or backup/restore proof.
+- Production Health Monitor run [46350564598](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46350564598) failed closed as designed. GitHub Pages and static assets passed, and the legacy anon read-only probe returned HTTP 200. Because the GitHub secret was absent, the workflow did not call Supabase `/health`; its service-role database probe remains NOT CHECKED.
 
 ### Deployed health-function parity finding
 
@@ -105,7 +105,7 @@ No Production database/migration, Auth/RLS/GRANT, Storage, Edge deployment, paym
 This addendum supersedes the earlier health-function drift / monitor-not-checked statements above. The original readiness findings for migrations, physical schema, payment/journal, security review, backup/restore and RPO/RTO remain unchanged.
 
 - Production Edge Function `health` was deployed from reviewed `main` source as **ACTIVE v5**. A subsequent read-back returned the deployed `index.ts`, which matches the current repository source. `verify_jwt=false` is intentional: the handler validates the dedicated `HEALTH_MONITOR_TOKEN` bearer itself before database access.
-- GitHub Actions Production Health Monitor run [#1895 / 46354801312](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/46354801312) on `fc298ea2c0c569b99e3d0289b3946a7297f513b8` completed SUCCESS.
+- GitHub Actions Production Health Monitor run [#1895 / 46354801312](https://github.com/MantiqatiX/MantiqatiX/actions/runs/46354801312) on `fc298ea2c0c569b99e3d0289b3946a7297f513b8` completed SUCCESS.
 - The job log confirms `health_function_mode=checked`, `database_probe_mode=service_role`, `Edge Function /health: PASS`, and `Database read probe: PASS (service_role, read-only)`. GitHub Pages and production root/legacy asset checks also passed.
 - The `health` handler reads only one `businesses.id` and returns fixed status metadata; it does not return business/customer data.
 - This is a narrow monitoring recovery, not a production release certification. The 315-row live migration ledger / 89-source identity and physical-effect reconciliation, 37/79 object read-back, payment/journal dependencies, encrypted database and separate Storage exports, Auth/Vault recovery, isolated PostgreSQL 17 restore/rollback, and measured RPO/RTO remain independent blockers.
