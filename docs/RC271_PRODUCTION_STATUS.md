@@ -1,6 +1,6 @@
 # MNTY Production Status — RC271
 Date: 2026-10-03
-Repository: islamnagy2022-eng/MantiqatiX
+Repository: MantiqatiX/MantiqatiX
 Branch: main
 Commit audited: aef43cefa95ff977f9570f112a9a1ecb1d5f2953
 Supabase: moyhiluyhjsujhwlyeuu
