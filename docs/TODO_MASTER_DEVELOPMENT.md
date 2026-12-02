@@ -545,7 +545,7 @@ Account → Own Business → Menu Plan → Order → Payment → Fulfillment →
 - [🟡] GPS nearest administrative point suggestion: nearest shiyakha <=8 km, nearest district <=35 km, governorate fallback <=100 km; representative points are approximate only, not legal boundary proof.
 - [ ] Accurate GPS-to-village/center/governorate matching requires authoritative polygons or a validated reverse-geocoding data source. Current platform_geo_areas has no boundary geometry or center coordinates; do not guess from the nearest centroid.
 - [ ] Verify CI, browser permission flows, mobile behavior, deployment, and live smoke test before closing.
-- Tracking: https://github.com/islamnagy2022-eng/MantiqatiX/issues/604
+- Tracking: https://github.com/MantiqatiX/MantiqatiX/issues/604
 ### Prompt
 أكمل البحث:
 - service.
@@ -837,7 +837,7 @@ The complete mapping is maintained in [`docs/specifications/SPECIFICATION_TODO_T
 ### Status: IMPLEMENTED IN MAIN / EXACT-HEAD CI PASS / DEPLOYED-ORIGIN CHECK PENDING
 
 - [x] PR #524 merged with regression coverage for the existing group → category → specialty folder browser. No UI component or styling was changed.
-- [x] Exact-head Primary Catalog Frontend Validation run [41005124723](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41005124723) passed: build/typecheck, canonical taxonomy and geographic contracts, PostgreSQL RBAC and Playwright.
+- [x] Exact-head Primary Catalog Frontend Validation run [41005124723](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41005124723) passed: build/typecheck, canonical taxonomy and geographic contracts, PostgreSQL RBAC and Playwright.
 - [x] Browser assertions cover group and category folders, specialty selection, breadcrumb/back navigation, return to catalog, and 390/768/1440 px overflow checks.
 - [ ] Confirm the main-branch Pages deployment and deployed-origin browser job after merge. The Pages workflow is configured to run the same Playwright suite against the deployed origin.
 - [ ] Keep manual physical-device, accessibility, keyboard and visual review open; CI browser coverage is not a substitute for owner review.
@@ -852,7 +852,7 @@ The complete mapping is maintained in [`docs/specifications/SPECIFICATION_TODO_T
 
 - [x] Confirmed activity count badges retain green styling.
 - [x] Unconfirmed directory-listing count badges use red styling across the catalog group/category/specialty counters.
-- [x] PR #525 merged; exact-head Primary Catalog Frontend Validation [41005476492](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41005476492) passed build/typecheck, contract checks, isolated PostgreSQL RBAC, and Playwright assertions for red unconfirmed / green confirmed indicators.
+- [x] PR #525 merged; exact-head Primary Catalog Frontend Validation [41005476492](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41005476492) passed build/typecheck, contract checks, isolated PostgreSQL RBAC, and Playwright assertions for red unconfirmed / green confirmed indicators.
 - [ ] Verify the main-branch Pages deployment and deployed-origin browser result after merge.
 - Preserve all existing group ordering, confirmed-first ranking, filter behavior, RTL, card sizing, and page layout. No redesign is included.
 
@@ -912,7 +912,7 @@ Show only owner/admin-configured external logo and cover URLs after the verifica
 - [x] Direct public-storefront response exposes the same explicit external URL fields.
 - [x] Directory and storefront header actions render only for verified profiles and only for their corresponding non-empty HTTPS external URL.
 - [x] Playwright fixtures cover both URLs, logo-only, cover-only, no URLs, unverified profile, and direct storefront hydration.
-- [x] PR #534 merged as `9cb40af9886e5141702576a7a20f300b78fcff4e`; Primary Catalog Frontend Validation [41016181188](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41016181188) passed.
-- [x] Post-merge main Pages deployment [41016389584](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/41016389584) passed deployment, root verification and deployed-origin browser checks.
+- [x] PR #534 merged as `9cb40af9886e5141702576a7a20f300b78fcff4e`; Primary Catalog Frontend Validation [41016181188](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41016181188) passed.
+- [x] Post-merge main Pages deployment [41016389584](https://github.com/MantiqatiX/MantiqatiX/actions/runs/41016389584) passed deployment, root verification and deployed-origin browser checks.
 - [x] Read-only production audit confirmed 2 ACTIVE verified profiles; both have valid HTTPS external logo and cover URLs. No images were fabricated or cross-assigned.
 - [ ] Preserve existing layout, mobile three-column grid, verification-first ordering, display fallbacks and route behavior.
