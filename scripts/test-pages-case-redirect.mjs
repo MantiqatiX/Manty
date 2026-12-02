@@ -28,27 +28,27 @@ function redirectedPath(input) {
 }
 
 assert.equal(
-  redirectedPath('https://islamnagy2022-eng.github.io/mantiqatix/ABC?store=1#top'),
+  redirectedPath('https://MantiqatiX.github.io/mantiqatix/ABC?store=1#top'),
   '/MantiqatiX/abc?store=1#top',
   'mixed-case repository and nested segments must normalize without losing query/hash',
 );
 assert.equal(
-  redirectedPath('https://islamnagy2022-eng.github.io/MANTIQATIX/'),
+  redirectedPath('https://MantiqatiX.github.io/MANTIQATIX/'),
   '/MantiqatiX/',
   'uppercase repository path must normalize to the canonical Pages base',
 );
 assert.equal(
-  redirectedPath('https://islamnagy2022-eng.github.io/elsewhere/?activity=cat_medical_health_medical_practices#specialty'),
+  redirectedPath('https://MantiqatiX.github.io/elsewhere/?activity=cat_medical_health_medical_practices#specialty'),
   '/MantiqatiX/?activity=cat_medical_health_medical_practices#specialty',
   'unknown paths must fall back without dropping a direct activity route or hash',
 );
 assert.equal(
-  redirectedPath('https://islamnagy2022-eng.github.io/MantiqatiX/unknown/?store=demo#item'),
+  redirectedPath('https://MantiqatiX.github.io/MantiqatiX/unknown/?store=demo#item'),
   '/MantiqatiX/?store=demo#item',
   'already-normalized unknown nested routes must fall back without dropping query/hash',
 );
 assert.equal(
-  redirectDestination('https://islamnagy2022-eng.github.io/MantiqatiX/'),
+  redirectDestination('https://MantiqatiX.github.io/MantiqatiX/'),
   null,
   'the canonical base route must not redirect to itself',
 );
