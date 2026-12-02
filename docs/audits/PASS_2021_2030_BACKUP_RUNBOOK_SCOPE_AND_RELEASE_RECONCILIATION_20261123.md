@@ -35,4 +35,4 @@
 - [Supabase CLI db dump reference](https://supabase.com/docs/reference/cli/supabase-db-dump)
 - [Restore a Platform Project to Self-Hosted](https://supabase.com/docs/guides/self-hosting/restore-from-platform)
 - [Supabase Database Backups](https://supabase.com/docs/guides/platform/backups)
-- Merged release-gate update: [PR #1013](https://github.com/islamnagy2022-eng/MantiqatiX/pull/1013)
+- Merged release-gate update: [PR #1013](https://github.com/MantiqatiX/MantiqatiX/pull/1013)
