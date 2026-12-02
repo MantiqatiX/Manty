@@ -1,7 +1,7 @@
 # Pass 2471–2480 — Catalog gallery, live Edge parity, and release-gate recheck
 
 **Date:** 2026-11-26  
-**Source repository:** `islamnagy2022-eng/MantiqatiX`  
+**Source repository:** `MantiqatiX/MantiqatiX`  
 **Source main at review:** `211986b97b76724c043a4be020d7d29ade261185`  
 **Production Supabase project:** `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`  
 **Mode:** read-only Production inspection + source/CI review.  
@@ -11,9 +11,9 @@
 
 - PR #1123, “feat(storefront): single cover with atomic ten-image gallery”, merged source-only at `8cd611dbe89a9f4288ceb81ad5ac9c4c4c17f7c6` on 2026-11-26 02:30 UTC.
 - Exact PR-head commit: `cff63ae577b8d22cdc8eed7f795719bedde21337`.
-- On that exact head, the Primary Catalog Frontend Validation run [45741231838](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45741231838) completed successfully, and the Forward Migration Chain Replay run [45741232181](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45741232181) completed successfully.
+- On that exact head, the Primary Catalog Frontend Validation run [45741231838](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45741231838) completed successfully, and the Forward Migration Chain Replay run [45741232181](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45741232181) completed successfully.
 - The exact-head check-run inventory recorded success and skipped states only; no failed conclusion was returned. The Primary Catalog workflow runs the promotional-image URL tests, single-cover/gallery wiring validator, RC928 atomic profile contract validator, production migration release-gate validator, and related frontend/catalog checks.
-- Current Pages deployment run [45753994611](https://github.com/islamnagy2022-eng/MantiqatiX/actions/runs/45753994611), on source commit `0d771ccb9f0fd5150ae936cfa1cc40efde3bdc43`, completed successfully. Its validate and deploy jobs both passed. The deploy job verified the deployed catalog root, legacy rollback, V6 preview alias, case-insensitive catalog routes, and dashboard/mobile/QR routes.
+- Current Pages deployment run [45753994611](https://github.com/MantiqatiX/MantiqatiX/actions/runs/45753994611), on source commit `0d771ccb9f0fd5150ae936cfa1cc40efde3bdc43`, completed successfully. Its validate and deploy jobs both passed. The deploy job verified the deployed catalog root, legacy rollback, V6 preview alias, case-insensitive catalog routes, and dashboard/mobile/QR routes.
 - PR #1134 (“docs: reconcile verified Pages deployment evidence”) subsequently merged documentation-only at `211986b97b76724c043a4be020d7d29ade261185`. This does not change the frontend/Edge parity status.
 
 **Interpretation:** the storefront/gallery source is merged and its isolated CI checks passed. That is not evidence that the dependent Production migration or Edge bundles are live.
