@@ -13,6 +13,7 @@ const admin = read('apps/catalog-frontend/src/components/admin/AdminDashboard.ts
 const types = read('apps/catalog-frontend/src/types/index.ts');
 const backend = read('supabase/functions/catalog-platform-admin/index.ts');
 const vite = read('apps/catalog-frontend/vite.config.ts');
+const catalogRuntimeBuild = read('apps/catalog-frontend/scripts/vercel-preview-runtime.mjs');
 const manifest = JSON.parse(read('apps/catalog-frontend/public/manifest.webmanifest'));
 const serviceWorker = read('apps/catalog-frontend/public/sw.js');
 const platformHome = read('web/home.js');
@@ -92,9 +93,11 @@ const profileUpdatePayload = profileUpdateStart >= 0 && profileUpdateEnd > profi
   ? app.slice(profileUpdateStart, profileUpdateEnd) : '';
 
 assert.equal(directoryGate?.status, 'PASS_DISABLED_FOR_V1', 'Unclaimed directory listings must stay disabled until their consent registry is released');
-assert.equal(directoryGate?.live_function_version, 18, 'The live disabled directory Edge version must match Production');
+assert.equal(directoryGate?.live_function_version, 20, 'The live disabled directory Edge version must match Production');
 assert.equal(directoryGate?.verify_jwt, false, 'The disabled endpoint must preserve its existing JWT mode');
-assert.equal(directoryGate?.source_exact_match, true, 'The deployed disabled endpoint must match its reviewed fail-closed stub');
+assert.equal(directoryGate?.source_exact_match, false, 'The live disabled stub must remain explicitly marked as different from the broader repository source');
+assert.ok(directoryGate?.live_bundle_sha256, 'The live disabled Edge bundle digest must be recorded');
+assert.ok(directoryGate?.allowed_origins?.includes('https://mantiqatix.github.io'), 'The live disabled stub must allow the canonical Pages origin');
 assert.equal(directoryGate?.endpoint_behavior, 'GET_200_EMPTY_POST_503');
 assert.equal(directoryGate?.response_error, 'DIRECTORY_LISTINGS_DISABLED_FOR_V1');
 assert.equal(directoryGate?.frontend_enabled, false);
@@ -112,7 +115,10 @@ assert.ok(profileUpdateStart >= 0 && profileUpdateEnd > profileUpdateStart && !p
 assert.ok(directorySmoke.includes('DIRECTORY_LISTINGS_DISABLED_FOR_V1') && directorySmoke.includes('assert.equal(getResponse.status, 200'), 'Pages smoke must verify the disabled GET/POST contract');
 assert.ok(directoryE2E.includes('unclaimed-directory-api-and-direct-listing-routes-disabled-for-v1'), 'Browser E2E must prove direct unclaimed listing routes remain closed');
 
-assert.ok(vite.includes("base: process.env.VITE_BASE_PATH || '/MantiqatiX/'"), 'Catalog frontend must support the retained legacy subpath without claiming the platform root');
+assert.ok(vite.includes('base: resolveCatalogBasePath(process.env)'), 'Catalog Vite base path must be selected by the deployment-aware resolver');
+assert.ok(catalogRuntimeBuild.includes("if (vercelEnvironment === 'preview' || vercelEnvironment === 'production') return '/';'), 'Vercel deployments must use the Vercel deployment root');
+assert.ok(catalogRuntimeBuild.includes("return String(env.VITE_BASE_PATH || '/MantiqatiX/');"), 'GitHub Pages must retain its repository subpath and explicit legacy rollback path');
+assert.ok(pagesWorkflow.includes('Build Vercel Preview contract with synthetic DEMO-only credentials'), 'Pages CI must execute a full Vercel-like DEMO build contract');
 assert.equal(manifest.scope, '/MantiqatiX/', 'Catalog PWA scope must not claim the platform root');
 assert.equal(manifest.start_url, '/MantiqatiX/', 'Catalog PWA start URL must use its subpath');
 assert.match(serviceWorker, /const CACHE_NAME = 'mantiqatix-primary-catalog-shell-v\d+';/, 'Catalog service worker must use a versioned catalog-only cache namespace');
