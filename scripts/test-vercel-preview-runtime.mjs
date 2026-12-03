@@ -73,4 +73,4 @@ const publishablePreview = resolveVercelPreviewRuntime({
 });
 assert.match(renderVercelPreviewConfig(publishablePreview), /sb_publishable_demo_only_key/);
 
-console.log('Vercel Preview DEMO-only runtime isolation and deployment base paths: PASS (15 scenarios).');
+console.log('Vercel Preview DEMO-only runtime isolation and deployment base paths: PASS (20 assertions).');
