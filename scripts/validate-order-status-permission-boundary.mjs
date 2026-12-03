@@ -20,7 +20,7 @@ assert.match(migration, /orders_update/);
 assert.match(migration, /orders_read_only/);
 assert.match(migration, /modules,ORDERS/);
 assert.match(migration, /jsonb_array_elements_text/);
-assert.match(migration, /CASE\\s+WHEN pg_catalog\\.jsonb_typeof\\(m\\.permissions #> '\\{modules,ORDERS\\}'\\) = 'array'[\\s\\S]+?ELSE '\\[\\]'::jsonb/);
+assert.match(migration, /CASE\s+WHEN pg_catalog\.jsonb_typeof\(m\.permissions #> '\{modules,ORDERS\}'\) = 'array'[\s\S]+?ELSE '\[\]'::jsonb/);
 assert.match(migration, /jsonb_typeof\(m\.permissions #> '\{modules,ORDERS\}'\) IN \('boolean', 'array', 'object', 'null'\)/);
 assert.match(migration, /m\.permissions #> '\{modules,ORDERS,update\}'\) = 'true'::jsonb/);
 assert.match(migration, /FOR SHARE OF m/);
