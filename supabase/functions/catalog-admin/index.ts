@@ -4,7 +4,7 @@ import { sanitizePublicPromotionalImages, validatePromotionalImages } from "../_
 
 type DefaultImageKind = "activity" | "product" | "service" | "cover";
 interface DefaultImageInput { name?: string | null; description?: string | null; category?: string | null; kind?: DefaultImageKind; }
-const IMAGE_PUBLIC_BASE = "https://MantiqatiX.github.io/MantiqatiX/";
+const IMAGE_PUBLIC_BASE = "https://mantiqatix.github.io/MantiqatiX/";
 type ArtKey = "food" | "health" | "pharmacy" | "auto" | "education" | "fitness" | "home" | "real-estate" | "travel" | "digital" | "fashion" | "grocery" | "marketing" | "maintenance" | "labs";
 const imageContextText = (input: DefaultImageInput) => [input.name, input.description, input.category].filter(Boolean).join(" ").toLocaleLowerCase();
 function imageArt(input: DefaultImageInput): ArtKey {
@@ -46,7 +46,7 @@ function resolveDefaultActivityImages(input: Omit<DefaultImageInput, "kind">) {
   return { logoUrl: resolveDefaultImage({ ...input, kind: "activity" }), coverUrl: resolveDefaultImage({ ...input, kind: "cover" }) };
 }
 
-const allowedOrigin = "https://MantiqatiX.github.io";
+const allowedOrigin = "https://mantiqatix.github.io";
 
 const cors = (_origin: string | null) => ({
   "Content-Type": "application/json",
