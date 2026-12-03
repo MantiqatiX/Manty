@@ -186,6 +186,8 @@ export const MarketplaceHome: React.FC = () => {
   const [advertisements, setAdvertisements] = useState<TargetedAdvertisement[]>([]);
   const [adsLoading, setAdsLoading] = useState(true);
   const [adGovernorate, setAdGovernorate] = useState<string | null>(() => readHomeAdGovernorate());
+  const [adCoordinates, setAdCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [adLocationStatus, setAdLocationStatus] = useState<'idle' | 'requesting' | 'ready' | 'unavailable'>('idle');
 
   useEffect(() => {
     const refreshGovernorate = () => setAdGovernorate(readHomeAdGovernorate());
@@ -207,6 +209,34 @@ export const MarketplaceHome: React.FC = () => {
     [advertisements]
   );
   const openSearch = () => setCurrentView('directory');
+  const enableNearbyAdTargeting = (): void => {
+    if (!navigator.geolocation) {
+      setAdLocationStatus('unavailable');
+      return;
+    }
+    setAdLocationStatus('requesting');
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        // Only accept plausible coordinates inside Egypt; raw coordinates stay
+        // in component memory and are sent only to the sanitized ad-delivery RPC.
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+            latitude < 21.5 || latitude > 32.2 || longitude < 24 || longitude > 37.5) {
+          setAdCoordinates(null);
+          setAdLocationStatus('unavailable');
+          return;
+        }
+        setAdCoordinates({ latitude, longitude });
+        setAdLocationStatus('ready');
+      },
+      () => {
+        setAdCoordinates(null);
+        setAdLocationStatus('unavailable');
+      },
+      { enableHighAccuracy: false, maximumAge: 300000, timeout: 7000 }
+    );
+  };
   const openBusiness = async (business: Business): Promise<void> => {
     const opened = await openPublicBusiness(business.id);
     if (!opened) window.alert('تعذر فتح الكتالوج العام لهذا النشاط حاليًا. حاول مرة أخرى.');
@@ -244,7 +274,7 @@ export const MarketplaceHome: React.FC = () => {
       try {
         const rows = await loadTargetedAdvertisements((functionName, args) =>
           supabase.rpc(functionName, args),
-          { adSpaces: ['HOME_HERO', 'HOME_SPONSORED'], governorate: adGovernorate, limit: 8 }
+          { adSpaces: ['HOME_HERO', 'HOME_SPONSORED'], governorate: adGovernorate, latitude: adCoordinates?.latitude ?? null, longitude: adCoordinates?.longitude ?? null, limit: 8 }
         );
         if (active) setAdvertisements(rows);
       } catch {
@@ -255,7 +285,7 @@ export const MarketplaceHome: React.FC = () => {
     };
     void loadAdvertisements();
     return () => { active = false; };
-  }, [adGovernorate]);
+  }, [adGovernorate, adCoordinates]);
 
   const adminPhone = String(adminSettings.adminWhatsApp || '').replace(/\D/g, '');
   const joinUrl = adminPhone
@@ -282,10 +312,14 @@ export const MarketplaceHome: React.FC = () => {
               <button type="button" data-testid="home-search-button" onClick={openSearch} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#f6c04d] px-5 py-3 text-sm font-black text-[#3a0000] shadow-lg shadow-black/20 transition hover:bg-[#ffe1a3]">
                 <Search className="h-4 w-4" /> ابحث عن نشاط أو خدمة
               </button>
+              <button type="button" data-testid="home-enable-nearby-ads" onClick={enableNearbyAdTargeting} disabled={adLocationStatus === 'requesting'} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-60">
+                <MapPin className="h-4 w-4" /> {adLocationStatus === 'requesting' ? 'جارٍ تحديد الموقع…' : adLocationStatus === 'ready' ? 'تم تفعيل الإعلانات الأقرب' : 'اعرض إعلانات منطقتي'}
+              </button>
               {joinUrl && <a href={joinUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">
                 <Store className="h-4 w-4" /> أضف نشاطك للمنصة
               </a>}
             </div>
+            {adLocationStatus === 'unavailable' && <p role="status" className="text-xs text-amber-200">تعذر تحديد الموقع. ستظل الإعلانات عامة أو حسب المحافظة المختارة.</p>}
             <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-bold text-slate-300">
               <span className="rounded-full bg-white/10 px-3 py-1.5">أنشطة موثقة</span>
               <span className="rounded-full bg-white/10 px-3 py-1.5">عروض حقيقية</span>
