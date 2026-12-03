@@ -1395,7 +1395,8 @@ function marketingCampaignWorkspace(){
  });
  const participantCards=visibleParticipants.length?visibleParticipants.map(p=>{
   const c=campaignById.get(String(p.campaign_id));
-  const provider=providers.find(x=>String(x.id)===String(p.provider_id));
+  const provider=providers.find(x=>String(x.id)===String(p.provider_id))
+   || (myProviderId&&String(live.myProviderProfile?.id||'')===String(p.provider_id)?live.myProviderProfile:null);
   const mayRespond=Boolean(myProviderId&&String(p.provider_id)===myProviderId&&String(p.status).toUpperCase()==='INVITED');
   return '<article class="card" style="padding:14px;margin:8px 0"><div class="row"><div><b>'+esc(c?.title||'حملة شراكة')+'</b><p class="muted">'+esc(provider?.name_ar||'شركة شريكة')+' · '+esc(p.role)+'</p></div><span class="mnty-badge">'+esc(statusAr(p.status))+'</span></div>'+
    '<p class="muted">التخصيص: '+esc(p.allocation_percent)+'% · القيمة: '+fmtMoney(p.agreed_value,c?.currency||'EGP')+'</p>'+
