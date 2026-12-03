@@ -144,6 +144,14 @@ begin
 
   rejected:=false;
   begin
+    perform public.invite_marketing_campaign_partner_backend(manager_a,campaign_a,'40000000-0000-4000-8000-000000000003','ANALYTICS',50,800);
+  exception when others then
+    if sqlerrm='MARKETING_PARTNER_COMMITMENT_OVER_BUDGET' then rejected:=true; else raise; end if;
+  end;
+  if not rejected then raise exception 'partner commitments exceeded campaign budget'; end if;
+
+  rejected:=false;
+  begin
     perform public.invite_marketing_campaign_partner_backend(manager_a,campaign_a,'40000000-0000-4000-8000-000000000003','ANALYTICS',70,100);
   exception when others then
     if sqlerrm='MARKETING_ALLOCATION_OVER_100' then rejected:=true; else raise; end if;
