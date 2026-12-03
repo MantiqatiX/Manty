@@ -99,3 +99,11 @@ assert.match(adminOverviewSource, /admin-report-subscribers-unavailable/);
 assert.doesNotMatch(adminOverviewSource, /subscriber\.email|subscriber\.phone|actor_email|old_values|new_values/,
   'Operational CSV reports must not export user PII or audit payloads.');
 console.log('P4_OPERATIONAL_REPORTS_PRIVACY_AND_DATA_AVAILABILITY=PASS');
+
+
+// P4 navigation must expose the control center as a first-class tab and preserve a route back.
+const adminDashboardSource = readFileSync('src/components/admin/AdminDashboard.tsx', 'utf8');
+assert.match(adminDashboardSource, /data-testid="platform-admin-control-center-tab"/);
+assert.match(adminDashboardSource, /onClick=\{\(\) => setActiveAdminTab\('control_center'\)\}/);
+assert.match(adminDashboardSource, /activeAdminTab === 'control_center'/);
+console.log('P4_ADMIN_CONTROL_CENTER_NAVIGATION=PASS');
