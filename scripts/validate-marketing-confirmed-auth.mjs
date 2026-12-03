@@ -87,7 +87,10 @@ if (mode === "campaign") {
   const test = fs.readFileSync("supabase/tests/rc939_marketing_crm_confirmed_auth_writes.sql", "utf8");
   assert.ok(scope.includes("requester_user_id = auth.uid()"));
   assert.ok(scope.includes("requester_business_id is null"));
-  assert.ok(scope.includes("revoke insert, update, delete"));
+  assert.ok(scope.includes("revoke all privileges"));
+  assert.ok(scope.includes("grant select"));
+  assert.ok(test.includes("RC939_AUTHENTICATED_UNNECESSARY_TABLE_PRIVILEGE_REMAINS"));
+  assert.ok(test.includes("RC939_AUTHENTICATED_PROFILE_SELECT_WAS_REMOVED"));
   assert.ok(scope.includes("grant update (profile_image_path, settings, updated_at)"));
   assert.ok(scope.includes("revoke all privileges (%I) on table public.marketing_provider_profiles from authenticated"));
   assert.ok(test.includes("RC939_UNEXPECTED_AUTHENTICATED_COLUMN_UPDATE"));
@@ -142,6 +145,7 @@ if (mode === "campaign") {
   assert.ok(retirement.includes("mnty_guard_provider_profile_branding_only"));
   assert.ok(retirement.includes("um.tenant_id = b.tenant_id"));
   assert.ok(retirement.includes("RC943_PROVIDER_PROFILE_COLUMN_ACL_PREREQUISITE_FAILED"));
+  assert.ok(retirement.includes("RC943_PROVIDER_PROFILE_ACL_PREREQUISITE_FAILED"));
   assert.ok(retirementTest.includes("RC943_ANON_PROVIDER_PROFILE_COLUMN_ACCESS_REMAINS"));
   assert.ok(retirementTest.includes("RC943_MISSING_CONFIRMATION_CLAIM_READ_GLOBAL_CRM"));
   assert.ok(retirementTest.includes("RC943_ANONYMOUS_AUTH_SESSION_READ_GLOBAL_CRM"));
