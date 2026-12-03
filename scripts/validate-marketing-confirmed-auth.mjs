@@ -125,7 +125,7 @@ if (mode === "campaign") {
 } else if (mode === "provider-anon") {
   const migration = fs.readFileSync("supabase/migrations/20261204020500_rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
   const test = fs.readFileSync("supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
-  const retirement = fs.readFileSync("supabase/migrations/20261204026000_rc943_marketing_provider_public_read_retirement.sql", "utf8");
+  const retirement = fs.readFileSync("supabase/migrations/20261204024500_rc943_marketing_provider_public_read_retirement.sql", "utf8");
   const retirementTest = fs.readFileSync("supabase/tests/rc943_marketing_provider_public_read_retirement.sql", "utf8");
   assert.ok(migration.includes("REVOKE ALL PRIVILEGES ON TABLE public.marketing_provider_profiles FROM anon"));
   assert.ok(test.includes("RC940_ANON_SELECT_STILL_GRANTED"));
