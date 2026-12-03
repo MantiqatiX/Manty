@@ -199,8 +199,8 @@ export const AdminOverview: React.FC<Props> = ({ businesses, subscribers, subscr
     const csvCell = (value: string | number) => {
       const raw = String(value);
       // Prefix spreadsheet formula starters so imported labels stay inert in Excel/Sheets.
-      const safe = /^[\t\r ]*[=+@-]/.test(raw) ? \`'\${raw}\` : raw;
-      return \`"\${safe.replace(/"/g, '""')}"\`;
+      const safe = /^[\t\r ]*[=+@-]/.test(raw) ? "'" + raw : raw;
+      return '"' + safe.replace(/"/g, '""') + '"';
     };
     const csv = [
       ['التقرير', 'المؤشر', 'العدد'].map(csvCell).join(','),
