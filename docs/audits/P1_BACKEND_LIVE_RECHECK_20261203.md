@@ -172,3 +172,6 @@ The current-main `supabase/functions/order-status-update/index.ts` was also alig
 
 A static validator now asserts this user-JWT call path and input validation, and the dedicated PostgreSQL 17 workflow is triggered when the Edge entrypoint changes. This aligns the source with the deployed v7 behavior; it is not a new Production deployment. The previous eight-function parity mismatch count is therefore reduced to seven (four catalog functions plus `order-create`, `financial-journal`, and `paymob-webhook`).
 
+## 11. Malformed permission-shape hardening
+
+The candidate status RPC additionally rejects unsupported `modules.ORDERS` JSON types (for example a string or numeric scalar) instead of treating them as an omitted permission. The array parser passes a typed empty-array fallback into `jsonb_array_elements_text` for non-array values, and object `update/write/manage` keys must be actual JSON Boolean `true` if present. A fixture for `{"modules":{"ORDERS":"allow"}}` and an explicit denial test were added. These checks are source-only and remain pending the PostgreSQL 17 behavioral workflow.
