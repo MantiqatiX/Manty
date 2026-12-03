@@ -138,3 +138,20 @@ A targeted call-site-to-Edge/RPC trace found a concrete mismatch affecting price
 
 **Disposition:** priced product/service creation and update are currently fail-closed at the Edge boundary. This is not a reason to bypass the guard or split the operation into two uncoordinated writes. The correct repair is a reviewed atomic item+price RPC that preserves server-managed metadata, with matching Edge action, frontend contract, DEMO migration parity and PostgreSQL 17 tests. Keep price writes disabled until RC486's required verification and the full migration/source crosswalk are complete. Quote-only `ITEM_UPSERT` remains a separate path and was not runtime-tested in this audit.
 
+## 8. Corrected RC486 live Production physical-effect check
+
+A separate read-only check of `public.catalog_item_prices` and `public.upsert_catalog_price_backend` refines the earlier source-parity finding:
+
+- Zero NULL price versions and zero duplicate `(catalog_item_id, COALESCE(branch_id,''), version)` groups were observed at the time of inspection.
+- A unique expression index exists as `catalog_item_prices_scope_version_uidx` over `(catalog_item_id, COALESCE(branch_id,''), version)`. Its key is structurally equivalent to the RC486 source index, but its name differs.
+- Live ledger version `20261202232634` (`catalog_price_scope_version_lock`) contains one statement creating that index and replacing the price RPC. The RPC takes `pg_advisory_xact_lock` before reading `MAX(version)`; it uses a `hashtextextended` lock key.
+
+Therefore the concurrency and uniqueness effects are present through a later forward-repair/alias record. This is not an exact match to the RC486 source migration: the live function still has `search_path=public`, no direct anonymous-session JWT guard, and legacy `SUPER_ADMIN` membership/permissions checks. The related `public.is_platform_admin()` remains membership-derived rather than registry-backed. RC923/RC925 source preconditions are therefore not satisfied by this live body. Keep priced writes fail-closed.
+
+## 9. Uploaded AI Studio R7 source reconciliation
+
+The supplied ZIP was integrity-checked (233 files, 37 directory entries; SHA-256 `210da1638eb9b1f02c9db9d27ff5ef14d22bd497fec8b2fc8d9ada0f98df2d8b`). Its R7 manifest timestamp is `2026-11-10T19:20:00Z`. It is a separate Express + local JSON backend snapshot, not the current deployed Supabase Edge architecture.
+
+The upload has a Supabase project-reference typo (`moyhiluyhjsujhwlyweuu`) compared with live Production (`moyhiluyhjsujhwlyeuu`); documents local `.data/production-live-db.json` as authoritative; exposes `/api/supabase/sync` and `/api/supabase/pull` handlers without a caller identity check while using the service-role key when configured; and falls back to fixed literal HMAC/JWT/backup secrets if environment values are missing. Its schema SQL declares 7 tables, 7 RLS-enabled tables and 7 policies, while attached R7 documentation claims 11 or 24 tables. The R7 test report's 99/99 claim is dated 2026-11-10 and is not reproducible from this ZIP (no test script or node_modules included).
+
+**Disposition:** do not merge or deploy the R7 backend, migration or local JSON authority. UI/components/assets may be compared selectively after a component-level diff and regression testing. Full evidence is in `docs/audits/P1_R7_SOURCE_AND_RC486_RECONCILIATION_20261203.md`.
