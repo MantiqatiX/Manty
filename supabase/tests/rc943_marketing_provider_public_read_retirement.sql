@@ -205,6 +205,20 @@ BEGIN
   IF pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','SELECT') THEN
     RAISE EXCEPTION 'RC943_ANON_PROVIDER_PROFILE_RAW_READ_SUCCEEDED';
   END IF;
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns c
+    WHERE c.table_schema='public'
+      AND c.table_name='marketing_provider_profiles'
+      AND (
+        has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'SELECT')
+        OR has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'INSERT')
+        OR has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'UPDATE')
+        OR has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'REFERENCES')
+      )
+  ) THEN
+    RAISE EXCEPTION 'RC943_ANON_PROVIDER_PROFILE_COLUMN_ACCESS_REMAINS';
+  END IF;
   IF pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','status','UPDATE') THEN
     RAISE EXCEPTION 'RC943_PROVIDER_OWNER_CAN_UPDATE_APPROVAL_STATUS';
   END IF;
