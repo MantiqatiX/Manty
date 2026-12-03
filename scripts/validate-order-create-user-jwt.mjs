@@ -15,7 +15,7 @@ export function validateOrderCreateUserJwt(source) {
     "Order creation must resolve the public Supabase key from the supported environment variables.",
   );
   requireMatch(
-    /const userClient\s*=\s*createClient\(url,\s*publicKey,[\s\S]*?global:\s*\{\s*headers:\s*\{\s*Authorization:\s*`Bearer \\?\$\{token\\?\}`\s*\}/,
+    /const userClient\s*=\s*createClient\(url,\s*publicKey,[\s\S]*?global:\s*\{\s*headers:\s*\{\s*Authorization:\s*`Bearer \$\{token\}`\s*\}/,
     "Order creation must create a user-scoped Supabase client carrying the verified bearer JWT.",
   );
   requireMatch(
