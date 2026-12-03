@@ -181,7 +181,7 @@ const backlogRequirements = [
   "RC927 is merged source-only",
 ];
 for (const required of backlogRequirements) {
-  assert.ok(backlog.includes(required), "Release backlog is missing current 88-version gate text: " + required);
+  assert.ok(backlog.includes(required), "Release backlog is missing current 91-version gate text: " + required);
 }
 assert.ok(!backlog.includes("76 required migration IDs"), "Release backlog still describes 76 as the current required migration count.");
 assert.ok(!backlog.includes("0/76 present") && !backlog.includes("0/78 exact required identifiers"), "Release backlog still uses a superseded migration status.");
@@ -216,9 +216,9 @@ assert.equal(schemaCheckpoint20261203.exact_required_source_id_recheck.current_e
 const latestMissingObjectRows = requiredObjectAudit20261130.split("\n").filter((line) => line.startsWith("| `public."));
 assert.equal(latestMissingObjectRows.length, 42, "2026-11-30 79-object read-back must itemize all 42 missing contract entries.");
 assert.ok(requiredObjectAudit20261130.includes("| **Total** | **79** | **37** | **42** |"), "Current object audit must document the 37/79 versus 42/79 result.");
-assert.equal(schemaCheckpoint20261130.live_migration_ledger.row_count, 315, "Current schema checkpoint must contain the 315-row live migration inventory.");
-assert.equal(schemaCheckpoint20261130.source_release_contract.required_version_count, 89, "Current schema checkpoint must reference the 89-version source contract.");
-assert.equal(schemaCheckpoint20261130.source_release_contract.exact_live_version_matches, 0, "Current schema checkpoint must not overstate the exact 0/89 live ID intersection.");
+assert.equal(schemaCheckpoint20261130.live_migration_ledger.row_count, 315, "Historical Nov-30 schema checkpoint must retain the 315-row inventory.");
+assert.equal(schemaCheckpoint20261130.source_release_contract.required_version_count, 89, "Historical Nov-30 schema checkpoint must retain its 89-version source contract.");
+assert.equal(schemaCheckpoint20261130.source_release_contract.exact_live_version_matches, 0, "Historical Nov-30 schema checkpoint must retain its exact 0/89 source-ID intersection.");
 assert.equal(schemaCheckpoint20261130.required_object_probe.missing_entries.length, 42, "Current schema checkpoint must retain all 42 missing object-contract entries.");
 const missingObjectRows = requiredObjectAudit.match(/^\| `public\.[^`]+` \|/gm) ?? [];
 const missingObjectNames = missingObjectRows.map((line) => line.split("|")[1].trim().slice(1, -1));
