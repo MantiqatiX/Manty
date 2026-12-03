@@ -5660,3 +5660,11 @@ Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 - [ ] Dedicated PostgreSQL 17 behavioral workflow must pass before source acceptance; static source checks alone are insufficient. Do not apply the candidate migration to Production or deploy Edge functions from this PR.
 - **Safety:** 11 source artifacts were reconstructed from read-only live SQL statements and added to the candidate branch; candidate forward migration/test source only. No live Production migration, SQL write, GRANT/RLS/Auth change, Edge deployment, payment or business-data mutation occurred.
 
+### P1 follow-up — order-status Edge caller parity (2026-12-03)
+
+- [x] Aligned current-main `supabase/functions/order-status-update/index.ts` with live Production v7 behavior: validate user bearer through `auth.getUser(token)`, validate payload and status allowlist, then call the RPC with the end-user JWT via the anon/publishable client (not the service-role RPC client).
+- [x] Added static contract assertions for the user-JWT invocation and request-validation boundary; wired the Edge source into the dedicated PostgreSQL 17 workflow path filters.
+- [ ] Await exact-head Edge/static and PostgreSQL 17 behavioral workflow results before treating this source change as accepted. No Edge deployment was performed.
+
+Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
+
