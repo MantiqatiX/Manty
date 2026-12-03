@@ -3,3 +3,25 @@
 -- Public provider discovery continues through curated service-role Edge projections.
 -- This does not alter authenticated or service_role table privileges.
 REVOKE ALL PRIVILEGES ON TABLE public.marketing_provider_profiles FROM anon;
+
+
+-- A table-level REVOKE does not remove independent column-level grants.
+-- Retire any legacy anonymous column ACLs as well.
+DO $column_acl$
+DECLARE
+  v_column record;
+BEGIN
+  FOR v_column IN
+    SELECT a.attname
+    FROM pg_catalog.pg_attribute a
+    WHERE a.attrelid='public.marketing_provider_profiles'::regclass
+      AND a.attnum>0
+      AND NOT a.attisdropped
+  LOOP
+    EXECUTE pg_catalog.format(
+      'REVOKE ALL PRIVILEGES (%I) ON TABLE public.marketing_provider_profiles FROM anon',
+      v_column.attname
+    );
+  END LOOP;
+END;
+$column_acl$;
