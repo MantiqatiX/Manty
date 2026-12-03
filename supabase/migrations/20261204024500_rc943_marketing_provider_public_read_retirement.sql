@@ -295,6 +295,18 @@ begin
      or pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','INSERT')
      or pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','UPDATE')
      or pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','DELETE')
+     or exists (
+       select 1
+       from information_schema.columns c
+       where c.table_schema='public'
+         and c.table_name='marketing_provider_profiles'
+         and (
+           pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'SELECT')
+           or pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'INSERT')
+           or pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'UPDATE')
+           or pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'REFERENCES')
+         )
+     )
      or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','INSERT')
      or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','UPDATE')
      or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','DELETE')
