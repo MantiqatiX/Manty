@@ -5617,6 +5617,7 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 
 - [x] Read-only inventory of active Production and isolated DEMO Supabase projects.
 - [x] Confirmed live migration ledgers: Production 328 rows through `20261203195847`; DEMO 17 rows through `20261203193922`. The prior Production snapshot in this TODO was 315 rows; refresh the 89-version source/alias/physical-effect crosswalk before any release decision.
+- [x] Intersected the canonical 89 required source version IDs against all 328 live Production rows: **0/89 exact IDs found**. This is an identity mismatch only; physical effects/aliases remain to be reconciled and no ledger rows were synthesized.
 - [x] Verified registry-backed `mnty_can_platform_admin` and `mnty_is_registered_platform_admin` definitions in both environments: SECURITY DEFINER, empty search_path, explicit non-anonymous identity and private registry membership.
 - [x] Confirmed Production and DEMO `create_order_backend` signatures match but their authorization/validation bodies differ; preserve the Production contract and test DEMO separately.
 - [x] Compared four deployed catalog Edge entrypoints with current main: `catalog-admin`, `catalog-platform-admin`, `public-catalog`, `public-catalog-directory`; all differ byte-for-byte. DEMO `catalog-admin` includes `ITEM_DETAILS_UPDATE`, absent from current main. Semantic diff remains required; no Edge deployment performed.
