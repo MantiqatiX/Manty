@@ -9009,6 +9009,44 @@
         "production_bytes": 11538,
         "byte_identical": false
       }
+    },
+    "rc486_physical_effect_check": {
+      "checked_at": "2026-12-03",
+      "live_ledger_version": "20261202232634",
+      "live_ledger_name": "catalog_price_scope_version_lock",
+      "live_ledger_statement_count": 1,
+      "unique_index_name": "catalog_item_prices_scope_version_uidx",
+      "unique_index_definition": "(catalog_item_id, COALESCE(branch_id, ''::character varying), version)",
+      "index_key_equivalent_to_rc486_source": true,
+      "null_version_rows": 0,
+      "duplicate_item_branch_version_groups": 0,
+      "advisory_lock_before_max_version": true,
+      "live_lock_function": "pg_advisory_xact_lock(hashtextextended(p_catalog_item_id::text || '|' || coalesce(p_branch_id, ''), 0))",
+      "live_function_search_path": "public",
+      "live_function_registry_root_guard": false,
+      "live_function_strict_anonymous_claim_guard": false,
+      "disposition": "Concurrency/uniqueness physical effects are present via a later forward-repair record, but the live function is not the full RC486/RC923/RC925 source contract. Keep price writes fail-closed."
     }
+  },
+  "uploaded_ai_studio_r7_source_reconciliation_20261203": {
+    "checked_at": "2026-12-03",
+    "archive_name": "bizcatalog-manager (11).zip",
+    "sha256": "210da1638eb9b1f02c9db9d27ff5ef14d22bd497fec8b2fc8d9ada0f98df2d8b",
+    "zip_integrity": "PASS",
+    "files": 233,
+    "directory_entries": 37,
+    "embedded_app_id": "e1f944a4-772e-480a-b554-0777f7e9bc47",
+    "release_manifest_version": "R7-v7.0.0",
+    "build_timestamp": "2026-11-10T19:20:00.000Z",
+    "disposition": "DO_NOT_DEPLOY_OR_MERGE_R7_BACKEND_OR_MIGRATION; selective UI/assets comparison only",
+    "blockers": [
+      "Supabase project ref moyhiluyhjsujhwlyweuu differs from live Production moyhiluyhjsujhwlyeuu",
+      "local .data/production-live-db.json described as authoritative, conflicting with Supabase-authoritative source of truth",
+      "POST /api/supabase/sync and /api/supabase/pull have no caller identity check in handlers; they can use SUPABASE_SERVICE_ROLE_KEY",
+      "fixed fallback values for PAYMOB_HMAC_SECRET, SESSION_JWT_SECRET and BACKUP_ENCRYPTION_SALT",
+      "schema SQL creates 7 tables/7 RLS-enabled tables/7 policies while accompanying docs claim 11 or 24 tables",
+      "99/99 historical TEST_REPORT not reproducible from supplied archive: no test script or node_modules included"
+    ],
+    "evidence_ref": "docs/audits/P1_R7_SOURCE_AND_RC486_RECONCILIATION_20261203.md"
   }
 }
