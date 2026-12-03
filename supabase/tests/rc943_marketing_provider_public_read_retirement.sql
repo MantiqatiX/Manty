@@ -222,6 +222,30 @@ BEGIN
   IF pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','status','UPDATE') THEN
     RAISE EXCEPTION 'RC943_PROVIDER_OWNER_CAN_UPDATE_APPROVAL_STATUS';
   END IF;
+  IF pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','INSERT')
+     OR pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','UPDATE')
+     OR pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','DELETE')
+     OR pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','MAINTAIN')
+     OR pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','REFERENCES')
+     OR pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','TRIGGER')
+     OR pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','TRUNCATE') THEN
+    RAISE EXCEPTION 'RC943_AUTHENTICATED_UNNECESSARY_TABLE_PRIVILEGE_REMAINS';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns c
+    WHERE c.table_schema='public'
+      AND c.table_name='marketing_provider_profiles'
+      AND (
+        has_column_privilege('authenticated','public.marketing_provider_profiles',c.column_name,'INSERT')
+        OR (
+          c.column_name NOT IN ('profile_image_path','settings','updated_at')
+          AND has_column_privilege('authenticated','public.marketing_provider_profiles',c.column_name,'UPDATE')
+        )
+      )
+  ) THEN
+    RAISE EXCEPTION 'RC943_AUTHENTICATED_COLUMN_WRITE_PRIVILEGE_REMAINS';
+  END IF;
   IF NOT pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','profile_image_path','UPDATE') THEN
     RAISE EXCEPTION 'RC943_PROVIDER_OWNER_LOST_PROFILE_BRANDING_UPDATE';
   END IF;
