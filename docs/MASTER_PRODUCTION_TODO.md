@@ -5668,3 +5668,10 @@ Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 
 Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 
+### P1 test hardening — malformed Orders permission values (2026-12-03)
+
+- [x] The candidate RPC now rejects unsupported `modules.ORDERS` JSON types rather than treating an unexpected string or number as an omitted/default permission.
+- [x] Array expansion uses a typed CASE fallback to an empty JSON array, avoiding calls to `jsonb_array_elements_text` on an object/scalar value.
+- [x] Object `update`, `write`, and `manage` flags must be actual JSON Boolean `true` when declared; string values such as `"true"` and explicit nulls do not grant write permission.
+- [x] Added a malformed scalar permission fixture and an integration denial assertion.
+- [ ] Await PostgreSQL 17 execution of the complete fixture and regression suite.
