@@ -153,7 +153,7 @@ begin
  end;
  return jsonb_build_object('id',p_ride_id,'accepted_bid_id',p_bid_id,'status','ACCEPTED','financial',v_fin);
 end
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.confirm_mantigo_cash_payment_backend(p_user_id uuid, p_ride_id text)
  RETURNS jsonb
@@ -186,7 +186,7 @@ begin
     values('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_user_id,'MANTIGO_NOTIFICATION_FAILED','MANTIGO_RIDE',p_ride_id,'{}'::jsonb,jsonb_build_object('notification_type','MANTIGO_PAYMENT','error',sqlerrm),'PARTIAL');
   end;
   return jsonb_build_object('ride_id',p_ride_id,'payment_status','CASH_CONFIRMED','commission_rate',v_rate,'commission_amount',v_commission,'captain_net_amount',v_net,'settlement_status','READY','idempotent',false);
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.create_mantigo_bid_backend(p_user_id uuid, p_ride_id text, p_captain_name text, p_captain_phone text, p_captain_rating numeric, p_vehicle_category text, p_vehicle_model text, p_vehicle_plate text, p_offered_price numeric, p_eta_minutes integer, p_captain_message text)
  RETURNS jsonb
@@ -262,7 +262,7 @@ begin
   end;
   return jsonb_build_object('id',v_id,'status','OFFERED');
 end
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.create_mantigo_ride_backend(p_user_id uuid, p_customer_name text, p_customer_phone text, p_vehicle_category text, p_ride_type text, p_pickup_location text, p_destination_location text, p_proposed_price numeric, p_note text)
  RETURNS jsonb
@@ -288,7 +288,7 @@ begin
    values('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_user_id,'MANTIGO_NOTIFICATION_FAILED','MANTIGO_RIDE',v_id,'{}'::jsonb,jsonb_build_object('notification_type','MANTIGO_CREATED','error',sqlerrm),'PARTIAL');
  end;
  return jsonb_build_object('id',v_id,'status','OPEN');
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.create_mantigo_ride_backend_v2(p_user_id uuid, p_customer_name text, p_customer_phone text, p_vehicle_category text, p_ride_type text, p_pickup_location text, p_destination_location text, p_proposed_price numeric, p_note text, p_idempotency_key text, p_pickup_lat double precision DEFAULT NULL::double precision, p_pickup_lon double precision DEFAULT NULL::double precision, p_destination_lat double precision DEFAULT NULL::double precision, p_destination_lon double precision DEFAULT NULL::double precision)
  RETURNS jsonb
@@ -350,7 +350,7 @@ begin
   );
 
   return jsonb_build_object('id',v_id,'status','OPEN','idempotent_replay',false);
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.expire_stale_mantigo_rides_backend(p_admin_user_id uuid, p_age_minutes integer DEFAULT 30)
  RETURNS jsonb
@@ -384,7 +384,7 @@ begin
    end if;
  end loop;
  return jsonb_build_object('expired_count',v_count,'age_minutes',p_age_minutes);
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.get_mantigo_admin_dashboard_backend(p_admin_user_id uuid)
  RETURNS jsonb
@@ -416,7 +416,7 @@ begin
   'unsettled',coalesce((select sum(captain_net_amount) from public.mantigo_financial_ledger where settlement_status in('READY','HELD')),0)
  ) into v_result from public.mantigo_rides;
  return v_result;
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.get_mantigo_admin_financial_report_backend(p_admin_user_id uuid, p_from timestamp with time zone DEFAULT NULL::timestamp with time zone, p_to timestamp with time zone DEFAULT NULL::timestamp with time zone)
  RETURNS jsonb
@@ -459,7 +459,7 @@ begin
 
   return v_ledger;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_mantigo_captain_earnings_backend(p_user_id uuid)
  RETURNS jsonb
@@ -535,7 +535,7 @@ begin
     'unsettled',v_unsettled,'paid_rides',v_paid
   );
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.list_mantigo_captain_rides_backend(p_user_id uuid)
  RETURNS TABLE(id text, customer_name text, vehicle_category text, ride_type text, pickup_location text, destination_location text, proposed_price numeric, accepted_bid_id text, status text, updated_at timestamp with time zone)
@@ -553,7 +553,7 @@ begin
  join public.mantigo_bids b on b.ride_id=r.id and b.captain_id=p_user_id and b.status='ACCEPTED'
  order by r.updated_at desc
  limit 100;
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.list_mantigo_customer_rides_backend(p_user_id uuid, p_ride_id text DEFAULT NULL::text)
  RETURNS jsonb
@@ -599,7 +599,7 @@ begin
 
   return v_result;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.list_open_mantigo_rides_backend(p_user_id uuid)
  RETURNS TABLE(id text, customer_name text, vehicle_category text, ride_type text, pickup_location text, destination_location text, proposed_price numeric, note text, status text, created_at timestamp with time zone, bid_count bigint)
@@ -620,7 +620,7 @@ begin
  group by r.id
  order by r.created_at desc
  limit 100;
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.lock_mantigo_fare_backend(p_user_id uuid, p_ride_id text)
  RETURNS jsonb
@@ -674,7 +674,7 @@ begin
   return jsonb_build_object('id',v_id,'ride_id',p_ride_id,'gross_amount',v_amount,
     'payment_status','REQUIRED','settlement_status','NOT_READY','idempotent',false);
 end
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.mantigo_rate_ride(p_ride_id text, p_rating integer, p_comment text DEFAULT ''::text)
  RETURNS uuid
@@ -703,7 +703,7 @@ begin
     values('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',v_uid,'MANTIGO_NOTIFICATION_FAILED','MANTIGO_RIDE',p_ride_id,'{}'::jsonb,jsonb_build_object('notification_type','MANTIGO_RATING','error',sqlerrm),'PARTIAL');
   end;
   return v_rating_id;
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.match_mantigo_ride_backend(p_user_id uuid, p_ride_id text, p_limit integer DEFAULT 10)
  RETURNS TABLE(captain_id uuid, vehicle_category text, vehicle_model text, rating numeric, completed_rides integer, distance_km numeric, match_score numeric)
@@ -770,7 +770,7 @@ begin
   where distance_km is null or distance_km<=50
   order by match_score desc, distance_km nulls last, last_seen_at desc nulls last
   limit p_limit;
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.mnty_business_employee_upsert(p_tenant_id character varying, p_business_id uuid, p_job_position_id uuid, p_full_name text, p_email text, p_phone text DEFAULT ''::text, p_user_id uuid DEFAULT NULL::uuid, p_status text DEFAULT 'INVITED'::text, p_permission_overrides jsonb DEFAULT '{}'::jsonb, p_branch_id character varying DEFAULT NULL::character varying, p_employee_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
@@ -867,7 +867,7 @@ begin
     jsonb_build_object('business_id',p_business_id,'branch_id',v_employee.branch_id,'user_id',v_employee.user_id,'job_position_id',v_employee.job_position_id,'full_name',v_employee.full_name,'email',v_employee.email,'status',v_employee.status,'permission_overrides',v_employee.permission_overrides),'SUCCESS');
   return jsonb_build_object('id',v_employee.id,'business_id',v_employee.business_id,'user_id',v_employee.user_id,'job_position_id',v_employee.job_position_id,'status',v_employee.status);
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.mnty_platform_admin_assign_custom_role(p_user_id uuid, p_role_id uuid, p_tenant_id character varying DEFAULT NULL::character varying, p_business_id uuid DEFAULT NULL::uuid, p_branch_id character varying DEFAULT NULL::character varying, p_is_active boolean DEFAULT true, p_assignment_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
@@ -960,7 +960,7 @@ begin
   return jsonb_build_object('id',v_assignment.id,'user_id',v_assignment.user_id,
     'role_id',v_assignment.role_id,'is_active',v_assignment.is_active);
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.review_mantigo_captain_application(p_admin_user_id uuid, p_captain_id uuid, p_decision text, p_vehicle_category text DEFAULT NULL::text, p_vehicle_model text DEFAULT NULL::text, p_vehicle_plate text DEFAULT NULL::text, p_service_areas jsonb DEFAULT NULL::jsonb)
  RETURNS jsonb
@@ -1007,7 +1007,7 @@ begin
 
   return jsonb_build_object('captain_id',p_captain_id,'status',v_status,'verification_status',v_verification);
 end
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.set_mantigo_financial_config_backend(p_admin_user_id uuid, p_commission_rate numeric, p_currency text DEFAULT 'EGP'::text)
  RETURNS jsonb
@@ -1029,7 +1029,7 @@ begin
     jsonb_build_object('commission_rate',p_commission_rate,'currency',upper(coalesce(nullif(trim(p_currency),''),'EGP'))),'SUCCESS');
   return jsonb_build_object('commission_rate',p_commission_rate,'currency',upper(coalesce(nullif(trim(p_currency),''),'EGP')));
 end
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.settle_mantigo_captain_backend(p_admin_user_id uuid, p_ride_id text, p_channel text DEFAULT 'BANK_TRANSFER'::text)
  RETURNS jsonb
@@ -1062,7 +1062,7 @@ begin
     values('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_admin_user_id,'MANTIGO_NOTIFICATION_FAILED','MANTIGO_RIDE',p_ride_id,'{}'::jsonb,jsonb_build_object('notification_type','MANTIGO_SETTLEMENT','error',sqlerrm),'PARTIAL');
   end;
   return jsonb_build_object('ride_id',p_ride_id,'settlement_status','SETTLED','settlement_reference','MGO-SET-'||p_ride_id,'provider_result',v_result,'idempotent',false);
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.submit_mantigo_captain_application(p_user_id uuid, p_vehicle_category text, p_vehicle_model text, p_vehicle_plate text, p_service_areas jsonb DEFAULT '[]'::jsonb)
  RETURNS jsonb
@@ -1109,7 +1109,7 @@ begin
 
   return jsonb_build_object('captain_id',p_user_id,'status','PENDING','verification_status','PENDING','idempotent',false);
 end
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.update_mantigo_captain_presence_backend(p_user_id uuid, p_availability_status text, p_current_lat double precision DEFAULT NULL::double precision, p_current_lon double precision DEFAULT NULL::double precision)
  RETURNS jsonb
@@ -1146,7 +1146,7 @@ begin
   );
   return jsonb_build_object('captain_id',p_user_id,'availability_status',p_availability_status,'vehicle_category',v_category,'status',v_status,'verification_status',v_verification);
 end
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.update_mantigo_trip_status_backend(p_user_id uuid, p_ride_id text, p_target_status text, p_reason text DEFAULT NULL::text)
  RETURNS jsonb
@@ -1212,7 +1212,7 @@ begin
    end;
  end if;
  return jsonb_build_object('id',p_ride_id,'previous_status',v_status,'status',v_target,'payment_status',v_payment_status,'reason',p_reason);
-end $function$
+end $function$;
 
 DO $postflight$
 DECLARE
