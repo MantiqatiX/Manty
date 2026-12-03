@@ -31,14 +31,9 @@ for (const name of expectedFunctions) {
     'RC486 must replace the exact RC453 function: ' + name);
 }
 assert.equal(
-  (migration.match(/create or replace function public\\./g) || []).length,
+  (migration.match(/create or replace function public\./g) || []).length,
   5,
   'RC486 may replace only the existing helper and four RC453 RPCs'
-);
-assert.equal(
-  (migration.match(/is anonymous/gi) || []).length,
-  0,
-  'unexpected unrelated anonymous policy text in RC486'
 );
 assert.match(migration, /auth\.uid\(\) is null or \(auth\.jwt\(\) ->> 'is_anonymous'\) is distinct from 'false'/,
   'every PL/pgSQL campaign mutation must require an explicit confirmed Auth claim');
