@@ -314,7 +314,11 @@ assert.match(createServer, /INVALID_PAYMENT_DUE_DATE/, 'backend must validate th
 assert.match(createServer, /INVALID_PAYMENT_GRACE_PERIOD/, 'backend must validate the grace period range');
 assert.match(backend, /INVALID_ADMIN_WHATSAPP/, 'server must validate platform WhatsApp settings');
 assert.match(backend, /INVALID_DEFAULT_COMMISSION/, 'server must validate platform commission input');
-assert.match(backend, /const merged = \{ \.\.\.current, \.\.\.safe \}/, 'partial platform settings saves must preserve existing settings');
+assert.match(backend, /mnty_platform_admin_save_bizcatalog_settings_backend/, 'Platform settings saves must use the transaction-atomic database RPC.');
+assert.match(backend, /p_settings: safe/, 'Only the validated platform-settings allowlist may reach the atomic database RPC.');
+assert.doesNotMatch(backend, /service\.from\("bizcatalog_platform_settings"\)\.upsert\(/, 'The legacy non-atomic platform settings upsert must be removed.');
+assert.match(backend, /ATOMIC_SETTINGS_WRITE_FAILED/, 'Atomic settings failures must be surfaced to the caller rather than reported as success.');
+assert.match(backend, /mnty_platform_admin_bizcatalog_settings_write_ready/, 'The Edge Function must report write readiness from the protected server-side capability function.');
 
 const auditHelperStart = backend.indexOf("const writeAuditLog = async");
 const auditHelperEnd = backend.indexOf('if (action === "GET_SETTINGS")', auditHelperStart);
