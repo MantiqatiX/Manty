@@ -97,16 +97,16 @@ declare
   v_config text;
 begin
   if v_oid is null then
-    raise exception 'RC485_TARGETED_AD_FUNCTION_MISSING';
+    raise exception 'P9_GEO_01_TARGETED_AD_FUNCTION_MISSING';
   end if;
   select coalesce(array_to_string(p.proconfig, ','), '') into v_config
   from pg_catalog.pg_proc p where p.oid=v_oid;
   if v_config not in ('search_path=""','search_path=') then
-    raise exception 'RC485_TARGETED_AD_EMPTY_SEARCH_PATH_REQUIRED:%',v_config;
+    raise exception 'P9_GEO_01_TARGETED_AD_EMPTY_SEARCH_PATH_REQUIRED:%',v_config;
   end if;
   if not has_function_privilege('anon',v_oid,'EXECUTE')
      or not has_function_privilege('authenticated',v_oid,'EXECUTE') then
-    raise exception 'RC485_PUBLIC_TARGETED_AD_EXECUTE_GRANTS_REQUIRED';
+    raise exception 'P9_GEO_01_PUBLIC_TARGETED_AD_EXECUTE_GRANTS_REQUIRED';
   end if;
 end;
 $rc485_postflight$;
