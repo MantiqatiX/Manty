@@ -1319,11 +1319,15 @@ async function loadMarketingCampaignData(){
 }
 function marketingCampaignWorkspace(){
  const activeBusinessId=String(live.businessId||'');
- const campaigns=(Array.isArray(live.marketingCampaigns)?live.marketingCampaigns:[]).filter(c=>activeBusinessId&&String(c.business_id||'')===activeBusinessId);
- const participants=(Array.isArray(live.marketingCampaignParticipants)?live.marketingCampaignParticipants:[]).filter(p=>activeBusinessId&&String(p.business_id||'')===activeBusinessId);
- const providers=(Array.isArray(live.marketingCampaignProviders)?live.marketingCampaignProviders:[]).filter(p=>!live.businessId||String(p.business_id||'')!==String(live.businessId));
+
  const role=String(live.role||'').toUpperCase();
  const canManage=Boolean(live.businessId&&['SUPER_ADMIN','ADMIN','OWNER','BUSINESS_OWNER','MANAGER'].includes(role)&&!(live.marketingCampaignErrors||[]).some(e=>['marketing_campaigns','marketing_campaign_participants'].includes(e)));
+ const allCampaigns=Array.isArray(live.marketingCampaigns)?live.marketingCampaigns:[];
+ const allParticipants=Array.isArray(live.marketingCampaignParticipants)?live.marketingCampaignParticipants:[];
+ const ownInvitationCampaignIds=new Set(allParticipants.filter(p=>myProviderId&&String(p.provider_id||'')===myProviderId).map(p=>String(p.campaign_id||'')));
+ const campaigns=allCampaigns.filter(c=>(canManage&&activeBusinessId&&String(c.business_id||'')===activeBusinessId)||ownInvitationCampaignIds.has(String(c.id)));
+ const participants=allParticipants.filter(p=>(canManage&&activeBusinessId&&String(p.business_id||'')===activeBusinessId)||(myProviderId&&String(p.provider_id||'')===myProviderId));
+ const providers=Array.isArray(live.marketingCampaignProviders)?live.marketingCampaignProviders:[];
  const campaignIdempotencyStorageKey='MNTYMarketingCampaignIdempotencyKey:'+String(live.businessId||'none');
  const campaignIdempotencyKey=(()=>{
   try{
