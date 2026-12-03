@@ -4632,4 +4632,8 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [ ] Dedicated PostgreSQL 17 behavioral workflow must pass before source acceptance; static source checks alone are insufficient. Do not apply the candidate migration to Production or deploy Edge functions from this PR.
 - **Safety:** 11 source artifacts were reconstructed from read-only live SQL statements and added to the candidate branch; candidate forward migration/test source only. No live Production migration, SQL write, GRANT/RLS/Auth change, Edge deployment, payment or business-data mutation occurred.
 
+### P1 follow-up — deployed order-status source parity correction (2026-12-03)
 
+- [x] The current-main order-status Edge source initially differed from Production v7 (1,979 vs 3,190 bytes) and called the RPC through the service-role client. Replaced the branch source with the exact deployed v7 caller contract: validate user token with `auth.getUser`, validate body size/UUID/tenant/status/reason, and invoke the RPC using the user's JWT through the anon/publishable client.
+- [x] Added static assertions and a workflow path trigger for the Edge caller. The order-status entrypoint is byte-aligned in this branch with Production v7; no Edge deployment was performed.
+- [ ] Seven other Production catalog/order/payment/finance entrypoints remain byte-different from current main and need semantic review.
