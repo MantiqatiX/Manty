@@ -96,6 +96,7 @@ assert.match(adminOverviewSource, /business\.governorate/);
 assert.match(adminOverviewSource, /product\.type === 'service'/);
 assert.match(adminOverviewSource, /subscriberDirectoryError/);
 assert.match(adminOverviewSource, /admin-report-subscribers-unavailable/);
+assert.ok(adminOverviewSource.includes('const safe = /^[\\t\\r ]*[=+@-]/.test(raw)'), 'CSV labels must be neutralized against spreadsheet formula injection.');
 assert.doesNotMatch(adminOverviewSource, /subscriber\.email|subscriber\.phone|actor_email|old_values|new_values/,
   'Operational CSV reports must not export user PII or audit payloads.');
 console.log('P4_OPERATIONAL_REPORTS_PRIVACY_AND_DATA_AVAILABILITY=PASS');
