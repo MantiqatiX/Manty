@@ -1,0 +1,116 @@
+# P1 Backend Live Recheck — 2026-12-03
+
+## Scope and safety
+
+Read-only inspection of the two active Supabase projects connected to MantiqatiX. No SQL writes, migrations, grants, RLS changes, Auth-setting changes, Edge deployments, payment actions, or application-data mutations were performed.
+
+- Production: `MANTIQATIX FINAL`, project ref `moyhiluyhjsujhwlyeuu`, PostgreSQL 17.6.1.155, ACTIVE_HEALTHY.
+- Isolated test environment: `MantiqatiX-DEMO`, project ref `lkijdgqanbqjudiducjt`, PostgreSQL 17.11.0.003, ACTIVE_HEALTHY.
+
+## 1. Migration ledger — current live counts
+
+| Environment | Live migration rows | Latest version | Latest name |
+|---|---:|---|---|
+| Production | 328 | `20261203195847` | `platform_admin_helper_registry_only` |
+| DEMO | 17 | `20261203193922` | `platform_admin_helper_registry_only` |
+
+The canonical production reconciliation record last captured 315 Production rows through `20261128075604` and an 89-version release contract. The live Production ledger has since advanced to 328 rows. The existing 89-version source/alias/effect crosswalk must be refreshed against the 328-row ledger before any release decision.
+
+The DEMO ledger is intentionally separate and is not a chronological copy of Production. Its 17 versions are DEMO-specific and must not be replayed into Production.
+
+### Recent Production ledger additions visible in the live read
+
+- `20261130214332` — `rc928_catalog_profile_promotional_gallery_atomic_write`
+- `20261130214439` — `rc929_orders_confirmed_auth_claim_guard`
+- `20261202232634` — `catalog_price_scope_version_lock`
+- `20261203032811` — `grant_authenticated_order_backend_rpcs`
+- `20261203033659` — `enforce_branch_scope_on_order_status_updates`
+- `20261203033921` — `honor_order_update_membership_permissions`
+- `20261203034849` — `honor_read_only_order_membership_permissions`
+- `20261203034936` — `enforce_array_order_module_write_permissions`
+- `20261203035112` — `require_explicit_order_module_write_permission`
+- `20261203035132` — `restrict_customer_order_cancellation_to_pending`
+- `20261203040253` — `harden_authenticated_order_rpc_public_catalog_guards`
+- `20261203195838` — `platform_admin_registry_boolean_guard`
+- `20261203195847` — `platform_admin_helper_registry_only`
+
+These ledger rows prove that versions are recorded as applied; they do not by themselves prove source-file parity, all physical effects, or successful restore/replay.
+
+## 2. Platform-admin RPC readback
+
+Both live environments currently define:
+
+- `public.mnty_can_platform_admin()` as SECURITY DEFINER with an empty search_path, delegating to `public.mnty_is_registered_platform_admin()`.
+- `public.mnty_is_registered_platform_admin()` as SECURITY DEFINER with an empty search_path, requiring a non-null `auth.uid()`, an explicit non-anonymous JWT claim, and a matching row in `private.platform_admins`.
+
+The helper definitions read back consistently in Production and DEMO. This verifies the current helper definitions only; it is not a complete review of every privileged RPC, RLS consumer, grant, or caller.
+
+## 3. Order RPC contract drift between Production and DEMO
+
+The live `public.create_order_backend` definitions are not identical.
+
+- Production requires `auth.uid() = p_customer_id`, requires an active branch, requires the catalog to be published and operational, checks provider availability, validates customer details and item bounds, and calculates a server-authoritative pricing snapshot.
+- DEMO permits a service-role invocation path while binding ordinary authenticated calls to `auth.uid()`; its branch and customer-detail checks are not identical to Production.
+
+This difference may be intentional for isolated test execution, but it must be documented and covered by environment-specific tests. Do not copy the DEMO RPC body into Production or weaken the Production contract.
+
+## 4. Edge Function source/deployment parity
+
+The current main-branch entrypoint files and deployed entrypoints were compared for four catalog functions. None of the four deployed entrypoints is byte-identical to current main.
+
+| Function | Main source bytes | DEMO version / bytes | Production version / bytes |
+|---|---:|---:|---:|
+| `catalog-admin` | 43,633 | v3 / 50,610 | v34 / 50,406 |
+| `catalog-platform-admin` | 68,051 | v3 / 67,302 | v25 / 63,471 |
+| `public-catalog` | 14,267 | v3 / 14,521 | v14 / 14,312 |
+| `public-catalog-directory` | 25,794 | v3 / 26,053 | v25 / 20,641 |
+
+The deployed DEMO `catalog-admin` contains an `ITEM_DETAILS_UPDATE` action that is not present in current main. Other extracted action-name sets matched for the compared catalog functions, but byte-level mismatch requires a semantic diff before any deployment or parity claim.
+
+The main frontend's `apps/catalog-frontend/src/lib/production.ts` invokes Supabase functions directly (including `catalog-admin`, `catalog-platform-admin`, `public-catalog-directory`, and `public-catalog`). The separate DEMO `api-candidate` function is active at v1 but is not the current frontend's canonical invocation path; do not treat it as a replacement API without an explicit contract migration.
+
+## 5. Realtime and offline synchronization
+
+Both Production and DEMO currently publish the same five tables to `supabase_realtime`:
+
+- `approval_requests`
+- `mantigo_bids`
+- `mantigo_rides`
+- `notifications`
+- `order_status_history`
+
+Both environments have a `public.sync_logs` table with tenant, business, user, entity, operation, sync status, conflict-resolution and timestamps. The inspected public schema contains no dedicated outbox/offline queue table, and the function inventory contains no RPC named for sync, offline, outbox, or replay. Therefore a durable offline mutation queue and conflict-replay contract are not yet verified; `sync_logs` alone is not proof of a complete offline engine.
+
+## 6. Security Advisor snapshot and review boundaries
+
+Latest available Security Advisor snapshots on 2026-12-03:
+
+| Finding | Production | DEMO |
+|---|---:|---:|
+| RLS-enabled tables with no policies (INFO) | 10 | 6 |
+| SECURITY DEFINER functions executable by anon (WARN) | 1 | 1 |
+| SECURITY DEFINER functions executable by authenticated (WARN) | 69 | 39 |
+| Leaked-password protection disabled (WARN) | 1 | 1 |
+
+These are review findings, not proof that every flagged function is exploitable. Review each function body, ACL, JWT assumptions, tenant/business/branch checks, and intended public contract before changing grants or policies. Do not mass-revoke EXECUTE or add blanket policies.
+
+DEMO also has `private.mantiqatix_demo_bootstrap_ledger` with RLS disabled, flagged by the table inventory. A separate privilege read found no anon USAGE on `private`, no anon/authenticated SELECT or INSERT on this table, and no service_role SELECT or INSERT. This narrows the observed direct Data API exposure but does not remove the need to review the table's intended access and RLS posture. No remediation was applied.
+
+## 7. P1 disposition
+
+- Migration reconciliation: **IN PROGRESS / BLOCKING RELEASE** — refresh the 89-version identity/alias/effect crosswalk against 328 live rows and current source.
+- RPC/API contract parity: **IN PROGRESS** — document Production-vs-DEMO order contract differences and semantically diff the four catalog Edge bundles.
+- Edge Function parity: **IN PROGRESS** — four critical catalog entrypoints differ from current main; do not deploy isolated functions.
+- Realtime: **PARTIAL** — five tables are published; validate the required event coverage and tenant-safe subscription behavior.
+- Offline synchronization: **NOT VERIFIED** — only sync_logs was found; design/test an idempotent outbox and conflict-resolution contract before calling this complete.
+
+## Next safe work
+
+1. Refresh the exact 89-version release manifest and alias/effect crosswalk against the 328-row live Production ledger, without replaying or applying anything.
+2. Produce semantic diffs for the four catalog Edge entrypoints and trace every current frontend call to its deployed function and RPC signature.
+3. Add isolated PostgreSQL 17 contract tests for Production and DEMO order behavior, including tenant, business, branch, membership, idempotency and anonymous-session denials.
+4. Review the 70 Production / 40 DEMO SECURITY DEFINER Advisor warnings by function and effective ACL; retain only intentionally callable APIs with explicit authorization evidence.
+5. Define the outbox, idempotency, cursor, retry and conflict-resolution contracts for offline sync; do not add Realtime tables merely to mask missing synchronization logic.
+6. Keep Production unchanged until encrypted backup, isolated restore/rollback, exact chronological replay, full adversarial tests, and coordinated release approval are complete.
+
+**Overall:** P1 backend work remains incomplete. Production remains **BLOCKED / NOT CERTIFIED**. This audit performed read-only verification only.
