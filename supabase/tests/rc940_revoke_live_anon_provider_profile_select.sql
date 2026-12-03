@@ -5,8 +5,16 @@ BEGIN
   IF has_table_privilege('anon','public.marketing_provider_profiles','SELECT') THEN
     RAISE EXCEPTION 'RC940_ANON_SELECT_STILL_GRANTED';
   END IF;
+  IF has_table_privilege('anon','public.marketing_provider_profiles','MAINTAIN') THEN
+    RAISE EXCEPTION 'RC940_ANON_MAINTAIN_STILL_GRANTED';
+  END IF;
   IF NOT has_table_privilege('authenticated','public.marketing_provider_profiles','SELECT') THEN
     RAISE EXCEPTION 'RC940_AUTHENTICATED_SELECT_WAS_REMOVED';
+  END IF;
+  IF has_table_privilege('anon','public.marketing_provider_profiles','INSERT')
+     OR has_table_privilege('anon','public.marketing_provider_profiles','UPDATE')
+     OR has_table_privilege('anon','public.marketing_provider_profiles','DELETE') THEN
+    RAISE EXCEPTION 'RC940_ANON_DML_STILL_GRANTED';
   END IF;
   IF NOT has_table_privilege('service_role','public.marketing_provider_profiles','SELECT') THEN
     RAISE EXCEPTION 'RC940_SERVICE_ROLE_SELECT_WAS_REMOVED';
