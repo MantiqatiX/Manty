@@ -1,4 +1,4 @@
--- RC485 targeted-ad no-false-global regression. Disposable PostgreSQL only.
+-- P9-GEO-01 targeted-ad no-false-global regression. Disposable PostgreSQL only.
 insert into public.platform_geo_areas(id,level,code,latitude,longitude,status,country_code)
 values ('00000000-0000-4000-8000-000000000202','GOVERNORATE','02',31.2000,29.9000,'ACTIVE','EG');
 
@@ -53,4 +53,4 @@ begin
 end;
 $test$;
 
-select 'RC485 targeted-ad no-false-global regression: PASS' as result;
+select 'P9-GEO-01 targeted-ad no-false-global regression: PASS' as result;
