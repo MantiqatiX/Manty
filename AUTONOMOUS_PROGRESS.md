@@ -1,3 +1,20 @@
+# 2026-12-03 — New-production-code compatibility and merchant onboarding clarity
+
+- [x] Preserved `MantiqatiX/New-production-code` as an independent reusable source library; no changes or merge were made to it.
+- [x] Created PR #1244 on branch `integration/new-production-foundation-adaptation-20261203`, currently 6 commits ahead and 0 behind `main` at the last comparison.
+- [x] Added `docs/architecture/NEW_PRODUCTION_CODE_ADOPTION_PLAN.md` and `docs/integration/NEW_PRODUCTION_COMPONENT_COMPATIBILITY_20261203.md` mapping Mkdirs, Supabase SaaS Auth and Mercur to current MantiqatiX components/contracts.
+- [x] Confirmed the existing directory already has 20-item progressive display, cursor pagination, Arabic/geographic filters and optional GPS consent. Do not rebuild these or enable the intentionally disabled public unclaimed directory.
+- [x] Confirmed the merchant employee manager uses existing scoped Supabase RPCs. Its `INVITED` state only creates a pending employee record; it does not send email. The starter's invite endpoint is not a safe drop-in: it uses a separate organization/Auth.js/Resend stack and calls an acceptance RPC missing from the pinned migration set.
+- [x] Updated `BusinessEmployeeManager.tsx` to clearly disclose that no email is sent and that employees must sign in with Google using the same email and confirm their Supabase account before activation.
+- [x] Added source-contract assertions in `scripts/validate-professional-dashboard.mjs` for this disclosure.
+- [x] Investigated the Vercel `mnti-demo` preview failure. Its root build installs only the root package and then runs `vite build`, so Vite is unavailable (exit 127). The nested app's public config points to Production Supabase; do not simply fix preview build until it is guaranteed to use a separate DEMO-only config.
+- [ ] Exact-head GitHub Actions results were not returned by the GitHub connector at the latest check; do not claim CI pass.
+- [ ] Vercel preview for the latest commit was still BUILDING at the last read. The previous preview attempts failed with `vite: command not found`; this is not a GitHub Pages deployment result.
+- **Production boundary:** no Production database, migration, Auth, RLS/GRANT, Storage, Edge Function, payment, wallet, settlement or customer/business data was changed.
+- **Release gate:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED` remains unchanged. PR #1244 stays Draft pending exact-head build/type-check and required browser/contract checks.
+
+---
+
 ## 2026-11-30 — Branding image-save PR checkpoint
 
 - Read-only review of [PR #1229](https://github.com/MantiqatiX/MantiqatiX/pull/1229): latest head `de1160a04c17316e2753d73dd168e8420de475c9` has successful workflow runs, including catalog build/browser tests, chronological PostgreSQL 17 replay, and deployed-origin route checks.
