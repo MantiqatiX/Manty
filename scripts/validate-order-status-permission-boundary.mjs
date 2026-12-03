@@ -49,8 +49,8 @@ for (const marker of [
 for (const marker of [
   "permissions jsonb",
   "orders_read_only",
-  "modules":{"ORDERS":["view"]}",
-  "modules":{"ORDERS":{"view":true}}",
+  'modules":{"ORDERS":["view"]}',
+  'modules":{"ORDERS":{"view":true}}',
   "'CONFIRMED'",
   "'SUCCEEDED'"
 ]) assert.ok(fixture.includes(marker), "missing fixture contract: "+marker);
