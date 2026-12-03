@@ -21,6 +21,13 @@
 - PR #1247 remains **Draft**. The dedicated registry parity workflow, migration collision guard and chronological replay were still queued at the last exact-head read. **No CI pass is claimed.**
 - RC484 is already source-merged with PG17 adversarial coverage, but `20261119040000` is absent from the current live migration ledger. RC484 remains required to replace the old generic `is_platform_admin()` implementation and enable FORCE RLS. Do not merge/replay/apply it independently of the reconciled dependency chain.
 
+### Additional open authorization tracks confirmed in the same recheck
+
+- **P0 caller search paths:** four authenticated SECURITY DEFINER functions still call the registry-backed `mnty_can_platform_admin()` with non-empty paths: `admin_create_global_ad` and `fulfill_digital_page_publish` use `public, pg_temp`; `review_mantigo_captain_application` and `set_mantigo_financial_config_backend` use `public`. Anon EXECUTE is denied and authenticated EXECUTE is preserved. RC469 already contains the exact forward migration; its live ID `20261117010000` is absent.
+- **P0 MantiGO callers:** RC471 source hardens additional global admin/report/settlement functions. Its live ID `20261117190000` is absent. Keep the full MantiGO/finance function set together in the ordered release; do not deploy individually.
+- **P1 commission scope (#884):** four commission RPCs remain on old live authorization. Draft management, draft preview and resolution still use membership-derived platform/tenant manager authorization; operational preview still relies on tenant-only financial membership without exact business/branch binding. RC467 source, static validator and PG17 fixture already exist on main; live ID `20261115010000` is absent. The current `commission_rules` count is 0, so no disclosure was observed. See `docs/audits/P1_COMMISSION_SCOPE_LIVE_RECHECK_20261203.md`.
+- The helper/caller/commission findings were added to issues [#867](https://github.com/MantiqatiX/Manty/issues/867) and [#884](https://github.com/MantiqatiX/Manty/issues/884). They are release blockers, not permission to mutate Production.
+
 ### Next ordered actions
 1. Finish exact-head tests for PR #1247; fix any fixture/validator/replay failures before marking ready.
 2. Reconcile the current 328-row live ledger against all source migrations and physical effects; previous 89-version / 315-row overlays are stale and must not be treated as the current inventory.
