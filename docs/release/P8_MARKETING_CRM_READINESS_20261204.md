@@ -6,7 +6,7 @@ P8 covers marketing campaign planning, CRM leads/provider profiles, business-sco
 
 ## Read-only Production verification — 2026-12-04
 
-Target project: `MANTIQIX FINAL`, PostgreSQL 17.6.1.155, status `ACTIVE_HEALTHY`.
+Target project: `MANTIQATIX FINAL`, PostgreSQL 17.6.1.155, status `ACTIVE_HEALTHY`.
 
 - Live migration ledger: **328 rows**, latest `20261203195847`.
 - Exact source migration IDs for RC452, RC453, RC115, RC116 and RC936–RC939 are absent from the live ledger. This is a version identity gap; physical effects must be reconciled individually.
