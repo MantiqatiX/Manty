@@ -1,5 +1,11 @@
 create role anon nologin;
 create role authenticated nologin;
+create schema private;
+create table private.platform_admins(
+  user_id uuid primary key,
+  created_at timestamptz not null default now()
+);
+alter table private.platform_admins enable row level security;
 create schema auth;
 create or replace function auth.uid() returns uuid language sql stable as $$
  select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid
@@ -26,6 +32,7 @@ create table public.marketing_provider_profiles(
  id uuid primary key,business_id uuid,owner_user_id uuid,provider_kind text not null,name_ar text not null,slug text not null,status text not null,is_verified boolean not null default false
 );
 alter table public.marketing_provider_profiles enable row level security;
+alter table public.marketing_provider_profiles force row level security;
 create policy "Owners manage their marketing provider profile" on public.marketing_provider_profiles for all to authenticated using(auth.uid()=owner_user_id) with check(auth.uid()=owner_user_id);
 create policy "Public can view active marketing providers" on public.marketing_provider_profiles for select to authenticated using(status='ACTIVE');
 
@@ -52,6 +59,8 @@ insert into public.user_memberships(id,user_id,tenant_id,organization_id,busines
 ('provider-b','30000000-0000-4000-8000-000000000015','TENANT-B','ORG-B','30000000-0000-4000-8000-000000000002','SERVICE_PROVIDER','{}','ACTIVE'),
 ('customer-b','30000000-0000-4000-8000-000000000016','TENANT-B','ORG-B','30000000-0000-4000-8000-000000000002','CUSTOMER','{}','ACTIVE');
 
+insert into private.platform_admins(user_id) values
+('30000000-0000-4000-8000-000000000014');
 insert into public.marketing_provider_profiles(id,business_id,owner_user_id,provider_kind,name_ar,slug,status,is_verified) values
 ('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000015','PARTNER_COMPANY','Verified Partner B','partner-b','ACTIVE',true),
 ('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000017','PARTNER_COMPANY','Unverified Partner','partner-unverified','ACTIVE',false),
