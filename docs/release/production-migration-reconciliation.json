@@ -24,7 +24,7 @@
   "backup_restore_rehearsal": "NOT VERIFIED — no actual Production database/Storage export, off-site upload/retrieval, Vault recovery, separate-project PostgreSQL 17 restore, measured RPO/RTO or rollback rehearsal occurred. The 2026-11-30 schema checkpoint is metadata-only and not a backup. CI schema-only replay is not restore evidence.",
   "evidence_ref": "docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
   "checked_at": "2026-12-03",
-  "reason": "BLOCKED / NOT CERTIFIED as of 2026-12-03. A fresh read-only inventory found 328 Production migration records through 20261203195847. The previous 89 immutable source-version IDs still have 0 exact-ID matches; two additional Production-applied registry-helper migrations, 20261203195838 and 20261203195847, were restored byte-for-byte into source and are present in the live ledger. The current 91-version source contract therefore has 2 exact IDs present and 89 exact IDs missing. This is an identity gap, not proof that every missing physical effect is absent. The 2026-11-30 79-object probe (37 present / 42 missing or non-matching), payment/finance drift, Edge bundle parity, and backup/restore findings remain historical until refreshed. No encrypted Production DB + Storage backup, off-site retrieval, Vault recovery, independent PostgreSQL 17 restore/rollback or measured RPO/RTO is evidenced. Do not apply migrations or change Production permissions until the full physical-effect/alias reconciliation and recovery gate is complete.",
+  "reason": "BLOCKED / NOT CERTIFIED as of 2026-12-03. Production has 328 migration rows through 20261203195847. The current 91-version source contract has 2 exact version IDs present and 89 exact IDs absent. Of the 89 source files with absent IDs, two additional effects are confirmed byte-for-byte under alternate Production ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The remaining 87 missing-ID source statements had no exact (character count + MD5) match in the 328-row metadata snapshot; this does not exclude partial or semantically equivalent physical effects. All five known source aliases are confirmed; formal history repair is 0/5 and must not be attempted without the owner-controlled backup/restore and release gate. The 2026-11-30 79-object probe, payment/finance object contracts, Edge bundle parity and backup/restore evidence remain to be refreshed or completed. Do not replay aliases, fabricate ledger rows, or apply migrations independently.",
   "edge_function_contracts": "PARTIAL — 13 high-impact deployed Edge entrypoints were compared byte-for-byte with current main. Nine matched exactly (public-catalog, public-catalog-directory, payment-webhook, mantigo-payment-intent, api, order-status-update, post-financial-journal, settlement-create, subscription-start-trial). Material drift remains in paymob-webhook v10, payment-intent v8, subscription-payment-intent v4, digital-page-payment-intent v5, settlement-financial-atomic v4, financial-journal v3, order-create v8, catalog-admin v20, mnty-push-dispatch v4, health v3 and erp-purchase-receive v3. directory-listings v18 is intentionally fail-closed and must remain so until RC472/RC473 consent gates are live. Do not deploy individual mismatched functions; coordinate exact DB contracts, migrations and Edge bundles.",
   "smm_gateway_parity": "PARTIAL — live SMM gateway remains ACTIVE v13, verify_jwt=true, and source matches main with SMM_INITIAL_LAUNCH_DEFERRED=true. Anonymous/authenticated negative runtime tests still unverified; keep deferred.",
   "auth_security_settings": "NOT VERIFIED — leaked-password protection remains disabled per live Supabase Security Advisor on 2026-11-30. No connector exposes an authorized Auth-setting mutation path; no Auth settings were changed.",
@@ -97,7 +97,21 @@
       "latest_name": "platform_admin_helper_registry_only",
       "statement_body_parity_for_315_rows": "STATEMENT_MD5_CAPTURED; individual source-to-ledger equality still requires exact comparison",
       "note": "Full 328-entry live ledger metadata snapshot is docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json. It contains version/name/statement count/character count/MD5 for each row. Metadata only; not a database backup, full schema dump, or restore rehearsal.",
-      "statement_body_parity_for_328_rows": "METADATA_CAPTURED; individual source-to-ledger statement equality remains pending except the two Dec-3 helper migrations verified byte-for-byte."
+      "statement_body_parity_for_328_rows": "Source-to-ledger statement comparison is complete for the 89 required source files with absent exact IDs: two have byte-for-byte aliases at existing ledger versions 20261130214332 (RC928) and 20261130214439 (RC929); the other 87 had no matching statement character-count + MD5 pair in the 328-row metadata snapshot. This does not prove physical effects are absent. All 328 rows have metadata captured; full stored statements were retrieved only for the two confirmed alias comparisons and the two Dec-3 exact source entries.",
+      "confirmed_alias_source_versions": [
+        "20261009010000",
+        "20261027100000",
+        "20261101150000",
+        "20261126010000",
+        "20261126030000"
+      ],
+      "confirmed_alias_target_versions": [
+        "20261008222845",
+        "20261027041411",
+        "20261101140105",
+        "20261130214332",
+        "20261130214439"
+      ]
     },
     "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json"
   },
@@ -311,8 +325,22 @@
       "20261203195838",
       "20261203195847"
     ],
-    "interpretation": "The 91-version current source contract has two exact entries in the live 328-row ledger: 20261203195838 and 20261203195847 (the Dec-3 platform-admin registry helper migrations). The preceding 89 required exact source-version IDs remain absent. Their absence is a source/ledger identity gap, not evidence that every corresponding physical effect is missing. Reconcile every version against stored SQL statements, deployed object effects and aliases; do not fabricate ledger rows or blindly replay. The two Dec-3 live statements were restored byte-for-byte into version-matched source files and are independently tested on disposable PostgreSQL 17 through PR #1247.",
-    "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json"
+    "interpretation": "The 91-version current source contract has two exact entries in the live 328-row ledger: 20261203195838 and 20261203195847 (Dec-3 registry-helper migrations). The preceding 89 source-version IDs remain absent as exact IDs. Of those 89 missing-ID source files, two effects are confirmed byte-for-byte under alternate ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The other 87 files have no exact statement character-count + MD5 pair in the captured 328-row ledger metadata; this is not proof of absence of semantically equivalent or partial effects. Do not execute aliases or fabricate history rows. Five aliases are now source/effect confirmed; formal ledger repair remains 0/5 and requires the separately approved backup/restore/rehearsal gate.",
+    "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json",
+    "exact_statement_alias_matches": 2,
+    "exact_statement_alias_targets": [
+      {
+        "source_version": "20261126010000",
+        "target_ledger_version": "20261130214332",
+        "exact_statement_match": true
+      },
+      {
+        "source_version": "20261126030000",
+        "target_ledger_version": "20261130214439",
+        "exact_statement_match": true
+      }
+    ],
+    "no_exact_statement_metadata_match_count": 87
   },
   "critical_edge_function_source_parity_check": {
     "status": "BLOCKED",
@@ -3160,10 +3188,10 @@
   },
   "migration_alias_resolution_check": {
     "status": "SOURCE_ALIASES_CONFIRMED_LEDGER_REPAIR_PENDING",
-    "checked_at": "2026-11-24",
-    "expected_aliases": 3,
+    "checked_at": "2026-12-03",
+    "expected_aliases": 5,
     "resolved_aliases": 0,
-    "procedure": "All three source-to-ledger aliases are confirmed by exact stored-statement and/or source-blob evidence. Their SQL effects are already represented by existing Production ledger rows. Do not replay them or synthesize ledger rows. Formal migration-history repair is still pending and remains a separate controlled write requiring verified backup/restore, completed chronological rehearsal, review, rollback plan and explicit release approval.",
+    "procedure": "All five source-to-ledger aliases have exact SQL statement or source-blob evidence. Their physical SQL effects are already represented by existing Production ledger rows. Formal migration-ledger repair remains pending and is a separate controlled Production write requiring a verified current database/Storage backup and restore, completed chronological rehearsal, independent review, rollback plan and explicit release approval. Do not replay aliases or synthesize ledger rows.",
     "aliases": [
       {
         "source_version": "20261009010000",
@@ -3211,10 +3239,46 @@
         "live_ledger_statement_count": 1,
         "live_ledger_statement_bytes": 3558,
         "live_statement_exact_source_match": true
+      },
+      {
+        "source_version": "20261126010000",
+        "source_file": "supabase/migrations/20261126010000_rc928_catalog_profile_promotional_gallery_atomic_write.sql",
+        "target_ledger_version": "20261130214332",
+        "target_ledger_name": "rc928_catalog_profile_promotional_gallery_atomic_write",
+        "evidence_type": "EXACT_STATEMENT_ALIAS",
+        "status": "SOURCE_ALIAS_CONFIRMED_LEDGER_REPAIR_PENDING",
+        "source_effect_verified": true,
+        "ledger_repair_applied": false,
+        "note": "Direct read-only comparison of the complete source file against Production supabase_migrations.schema_migrations.statements[1] returned byte-for-byte equality. Both contain 9,099 characters; MD5 6f81892d625fee351abee9334dad9f38. The existing ledger target is version 20261130214332. Do not apply the source migration a second time or synthesize its original source version in the ledger.",
+        "evidence_checked_at": "2026-12-03",
+        "source_statement_chars": 9099,
+        "source_statement_md5": "6f81892d625fee351abee9334dad9f38",
+        "live_ledger_statement_count": 1,
+        "live_ledger_statement_bytes": 9099,
+        "live_ledger_statement_md5": "6f81892d625fee351abee9334dad9f38",
+        "live_statement_exact_source_match": true
+      },
+      {
+        "source_version": "20261126030000",
+        "source_file": "supabase/migrations/20261126030000_rc929_orders_confirmed_auth_claim_guard.sql",
+        "target_ledger_version": "20261130214439",
+        "target_ledger_name": "rc929_orders_confirmed_auth_claim_guard",
+        "evidence_type": "EXACT_STATEMENT_ALIAS",
+        "status": "SOURCE_ALIAS_CONFIRMED_LEDGER_REPAIR_PENDING",
+        "source_effect_verified": true,
+        "ledger_repair_applied": false,
+        "note": "Direct read-only comparison of the complete source file against Production supabase_migrations.schema_migrations.statements[1] returned byte-for-byte equality. Both contain 4,262 characters; MD5 06e82fbc0b7c89ae95924908e75f7eaa. The existing ledger target is version 20261130214439. Do not apply the source migration a second time or synthesize its original source version in the ledger.",
+        "evidence_checked_at": "2026-12-03",
+        "source_statement_chars": 4262,
+        "source_statement_md5": "06e82fbc0b7c89ae95924908e75f7eaa",
+        "live_ledger_statement_count": 1,
+        "live_ledger_statement_bytes": 4262,
+        "live_ledger_statement_md5": "06e82fbc0b7c89ae95924908e75f7eaa",
+        "live_statement_exact_source_match": true
       }
     ],
     "evidence_checked_at": "2026-11-06T15:55:00Z",
-    "source_confirmed_aliases": 3,
+    "source_confirmed_aliases": 5,
     "ledger_repairs_applied": 0
   },
   "catalog_platform_admin_paid_subscription_gate": {
@@ -8993,7 +9057,31 @@
     "evidence": "docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
     "snapshot": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json",
     "production_mutation": false,
-    "disposition": "BLOCKED / NOT CERTIFIED; two exact helper migrations are applied, 89 other required exact IDs remain absent, physical effects/aliases and recovery readiness remain outstanding."
+    "disposition": "BLOCKED / NOT CERTIFIED; two exact helper migrations are applied, 89 other required exact IDs remain absent, physical effects/aliases and recovery readiness remain outstanding.",
+    "source_statement_aliases": {
+      "source_files_checked": 89,
+      "exact_statement_aliases_confirmed": 2,
+      "aliases": [
+        {
+          "source_version": "20261126010000",
+          "target_ledger_version": "20261130214332",
+          "chars": 9099,
+          "md5": "6f81892d625fee351abee9334dad9f38",
+          "byte_for_byte_equal": true
+        },
+        {
+          "source_version": "20261126030000",
+          "target_ledger_version": "20261130214439",
+          "chars": 4262,
+          "md5": "06e82fbc0b7c89ae95924908e75f7eaa",
+          "byte_for_byte_equal": true
+        }
+      ],
+      "remaining_sources_without_exact_statement_metadata_match": 87,
+      "all_known_aliases_confirmed": 5,
+      "formal_ledger_repairs_applied": 0,
+      "note": "Read-only evidence only. Do not replay or fabricate migration ledger rows."
+    }
   },
   "security_advisor_snapshot_20261203": {
     "checked_at": "2026-12-03",
