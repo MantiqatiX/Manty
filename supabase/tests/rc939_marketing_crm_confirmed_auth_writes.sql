@@ -55,3 +55,31 @@ end
 $test$;
 reset role;
 select 'RC939 CRM confirmed-auth write integration: PASS' as result;
+
+do $acl$
+declare
+  v_disallowed_column text;
+begin
+  if has_table_privilege('authenticated','public.marketing_provider_profiles','INSERT')
+     or has_table_privilege('authenticated','public.marketing_provider_profiles','DELETE') then
+    raise exception 'RC939_AUTHENTICATED_TABLE_INSERT_OR_DELETE_REMAINS';
+  end if;
+  select c.column_name into v_disallowed_column
+  from information_schema.columns c
+  where c.table_schema='public'
+    and c.table_name='marketing_provider_profiles'
+    and c.column_name not in ('profile_image_path','settings','updated_at')
+    and has_column_privilege(
+      'authenticated','public.marketing_provider_profiles',c.column_name,'UPDATE'
+    )
+  limit 1;
+  if v_disallowed_column is not null then
+    raise exception 'RC939_UNEXPECTED_AUTHENTICATED_COLUMN_UPDATE:%',v_disallowed_column;
+  end if;
+  if not has_column_privilege('authenticated','public.marketing_provider_profiles','profile_image_path','UPDATE')
+     or not has_column_privilege('authenticated','public.marketing_provider_profiles','settings','UPDATE')
+     or not has_column_privilege('authenticated','public.marketing_provider_profiles','updated_at','UPDATE') then
+    raise exception 'RC939_EXPECTED_OWNER_BRANDING_UPDATE_COLUMNS_MISSING';
+  end if;
+end
+$acl$;
