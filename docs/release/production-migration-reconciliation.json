@@ -132,7 +132,7 @@
   "required_release_migration_ledger_check": {
     "status": "VERIFIED_NOT_APPLIED",
     "checked_at": "2026-12-03",
-    "method": "Read-only SQL intersection of the 91 immutable source migration IDs against all 328 rows in Production supabase_migrations.schema_migrations on 2026-12-03. The prior 89 source IDs returned 0 exact ID matches; two Dec-3 applied registry-helper migrations are exact matches. This is an ID/metadata check and not proof of all physical object effects.",
+    "method": "Read-only SQL intersection of the 93 immutable source migration IDs against all 328 rows in Production supabase_migrations.schema_migrations, refreshed 2026-12-04 from the 2026-12-03 live ledger snapshot. Two Dec-3 applied registry-helper migration IDs are exact matches. The prior 89 source IDs returned zero exact ID matches; two are byte-for-byte aliases at alternate ledger versions, while 87 had no exact statement metadata pair. RC933 and RC934 are new forward migrations and are not applied. This is an ID/metadata check, not proof of all physical object effects.",
     "live_ledger_count": 328,
     "latest_live_version": "20261203195847",
     "expected_migration_versions": 93,
