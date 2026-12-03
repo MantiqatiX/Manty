@@ -33,6 +33,16 @@ The current `public.mnty_can_platform_admin()` is now registry-backed and uses a
 
 For each, anon EXECUTE is denied and authenticated EXECUTE is retained. RC469 already contains the exact forward migration to set all four paths empty without changing function bodies or grants. RC471 contains additional MantiGO caller hardening. The live migration ledger has no exact entries for RC464, RC469, RC471 or RC484; do not apply any of them independently.
 
+## Additional P0 MantiGO global admin and financial callers
+
+Read-only Production body inspection confirmed four authenticated SECURITY DEFINER functions still use broad active tenant membership authorization and `search_path=public`:
+- `get_mantigo_admin_dashboard_backend(uuid)` — returns global ride and financial aggregates after an active ADMIN/SUPER_ADMIN/OWNER/BUSINESS_OWNER/MANAGER/OPERATIONS/OPERATIONS_MANAGER role check.
+- `get_mantigo_admin_financial_report_backend(uuid,timestamptz,timestamptz)` — returns global financial-ledger aggregates after a broad active membership role check. Its live body still references `amount` and `captain_amount`, which do not exist on the live ledger; canonical live columns include `gross_amount` and `captain_net_amount`.
+- `expire_stale_mantigo_rides_backend(uuid,integer)` — expires stale open rides globally after a broad active membership role check.
+- `settle_mantigo_captain_backend(uuid,text,text)` — can start the captain settlement/journal path after a broad active membership finance/admin role check.
+
+All four have anon EXECUTE denied and authenticated EXECUTE granted. RC471 already provides forward replacements for these routines, a registry-backed `mnty_can_platform_admin()`, exact schema preflights and downstream caller protection. Its live migration ID `20261117190000` is absent. Do not invoke these functions with production credentials; do not replace them individually. The complete RC464/RC469/RC471/RC484 chain must be rehearsed and released under the approved recovery gate.
+
 ## SECURITY DEFINER triage
 
 The live public schema currently has 156 SECURITY DEFINER functions. Advisor visibility reports 69 authenticated-callable and one anon-callable. All 156 have an explicit function-level search_path in the current catalog snapshot. This is an inventory, not a finding that each function is exploitable. The one anonymous-callable routine is `get_mnty_targeted_advertisements(...)`, which exposes only active/approved advertisement fields under its current query contract; it requires an intentional public-API test, not a blanket revoke.
