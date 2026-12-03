@@ -1,0 +1,59 @@
+name: Platform Admin Registry Live Migration Parity
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql"
+      - "supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql"
+      - "supabase/tests/platform_admin_registry_live_parity_fixture.sql"
+      - "supabase/tests/platform_admin_registry_live_parity_integration.sql"
+      - "scripts/validate-platform-admin-registry-live-parity.mjs"
+      - ".github/workflows/platform-admin-registry-live-parity.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql"
+      - "supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql"
+      - "supabase/tests/platform_admin_registry_live_parity_fixture.sql"
+      - "supabase/tests/platform_admin_registry_live_parity_integration.sql"
+      - "scripts/validate-platform-admin-registry-live-parity.mjs"
+      - ".github/workflows/platform-admin-registry-live-parity.yml"
+  workflow_dispatch: {}
+
+jobs:
+  registry-helper-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: platform_admin_registry_parity
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d platform_admin_registry_parity"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate exact live migration source parity
+        run: node scripts/validate-platform-admin-registry-live-parity.mjs
+      - name: Apply disposable fixture and exact live migrations in order
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/platform_admin_registry_live_parity_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql "$pg_container:/tmp/registry.sql"
+          docker cp supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql "$pg_container:/tmp/compatibility.sql"
+          docker cp supabase/tests/platform_admin_registry_live_parity_integration.sql "$pg_container:/tmp/integration.sql"
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/registry.sql
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/compatibility.sql
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/integration.sql
