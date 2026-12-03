@@ -26,6 +26,8 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Test fail-closed Vercel preview runtime isolation
+        run: node scripts/test-vercel-preview-runtime.mjs
       - name: Build and type-check catalog module
         working-directory: apps/catalog-frontend
         run: |
@@ -45,6 +47,30 @@ jobs:
           test -d dist/assets
           grep -q '/MantiqatiX/legacy/assets/' dist/index.html
           grep -Fq '/MantiqatiX/config.js' dist/index.html
+      - name: Build Vercel Preview contract with synthetic DEMO-only credentials
+        working-directory: apps/catalog-frontend
+        run: |
+          set -euo pipefail
+          export VERCEL_ENV=preview
+          export VITE_MANTIQATIX_RUNTIME=demo
+          export VITE_SUPABASE_URL=https://lkijdgqanbqjudiducjt.supabase.co
+          DEMO_JWT_PAYLOAD="$(node -e "process.stdout.write(Buffer.from(JSON.stringify({role:'anon',ref:'lkijdgqanbqjudiducjt'})).toString('base64url'))")"
+          export VITE_SUPABASE_ANON_KEY="eyJhbGciOiJub25lIn0.${DEMO_JWT_PAYLOAD}.signature"
+          OUTPUT_DIR="${RUNNER_TEMP}/mantiqatix-vercel-preview-build"
+          rm -rf "${OUTPUT_DIR}"
+          npm run build -- --outDir "${OUTPUT_DIR}"
+          test -s "${OUTPUT_DIR}/index.html"
+          test -s "${OUTPUT_DIR}/config.js"
+          test -d "${OUTPUT_DIR}/assets"
+          grep -Fq 'src="/config.js"' "${OUTPUT_DIR}/index.html"
+          grep -Fq 'href="/assets/' "${OUTPUT_DIR}/index.html"
+          grep -Fq 'noindex,nofollow' "${OUTPUT_DIR}/index.html"
+          grep -Fq 'lkijdgqanbqjudiducjt' "${OUTPUT_DIR}/config.js"
+          grep -Fq 'DEMO_SUPABASE' "${OUTPUT_DIR}/config.js"
+          ! grep -Fq 'moyhiluyhjsujhwlyeuu' "${OUTPUT_DIR}/config.js"
+          ! grep -Fq 'service_role' "${OUTPUT_DIR}/config.js"
+          ! grep -Fq '/MantiqatiX/assets/' "${OUTPUT_DIR}/index.html"
+          echo "VERCEL_PREVIEW_ROOT_BUILD=PASS assets=root config=DEMO_ONLY robots=noindex"
       - name: Test referral attribution and invite-link contract
         working-directory: apps/catalog-frontend
         run: npx tsx tests/referrals.test.ts
@@ -455,6 +481,23 @@ jobs:
           set -euo pipefail
           npm install --prefix /tmp/v6-preview-playwright --no-audit --no-fund playwright@1.64.1 axe-core@4.10.3
           /tmp/v6-preview-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser smoke-test Vercel Preview root using DEMO build
+        working-directory: apps/catalog-frontend
+        env:
+          PLAYWRIGHT_MODULE: /tmp/v6-preview-playwright/node_modules/playwright/index.mjs
+          VERCEL_PREVIEW_ROOT_URL: http://127.0.0.1:4174/
+        run: |
+          set -euo pipefail
+          OUTPUT_DIR="${RUNNER_TEMP}/mantiqatix-vercel-preview-build"
+          ./node_modules/.bin/vite preview --outDir "${OUTPUT_DIR}" --host 127.0.0.1 --port 4174 --strictPort > /tmp/mantiqatix-vercel-preview-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --silent --fail "http://127.0.0.1:4174/config.js" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --show-error "http://127.0.0.1:4174/" >/dev/null
+          node ../../scripts/test-vercel-preview-root-browser.mjs
       - name: Test V6 Preview alias on desktop and mobile
         env:
           PLAYWRIGHT_PACKAGE: /tmp/v6-preview-playwright/node_modules/playwright
