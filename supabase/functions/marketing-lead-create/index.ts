@@ -46,10 +46,8 @@ Deno.serve(async (req: Request) => {
 
   let body: Record<string, unknown>;
   try {
-    const raw = await req.text();
-    if (new TextEncoder().encode(raw).byteLength > maxBodyBytes) {
-      return reply({ error: "payload_too_large" }, 413);
-    }
+    const raw = await readLimitedText(req, maxBodyBytes);
+    if (raw === null) return reply({ error: "payload_too_large" }, 413);
     body = JSON.parse(raw);
   } catch {
     return reply({ error: "invalid_json" }, 400);
@@ -82,7 +80,7 @@ Deno.serve(async (req: Request) => {
     .limit(50);
   if (membershipError) return reply({ error: "membership_lookup_failed" }, 500);
 
-  const businessIds = (memberships || []).map(x => x.business_id).filter(Boolean);
+  const businessIds = [...new Set((memberships || []).map(x => x.business_id).filter(Boolean))];
   if (requestedBusinessId && !businessIds.includes(requestedBusinessId)) {
     return reply({ error: "business_not_authorized" }, 403);
   }
@@ -90,6 +88,17 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "business_selection_required" }, 400);
   }
   const businessId = requestedBusinessId || businessIds[0] || null;
+  if (businessId) {
+    const { data: business, error: businessError } = await admin
+      .from("businesses")
+      .select("id,status")
+      .eq("id", businessId)
+      .maybeSingle();
+    if (businessError) return reply({ error: "business_lookup_failed" }, 500);
+    if (!business || String(business.status || "").toUpperCase() !== "ACTIVE") {
+      return reply({ error: "business_not_active" }, 403);
+    }
+  }
   const lead = {
     id: crypto.randomUUID(),
     requester_user_id: actor.id,
@@ -114,6 +123,37 @@ Deno.serve(async (req: Request) => {
   if (insertError) return reply({ error: "lead_creation_failed" }, 500);
   return reply({ ok: true, lead: created });
 });
+
+async function readLimitedText(req: Request, maxBytes: number): Promise<string | null> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        try { await reader.cancel(); } catch { /* The request may already be closed. */ }
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
 
 function json(body: Record<string, unknown>, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(body), {
