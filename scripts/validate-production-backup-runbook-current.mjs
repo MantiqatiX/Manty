@@ -9,6 +9,7 @@ const securityDefinerInventory = read("docs/audits/PRODUCTION_SECURITY_DEFINER_I
 const requiredObjectAudit = read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261128.md");
 const requiredObjectAudit20261130 = read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261130.md");
 const schemaCheckpoint20261130 = JSON.parse(read("docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json"));
+const schemaCheckpoint20261203 = JSON.parse(read("docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json"));
 const ledger = manifest.required_release_migration_ledger_check;
 
 const runbookRequirements = [
@@ -20,8 +21,11 @@ const runbookRequirements = [
   "UNKNOWN / NOT EVIDENCED",
   "Restore to a new project",
   "Storage object bytes",
-  "89 exact migration versions",
-  "0/89 exact required version identifiers",
+  "91 exact migration versions",
+  "2/91 exact required version identifiers",
+  "89 exact required IDs remain missing",
+  "20261203195838",
+  "20261203195847",
   "20261125120000",
   "RC927",
   "20261126010000",
@@ -41,19 +45,21 @@ for (const required of runbookRequirements) {
   assert.ok(runbook.includes(required), "Current backup runbook is missing required scope: " + required);
 }
 
-const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-11-30");
-assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the latest 2026-11-30 Production gate.");
+const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-12-03");
+assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the latest 2026-12-03 Production gate.");
 // Validate only the latest overlay. Older dated overlays remain preserved
 // below the divider and are not treated as current Production state.
 const currentRunbookEnd = runbook.indexOf("\n---\n", currentRunbookStart);
 assert.ok(currentRunbookEnd > currentRunbookStart, "Latest Production overlay must end before the archived historical sections.");
 const currentRunbook = runbook.slice(currentRunbookStart, currentRunbookEnd).replaceAll('**', '');
 for (const required of [
-  "315 rows through",
-  "89 ordered versions",
-  "0/89 exact version-ID matches",
-  "37/79 present and 42/79 missing",
-  "PRODUCTION_SCHEMA_CHECKPOINT_20261130.json",
+  "328 live migration rows",
+  "91 chronologically ordered migration IDs",
+  "2/91 exact IDs present",
+  "89/91 missing",
+  "PRODUCTION_SCHEMA_CHECKPOINT_20261203.json",
+  "PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
+  "37/79 present, 42/79 absent or non-matching",
   "not a database backup",
   "journal_entries",
   "RC449A/RC450 are absent",
@@ -153,12 +159,14 @@ for (const required of [
 }
 assert.ok(!historicalRunbook.includes("87-source"), "Historical Production backup overlay must not retain a superseded 87-source gate.");
 
-assert.ok(runbook.includes("exact ordered 89-source migration effects"), "Production release gate must reconcile the current 89-source migration chain.");
+assert.ok(runbook.includes("91 chronologically ordered migration IDs"), "Production release gate must reconcile the current 91-source migration chain.");
 
 
 const backlogRequirements = [
-  "89 required migration IDs",
-  "0/89 exact required identifiers",
+  "91 required migration IDs",
+  "2/91 exact required identifiers",
+  "20261203195838",
+  "20261203195847",
   "20261125110000",
   "RC926",
   "20261125120000",
@@ -178,7 +186,7 @@ for (const required of backlogRequirements) {
 assert.ok(!backlog.includes("76 required migration IDs"), "Release backlog still describes 76 as the current required migration count.");
 assert.ok(!backlog.includes("0/76 present") && !backlog.includes("0/78 exact required identifiers"), "Release backlog still uses a superseded migration status.");
 
-assert.equal(ledger.expected_migration_versions, 89, "manifest must use the 89-version contract");
+assert.equal(ledger.expected_migration_versions, 91, "manifest must use the 91-version contract");
 assert.ok(ledger.required_versions.includes("20261125120000"), "manifest must list RC927");
 assert.ok(ledger.missing_versions.includes("20261125120000"), "RC927 must remain explicitly unapplied in Production");
 assert.ok(ledger.required_versions.includes("20261126010000"), "manifest must list RC928");
@@ -191,11 +199,20 @@ assert.ok(ledger.required_versions.includes("20261127010000"), "manifest must li
 assert.ok(ledger.missing_versions.includes("20261127010000"), "RC930 must remain unapplied to Production until coordinated release approval");
 assert.ok(ledger.required_versions.includes("20261127235334"), "manifest must list RC932");
 assert.ok(ledger.missing_versions.includes("20261127235334"), "RC932 must remain unapplied to Production until coordinated release approval");
-assert.equal(ledger.found_in_live_ledger, 0, "do not manufacture or overstate Production migration ledger entries");
+assert.equal(ledger.found_in_live_ledger, 2, "only the two Dec-3 helper migrations are exact required IDs in the live ledger");
+assert.ok(ledger.required_versions.includes("20261203195838") && ledger.required_versions.includes("20261203195847"), "manifest must include both restored Dec-3 helper migrations");
+assert.ok(ledger.recorded_required_versions.includes("20261203195838") && ledger.recorded_required_versions.includes("20261203195847"), "manifest must record only the two proven applied Dec-3 helper IDs");
+assert.ok(!ledger.missing_versions.includes("20261203195838") && !ledger.missing_versions.includes("20261203195847"), "the two proven applied helper IDs must not be listed as missing");
+assert.equal(ledger.missing_versions.length, 89, "89 exact required source IDs remain missing");
 
 console.log("PRODUCTION_BACKUP_RUNBOOK_CURRENT_RELEASE_CONTRACT=PASS");
 console.log("BACKUP_COVERAGE_AUTH_STORAGE_EXPLICIT=PASS");
-console.log("CURRENT_RELEASE_MIGRATION_COUNT=89");
+console.log("CURRENT_RELEASE_MIGRATION_COUNT=91");
+assert.equal(schemaCheckpoint20261203.row_count, 328, "Dec 3 schema checkpoint must contain all 328 live migration rows");
+assert.equal(schemaCheckpoint20261203.latest_version, "20261203195847", "Dec 3 checkpoint must end at the live latest migration");
+assert.equal(schemaCheckpoint20261203.exact_required_source_id_recheck.current_required_contract_count, 91, "Dec 3 checkpoint must use the 91-ID source contract");
+assert.equal(schemaCheckpoint20261203.exact_required_source_id_recheck.current_exact_ids_found, 2, "Dec 3 checkpoint must record only the two applied helper IDs");
+assert.equal(schemaCheckpoint20261203.exact_required_source_id_recheck.current_exact_ids_missing.length, 89, "Dec 3 checkpoint must preserve the 89 missing IDs");
 const latestMissingObjectRows = requiredObjectAudit20261130.split("\n").filter((line) => line.startsWith("| `public."));
 assert.equal(latestMissingObjectRows.length, 42, "2026-11-30 79-object read-back must itemize all 42 missing contract entries.");
 assert.ok(requiredObjectAudit20261130.includes("| **Total** | **79** | **37** | **42** |"), "Current object audit must document the 37/79 versus 42/79 result.");
