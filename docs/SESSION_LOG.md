@@ -4611,3 +4611,5 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Added this checkpoint to Master TODO and issue #599. Both PRs remain unmerged; no Production writes or deployments were performed.
 - **Next:** obtain exact-head CI results; reconcile the RC434/RC437/RC438 chain and live migration aliases/physical effects; build disposable positive/negative PostgreSQL tests before any coordinated rollout.
 - **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+
+- Additional P5 accounting work: Draft PR #1256 aligns the financial-journal source CORS origin and adds actor-bound RPC/wildcard-CORS regression tests. Production financial-journal v4 remains wildcard-CORS and the RC449A → RC450 DB boundary is not live. CI is queued; no deployment or financial writes.
