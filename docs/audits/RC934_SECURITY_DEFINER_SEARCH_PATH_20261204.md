@@ -13,7 +13,7 @@ The current 69 authenticated-callable functions are distributed as:
 - 32 with `search_path=public`;
 - 16 with `search_path=public, pg_temp`.
 
-The public schema is not CREATE-writable by `anon`, `authenticated`, or `PUBLIC`. However, PostgreSQL temporary schemas can be searched ahead of ordinary schemas unless `pg_temp` is explicitly placed after the trusted schema. Therefore, `search_path=public` alone is not the desired hardened form for a SECURITY DEFINER function that relies on the path.
+The public schema is not CREATE-writable by `anon`, `authenticated`, or `PUBLIC`. All 91 functions with `search_path=public` are owned by `postgres`, matching the `is_platform_admin()` owner used as RC933's prerequisite. However, PostgreSQL temporary schemas can be searched ahead of ordinary schemas unless `pg_temp` is explicitly placed after the trusted schema. Therefore, `search_path=public` alone is not the desired hardened form for a SECURITY DEFINER function that relies on the path.
 
 RC933 changes `public.is_platform_admin()` from `search_path=public` to an empty search_path. After RC933, the remaining public-only SECURITY DEFINER functions are exactly 90. Read-only inspection found no explicit `CREATE TEMP TABLE` or `pg_temp.` references in the 91 current public-only function bodies.
 
