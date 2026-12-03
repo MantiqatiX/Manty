@@ -135,7 +135,7 @@ export const BusinessEmployeeManager: React.FC<{ business?: Business; readOnly?:
         : message });
       return;
     }
-    setNotice({ type: 'success', text: employeeEditId ? 'تم تحديث سجل الموظف وصلاحيات عضويته.' : 'تم حفظ الموظف. إذا كان حسابه موجودًا فتم ربطه بالبريد، وإلا يظل في حالة دعوة.' });
+    setNotice({ type: 'success', text: employeeEditId ? 'تم تحديث سجل الموظف وصلاحيات عضويته.' : 'تم حفظ سجل الموظف. إذا كان لديه حساب Google مؤكد بنفس البريد فسيتم ربطه؛ وإلا يظل بانتظار تسجيل الدخول والتأكيد. لم يتم إرسال بريد دعوة تلقائي.' });
     resetEmployee(); await loadData();
   };
 
@@ -204,7 +204,7 @@ export const BusinessEmployeeManager: React.FC<{ business?: Business; readOnly?:
 
       <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div><h3 className="flex items-center gap-2 text-lg font-black text-slate-900"><Users className="h-5 w-5 text-indigo-700" />سجل الموظفين ({employees.length})</h3><p className="mt-1 text-xs leading-5 text-slate-500">الحالات: دعوة، نشط، موقوف، منتهٍ. تفعيل الموظف يتطلب حساب Supabase مؤكدًا بنفس البريد الإلكتروني.</p></div>
+          <div><h3 className="flex items-center gap-2 text-lg font-black text-slate-900"><Users className="h-5 w-5 text-indigo-700" />سجل الموظفين ({employees.length})</h3><p className="mt-1 text-xs leading-6 text-slate-500">الحالات: دعوة، نشط، موقوف، منتهٍ. حفظ حالة «دعوة» يسجل الموظف داخل النشاط فقط ولا يرسل بريدًا تلقائيًا. اطلب من الموظف تسجيل الدخول عبر Google بنفس البريد الإلكتروني، ثم فعّله بعد تأكيد حساب Supabase.</p></div>
           {!readOnly && <div className="flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800"><AlertTriangle className="h-4 w-4 shrink-0" />التغيير يسجل في سجل العمليات</div>}
         </div>
         {!readOnly && <form onSubmit={saveEmployee} className="grid gap-3 rounded-2xl bg-slate-50 p-4 md:grid-cols-2 xl:grid-cols-5">
