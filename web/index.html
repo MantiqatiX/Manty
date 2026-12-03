@@ -132,7 +132,7 @@
         await load('feature-flags.js?v=rc459-scoped-flags');
         await load('android-parity-catalog.js?v=mnty116');
         await load('catalog-module.js?v=rc107-catalog-production');
-        await load('app.js?v=rc458-marketing-workspace-20261018');
+        await load('app.js?v=rc944-marketing-partner-picker-20261204');
         await load('module-blueprints.js?v=rc308');
         await load('restaurant-module.js?v=rc314');
         await load('sector-modules.js?v=mnty116');
@@ -143,7 +143,7 @@
         if(typeof window.MNTYBootAuth==='function') window.MNTYBootAuth();
       }
       if("serviceWorker" in navigator){
-        navigator.serviceWorker.register("./sw.js?v=rc369-marketing-cache").catch(function(){});
+        navigator.serviceWorker.register("./sw.js?v=rc944-marketing-cache-20261204").catch(function(){});
       }
     }catch(e){
       console.error('[MantiqatiX boot fatal]',e);
