@@ -19,7 +19,7 @@ export const countByOperationalValue = (
 const csvCell = (value: string | number): string => {
   const raw = String(value);
   // Neutralize spreadsheet formula starters, including those preceded by whitespace.
-  const safe = /^[\\t\\r ]*[=+@-]/.test(raw) ? "'" + raw : raw;
+  const safe = /^[\t\r ]*[=+@-]/.test(raw) ? "'" + raw : raw;
   return '"' + safe.replace(/"/g, '""') + '"';
 };
 
@@ -30,5 +30,5 @@ const csvCell = (value: string | number): string => {
 export const buildOperationalReportCsv = (rows: ReadonlyArray<OperationalReportRow>): string => {
   const header = ['التقرير', 'المؤشر', 'العدد'].map(csvCell).join(',');
   const body = rows.map((row) => row.map(csvCell).join(','));
-  return '\\uFEFF' + [header, ...body].join('\\r\\n');
+  return '\uFEFF' + [header, ...body].join('\r\n');
 };
