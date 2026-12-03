@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const migrationPath = "supabase/migrations/20261203210000_order_status_update_permission_enforcement.sql";
+const fixturePath = "supabase/tests/order_status_permission_boundary_fixture.sql";
+const integrationPath = "supabase/tests/order_status_permission_boundary_integration.sql";
+const workflowPath = ".github/workflows/order-status-permission-boundary.yml";
+const migration = fs.readFileSync(migrationPath, "utf8");
+const fixture = fs.readFileSync(fixturePath, "utf8");
+const integration = fs.readFileSync(integrationPath, "utf8");
+const workflow = fs.readFileSync(workflowPath, "utf8");
+
+assert.match(migration, /CREATE OR REPLACE FUNCTION public\.update_order_status_backend\(/);
+assert.match(migration, /SECURITY DEFINER\s+SET search_path TO ''/i);
+assert.match(migration, /p_user_id IS DISTINCT FROM v_uid/);
+assert.match(migration, /\(v_claims ->> 'is_anonymous'\) IS DISTINCT FROM 'false'/);
+assert.match(migration, /orders_update/);
+assert.match(migration, /orders_read_only/);
+assert.match(migration, /modules,ORDERS/);
+assert.match(migration, /jsonb_array_elements_text/);
+assert.match(migration, /FOR SHARE OF m/);
+assert.match(migration, /v_order\.status IN \('PENDING', 'CREATED'\)[\s\S]*?CANCELLED/);
+assert.match(migration, /ORDER_PAID_REQUIRES_REFUND_BEFORE_CANCELLATION/);
+assert.match(migration, /REASON_TOO_LONG/);
+assert.match(migration, /INSERT INTO public\.order_status_history/);
+assert.match(migration, /REVOKE ALL ON FUNCTION public\.update_order_status_backend[\s\S]*?FROM PUBLIC, anon/);
+assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.update_order_status_backend[\s\S]*?TO authenticated, service_role/);
+assert.match(migration, /COMMENT ON FUNCTION public\.update_order_status_backend/);
+
+for (const marker of [
+  "TEST_FAILED: missing anonymous claim accepted",
+  "TEST_FAILED: anonymous Auth session accepted",
+  "TEST_FAILED: caller identity mismatch accepted",
+  "TEST_FAILED: cross-branch write was not denied safely",
+  "TEST_FAILED: orders_update=false was ignored",
+  "TEST_FAILED: read-only membership changed order",
+  "TEST_FAILED: modules.ORDERS=false was ignored",
+  "TEST_FAILED: array view-only permission was ignored",
+  "TEST_FAILED: object view-only permission was ignored",
+  "TEST_FAILED: array update grant was not honored",
+  "TEST_FAILED: object update grant was not honored",
+  "TEST_FAILED: own pending customer cancellation denied",
+  "TEST_FAILED: customer cancelled a confirmed order",
+  "TEST_FAILED: paid order cancelled without refund",
+  "TEST_FAILED: service role impersonated an end user",
+  "status history not recorded atomically"
+]) assert.ok(integration.includes(marker), "missing behavioral assertion: "+marker);
+
+for (const marker of [
+  "permissions jsonb",
+  "orders_read_only",
+  "modules":{"ORDERS":["view"]}",
+  "modules":{"ORDERS":{"view":true}}",
+  "'CONFIRMED'",
+  "'SUCCEEDED'"
+]) assert.ok(fixture.includes(marker), "missing fixture contract: "+marker);
+
+assert.match(workflow, /postgres:17/);
+assert.match(workflow, /node scripts\/validate-order-status-permission-boundary\.mjs/);
+assert.match(workflow, /order_status_permission_boundary_fixture\.sql/);
+assert.match(workflow, /order_status_permission_boundary_integration\.sql/);
+console.log("Order status permission boundary static contract: PASS");
