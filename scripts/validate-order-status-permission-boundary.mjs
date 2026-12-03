@@ -90,7 +90,7 @@ assert.match(orderCreateEdge, /admin\.auth\.getUser\(token\)/);
 assert.match(orderCreateEdge, /SUPABASE_ANON_KEY.*SUPABASE_PUBLISHABLE_KEY/);
 assert.match(orderCreateEdge, /userClient\.rpc\(["']create_order_backend["']/);
 assert.doesNotMatch(orderCreateEdge, /admin\.rpc\(["']create_order_backend["']/);
-assert.match(orderCreateEdge, /Authorization: `Bearer \\${token\\}`/);
+assert.ok(orderCreateEdge.includes('Authorization: `Bearer ${token}`'), "order-create must forward the verified user's Bearer JWT");
 assert.match(orderCreateEdge, /SERVER_AUTH_CONFIGURATION_MISSING/);
 assert.match(workflow, /postgres:17/);
 assert.ok(workflow.includes("supabase/functions/order-status-update/index.ts"), "workflow must rerun when the Edge caller contract changes");
