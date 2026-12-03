@@ -66,6 +66,7 @@ export const REQUIRED_RELEASE_MIGRATION_VERSIONS = [
   "20261203195847", // Production-applied registry-only platform-admin compatibility helper
   "20261204010000", // RC933 — forward repair: registry-only platform root and explicit Anonymous Auth denial
   "20261204020000", // RC934 — forward repair: explicit pg_temp-last search_path for all public-only SECURITY DEFINER functions
+  "20261204030000", // RC935 — confirmed Auth boundary for MantiGO RPCs and permanent role-assignment targets
 ];
 
 export const REQUIRED_MIGRATION_ALIASES = [
