@@ -4638,3 +4638,7 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Added static assertions and a workflow path trigger for the Edge caller. The order-status entrypoint is byte-aligned in this branch with Production v7; no Edge deployment was performed.
 - [ ] Seven other Production catalog/order/payment/finance entrypoints remain byte-different from current main and need semantic review.
 - [x] Hardened the candidate Orders permission parser against malformed JSON shapes and non-Boolean object write flags; the array parser is now type-safe. Added a malformed-scalar fixture and denial test. PostgreSQL 17 workflow remains queued; no runtime pass is claimed.
+
+- [x] Corrected `order-create` RPC actor binding: verified user's Bearer JWT now reaches `create_order_backend` through the anon/publishable-key client. The service-role client is retained for server-side verification and read-only catalog/pricing queries. Live Production RPC ACL confirms authenticated EXECUTE, anon denied and `auth.uid() = p_customer_id` guard. Added static assertions and workflow trigger for the Edge source.
+- [ ] Dedicated PostgreSQL 17 and exact-head CI remain queued; no test or deployment pass is claimed.
+
