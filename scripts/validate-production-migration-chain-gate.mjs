@@ -10,6 +10,7 @@ const rc933Validator = fs.readFileSync("scripts/validate-rc933-platform-admin-fo
 const rc934Validator = fs.readFileSync("scripts/validate-rc934-security-definer-search-path.mjs", "utf8");
 const platformAdminRegistryParityValidator = fs.readFileSync("scripts/validate-platform-admin-registry-live-parity.mjs", "utf8");
 const backupRunbookValidator = fs.readFileSync("scripts/validate-production-backup-runbook-current.mjs", "utf8");
+const rc935Validator = fs.readFileSync("scripts/validate-rc935-confirmed-auth-rpc-guard.mjs", "utf8");
 const mediaCleanupVaultFixture = fs.readFileSync("supabase/tests/baselines/production_replay_catalog_media_cleanup_vault_fixture.sql", "utf8");
 const mediaRetentionIntegration = fs.readFileSync("supabase/tests/catalog_media_unreferenced_five_day_window_integration.sql", "utf8");
 const mediaRetentionResumeMigration = fs.readFileSync("supabase/migrations/20261128081000_resume_catalog_media_cleanup_after_safe_retention.sql", "utf8");
@@ -27,11 +28,11 @@ const dependentReleaseCountValidators = [
 ];
 for (const validatorPath of dependentReleaseCountValidators) {
   const validatorSource = fs.readFileSync(validatorPath, "utf8");
-  assert.ok(!validatorSource.includes("expected_migration_versions, 91"),
-    validatorPath + " must use the current 93-version migration manifest");
-  assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=91"),
+  assert.ok(!validatorSource.includes("expected_migration_versions, 93"),
+    validatorPath + " must use the current 94-version migration manifest");
+  assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=93"),
     validatorPath + " must not pin the superseded 91-version backup contract");
-  assert.ok(!validatorSource.includes("91-version contract") && !validatorSource.includes("91 exact source migrations"),
+  assert.ok(!validatorSource.includes("93-version contract") && !validatorSource.includes("93 exact source migrations"),
     validatorPath + " must not assert the superseded 91-version release count");
   assert.ok(!validatorSource.includes("expected_migration_versions, 88"),
     validatorPath + " must use the current 93-version migration manifest");
@@ -143,9 +144,10 @@ const required = [
   "20261203195838_platform_admin_registry_boolean_guard.sql",
   "20261203195847_platform_admin_helper_registry_only.sql",
   "20261204010000_rc933_platform_admin_registry_root_forward_repair.sql",
-  "20261204020000_rc934_security_definer_search_path_pg_temp.sql"
+  "20261204020000_rc934_security_definer_search_path_pg_temp.sql",
+  "20261204030000_rc935_mantigo_confirmed_auth_rpc_guard.sql"
 ];
-assert.equal(required.length, 93, "release gate must track all distinct required post-RC424 migration effects, including RC464B, both RC479 migrations, RC476–RC496, RC921–RC932, the RC117 image-provenance repair, and both Dec 3 registry-helper migrations and RC933/RC934 P0 forward repairs");
+assert.equal(required.length, 94, "release gate must track all distinct required post-RC424 migration effects, including RC464B, both RC479 migrations, RC476–RC496, RC921–RC932, the RC117 image-provenance repair, and both Dec 3 registry-helper migrations and RC933/RC934 P0 forward repairs");
 const requiredTimestamps = required.map(name => name.slice(0, 14));
 assert.deepEqual(requiredTimestamps, [...requiredTimestamps].sort(), "required migration list must be ordered by immutable timestamp, not RC number");
 assert.deepEqual(requiredTimestamps, REQUIRED_RELEASE_MIGRATION_VERSIONS, "live ledger contract must cover the exact migration versions enforced by the verifier");
@@ -164,7 +166,9 @@ assert.ok(platformAdminRegistryParityValidator.includes("exact Production migrat
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-platform-admin-registry-live-parity.mjs"), "full forward replay must execute Dec-3 helper source-parity validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc933-platform-admin-forward-repair.mjs"), "full forward replay must execute RC933 source validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc934-security-definer-search-path.mjs"), "full forward replay must execute RC934 source validation");
-assert.ok(backupRunbookValidator.includes("93 exact migration versions") && backupRunbookValidator.includes("91 exact required IDs remain missing"), "backup/runbook validator must enforce the current 93-version contract");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc935-confirmed-auth-rpc-guard.mjs"), "full forward replay must execute RC935 confirmed-Auth source validation");
+assert.ok(backupRunbookValidator.includes("94 exact migration versions") && backupRunbookValidator.includes("92 exact required IDs remain missing"), "backup/runbook validator must enforce the current 94-version contract");
+assert.ok(rc935Validator.includes("RC935_REQUIRES_RC933") && rc935Validator.includes("all 23 original function bodies"), "RC935 validator must pin confirmed-auth RPC source changes");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-production-backup-runbook-current.mjs"), "full forward replay must execute the current backup/runbook release gate");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs"), "full forward replay must run the RC932 source validator");
 assert.ok(forwardReplayWorkflow.includes("supabase/tests/rc932_mantigo_open_ride_explicit_confirmed_auth_integration.sql"), "full forward replay must execute RC932 missing/null-claim regression tests");
