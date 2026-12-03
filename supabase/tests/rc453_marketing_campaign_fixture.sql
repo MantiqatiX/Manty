@@ -60,7 +60,8 @@ insert into public.user_memberships(id,user_id,tenant_id,organization_id,busines
 ('platform-admin','30000000-0000-4000-8000-000000000014','MNTY-PLATFORM',null,null,'SUPER_ADMIN','{"scope":"PLATFORM","full_control":true}','ACTIVE'),
 ('provider-b','30000000-0000-4000-8000-000000000015','TENANT-B','ORG-B','30000000-0000-4000-8000-000000000002','SERVICE_PROVIDER','{}','ACTIVE'),
 ('customer-b','30000000-0000-4000-8000-000000000016','TENANT-B','ORG-B','30000000-0000-4000-8000-000000000002','CUSTOMER','{}','ACTIVE'),
-('registry-platform-admin','30000000-0000-4000-8000-000000000022','MNTY-PLATFORM',null,null,'SUPER_ADMIN','{"scope":"PLATFORM","full_control":true}','ACTIVE');
+('registry-platform-admin','30000000-0000-4000-8000-000000000022','MNTY-PLATFORM',null,null,'SUPER_ADMIN','{"scope":"PLATFORM","full_control":true}','ACTIVE'),
+('fake-platform-root','30000000-0000-4000-8000-000000000021','MNTY-PLATFORM',null,null,'SUPER_ADMIN','{"scope":"PLATFORM","full_control":true}','ACTIVE');
 
 insert into private.platform_admins(user_id) values
 ('30000000-0000-4000-8000-000000000014'),
