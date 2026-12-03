@@ -1,5 +1,11 @@
 create role anon nologin;
 create role authenticated nologin;
+create schema private;
+create table private.platform_admins(
+  user_id uuid primary key,
+  created_at timestamptz not null default now()
+);
+alter table private.platform_admins enable row level security;
 create schema auth;
 create or replace function auth.uid() returns uuid
 language sql stable
@@ -18,6 +24,7 @@ alter table public.businesses enable row level security;
 create policy businesses_member_select on public.businesses for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.tenant_id=businesses.tenant_id and um.status='ACTIVE'));
 create table public.marketing_provider_profiles(id uuid primary key,business_id uuid,owner_user_id uuid,name_ar text not null,status text not null);
 alter table public.marketing_provider_profiles enable row level security;
+alter table public.marketing_provider_profiles force row level security;
 create policy "CRM managers view marketing providers" on public.marketing_provider_profiles for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.status='ACTIVE' and upper(coalesce(um.role,'')) in ('SUPER_ADMIN','ADMIN','OWNER','MANAGER','BUSINESS_OWNER')));
 create policy "Owners manage their marketing provider profile"
   on public.marketing_provider_profiles
@@ -62,6 +69,8 @@ insert into public.user_memberships(id,user_id,tenant_id,business_id,role,status
 ('platform-admin','30000000-0000-4000-8000-000000000015','MNTY-PLATFORM',null,'SUPER_ADMIN','ACTIVE','{"scope":"PLATFORM","full_control":true}'),
 ('provider-a','30000000-0000-4000-8000-000000000016','TENANT-A','30000000-0000-4000-8000-000000000001','SERVICE_PROVIDER','ACTIVE','{}'),
 ('lead-owner','30000000-0000-4000-8000-000000000017','TENANT-B','30000000-0000-4000-8000-000000000003','CUSTOMER','ACTIVE','{}');
+insert into private.platform_admins(user_id) values
+('30000000-0000-4000-8000-000000000015');
 insert into public.marketing_provider_profiles(id,business_id,owner_user_id,name_ar,status) values
 ('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000016','Provider A','ACTIVE'),
 ('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001',null,'Pending Provider A','PENDING'),
