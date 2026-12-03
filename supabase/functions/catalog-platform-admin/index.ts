@@ -137,7 +137,24 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await service.from("bizcatalog_platform_settings")
         .select("settings").eq("settings_key", "bizcatalog").maybeSingle();
       if (error && !String(error.message || "").toLowerCase().includes("does not exist")) throw error;
-      return response(origin, { settings: data?.settings || {} });
+
+      const settingsTenantId = productionTenantIds.includes("MNTY-PLATFORM")
+        ? "MNTY-PLATFORM"
+        : productionTenantIds[0];
+      const { data: atomicReady, error: capabilityError } = await service.rpc(
+        "mnty_platform_admin_bizcatalog_settings_write_ready",
+        { p_actor_user_id: user.id, p_tenant_id: settingsTenantId },
+      );
+      const atomicSettingsAudit = !capabilityError && atomicReady === true;
+      if (capabilityError) {
+        console.warn("atomic settings write capability is unavailable", {
+          code: capabilityError.code,
+        });
+      }
+      return response(origin, {
+        settings: data?.settings || {},
+        capabilities: { atomicSettingsAudit },
+      });
     }
 
     if (action === "SAVE_SETTINGS") {
