@@ -18,8 +18,8 @@ BEGIN
   WHERE n.nspname='public' AND p.prosecdef
     AND p.proconfig @> ARRAY['search_path=public, pg_temp']
     AND pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE');
-  IF v_hardened<>31 THEN
-    RAISE EXCEPTION 'RC934_HARDENED_FUNCTION_COUNT_MISMATCH: expected 31, found %',v_hardened;
+  IF v_hardened<>90 THEN
+    RAISE EXCEPTION 'RC934_HARDENED_FUNCTION_COUNT_MISMATCH: expected 90, found %',v_hardened;
   END IF;
 
   IF NOT EXISTS (
