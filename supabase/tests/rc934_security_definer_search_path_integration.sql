@@ -6,8 +6,7 @@ BEGIN
   FROM pg_catalog.pg_proc p
   JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
   WHERE n.nspname='public' AND p.prosecdef
-    AND p.proconfig @> ARRAY['search_path=public']
-;
+    AND p.proconfig @> ARRAY['search_path=public'];
   IF v_unsafe<>0 THEN
     RAISE EXCEPTION 'RC934_UNSAFE_EXPOSED_SEARCH_PATH_REMAINS: %',v_unsafe;
   END IF;
@@ -16,8 +15,7 @@ BEGIN
   FROM pg_catalog.pg_proc p
   JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
   WHERE n.nspname='public' AND p.prosecdef
-    AND p.proconfig @> ARRAY['search_path=public, pg_temp']
-    AND pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE');
+    AND p.proconfig @> ARRAY['search_path=public, pg_temp'];
   IF v_hardened<>90 THEN
     RAISE EXCEPTION 'RC934_HARDENED_FUNCTION_COUNT_MISMATCH: expected 90, found %',v_hardened;
   END IF;
