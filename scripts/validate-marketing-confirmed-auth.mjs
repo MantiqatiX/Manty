@@ -45,6 +45,22 @@ if (mode === "campaign") {
   assert.ok(readPolicy.includes("marketing_campaign_participants_scoped_read"));
   assert.ok(readTest.includes("campaign visible without explicit confirmed Auth claim"));
   assert.ok(readTest.includes("confirmed manager crossed campaign business boundary"));
+  const providerPicker = fs.readFileSync("supabase/migrations/20261204025500_rc944_marketing_invitable_provider_picker.sql", "utf8");
+  const providerPickerTest = fs.readFileSync("supabase/tests/rc944_marketing_invitable_provider_picker.sql", "utf8");
+  assert.ok(providerPicker.includes("list_marketing_invitable_providers_backend"));
+  assert.ok(providerPicker.includes("public.mnty_can_manage_marketing_business(p_business_id)"));
+  assert.ok(providerPicker.includes("p.business_id is distinct from p_business_id"));
+  assert.ok(providerPicker.includes("p.is_verified is true"));
+  assert.ok(providerPicker.includes("p.owner_user_id is not null"));
+  assert.ok(providerPicker.includes("grant execute on function public.list_marketing_invitable_providers_backend(uuid,integer)"));
+  assert.ok(!providerPicker.includes("returns table(owner_user_id"));
+  for (const phrase of [
+    "RC944_PROVIDER_PICKER_RETURNED_INELIGIBLE_PROVIDER",
+    "RC944_MANAGER_READ_ANOTHER_BUSINESS_PROVIDER_PICKER",
+    "RC944_PROVIDER_PICKER_ACCEPTED_MISSING_CONFIRMATION_CLAIM",
+    "RC944_PROVIDER_PICKER_ACCEPTED_ANONYMOUS_AUTH",
+  ]) assert.ok(providerPickerTest.includes(phrase), "missing provider picker assertion: "+phrase);
+
   assert.ok(test.includes("campaign creation accepted NULL is_anonymous claim"),
     "explicit NULL claim regression must remain present");
   for (const phrase of [
