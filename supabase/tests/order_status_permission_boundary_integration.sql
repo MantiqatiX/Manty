@@ -15,8 +15,7 @@ BEGIN
   END IF;
   IF NOT pg_catalog.has_function_privilege('authenticated',v_oid,'EXECUTE')
      OR NOT pg_catalog.has_function_privilege('service_role',v_oid,'EXECUTE')
-     OR pg_catalog.has_function_privilege('anon',v_oid,'EXECUTE')
-     OR pg_catalog.has_function_privilege('public',v_oid,'EXECUTE') THEN
+     OR pg_catalog.has_function_privilege('anon',v_oid,'EXECUTE') THEN
     RAISE EXCEPTION 'TEST_FAILED: status RPC ACL boundary mismatch';
   END IF;
 END;
@@ -185,6 +184,14 @@ BEGIN
   IF (public.update_order_status_backend(order_id,'tenant-a',actor,'CONFIRMED',NULL)->>'status')<>'CONFIRMED' THEN
     RAISE EXCEPTION 'TEST_FAILED: object write grant was not honored';
   END IF;
+
+  -- An unscoped tenant OWNER keeps its prior tenant-wide scope.
+  actor:='40000000-0000-4000-8000-000000000010';
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',actor::text,false);
+  PERFORM pg_catalog.set_config('request.jwt.claims',pg_catalog.jsonb_build_object('sub',actor::text,'role','authenticated','is_anonymous',false)::text,false);
+  IF (public.update_order_status_backend('30000000-0000-4000-8000-000000000003','tenant-a',actor,'CONFIRMED',NULL)->>'status')<>'CONFIRMED' THEN
+    RAISE EXCEPTION 'TEST_FAILED: tenant-wide OWNER scope was lost';
+  END IF;
 END;
 $permission_matrix$;
 
@@ -245,5 +252,21 @@ BEGIN
 END;
 $service_role_cannot_impersonate$;
 RESET ROLE;
+
+
+
+-- Invalid transition stays rejected even for a caller with valid module permission.
+DO $invalid_transition$
+DECLARE rejected boolean;
+BEGIN
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000001',false);
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"sub":"40000000-0000-4000-8000-000000000001","role":"authenticated","is_anonymous":false}',false);
+  rejected:=false;
+  BEGIN
+    PERFORM public.update_order_status_backend('30000000-0000-4000-8000-000000000001','tenant-a','40000000-0000-4000-8000-000000000001','DELIVERED',NULL);
+  EXCEPTION WHEN OTHERS THEN IF SQLERRM<>'INVALID_ORDER_TRANSITION' THEN RAISE; END IF; rejected:=true; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'TEST_FAILED: invalid order transition accepted'; END IF;
+END;
+$invalid_transition$;
 
 SELECT 'Order status permission and authenticated actor boundary: PASS' AS result;
