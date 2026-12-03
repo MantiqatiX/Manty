@@ -20,12 +20,23 @@ if (mode === "campaign") {
     "all five campaign authorization checks must require an explicit false claim");
   assert.ok(!migration.includes("coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false)"));
   const schema = fs.readFileSync("supabase/migrations/20261204019000_rc935_marketing_campaign_workspace_forward.sql", "utf8");
+  const registry = fs.readFileSync("supabase/migrations/20261204019500_rc942_marketing_registry_admin_helper.sql", "utf8");
+  const registryTest = fs.readFileSync("supabase/tests/rc942_marketing_registry_admin_helper.sql", "utf8");
   const readPolicy = fs.readFileSync("supabase/migrations/20261204025000_rc941_marketing_campaign_scoped_reads.sql", "utf8");
   const readTest = fs.readFileSync("supabase/tests/rc941_marketing_campaign_scoped_reads.sql", "utf8");
   assert.ok(schema.includes("create table public.marketing_campaigns"));
   assert.ok(schema.includes("create table public.marketing_campaign_participants"));
   assert.ok(schema.includes("enable row level security"));
   assert.ok(schema.includes("revoke all privileges"));
+  assert.ok(registry.includes("private.mnty_marketing_is_platform_admin()"));
+  assert.ok(registry.includes("FROM private.platform_admins"));
+  assert.ok(registry.includes("SECURITY DEFINER"));
+  assert.ok(registry.includes("set search_path = ''"));
+  assert.ok(registry.includes("is not distinct from 'false'"));
+  assert.ok(registryTest.includes("MNTY-PLATFORM membership metadata granted registry-root authority"));
+  assert.ok(registryTest.includes("NULL is_anonymous claim granted platform authority"));
+  assert.ok(migration.includes("private.mnty_marketing_is_platform_admin()"));
+  assert.ok(!migration.includes("from public.user_memberships platform_admin"));
   assert.ok(readPolicy.includes("marketing_campaigns_confirmed_auth_guard"));
   assert.ok(readPolicy.includes("marketing_campaign_participants_confirmed_auth_guard"));
   assert.ok(readPolicy.includes("marketing_campaigns_scoped_read"));
@@ -110,11 +121,20 @@ if (mode === "campaign") {
 } else if (mode === "provider-anon") {
   const migration = fs.readFileSync("supabase/migrations/20261204024000_rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
   const test = fs.readFileSync("supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
+  const retirement = fs.readFileSync("supabase/migrations/20261204026000_rc943_marketing_provider_public_read_retirement.sql", "utf8");
+  const retirementTest = fs.readFileSync("supabase/tests/rc943_marketing_provider_public_read_retirement.sql", "utf8");
   assert.ok(migration.includes("REVOKE ALL PRIVILEGES ON TABLE public.marketing_provider_profiles FROM anon"));
   assert.ok(test.includes("RC940_ANON_SELECT_STILL_GRANTED"));
   assert.ok(test.includes("RC940_AUTHENTICATED_SELECT_WAS_REMOVED"));
   assert.ok(test.includes("RC940_SERVICE_ROLE_SELECT_WAS_REMOVED"));
   assert.ok(test.includes("RC940_ANON_DIRECT_READ_SUCCEEDED"));
+  assert.ok(retirement.includes('drop policy if exists "Public can view active marketing providers"'));
+  assert.ok(retirement.includes("private.mnty_marketing_is_platform_admin()"));
+  assert.ok(retirement.includes("mnty_guard_provider_profile_branding_only"));
+  assert.ok(retirement.includes("um.tenant_id = b.tenant_id"));
+  assert.ok(retirementTest.includes("RC943_UNRELATED_CONFIRMED_USER_READ_PROVIDER_PROFILES"));
+  assert.ok(retirementTest.includes("RC943_UNREGISTERED_MNTY_PLATFORM_MEMBER_READ_GLOBAL_CRM"));
+  assert.ok(retirementTest.includes("RC943_PROVIDER_OWNER_CHANGED_NON_LOGO_BRANDING"));
   console.log("RC940 provider-profile anonymous base-table boundary: PASS");
 
 } else {
