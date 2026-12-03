@@ -67,9 +67,12 @@ if (mode === "campaign") {
   assert.equal((guard.match(/as restrictive/g)||[]).length, 2, "both CRM guards must be restrictive");
   assert.ok(scope.includes("um.business_id = b.id"));
   assert.ok(scope.includes("um.tenant_id = b.tenant_id"));
-  assert.ok(scope.includes("private.mnty_marketing_is_platform_admin()"));
-  assert.ok(scope.includes("b.tenant_id <> 'MNTY-PLATFORM'"));
-  assert.ok(scope.includes("um.permissions->>'full_control'"));
+  assert.equal((scope.match(/private\\.mnty_marketing_is_platform_admin\\(\\)/g)||[]).length, 2,
+    "both CRM read policies must use the protected platform-admin registry helper");
+  assert.equal((scope.match(/b\\.tenant_id <> 'MNTY-PLATFORM'/g)||[]).length, 2,
+    "tenant membership must never grant platform-tenant scope");
+  assert.ok(!scope.includes("um.permissions->>'full_control'"),
+    "untrusted membership metadata must not grant platform-wide CRM reads");
   for (const phrase of [
     "CRM lead visible without explicit confirmed Auth claim",
     "provider profile visible without explicit confirmed Auth claim",
