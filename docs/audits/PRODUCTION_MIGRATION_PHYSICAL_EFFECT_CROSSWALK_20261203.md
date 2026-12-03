@@ -134,10 +134,22 @@ A matching pair is only a candidate alias and must be confirmed by reading and c
 | `20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql` | 39136 | `db5d62d0a600bbe8c7e542b0dd23805c` | No |
 | `20261125110000_rc926_provider_profile_confirmed_identity_strict_guard.sql` | 1727 | `29ab48a0ced242ef5355abb6f4e432e8` | No |
 | `20261125120000_rc927_digital_page_authenticated_identity_scope.sql` | 9543 | `e2dc0e840940d581c6a7503d134fb1e6` | No |
-| `20261126010000_rc928_catalog_profile_promotional_gallery_atomic_write.sql` | 9099 | `6f81892d625fee351abee9334dad9f38` | `20261130214332` (`rc928_catalog_profile_promotional_gallery_atomic_write`) |
+| `20261126010000_rc928_catalog_profile_promotional_gallery_atomic_write.sql` | 9099 | `6f81892d625fee351abee9334dad9f38` | **Exact byte-for-byte alias confirmed** at `20261130214332` (`rc928_catalog_profile_promotional_gallery_atomic_write`) |
 | `20261126020000_preserve_marketing_service_image_provenance.sql` | 674 | `05bdd09f4ff68c91f946d6e6c13a8322` | No |
-| `20261126030000_rc929_orders_confirmed_auth_claim_guard.sql` | 4262 | `06e82fbc0b7c89ae95924908e75f7eaa` | `20261130214439` (`rc929_orders_confirmed_auth_claim_guard`) |
+| `20261126030000_rc929_orders_confirmed_auth_claim_guard.sql` | 4262 | `06e82fbc0b7c89ae95924908e75f7eaa` | **Exact byte-for-byte alias confirmed** at `20261130214439` (`rc929_orders_confirmed_auth_claim_guard`) |
 | `20261127010000_rc930_serialize_job_deactivation_and_application.sql` | 2816 | `1515954754ee5f26a8fbe9819ab3f1a1` | No |
 | `20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql` | 4355 | `afcb935c088bc769ad14ed2354205e7c` | No |
 
-**Batch result:** 14/14 source files retrieved; 2 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 89/89 checked.
+**Batch result:** 14/14 source files retrieved; 2 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 89/89 checked. The two candidates were then compared against the complete Production `statements[1]` values and both returned exact byte-for-byte equality.
+
+## Completed physical statement crosswalk — 2026-12-03
+
+- Required source files checked: **89/89**. Source fetch failures: **0**.
+- Exact version-ID intersection for the 91-version current source contract remains **2/91** (the two Dec-3 helper migrations).
+- Of the 89 missing exact source IDs, **2 exact statement aliases are confirmed byte-for-byte**:
+  - RC928 source `20261126010000` is exactly equal to the single live statement at `20261130214332` (`rc928_catalog_profile_promotional_gallery_atomic_write`), 9,099 characters, MD5 `6f81892d625fee351abee9334dad9f38`.
+  - RC929 source `20261126030000` is exactly equal to the single live statement at `20261130214439` (`rc929_orders_confirmed_auth_claim_guard`), 4,262 characters, MD5 `06e82fbc0b7c89ae95924908e75f7eaa`.
+- The other **87/89** missing-ID source files had no exact statement character-count + MD5 pair in the 328-row live ledger metadata snapshot. This does not prove their physical effects are absent; semantic equivalence, partial application and forward repairs still require object-by-object review.
+- Total known source aliases: **5 confirmed** (three prior aliases plus RC928 and RC929). Formal ledger-history repairs remain **0/5**. No existing ledger version was rewritten, no synthetic row was added, and no alias migration was replayed.
+- **Disposition:** keep the release gate BLOCKED. Physical effect verification is partly improved, but the 87 unmatched source statements and the current 79-object/payment/Edge/backup gates remain unresolved.
+
