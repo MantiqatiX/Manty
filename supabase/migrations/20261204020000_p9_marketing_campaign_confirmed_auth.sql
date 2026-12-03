@@ -6,7 +6,7 @@ declare
 begin
   if to_regclass('public.marketing_campaigns') is null
      or to_regclass('public.marketing_campaign_participants') is null then
-    raise exception 'RC486_RC453_CAMPAIGN_TABLES_MISSING';
+    raise exception 'P9_AUTH_01_RC453_CAMPAIGN_TABLES_MISSING';
   end if;
   foreach v_signature in array array[
     'public.mnty_can_manage_marketing_business(uuid)',
@@ -16,13 +16,13 @@ begin
     'public.update_marketing_campaign_status_backend(uuid,uuid,character varying)'
   ] loop
     if to_regprocedure(v_signature) is null then
-      raise exception 'RC486_RC453_FUNCTION_MISSING:%',v_signature;
+      raise exception 'P9_AUTH_01_RC453_FUNCTION_MISSING:%',v_signature;
     end if;
     if has_function_privilege('anon',to_regprocedure(v_signature),'EXECUTE') then
-      raise exception 'RC486_ANON_EXECUTE_NOT_ALLOWED:%',v_signature;
+      raise exception 'P9_AUTH_01_ANON_EXECUTE_NOT_ALLOWED:%',v_signature;
     end if;
     if not has_function_privilege('authenticated',to_regprocedure(v_signature),'EXECUTE') then
-      raise exception 'RC486_AUTHENTICATED_EXECUTE_REQUIRED:%',v_signature;
+      raise exception 'P9_AUTH_01_AUTHENTICATED_EXECUTE_REQUIRED:%',v_signature;
     end if;
   end loop;
 end;
@@ -408,23 +408,23 @@ begin
     'public.update_marketing_campaign_status_backend(uuid,uuid,character varying)'
   ] loop
     v_oid := to_regprocedure(v_signature);
-    if v_oid is null then raise exception 'RC486_POSTFLIGHT_FUNCTION_MISSING:%',v_signature; end if;
+    if v_oid is null then raise exception 'P9_AUTH_01_POSTFLIGHT_FUNCTION_MISSING:%',v_signature; end if;
     select coalesce(array_to_string(p.proconfig,','),'') into v_config
       from pg_catalog.pg_proc p where p.oid=v_oid;
     if v_config not in ('search_path=""','search_path=') then
-      raise exception 'RC486_EMPTY_SEARCH_PATH_REQUIRED:%:%',v_signature,v_config;
+      raise exception 'P9_AUTH_01_EMPTY_SEARCH_PATH_REQUIRED:%:%',v_signature,v_config;
     end if;
     select pg_catalog.pg_get_functiondef(v_oid) into v_definition;
     if v_signature='public.mnty_can_manage_marketing_business(uuid)' then
       if v_definition not ilike '%is_anonymous%is not distinct from%false%' then
-        raise exception 'RC486_CONFIRMED_AUTH_REQUIRED:%',v_signature;
+        raise exception 'P9_AUTH_01_CONFIRMED_AUTH_REQUIRED:%',v_signature;
       end if;
     elsif v_definition not ilike '%is_anonymous%is distinct from%false%' then
-      raise exception 'RC486_CONFIRMED_AUTH_REQUIRED:%',v_signature;
+      raise exception 'P9_AUTH_01_CONFIRMED_AUTH_REQUIRED:%',v_signature;
     end if;
     if has_function_privilege('anon',v_oid,'EXECUTE')
        or not has_function_privilege('authenticated',v_oid,'EXECUTE') then
-      raise exception 'RC486_EXECUTE_ACL_CHANGED:%',v_signature;
+      raise exception 'P9_AUTH_01_EXECUTE_ACL_CHANGED:%',v_signature;
     end if;
   end loop;
 end;
