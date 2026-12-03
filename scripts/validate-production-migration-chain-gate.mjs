@@ -33,7 +33,7 @@ for (const validatorPath of dependentReleaseCountValidators) {
   assert.ok(!validatorSource.includes("91-version contract") && !validatorSource.includes("91 exact source migrations"),
     validatorPath + " must not assert the superseded 91-version release count");
   assert.ok(!validatorSource.includes("expected_migration_versions, 88"),
-    validatorPath + " must use the current 91-version migration manifest");
+    validatorPath + " must use the current 93-version migration manifest");
   assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=88"),
     validatorPath + " must not pin the superseded 88-version backup contract");
   assert.ok(!validatorSource.includes("88-version contract") && !validatorSource.includes("88 exact source migrations"),
