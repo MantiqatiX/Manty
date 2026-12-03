@@ -2,7 +2,7 @@
 -- Live Production ACL inspection on 2026-12-04 confirmed anon still has SELECT.
 -- Public provider discovery continues through curated service-role Edge projections.
 -- This does not alter authenticated or service_role table privileges.
-REVOKE ALL PRIVILEGES ON TABLE public.marketing_provider_profiles FROM anon;
+REVOKE ALL PRIVILEGES ON TABLE public.marketing_provider_profiles FROM PUBLIC, anon;
 
 
 -- A table-level REVOKE does not remove independent column-level grants.
@@ -19,7 +19,7 @@ BEGIN
       AND NOT a.attisdropped
   LOOP
     EXECUTE pg_catalog.format(
-      'REVOKE ALL PRIVILEGES (%I) ON TABLE public.marketing_provider_profiles FROM anon',
+      'REVOKE ALL PRIVILEGES (%I) ON TABLE public.marketing_provider_profiles FROM PUBLIC, anon',
       v_column.attname
     );
   END LOOP;
