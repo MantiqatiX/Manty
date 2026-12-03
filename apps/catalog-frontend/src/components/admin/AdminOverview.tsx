@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { Business, Product, Subscriber } from '../../types';
+import { buildOperationalReportCsv, countByOperationalValue, type OperationalReportItem, type OperationalReportRow } from '../../utils/adminOperationalReports';
 
 export type AdminDashboardTab =
   | 'overview'
@@ -86,21 +87,7 @@ const MetricCard: React.FC<{
 };
 
 
-type ReportItem = { label: string; count: number };
-
-const countBy = (values: Array<string | undefined | null>, fallback = 'غير محدد'): ReportItem[] => {
-  const counts = new Map<string, number>();
-  values.forEach((value) => {
-    const label = String(value || '').trim() || fallback;
-    counts.set(label, (counts.get(label) || 0) + 1);
-  });
-  return [...counts.entries()]
-    .map(([label, count]) => ({ label, count }))
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ar'))
-    .slice(0, 6);
-};
-
-const ReportDistribution: React.FC<{ title: string; items: ReportItem[]; total: number; testId: string }> = ({ title, items, total, testId }) => (
+const ReportDistribution: React.FC<{ title: string; items: OperationalReportItem[]; total: number; testId: string }> = ({ title, items, total, testId }) => (
   <article className="rounded-2xl border border-slate-200 bg-white p-4" data-testid={testId}>
     <div className="flex items-center justify-between gap-3">
       <h4 className="text-sm font-black text-slate-900">{title}</h4>
@@ -165,47 +152,41 @@ export const AdminOverview: React.FC<Props> = ({ businesses, subscribers, subscr
     { key: 'inactive', label: 'غير نشطة', count: inactiveBusinesses, color: 'bg-slate-500' },
     { key: 'unspecified', label: 'غير محددة الحالة', count: unspecifiedBusinesses, color: 'bg-amber-500' },
   ];
-  const subscriptionRows: ReportItem[] = [
+  const subscriptionRows: OperationalReportItem[] = [
     { label: 'مسدد', count: businesses.filter((business) => business.paymentStatus === 'paid').length },
     { label: 'مجاني', count: businesses.filter((business) => business.paymentStatus === 'free').length },
     { label: 'قيد السداد', count: businesses.filter((business) => business.paymentStatus === 'pending').length },
     { label: 'متأخر', count: businesses.filter((business) => business.paymentStatus === 'overdue').length },
     { label: 'مجمّد ماليًا', count: businesses.filter((business) => business.paymentStatus === 'frozen').length },
   ];
-  const catalogRows: ReportItem[] = [
+  const catalogRows: OperationalReportItem[] = [
     { label: 'منتجات', count: products.filter((product) => product.type === 'product').length },
     { label: 'خدمات', count: products.filter((product) => product.type === 'service').length },
   ];
-  const subscriberRows: ReportItem[] = [
+  const subscriberRows: OperationalReportItem[] = [
     { label: 'نشط', count: subscribers.filter((subscriber) => subscriber.status === 'active').length },
     { label: 'معلّق', count: subscribers.filter((subscriber) => subscriber.status === 'pending').length },
     { label: 'موقوف', count: subscribers.filter((subscriber) => subscriber.status === 'suspended').length },
   ];
+  const activityRows = countByOperationalValue(businesses.map((business) => business.category));
+  const specialtyRows = countByOperationalValue(businesses.map((business) => business.activitySpecialty));
   const downloadOperationalReport = () => {
-    const rows: Array<[string, string, number]> = [
+    const rows: OperationalReportRow[] = [
       ['الأنشطة', 'الإجمالي', businesses.length],
       ['الأنشطة', 'نشطة', activeBusinesses],
       ['الأنشطة', 'مجمّدة', frozenBusinesses],
       ['الأنشطة', 'غير نشطة', inactiveBusinesses],
       ['الأنشطة', 'حالة غير محددة', unspecifiedBusinesses],
-      ...subscriptionRows.map((item): [string, string, number] => ['الاشتراكات', item.label, item.count]),
-      ...catalogRows.map((item): [string, string, number] => ['الكتالوج', item.label, item.count]),
-      ...countBy(businesses.map((business) => business.governorate)).map((item): [string, string, number] => ['المحافظات', item.label, item.count]),
-      ...countBy(businesses.map((business) => business.category)).map((item): [string, string, number] => ['الأنشطة والتخصصات', item.label, item.count]),
+      ...subscriptionRows.map((item): OperationalReportRow => ['الاشتراكات', item.label, item.count]),
+      ...catalogRows.map((item): OperationalReportRow => ['الكتالوج', item.label, item.count]),
+      ...countByOperationalValue(businesses.map((business) => business.governorate)).map((item): OperationalReportRow => ['المحافظات', item.label, item.count]),
+      ...activityRows.map((item): OperationalReportRow => ['الأنشطة', item.label, item.count]),
+      ...specialtyRows.map((item): OperationalReportRow => ['التخصصات', item.label, item.count]),
     ];
     if (!subscribersLoading && !subscriberDirectoryError) {
-      rows.push(...subscriberRows.map((item): [string, string, number] => ['المستخدمون', item.label, item.count]));
+      rows.push(...subscriberRows.map((item): OperationalReportRow => ['المستخدمون', item.label, item.count]));
     }
-    const csvCell = (value: string | number) => {
-      const raw = String(value);
-      // Prefix spreadsheet formula starters so imported labels stay inert in Excel/Sheets.
-      const safe = /^[\t\r ]*[=+@-]/.test(raw) ? "'" + raw : raw;
-      return '"' + safe.replace(/"/g, '""') + '"';
-    };
-    const csv = [
-      ['التقرير', 'المؤشر', 'العدد'].map(csvCell).join(','),
-      ...rows.map((row) => row.map(csvCell).join(',')),
-    ].join('\r\n');
+    const csv = buildOperationalReportCsv(rows);
     const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -367,8 +348,9 @@ export const AdminOverview: React.FC<Props> = ({ businesses, subscribers, subscr
         <div className="grid gap-4 lg:grid-cols-2">
           <ReportDistribution title="حالة الاشتراكات" items={subscriptionRows.filter((item) => item.count > 0)} total={businesses.length} testId="admin-report-subscriptions" />
           <ReportDistribution title="توزيع عناصر الكتالوج" items={catalogRows} total={products.length} testId="admin-report-catalog" />
-          <ReportDistribution title="أكثر المحافظات تسجيلًا" items={countBy(businesses.map((business) => business.governorate))} total={businesses.length} testId="admin-report-governorates" />
-          <ReportDistribution title="أكثر الأنشطة والتخصصات تسجيلًا" items={countBy(businesses.map((business) => business.category))} total={businesses.length} testId="admin-report-activities" />
+          <ReportDistribution title="أكثر المحافظات تسجيلًا" items={countByOperationalValue(businesses.map((business) => business.governorate))} total={businesses.length} testId="admin-report-governorates" />
+          <ReportDistribution title="أكثر الأنشطة تسجيلًا" items={activityRows} total={businesses.length} testId="admin-report-activities" />
+          <ReportDistribution title="أكثر التخصصات تسجيلًا" items={specialtyRows} total={businesses.filter((business) => Boolean(business.activitySpecialty)).length} testId="admin-report-specialties" />
           {subscribersLoading || subscriberDirectoryError ? (
             <article className="rounded-2xl border border-amber-200 bg-amber-50 p-4" data-testid="admin-report-subscribers-unavailable">
               <h4 className="text-sm font-black text-amber-950">تقرير المستخدمين غير متاح</h4>
