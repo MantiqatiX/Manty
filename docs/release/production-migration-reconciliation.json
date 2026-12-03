@@ -24,7 +24,7 @@
   "backup_restore_rehearsal": "NOT VERIFIED — no actual Production database/Storage export, off-site upload/retrieval, Vault recovery, separate-project PostgreSQL 17 restore, measured RPO/RTO or rollback rehearsal occurred. The 2026-11-30 schema checkpoint is metadata-only and not a backup. CI schema-only replay is not restore evidence.",
   "evidence_ref": "docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
   "checked_at": "2026-12-03",
-  "reason": "BLOCKED / NOT CERTIFIED as of 2026-12-03. Production has 328 migration rows through 20261203195847. The current 91-version source contract has 2 exact version IDs present and 89 exact IDs absent. Of the 89 source files with absent IDs, two additional effects are confirmed byte-for-byte under alternate Production ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The remaining 87 missing-ID source statements had no exact (character count + MD5) match in the 328-row metadata snapshot; this does not exclude partial or semantically equivalent physical effects. All five known source aliases are confirmed; formal history repair is 0/5 and must not be attempted without the owner-controlled backup/restore and release gate. The 2026-11-30 79-object probe, payment/finance object contracts, Edge bundle parity and backup/restore evidence remain to be refreshed or completed. Do not replay aliases, fabricate ledger rows, or apply migrations independently. A fresh Dec-3 read-only 79-object probe found 37/79 object names/signatures present and 42/79 absent (Core 11/32, Payment 3/14, Control Center 23/33). Presence is not functional parity; exact RPC signatures, bodies, paths, ACLs and runtime behavior remain separate release blockers.",
+  "reason": "BLOCKED / NOT CERTIFIED as of 2026-12-03. Production has 328 migration rows through 20261203195847. The current 93-version source contract has 2 exact version IDs present and 91 exact IDs absent. Of the 91 source files with absent IDs, two additional effects are confirmed byte-for-byte under alternate Production ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The remaining 87 missing-ID source statements had no exact (character count + MD5) match in the 328-row metadata snapshot; this does not exclude partial or semantically equivalent physical effects. All five known source aliases are confirmed; formal history repair is 0/5 and must not be attempted without the owner-controlled backup/restore and release gate. The 2026-11-30 79-object probe, payment/finance object contracts, Edge bundle parity and backup/restore evidence remain to be refreshed or completed. Do not replay aliases, fabricate ledger rows, or apply migrations independently. A fresh Dec-3 read-only 79-object probe found 37/79 object names/signatures present and 42/79 absent (Core 11/32, Payment 3/14, Control Center 23/33). Presence is not functional parity; exact RPC signatures, bodies, paths, ACLs and runtime behavior remain separate release blockers.",
   "edge_function_contracts": "PARTIAL — 13 high-impact deployed Edge entrypoints were compared byte-for-byte with current main. Nine matched exactly (public-catalog, public-catalog-directory, payment-webhook, mantigo-payment-intent, api, order-status-update, post-financial-journal, settlement-create, subscription-start-trial). Material drift remains in paymob-webhook v10, payment-intent v8, subscription-payment-intent v4, digital-page-payment-intent v5, settlement-financial-atomic v4, financial-journal v3, order-create v8, catalog-admin v20, mnty-push-dispatch v4, health v3 and erp-purchase-receive v3. directory-listings v18 is intentionally fail-closed and must remain so until RC472/RC473 consent gates are live. Do not deploy individual mismatched functions; coordinate exact DB contracts, migrations and Edge bundles.",
   "smm_gateway_parity": "PARTIAL — live SMM gateway remains ACTIVE v13, verify_jwt=true, and source matches main with SMM_INITIAL_LAUNCH_DEFERRED=true. Anonymous/authenticated negative runtime tests still unverified; keep deferred.",
   "auth_security_settings": "NOT VERIFIED — leaked-password protection remains disabled per live Supabase Security Advisor on 2026-11-30. No connector exposes an authorized Auth-setting mutation path; no Auth settings were changed.",
@@ -135,7 +135,7 @@
     "method": "Read-only SQL intersection of the 91 immutable source migration IDs against all 328 rows in Production supabase_migrations.schema_migrations on 2026-12-03. The prior 89 source IDs returned 0 exact ID matches; two Dec-3 applied registry-helper migrations are exact matches. This is an ID/metadata check and not proof of all physical object effects.",
     "live_ledger_count": 328,
     "latest_live_version": "20261203195847",
-    "expected_migration_versions": 91,
+    "expected_migration_versions": 93,
     "found_in_live_ledger": 2,
     "required_versions": [
       "20261009120000",
@@ -228,7 +228,9 @@
       "20261127010000",
       "20261127235334",
       "20261203195838",
-      "20261203195847"
+      "20261203195847",
+      "20261204010000",
+      "20261204020000"
     ],
     "missing_versions": [
       "20261009120000",
@@ -319,7 +321,9 @@
       "20261126020000",
       "20261126030000",
       "20261127010000",
-      "20261127235334"
+      "20261127235334",
+      "20261204010000",
+      "20261204020000"
     ],
     "recorded_required_versions": [
       "20261203195838",
@@ -340,7 +344,7 @@
         "exact_statement_match": true
       }
     ],
-    "no_exact_statement_metadata_match_count": 87
+    "no_exact_statement_metadata_match_count": 89
   },
   "critical_edge_function_source_parity_check": {
     "status": "BLOCKED",
@@ -8214,5 +8218,30 @@
         ]
       }
     }
+  },
+  "current_required_contract_count": 93,
+  "current_exact_ids_missing": [
+    "20261204010000",
+    "20261204020000"
+  ],
+  "p0_forward_migration_reconciliation_20261204": {
+    "checked_at": "2026-12-04",
+    "production_latest_ledger_version": "20261203195847",
+    "prepared_not_applied": [
+      {
+        "version": "20261204010000",
+        "name": "rc933_platform_admin_registry_root_forward_repair",
+        "purpose": "registry-only platform-root helper, FORCE RLS, and explicit Anonymous Auth denial"
+      },
+      {
+        "version": "20261204020000",
+        "name": "rc934_security_definer_search_path_pg_temp",
+        "purpose": "move all 90 remaining public-only SECURITY DEFINER functions to public, pg_temp after RC933"
+      }
+    ],
+    "exact_live_ledger_matches": 0,
+    "missing_from_live_ledger": 2,
+    "status": "BLOCKED_NOT_APPLIED",
+    "note": "Both forward migrations are source/test work in Draft PR #1251. They are not applied to Production and do not authorize a deployment."
   }
 }
