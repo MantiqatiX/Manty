@@ -89,7 +89,7 @@ revoke all on function public.get_mnty_targeted_advertisements(varchar,varchar,v
 grant execute on function public.get_mnty_targeted_advertisements(varchar,varchar,varchar,double precision,double precision,varchar,integer)
   to anon, authenticated;
 
-do $rc485_postflight$
+do $p9_geo_01_postflight$
 declare
   v_oid regprocedure := to_regprocedure(
     'public.get_mnty_targeted_advertisements(character varying,character varying,character varying,double precision,double precision,character varying,integer)'
@@ -109,4 +109,4 @@ begin
     raise exception 'P9_GEO_01_PUBLIC_TARGETED_AD_EXECUTE_GRANTS_REQUIRED';
   end if;
 end;
-$rc485_postflight$;
+$p9_geo_01_postflight$;
