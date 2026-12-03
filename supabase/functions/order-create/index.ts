@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const allowedOrigin = "https://MantiqatiX.github.io";
+const allowedOrigin = "https://mantiqatix.github.io";
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -37,6 +37,16 @@ Deno.serve(async (req: Request) => {
   const { data: userData, error: userError } = await admin.auth.getUser(token);
   const user = userData?.user;
   if (userError || !user || user.is_anonymous) return json({ error: "UNAUTHORIZED" }, 401);
+
+  // Keep privileged catalog reads on the service client, but execute the
+  // customer-bound order RPC with the verified user's JWT so auth.uid() is
+  // preserved inside create_order_backend.
+  const publicKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  if (!publicKey) return json({ error: "SERVER_AUTH_CONFIGURATION_MISSING" }, 500);
+  const userClient = createClient(url, publicKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
 
   // Bound request memory and parser work before accepting any client-controlled payload.
   const MAX_BODY_BYTES = 256 * 1024;
@@ -277,7 +287,7 @@ Deno.serve(async (req: Request) => {
   const totalAmount = subtotal + tax;
   if (!Number.isFinite(totalAmount)) return json({ error: "INVALID_SERVER_TOTAL" }, 500);
 
-  const { data, error } = await admin.rpc("create_order_backend", {
+  const { data, error } = await userClient.rpc("create_order_backend", {
     p_order_id: body.orderId,
     p_tenant_id: body.tenantId,
     p_business_id: body.businessId,
