@@ -5675,3 +5675,13 @@ Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 - [x] Object `update`, `write`, and `manage` flags must be actual JSON Boolean `true` when declared; string values such as `"true"` and explicit nulls do not grant write permission.
 - [x] Added a malformed scalar permission fixture and an integration denial assertion.
 - [ ] Await PostgreSQL 17 execution of the complete fixture and regression suite.
+
+### P1 follow-up — order-create RPC actor binding (2026-12-03)
+
+- [x] Corrected the current-main `order-create` final mutation call: service-role remains limited to server-side auth verification and catalog/business/branch/price/option reads; `create_order_backend` is now invoked through an anon/publishable-key client with the verified end-user Bearer JWT.
+- [x] Verified the live Production RPC is SECURITY DEFINER, EXECUTE for `authenticated` and `service_role`, denied to `anon`, and binds `p_customer_id` to `auth.uid()`.
+- [x] Added static validator assertions for the user-JWT RPC path and workflow path filters for both `order-create` and `order-status-update`.
+- [ ] Wait for the dedicated PostgreSQL 17 and exact-head migration/replay workflows; no behavioral pass is claimed yet. The source remains byte-different from Production v12 because it retains additional request and scope validations; perform semantic parity review before deployment.
+
+Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
+
