@@ -748,7 +748,7 @@ async function mapWithConcurrency<T, R>(
 }
 
 export async function bootstrapProductionUser(user: User | null): Promise<{
-  authSession: AuthSession; businesses: Business[]; products: Product[]; subscribers: Subscriber[]; adminSettings: AdminSettings;
+  authSession: AuthSession; businesses: Business[]; products: Product[]; subscribers: Subscriber[]; adminSettings: AdminSettings; platformSettingsWriteAvailable: boolean;
 }> {
   const adminSettings: AdminSettings = { ...INITIAL_ADMIN_SETTINGS, adminPassword: '', platformName: 'MantiqatiX', currency: 'ج.م' };
   if (!user) {
@@ -759,6 +759,7 @@ export async function bootstrapProductionUser(user: User | null): Promise<{
       products: directory.products,
       subscribers: [],
       adminSettings,
+      platformSettingsWriteAvailable: false,
     };
   }
 
@@ -856,6 +857,7 @@ export async function bootstrapProductionUser(user: User | null): Promise<{
 
   let subscribers: Subscriber[] = [];
   const settingsResult: any = await platformSettingsPromise;
+  const platformSettingsWriteAvailable = platform && settingsResult?.capabilities?.atomicSettingsAudit === true;
   if (platform) {
     if (settingsResult?.settings) Object.assign(
       adminSettings,
@@ -901,7 +903,7 @@ export async function bootstrapProductionUser(user: User | null): Promise<{
         ? chosenMembership.permissions
         : undefined,
     },
-    businesses, products, subscribers, adminSettings,
+    businesses, products, subscribers, adminSettings, platformSettingsWriteAvailable,
   };
 }
 
