@@ -58,9 +58,9 @@ assert.match(migration, /has_function_privilege\('anon'/);
 assert.match(migration, /has_function_privilege\('authenticated'/);
 assert.match(migration, /RC486_EMPTY_SEARCH_PATH_REQUIRED/);
 assert.match(migration, /RC486_EXECUTE_ACL_CHANGED/);
-assert.match(migration, /is_anonymous[\\s\\S]*is not distinct from[\\s\\S]*false/,
+assert.match(migration, /is_anonymous[\s\S]*is not distinct from[\s\S]*false/,
   'the SQL helper postflight must account for the NOT DISTINCT FROM null-safe predicate');
-assert.match(migration, /is_anonymous[\\s\\S]*is distinct from[\\s\\S]*false/,
+assert.match(migration, /is_anonymous[\s\S]*is distinct from[\s\S]*false/,
   'the mutation postflight must account for the DISTINCT FROM rejection predicate');
 assert.doesNotMatch(migration, /\b(?:CREATE TABLE|ALTER TABLE|TRUNCATE)\b/i,
   'RC486 must not create tables, change grants, or mutate campaign rows');
@@ -87,8 +87,8 @@ assert.match(productionAudit, /both tables are absent; all four indexes are abse
 assert.match(productionAudit, /BLOCKED \/ NOT APPLIED/);
 assert.match(activityModuleView, /مسودة خطة/);
 assert.match(activityModuleView, /غير منشورة — للمراجعة/);
-assert.match(activityModuleView, /هذه أداة إعداد وتخطيط داخلية[\\s\\S]*لا يتم نشر إعلانات أو إرسال رسائل أو صرف ميزانيات/);
-assert.doesNotMatch(activityModuleView, /supabase\\.(?:from|rpc)\\(/,
+assert.match(activityModuleView, /هذه أداة إعداد وتخطيط داخلية[\s\S]*لا يتم نشر إعلانات أو إرسال رسائل أو صرف ميزانيات/);
+assert.doesNotMatch(activityModuleView, /supabase\.(?:from|rpc)\(/,
   'the Activity Module planning preview must not bypass the blocked RC453 backend through browser-side writes');
 
 assert.match(workflow, /p9-marketing-campaign-confirmed-auth-postgres:/);
