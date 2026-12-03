@@ -1,0 +1,37 @@
+name: P5 financial journal contract
+
+on:
+  push:
+    branches:
+      - main
+      - fix/p5-financial-journal-origin-contract-20261204
+  pull_request:
+    paths:
+      - "supabase/functions/financial-journal/**"
+      - "scripts/validate-p5-financial-journal-boundary-20261204.*"
+      - ".github/workflows/p5-financial-journal-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p5-financial-journal-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  financial-journal-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate financial journal boundary
+        run: node scripts/validate-p5-financial-journal-boundary-20261204.mjs
+      - name: Run regression tests
+        run: node --test scripts/validate-p5-financial-journal-boundary-20261204.test.mjs
