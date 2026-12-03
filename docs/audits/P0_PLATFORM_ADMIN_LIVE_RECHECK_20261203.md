@@ -11,6 +11,7 @@
 - Two registry-helper migrations were applied directly to Production on 2026-12-03 and were absent from the checked-in `main` source at this review:
   - `20261203195838_platform_admin_registry_boolean_guard` — 1,017 characters, MD5 `e72342d5286bf9b2ba6c8c57bc5d28c8`.
   - `20261203195847_platform_admin_helper_registry_only` — 951 characters, MD5 `57329443c0983ac1e14ee1f3d2510c8f`.
+  - Its preserved SQL comment names `20261203153000_platform_admin_registry_boolean_guard.sql`, while the actual applied prerequisite ledger/source version is `20261203195838`. The migration body itself is kept byte-for-byte for parity; treat this as a source-comment/version-reference discrepancy and correct only through a separate reviewed documentation or forward-only follow-up, not by rewriting the recorded statement.
 - `public.mnty_is_registered_platform_admin()` is SECURITY DEFINER with an empty search_path. It returns true only for a non-null `auth.uid()`, a non-anonymous Auth JWT, and a matching `private.platform_admins.user_id`.
 - `public.mnty_can_platform_admin()` is SECURITY DEFINER with an empty search_path and delegates to the registry-only function.
 - The registry has RLS enabled. It does not yet have FORCE RLS. Direct table privileges for `anon` and `authenticated` are absent; the trusted `service_role` retains SELECT/INSERT/UPDATE/DELETE.
