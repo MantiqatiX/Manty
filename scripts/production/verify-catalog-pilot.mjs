@@ -49,7 +49,7 @@ assert.equal(paidGate?.unrelated_modules_deployed, false, 'No unrelated backend 
 assert.equal(paidGate?.active_non_showcase_owner_memberships_count_before_guard, 0, 'No unpaid non-showcase owner memberships may already be active');
 assert.equal(paidGate?.no_unpaid_non_showcase_owner_memberships_found, true, 'The read-only subscription audit must be recorded');
 
-assert.equal(catalogFunctions?.status, 'PARTIAL_WITH_PUBLIC_READ_PARITY', 'Public catalog functions must be source-aligned; platform-admin activity-module writes remain an explicit disabled exception');
+assert.equal(catalogFunctions?.status, 'PARTIAL_WITH_PUBLIC_READ_PARITY', 'Public catalog read contracts pass smoke with documented source drift; admin write exceptions remain explicitly disabled');
 assert.equal(catalogFunctions?.activity_module_admin_writes_enabled, false, 'Activity-module settings writes must remain disabled');
 assert.equal(catalogFunctions?.activity_module_admin_deferred_until_atomic_audit, true, 'Activity-module settings writes must remain blocked until atomic audit is available');
 assert.equal(catalogFunctions?.unrelated_functions_deployed, false, 'No unrelated Edge Functions may be deployed by the catalog pilot');
@@ -65,6 +65,7 @@ for (const fn of catalogFunctions.functions || []) {
   assert.equal(fn.live_version, expected.version, fn.slug + ' live version must match the freshly inspected Supabase deployment');
   assert.equal(fn.verify_jwt, expected.verifyJwt, fn.slug + ' JWT mode must remain unchanged and reviewed');
   assert.equal(fn.source_exact_match, expected.exact, fn.slug + ' source parity must match the documented deployment exception');
+  assert.ok(fn.live_bundle_sha256, fn.slug + ' must record the live deployed bundle digest');
   if (fn.slug === 'catalog-platform-admin') {
     assert.equal(fn.status, 'DRIFT_FOUND', 'The non-parity admin function must remain explicitly disclosed');
     assert.equal(fn.deferred_write_scope, 'activity-module-overrides-and-audit');
