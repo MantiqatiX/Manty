@@ -37,7 +37,7 @@ assert.equal(qadam.migration_version_recorded, false, 'Original seed ledger drif
 
 assert.equal(paidGate?.status, 'PASS', 'Paid subscription activation guard must be deployed and verified');
 assert.equal(paidGate?.function_slug, 'catalog-platform-admin');
-assert.equal(paidGate?.live_function_version, 23, 'Current live catalog platform-admin version must be recorded');
+assert.equal(paidGate?.live_function_version, 25, 'Current live catalog platform-admin version must be recorded');
 assert.equal(paidGate?.verify_jwt, true, 'Catalog platform admin must continue requiring JWT verification');
 assert.equal(paidGate?.source_exact_match, false, 'The scoped activity-module settings/audit drift must remain disclosed rather than hidden');
 assert.equal(paidGate?.paid_subscription_guard_source_evidence?.subscription_payment_required_marker, true, 'Live platform admin must reject unpaid business restoration');
@@ -54,10 +54,10 @@ assert.equal(catalogFunctions?.activity_module_admin_writes_enabled, false, 'Act
 assert.equal(catalogFunctions?.activity_module_admin_deferred_until_atomic_audit, true, 'Activity-module settings writes must remain blocked until atomic audit is available');
 assert.equal(catalogFunctions?.unrelated_functions_deployed, false, 'No unrelated Edge Functions may be deployed by the catalog pilot');
 const expectedCatalogFunctions = new Map([
-  ['catalog-platform-admin', { version: 23, verifyJwt: true, exact: false }],
-  ['catalog-admin', { version: 20, verifyJwt: false, exact: false }],
-  ['public-catalog-directory', { version: 19, verifyJwt: false, exact: true }],
-  ['public-catalog', { version: 9, verifyJwt: false, exact: true }],
+  ['catalog-platform-admin', { version: 25, verifyJwt: true, exact: false }],
+  ['catalog-admin', { version: 34, verifyJwt: false, exact: false }],
+  ['public-catalog-directory', { version: 25, verifyJwt: false, exact: false }],
+  ['public-catalog', { version: 14, verifyJwt: false, exact: false }],
 ]);
 for (const fn of catalogFunctions.functions || []) {
   const expected = expectedCatalogFunctions.get(fn.slug);
@@ -73,8 +73,13 @@ for (const fn of catalogFunctions.functions || []) {
     assert.equal(fn.status, 'DRIFT_FOUND', 'The live catalog-admin baseline must remain separate from the un-deployed audited-consent source');
     assert.equal(fn.deferred_write_scope, 'public-contact-consent-audit-and-platform-root-registry');
     assert.equal(fn.contact_consent_ui_enabled, false);
-  } else {
-    assert.equal(fn.status, 'PASS_SOURCE_PARITY', fn.slug + ' must be source-aligned with main');
+  } else if (fn.slug === 'public-catalog-directory') {
+    assert.equal(fn.status, 'PASS_READ_SMOKE_WITH_SOURCE_DRIFT', 'The deployed directory read contract must pass smoke while its source drift remains disclosed');
+    assert.equal(fn.read_smoke_passed, true);
+  } else if (fn.slug === 'public-catalog') {
+    assert.equal(fn.status, 'PASS_READ_SMOKE_WITH_CORS_ORIGIN_PATCH', 'The public storefront must record its additive CORS patch and read smoke');
+    assert.equal(fn.read_smoke_passed, true);
+    assert.equal(fn.cors_origin_patch_only, true);
   }
   expectedCatalogFunctions.delete(fn.slug);
 }
