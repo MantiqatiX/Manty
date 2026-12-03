@@ -5621,12 +5621,13 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 - [x] Verified registry-backed `mnty_can_platform_admin` and `mnty_is_registered_platform_admin` definitions in both environments: SECURITY DEFINER, empty search_path, explicit non-anonymous identity and private registry membership.
 - [x] Confirmed Production and DEMO `create_order_backend` signatures match but their authorization/validation bodies differ; preserve the Production contract and test DEMO separately.
 - [x] Compared four deployed catalog Edge entrypoints with current main: `catalog-admin`, `catalog-platform-admin`, `public-catalog`, `public-catalog-directory`; all differ byte-for-byte. DEMO `catalog-admin` includes `ITEM_DETAILS_UPDATE`, absent from current main. Semantic diff remains required; no Edge deployment performed.
+- [x] Compared four additional Production Edge entrypoints: `order-create` v12, `order-status-update` v7, `financial-journal` v4, and `paymob-webhook` v11; all differ byte-for-byte from current main. Treat payment/finance functions as coordinated-release blockers; no individual deployment.
 - [x] Confirmed five Realtime publication tables in both environments: `approval_requests`, `mantigo_bids`, `mantigo_rides`, `notifications`, `order_status_history`.
 - [x] Found `sync_logs` in both environments but no dedicated offline/outbox/replay RPC or outbox table in the inspected public schema/function inventory. Offline sync remains NOT VERIFIED.
 - [x] Captured Security Advisor findings: Production has 10 RLS-enabled/no-policy INFO findings, 1 anon-executable SECURITY DEFINER warning, 69 authenticated-executable SECURITY DEFINER warnings and leaked-password protection disabled; DEMO has 6, 1, 39 and 1 respectively. Findings require function-by-function ACL/body review; no blanket grants/policies changed.
 - [x] DEMO private bootstrap ledger RLS-disabled finding reviewed against direct privileges: anon has no private schema USAGE; anon/authenticated have no table SELECT/INSERT; no automatic remediation applied.
 - [ ] Refresh the exact 89-version source/alias/effect crosswalk against the 328-row Production ledger.
-- [ ] Complete semantic diffs and call-site-to-RPC signature mapping for the four catalog Edge bundles.
+- [ ] Complete semantic diffs and call-site-to-RPC signature mapping for the four catalog Edge bundles and four additional Production order/payment/finance functions.
 - [ ] Add isolated PostgreSQL 17 Production/DEMO order-contract tests and finish function-by-function SECURITY DEFINER ACL review.
 - [ ] Design and test durable offline outbox, idempotency, retry and conflict replay.
 
