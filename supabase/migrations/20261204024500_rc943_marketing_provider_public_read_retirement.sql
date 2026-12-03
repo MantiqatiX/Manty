@@ -54,6 +54,25 @@ begin
      or not pg_catalog.has_table_privilege('service_role','public.marketing_provider_profiles','SELECT') then
     raise exception 'RC943_PROVIDER_PROFILE_ACL_PREREQUISITE_FAILED';
   end if;
+  if exists (
+    select 1
+    from information_schema.columns c
+    where c.table_schema='public'
+      and c.table_name='marketing_provider_profiles'
+      and (
+        pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'SELECT')
+        or pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'INSERT')
+        or pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'UPDATE')
+        or pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'REFERENCES')
+        or pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles',c.column_name,'INSERT')
+        or (
+          c.column_name not in ('profile_image_path','settings','updated_at')
+          and pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles',c.column_name,'UPDATE')
+        )
+      )
+  ) then
+    raise exception 'RC943_PROVIDER_PROFILE_COLUMN_ACL_PREREQUISITE_FAILED';
+  end if;
 
   if not exists (
     select 1 from pg_catalog.pg_policies p
@@ -310,6 +329,23 @@ begin
      or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','INSERT')
      or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','UPDATE')
      or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','DELETE')
+     or exists (
+       select 1
+       from information_schema.columns c
+       where c.table_schema='public'
+         and c.table_name='marketing_provider_profiles'
+         and (
+           pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'SELECT')
+           or pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'INSERT')
+           or pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'UPDATE')
+           or pg_catalog.has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'REFERENCES')
+           or pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles',c.column_name,'INSERT')
+           or (
+             c.column_name not in ('profile_image_path','settings','updated_at')
+             and pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles',c.column_name,'UPDATE')
+           )
+         )
+     )
      or pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','status','UPDATE') then
     raise exception 'RC943_PROVIDER_PROFILE_BASE_OR_APPROVAL_MUTATION_PRIVILEGE_REMAINS';
   end if;
