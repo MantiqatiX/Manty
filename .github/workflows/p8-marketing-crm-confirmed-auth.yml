@@ -38,6 +38,8 @@ on:
       - "supabase/migrations/20261204020500_rc940_revoke_live_anon_provider_profile_select.sql"
       - "supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql"
       - "supabase/functions/marketing-lead-create/index.ts"
+      - "web/app.js"
+      - "scripts/validate-marketing-campaign-ui.mjs"
       - "scripts/validate-marketing-confirmed-auth.mjs"
       - ".github/workflows/p8-marketing-crm-confirmed-auth.yml"
   pull_request:
@@ -78,6 +80,8 @@ on:
       - "supabase/migrations/20261204020500_rc940_revoke_live_anon_provider_profile_select.sql"
       - "supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql"
       - "supabase/functions/marketing-lead-create/index.ts"
+      - "web/app.js"
+      - "scripts/validate-marketing-campaign-ui.mjs"
       - "scripts/validate-marketing-confirmed-auth.mjs"
       - ".github/workflows/p8-marketing-crm-confirmed-auth.yml"
 permissions:
@@ -102,6 +106,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check marketing lead Edge Function
+        run: deno check --no-lock supabase/functions/marketing-lead-create/index.ts
+      - name: Verify marketing campaign UI syntax and contract
+        run: |
+          node --check web/app.js
+          node scripts/validate-marketing-campaign-ui.mjs
       - run: node scripts/validate-marketing-confirmed-auth.mjs edge-cors
       - run: node scripts/validate-marketing-confirmed-auth.mjs campaign
       - name: Apply campaign fixture and source migrations
