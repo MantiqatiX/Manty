@@ -120,3 +120,24 @@ A matching pair is only a candidate alias and must be confirmed by reading and c
 | `20261120290000_rc494_settlement_financial_atomic_registry_scope_hardening.sql` | 28166 | `d33c74d3f917dfd92c0441324223ab5b` | No |
 
 **Batch result:** 15/15 source files retrieved; 0 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 75/89 checked.
+
+## Batch 6 — source files 76–89 of 89
+
+| Source migration | Characters | MD5 | Exact metadata pair in live ledger |
+|---|---:|---|---|
+| `20261121020000_rc495_storage_filename_regex_forward_repair.sql` | 5158 | `80a7b3df595cdf6d434b4863c9c8d69a` | No |
+| `20261121030000_rc496_mantigo_bid_accept_state_invariant.sql` | 20353 | `f714e112c3cc5ceca0f65177dfa04f33` | No |
+| `20261123010000_rc921_medical_appointment_provider_state_machine.sql` | 4210 | `9d3694ec0a42ca013c7418fe75f76237` | No |
+| `20261123221950_rc922_medical_appointment_tenant_wide_provider_scope.sql` | 4342 | `e38592fbf3306c9c3e3c10bf074d0e02` | No |
+| `20261124121348_rc923_catalog_rpc_anonymous_auth_guard.sql` | 17992 | `21ffaa053c8dd2abe91993c9cc2be22e` | No |
+| `20261124140000_rc924_agreement_participant_read_scope.sql` | 2778 | `7d2e9e085d7c6b6542e9f8a5710e4075` | No |
+| `20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql` | 39136 | `db5d62d0a600bbe8c7e542b0dd23805c` | No |
+| `20261125110000_rc926_provider_profile_confirmed_identity_strict_guard.sql` | 1727 | `29ab48a0ced242ef5355abb6f4e432e8` | No |
+| `20261125120000_rc927_digital_page_authenticated_identity_scope.sql` | 9543 | `e2dc0e840940d581c6a7503d134fb1e6` | No |
+| `20261126010000_rc928_catalog_profile_promotional_gallery_atomic_write.sql` | 9099 | `6f81892d625fee351abee9334dad9f38` | `20261130214332` (`rc928_catalog_profile_promotional_gallery_atomic_write`) |
+| `20261126020000_preserve_marketing_service_image_provenance.sql` | 674 | `05bdd09f4ff68c91f946d6e6c13a8322` | No |
+| `20261126030000_rc929_orders_confirmed_auth_claim_guard.sql` | 4262 | `06e82fbc0b7c89ae95924908e75f7eaa` | `20261130214439` (`rc929_orders_confirmed_auth_claim_guard`) |
+| `20261127010000_rc930_serialize_job_deactivation_and_application.sql` | 2816 | `1515954754ee5f26a8fbe9819ab3f1a1` | No |
+| `20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql` | 4355 | `afcb935c088bc769ad14ed2354205e7c` | No |
+
+**Batch result:** 14/14 source files retrieved; 2 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 89/89 checked.
