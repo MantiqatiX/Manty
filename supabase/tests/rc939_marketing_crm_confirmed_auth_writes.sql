@@ -60,9 +60,17 @@ do $acl$
 declare
   v_disallowed_column text;
 begin
+  if not has_table_privilege('authenticated','public.marketing_provider_profiles','SELECT') then
+    raise exception 'RC939_AUTHENTICATED_PROFILE_SELECT_WAS_REMOVED';
+  end if;
   if has_table_privilege('authenticated','public.marketing_provider_profiles','INSERT')
-     or has_table_privilege('authenticated','public.marketing_provider_profiles','DELETE') then
-    raise exception 'RC939_AUTHENTICATED_TABLE_INSERT_OR_DELETE_REMAINS';
+     or has_table_privilege('authenticated','public.marketing_provider_profiles','UPDATE')
+     or has_table_privilege('authenticated','public.marketing_provider_profiles','DELETE')
+     or has_table_privilege('authenticated','public.marketing_provider_profiles','MAINTAIN')
+     or has_table_privilege('authenticated','public.marketing_provider_profiles','REFERENCES')
+     or has_table_privilege('authenticated','public.marketing_provider_profiles','TRIGGER')
+     or has_table_privilege('authenticated','public.marketing_provider_profiles','TRUNCATE') then
+    raise exception 'RC939_AUTHENTICATED_UNNECESSARY_TABLE_PRIVILEGE_REMAINS';
   end if;
   select c.column_name into v_disallowed_column
   from information_schema.columns c
