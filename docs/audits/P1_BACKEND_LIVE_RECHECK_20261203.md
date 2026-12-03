@@ -175,3 +175,10 @@ A static validator now asserts this user-JWT call path and input validation, and
 ## 11. Malformed permission-shape hardening
 
 The candidate status RPC additionally rejects unsupported `modules.ORDERS` JSON types (for example a string or numeric scalar) instead of treating them as an omitted permission. The array parser passes a typed empty-array fallback into `jsonb_array_elements_text` for non-array values, and object `update/write/manage` keys must be actual JSON Boolean `true` if present. A fixture for `{"modules":{"ORDERS":"allow"}}` and an explicit denial test were added. These checks are source-only and remain pending the PostgreSQL 17 behavioral workflow.
+
+## 12. Order-create RPC actor binding correction
+
+The current-main `supabase/functions/order-create/index.ts` previously called `admin.rpc("create_order_backend", ...)` after validating the end-user token. This supplied the service-role JWT to PostgreSQL, which conflicts with the live Production `create_order_backend` guard requiring `auth.uid() = p_customer_id`. The source now creates an anon/publishable-key client with `Authorization: Bearer <verified user token>` and invokes `userClient.rpc("create_order_backend", ...)`. The service-role client remains for server-side auth verification and authoritative business/catalog/branch/price/option reads; caller-submitted prices are not trusted.
+
+Live Production readback confirms `create_order_backend` is SECURITY DEFINER, EXECUTE for `authenticated` and `service_role`, denied to `anon`, and contains the authenticated actor binding plus branch/publication/operational checks. A static validator and the dedicated workflow now include this exact caller contract. The main source remains byte-different from Production v12 because it retains additional request and scope validation, so semantic parity review remains open. No Edge deployment was performed.
+
