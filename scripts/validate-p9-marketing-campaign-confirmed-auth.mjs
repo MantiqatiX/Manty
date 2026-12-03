@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const migration = fs.readFileSync(
-  'supabase/migrations/20261204020000_rc486_marketing_campaign_confirmed_auth.sql',
+  'supabase/migrations/20261204020000_p9_marketing_campaign_confirmed_auth.sql',
   'utf8'
 );
 const integration = fs.readFileSync(
-  'supabase/tests/rc486_marketing_campaign_confirmed_auth_integration.sql',
+  'supabase/tests/p9_marketing_campaign_confirmed_auth_integration.sql',
   'utf8'
 );
 const original = fs.readFileSync(
@@ -52,12 +52,12 @@ assert.doesNotMatch(migration, /coalesce\(\(auth\.jwt\(\) ->> 'is_anonymous'\)::
   'RC486 must remove the permissive missing-claim fallback from all five functions');
 assert.equal((migration.match(/security definer/gi) || []).length, 5);
 assert.equal((migration.match(/set search_path = ''/gi) || []).length, 5);
-assert.match(migration, /RC486_RC453_CAMPAIGN_TABLES_MISSING/);
-assert.match(migration, /RC486_RC453_FUNCTION_MISSING/);
+assert.match(migration, /P9_AUTH_01_RC453_CAMPAIGN_TABLES_MISSING/);
+assert.match(migration, /P9_AUTH_01_RC453_FUNCTION_MISSING/);
 assert.match(migration, /has_function_privilege\('anon'/);
 assert.match(migration, /has_function_privilege\('authenticated'/);
-assert.match(migration, /RC486_EMPTY_SEARCH_PATH_REQUIRED/);
-assert.match(migration, /RC486_EXECUTE_ACL_CHANGED/);
+assert.match(migration, /P9_AUTH_01_EMPTY_SEARCH_PATH_REQUIRED/);
+assert.match(migration, /P9_AUTH_01_EXECUTE_ACL_CHANGED/);
 assert.match(migration, /is_anonymous[\s\S]*is not distinct from[\s\S]*false/,
   'the SQL helper postflight must account for the NOT DISTINCT FROM null-safe predicate');
 assert.match(migration, /is_anonymous[\s\S]*is distinct from[\s\S]*false/,
@@ -70,14 +70,14 @@ assert.doesNotMatch(migration, /\b(?:GRANT|REVOKE)\b/i,
 for (const mode of ['MISSING','NULL','TRUE']) {
   assert.ok(integration.includes("'" + mode + "'"), 'integration must cover ' + mode + ' is_anonymous claim');
   for (const operation of ['CREATE','INVITE','RESPOND','STATUS']) {
-    assert.ok(integration.includes('RC486_' + operation + '_ACCEPTED_%_AUTH_CLAIM'),
+    assert.ok(integration.includes('P9_AUTH_01_' + operation + '_ACCEPTED_%_AUTH_CLAIM'),
       operation + ' must be denied when is_anonymous is ' + mode.toLowerCase());
   }
 }
 assert.match(integration, /mnty_can_manage_marketing_business\(v_business\) is distinct from false/);
 assert.match(integration, /mnty_can_manage_marketing_business\(v_business\) is distinct from true/);
-assert.match(integration, /RC486_REJECTED_CALL_MUTATED_CAMPAIGN_STATE/);
-assert.match(integration, /RC486_REJECTED_CREATE_LEFT_CAMPAIGN_ROWS/);
+assert.match(integration, /P9_AUTH_01_REJECTED_CALL_MUTATED_CAMPAIGN_STATE/);
+assert.match(integration, /P9_AUTH_01_REJECTED_CREATE_LEFT_CAMPAIGN_ROWS/);
 assert.match(integration, /'is_anonymous',false/);
 assert.match(integration, /RC486 explicit confirmed-auth campaign boundary: PASS/);
 
