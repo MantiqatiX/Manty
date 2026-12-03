@@ -21,6 +21,7 @@ assert.match(migration, /jsonb_array_elements_text/);
 assert.match(migration, /FOR SHARE OF m/);
 assert.match(migration, /m\.business_id IS NULL\s+AND m\.branch_id IS NULL/);
 assert.match(migration, /m\.branch_id IS NOT DISTINCT FROM v_order\.branch_id/);
+assert.match(migration, /m\.business_id IS NULL\s+AND m\.branch_id IS NULL/);
 assert.match(migration, /v_order\.status IN \('PENDING', 'CREATED'\)[\s\S]*?CANCELLED/);
 assert.match(migration, /ORDER_PAID_REQUIRES_REFUND_BEFORE_CANCELLATION/);
 assert.match(migration, /REASON_TOO_LONG/);
