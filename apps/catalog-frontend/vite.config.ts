@@ -12,6 +12,10 @@ const vercelPreviewRuntimePlugin = {
   name: 'mantiqatix-vercel-preview-demo-runtime',
   apply: 'build' as const,
   enforce: 'post' as const,
+  transformIndexHtml(html: string) {
+    if (process.env.VERCEL_ENV !== 'preview') return html;
+    return html.replace('src="/MantiqatiX/config.js"', 'src="/config.js"');
+  },
   writeBundle(outputOptions: { dir?: string }) {
     const demoRuntime = resolveVercelPreviewRuntime(process.env);
     if (!demoRuntime) return;
