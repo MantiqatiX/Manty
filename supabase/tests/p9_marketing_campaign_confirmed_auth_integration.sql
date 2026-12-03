@@ -1,7 +1,7 @@
--- RC486 regression: all RC453 campaign and partner operations require an explicit confirmed Auth claim.
+-- P9-AUTH-01 regression: all RC453 campaign and partner operations require an explicit confirmed Auth claim.
 -- Run only after the RC453 fixture/migration/integration in disposable PostgreSQL.
 set role authenticated;
-do $rc486_test$
+do $p9_auth_01_test$
 declare
   v_actor uuid := '30000000-0000-4000-8000-000000000011';
   v_business uuid := '30000000-0000-4000-8000-000000000001';
@@ -20,8 +20,8 @@ begin
   perform set_config('request.jwt.claim.sub',v_actor::text,false);
 
   v_result := public.create_marketing_campaign_backend(
-    v_actor,v_business,'RC486 Confirmed Auth Test','LEADS',array['META'],100,
-    'rc486-confirmed-auth-0001','EGP',
+    v_actor,v_business,'P9-AUTH-01 Confirmed Auth Test','LEADS',array['META'],100,
+    'p9_auth_01-confirmed-auth-0001','EGP',
     pg_catalog.now()+interval '1 day',pg_catalog.now()+interval '2 days',
     '{}'::jsonb,'Disposable confirmed-identity fixture'
   );
@@ -67,7 +67,7 @@ begin
     begin
       perform public.create_marketing_campaign_backend(
         v_actor,v_business,'Must Be Rejected','LEADS',array['META'],100,
-        'rc486-rejected-'||pg_catalog.lower(v_mode),'EGP',null,null,'{}'::jsonb,null
+        'p9_auth_01-rejected-'||pg_catalog.lower(v_mode),'EGP',null,null,'{}'::jsonb,null
       );
     exception when others then
       if sqlerrm='AUTH_REQUIRED' then v_rejected:=true; else raise; end if;
@@ -122,11 +122,11 @@ begin
 
   if exists (
     select 1 from public.marketing_campaigns
-    where business_id=v_business and idempotency_key like 'rc486-rejected-%'
+    where business_id=v_business and idempotency_key like 'p9_auth_01-rejected-%'
   ) then
     raise exception 'P9_AUTH_01_REJECTED_CREATE_LEFT_CAMPAIGN_ROWS';
   end if;
 end;
-$rc486_test$;
+$p9_auth_01_test$;
 reset role;
-select 'RC486 explicit confirmed-auth campaign boundary: PASS' as result;
+select 'P9-AUTH-01 explicit confirmed-auth campaign boundary: PASS' as result;
