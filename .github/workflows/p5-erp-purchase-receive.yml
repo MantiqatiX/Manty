@@ -1,0 +1,37 @@
+name: P5 ERP purchase receiving contract
+
+on:
+  push:
+    branches:
+      - main
+      - fix/p5-erp-receiving-origin-and-contract-20261204
+  pull_request:
+    paths:
+      - "supabase/functions/erp-purchase-receive/**"
+      - "scripts/validate-erp-purchase-receive-contract.*"
+      - ".github/workflows/p5-erp-purchase-receive.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p5-erp-purchase-receive-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  erp-purchase-receive-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate atomic ERP receiving boundary
+        run: node scripts/validate-erp-purchase-receive-contract.mjs
+      - name: Run regression tests
+        run: node --test scripts/validate-erp-purchase-receive-contract.test.mjs
