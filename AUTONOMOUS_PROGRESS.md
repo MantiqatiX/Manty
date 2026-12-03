@@ -1,3 +1,12 @@
+## 2026-12-03 — GitHub Pages composition gate repair
+
+- [x] The new package-local disabled-directory smoke no longer fetches the previous live site's `config.js`; it reads the exact public config copied into the Pages artifact, then exercises only the live disabled `directory-listings` contract.
+- [x] The pre-deploy redirect probe now skips on PRs because the deployed Pages site necessarily predates the branch's redirect change. The authoritative browser redirect check remains in the actual main deploy job after the new `404.html` is published.
+- [x] The first Pages composition run exposed a canonical path-case mismatch: the built catalog HTML declared `/mantiqatiX/`, while the canonical GitHub Pages repository path and deployment gate require `/MantiqatiX/`. Updated canonical, Open Graph and structured-data URLs in `apps/catalog-frontend/index.html` to the exact canonical path.
+- [ ] Re-run exact-head Pages composition and deployment validation; no GitHub Pages deployment is claimed until the full job and post-deploy browser checks pass.
+
+---
+
 ## 2026-12-03 — Preserve directory fail-closed behavior while extending CORS
 
 - [x] The post-release CORS smoke reached `directory-listings` and showed its intentionally disabled deployed stub still allowed only the retired Pages origin.
