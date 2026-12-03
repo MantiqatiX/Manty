@@ -47,6 +47,29 @@ jobs:
           test -d dist/assets
           grep -q '/MantiqatiX/legacy/assets/' dist/index.html
           grep -Fq '/MantiqatiX/config.js' dist/index.html
+      - name: Build Vercel Preview contract with synthetic DEMO-only credentials
+        working-directory: apps/catalog-frontend
+        run: |
+          set -euo pipefail
+          export VERCEL_ENV=preview
+          export VITE_MANTIQATIX_RUNTIME=demo
+          export VITE_SUPABASE_URL=https://lkijdgqanbqjudiducjt.supabase.co
+          DEMO_JWT_PAYLOAD="$(node -e "process.stdout.write(Buffer.from(JSON.stringify({role:'anon',ref:'lkijdgqanbqjudiducjt'})).toString('base64url'))")"
+          export VITE_SUPABASE_ANON_KEY="eyJhbGciOiJub25lIn0.${DEMO_JWT_PAYLOAD}.signature"
+          OUTPUT_DIR="${RUNNER_TEMP}/mantiqatix-vercel-preview-build"
+          rm -rf "${OUTPUT_DIR}"
+          npm run build -- --outDir "${OUTPUT_DIR}"
+          test -s "${OUTPUT_DIR}/index.html"
+          test -s "${OUTPUT_DIR}/config.js"
+          test -d "${OUTPUT_DIR}/assets"
+          grep -Fq 'src="/config.js"' "${OUTPUT_DIR}/index.html"
+          grep -Fq 'href="/assets/' "${OUTPUT_DIR}/index.html"
+          grep -Fq 'noindex,nofollow' "${OUTPUT_DIR}/index.html"
+          grep -Fq 'lkijdgqanbqjudiducjt' "${OUTPUT_DIR}/config.js"
+          grep -Fq 'DEMO_SUPABASE' "${OUTPUT_DIR}/config.js"
+          ! grep -Fq 'moyhiluyhjsujhwlyeuu' "${OUTPUT_DIR}/config.js"
+          ! grep -Fq '/MantiqatiX/assets/' "${OUTPUT_DIR}/index.html"
+          echo "VERCEL_PREVIEW_ROOT_BUILD=PASS assets=root config=DEMO_ONLY robots=noindex"
       - name: Test referral attribution and invite-link contract
         working-directory: apps/catalog-frontend
         run: npx tsx tests/referrals.test.ts
