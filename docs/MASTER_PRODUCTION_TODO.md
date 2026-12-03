@@ -5632,3 +5632,15 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 
 **Safety:** read-only live database inspection and documentation-only branch changes. No Production DDL/DML, migration, GRANT/RLS, Auth, Storage, Edge deployment, payment, wallet, settlement, or application-data mutation. **Production remains BLOCKED / NOT CERTIFIED.**
+
+### P1 follow-up — catalog item/price write contract (2026-12-03)
+
+- [x] Traced current frontend call sites: non-quote item creation and updates call `ITEM_PRICE_UPSERT`; current frontend does not call `ITEM_DETAILS_UPDATE` or `PRICE_UPSERT`.
+- [x] Confirmed deployed Production `catalog-admin` v34 and DEMO v3 fail closed with HTTP 503 for `ITEM_PRICE_UPSERT`. Current main also blocks `ITEM_PRICE_UPSERT` and `PRICE_UPSERT` pending RC486 verification.
+- [x] Confirmed Production has `upsert_catalog_item_and_price_backend` (authenticated EXECUTE, anon denied); DEMO does not. The deployed `ITEM_DETAILS_UPDATE` action is not wired to the current frontend.
+- [ ] Review the combined RPC metadata-preservation behavior and the `ITEM_DETAILS_UPDATE` direct-update authorization/compare-and-set path.
+- [ ] Implement and test an atomic item+price update contract that preserves server-managed metadata; do not split item and price writes into independent frontend requests.
+- [ ] Add the reviewed RPC to isolated DEMO only after the source migration chain is reconciled; keep Production price writes fail-closed until RC486 and release gates pass.
+
+Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
+
