@@ -81,7 +81,14 @@ Mkdirs is a directory starter, but MantiqatiX already has the core directory beh
 5. Run exact-head workflows. Merge only when checks pass and the branch is current with main.
 6. Keep Production read-only and the overall platform gate unchanged.
 
-## 5. Validation state
+## 5. Preview deployment boundary
+
+- The connected Vercel project `mnti-demo` currently fails its preview build with `vite: command not found` / `vite build` exit 127. Its build installs the repository-root package (which does not contain Vite), while the actual Vite app is under `apps/catalog-frontend`.
+- The nested app's public `config.js` currently points to the Production Supabase project. Therefore, simply correcting the Vercel root/build command could make a preview URL run against Production data.
+- Do **not** repair or enable this Vercel preview until a dedicated DEMO-only runtime configuration is guaranteed and verified. The canonical customer-facing release remains GitHub Pages, with its main-only deployment workflow.
+- The observed Vercel failure is a preview configuration issue, not proof that the GitHub Pages build is failing. No Vercel deployment or Production runtime change was made.
+
+## 6. Validation state
 
 - Target file paths above were fetched from the current target repository.
 - Existing cursor/pagination and 20-item display behaviors were confirmed in source.
