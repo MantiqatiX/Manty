@@ -1197,14 +1197,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 حالة الاشتراك: ${sub.status === 'active' ? 'نشط' : sub.status === 'pending' ? 'بانتظار تأكيد السداد' : 'موقوف'}.
 لا تُفعّل صلاحيات إدارة النشاط إلا بعد تأكيد السداد من إدارة المنصة.`;
   };
-  const updateAdminSettings = async (settings: Partial<AdminSettings>): Promise<void> => {
-    if (authSession.role !== 'admin') throw new Error('حفظ إعدادات المنصة متاح لمالك المنصة بعد التحقق من Google فقط.');
-    const safe = { ...settings };
-    delete (safe as any).adminPassword;
-    const result: any = await callPlatformAdmin({ action: 'SAVE_SETTINGS', settings: safe });
-    if (result?.success !== true) throw new Error('لم يؤكد الخادم حفظ إعدادات المنصة.');
-    setAdminSettings((prev) => ({ ...prev, ...safe, adminPassword: '' }));
-    if (result?.auditLogged === false) throw new Error('تم حفظ إعدادات النشاط، لكن تعذر تسجيل التعديل في سجل التدقيق. لا تكرر الحفظ؛ راجع سجل العمليات قبل إجراء تعديل جديد.');
+  const updateAdminSettings = async (_settings: Partial<AdminSettings>): Promise<void> => {
+    // The current Edge implementation performs the settings upsert and audit insert
+    // as separate operations. Block every caller until a transaction-atomic RPC is deployed.
+    throw new Error('حفظ إعدادات المنصة متوقف مؤقتًا: خدمة الحفظ الذري مع سجل التدقيق لم تُعتمد بعد. لم يتم إرسال أي تعديل.');
   };
   const addBusinessCategory = (category: string) => { const name = category.trim(); if (!name || adminSettings.defaultCategories.includes(name)) return; setAdminSettings((prev) => ({ ...prev, defaultCategories: [...prev.defaultCategories, name] })); };
 
