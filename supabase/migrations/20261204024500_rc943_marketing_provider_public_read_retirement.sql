@@ -51,7 +51,18 @@ begin
   if pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','SELECT')
      or pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','MAINTAIN')
      or not pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','SELECT')
-     or not pg_catalog.has_table_privilege('service_role','public.marketing_provider_profiles','SELECT') then
+     or not pg_catalog.has_table_privilege('service_role','public.marketing_provider_profiles','SELECT')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','INSERT')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','UPDATE')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','DELETE')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','MAINTAIN')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','REFERENCES')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','TRIGGER')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','TRUNCATE')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','MAINTAIN')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','REFERENCES')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','TRIGGER')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','TRUNCATE') then
     raise exception 'RC943_PROVIDER_PROFILE_ACL_PREREQUISITE_FAILED';
   end if;
   if exists (
