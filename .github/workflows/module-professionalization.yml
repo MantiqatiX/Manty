@@ -56,6 +56,7 @@ jobs:
           node scripts/validate-rc933-platform-admin-forward-repair.mjs
           node scripts/validate-rc934-security-definer-search-path.mjs
           node scripts/validate-platform-admin-registry-live-parity.mjs
+          node scripts/validate-production-backup-runbook-current.mjs
 
   matrimony-privacy-postgres:
     runs-on: ubuntu-latest
