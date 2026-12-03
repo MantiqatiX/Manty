@@ -147,6 +147,8 @@ if (mode === "campaign") {
   assert.ok(retirement.includes("RC943_PROVIDER_PROFILE_COLUMN_ACL_PREREQUISITE_FAILED"));
   assert.ok(retirement.includes("RC943_PROVIDER_PROFILE_ACL_PREREQUISITE_FAILED"));
   assert.ok(retirementTest.includes("RC943_ANON_PROVIDER_PROFILE_COLUMN_ACCESS_REMAINS"));
+  assert.ok(retirementTest.includes("RC943_AUTHENTICATED_UNNECESSARY_TABLE_PRIVILEGE_REMAINS"));
+  assert.ok(retirementTest.includes("RC943_AUTHENTICATED_COLUMN_WRITE_PRIVILEGE_REMAINS"));
   assert.ok(retirementTest.includes("RC943_MISSING_CONFIRMATION_CLAIM_READ_GLOBAL_CRM"));
   assert.ok(retirementTest.includes("RC943_ANONYMOUS_AUTH_SESSION_READ_GLOBAL_CRM"));
   assert.ok(retirementTest.includes("RC943_TENANT_SUPER_ADMIN_GAINED_GLOBAL_CRM_ACCESS"));
