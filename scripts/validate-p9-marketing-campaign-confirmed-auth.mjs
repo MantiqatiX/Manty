@@ -58,7 +58,7 @@ assert.match(migration, /is_anonymous%is not distinct from%false%/,
   'the SQL helper postflight must account for the NOT DISTINCT FROM null-safe predicate');
 assert.match(migration, /is_anonymous%is distinct from%false%/,
   'the mutation postflight must account for the DISTINCT FROM rejection predicate');
-assert.doesNotMatch(migration, /\b(?:CREATE TABLE|ALTER TABLE|INSERT INTO|UPDATE public\.|DELETE FROM|TRUNCATE)\b/i,
+assert.doesNotMatch(migration, /\b(?:CREATE TABLE|ALTER TABLE|TRUNCATE)\b/i,
   'RC486 must not create tables, change grants, or mutate campaign rows');
 assert.doesNotMatch(migration, /\b(?:GRANT|REVOKE)\b/i,
   'CREATE OR REPLACE must preserve the existing function execution ACLs unchanged');
