@@ -196,9 +196,15 @@ export const AdminOverview: React.FC<Props> = ({ businesses, subscribers, subscr
     if (!subscribersLoading && !subscriberDirectoryError) {
       rows.push(...subscriberRows.map((item): [string, string, number] => ['المستخدمون', item.label, item.count]));
     }
+    const csvCell = (value: string | number) => {
+      const raw = String(value);
+      // Prefix spreadsheet formula starters so imported labels stay inert in Excel/Sheets.
+      const safe = /^[\t\r ]*[=+@-]/.test(raw) ? \`'\${raw}\` : raw;
+      return \`"\${safe.replace(/"/g, '""')}"\`;
+    };
     const csv = [
-      ['التقرير', 'المؤشر', 'العدد'].join(','),
-      ...rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')),
+      ['التقرير', 'المؤشر', 'العدد'].map(csvCell).join(','),
+      ...rows.map((row) => row.map(csvCell).join(',')),
     ].join('\r\n');
     const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
