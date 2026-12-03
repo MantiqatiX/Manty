@@ -66,17 +66,6 @@ Deno.serve(async (req: Request) => {
     }
     if (registryResult !== true) return response(origin, { error: "PLATFORM_ADMIN_REQUIRED" }, 403);
 
-    // Fail closed: the legacy settings path upserts first and writes the audit row
-    // separately. No settings mutation is allowed until the transaction-atomic RPC
-    // exists and its rollback/authorization tests pass.
-    if (action === "SAVE_SETTINGS") {
-      return response(origin, {
-        error: "ATOMIC_SETTINGS_AUDIT_UNAVAILABLE",
-        message: "حفظ إعدادات المنصة متوقف مؤقتًا حتى نشر واختبار معاملة ذرية تحفظ الإعدادات وسجل التدقيق معًا.",
-        writeDisabled: true,
-      }, 503);
-    }
-
     // Membership data is only a preferred organization hint after registry authorization;
     // it never grants platform-wide access or determines which tenants are visible.
     const { data: membershipPreferences, error: membershipPreferenceError } = await service.from("user_memberships")
@@ -152,78 +141,94 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "SAVE_SETTINGS") {
-      const input = body.settings && typeof body.settings === "object" ? body.settings : {};
+      const input = body.settings && typeof body.settings === "object" && !Array.isArray(body.settings) ? body.settings : {};
       const safe: Record<string, unknown> = {};
-      const keys = ["adminWhatsApp", "defaultCategories", "categories", "functionalGroups", "currency", "platformName", "platformEmail", "maxAllowedProductsPerBusiness", "defaultCommissionPerOrder", "overdueGracePeriodDays", "defaultPaymobFeePercentage", "defaultPaymobFeeFixed", "activityModuleOverrides"];
-      for (const k of keys) if (Object.prototype.hasOwnProperty.call(input, k)) safe[k] = input[k];
+      const keys = [
+        "adminWhatsApp", "defaultCategories", "categories", "functionalGroups",
+        "currency", "platformName", "platformEmail", "maxAllowedProductsPerBusiness",
+        "defaultCommissionPerOrder", "overdueGracePeriodDays",
+        "defaultPaymobFeePercentage", "defaultPaymobFeeFixed", "activityModuleOverrides",
+      ];
+      for (const key of keys) {
+        if (Object.prototype.hasOwnProperty.call(input, key)) safe[key] = input[key];
+      }
+
       if (Object.prototype.hasOwnProperty.call(input, "activityModuleOverrides")) {
         try {
           safe.activityModuleOverrides = sanitizeActivityModuleOverrides(input.activityModuleOverrides);
         } catch {
-          return response(origin, { error: "INVALID_ACTIVITY_MODULE_OVERRIDES", message: "بيانات إعدادات وحدات الأنشطة غير صالحة أو تجاوزت الحدود المسموح بها." }, 400);
+          return response(origin, {
+            error: "INVALID_ACTIVITY_MODULE_OVERRIDES",
+            message: "بيانات إعدادات وحدات الأنشطة غير صالحة أو تجاوزت الحدود المسموح بها.",
+          }, 400);
         }
       }
+
       if (Object.prototype.hasOwnProperty.call(input, "adminWhatsApp")) {
         const phone = String(input.adminWhatsApp || "").trim();
         const digits = phone.replace(/\D/g, "");
-        if (digits.length < 10 || digits.length > 15) return response(origin, { error: "INVALID_ADMIN_WHATSAPP", message: "أدخل رقم واتساب صحيحًا من 10 إلى 15 رقمًا." }, 400);
+        if (digits.length < 10 || digits.length > 15) {
+          return response(origin, { error: "INVALID_ADMIN_WHATSAPP", message: "أدخل رقم واتساب صحيحًا من 10 إلى 15 رقمًا." }, 400);
+        }
         safe.adminWhatsApp = phone.slice(0, 40);
       }
+
       if (Object.prototype.hasOwnProperty.call(input, "defaultCommissionPerOrder")) {
         const commission = Number(input.defaultCommissionPerOrder);
-        if (!Number.isFinite(commission) || commission < 0 || commission > 1000000) return response(origin, { error: "INVALID_DEFAULT_COMMISSION" }, 400);
+        if (!Number.isFinite(commission) || commission < 0 || commission > 1000000) {
+          return response(origin, { error: "INVALID_DEFAULT_COMMISSION" }, 400);
+        }
         safe.defaultCommissionPerOrder = commission;
       }
-      const { data: existing, error: readError } = await service.from("bizcatalog_platform_settings")
-        .select("settings").eq("settings_key", "bizcatalog").maybeSingle();
-      if (readError) throw readError;
-      const current = existing?.settings && typeof existing.settings === "object" && !Array.isArray(existing.settings) ? existing.settings : {};
-      const merged = { ...current, ...safe };
-      const { error } = await service.from("bizcatalog_platform_settings").upsert({
-        settings_key: "bizcatalog", settings: merged, updated_by: user.id, updated_at: new Date().toISOString(),
-      }, { onConflict: "settings_key" });
-      if (error) throw error;
 
-      let auditLogged: boolean | undefined;
-      if (Object.prototype.hasOwnProperty.call(input, "activityModuleOverrides")) {
-        const previousOverrides = current.activityModuleOverrides && typeof current.activityModuleOverrides === "object" && !Array.isArray(current.activityModuleOverrides)
-          ? current.activityModuleOverrides as Record<string, unknown> : {};
-        const nextOverrides = safe.activityModuleOverrides as Record<string, unknown>;
-        const activityIds = [...new Set([...Object.keys(previousOverrides), ...Object.keys(nextOverrides)])];
-        const changedActivities = activityIds.flatMap((activityId) => {
-          const before = previousOverrides[activityId] && typeof previousOverrides[activityId] === "object" ? previousOverrides[activityId] as Record<string, unknown> : {};
-          const after = nextOverrides[activityId] && typeof nextOverrides[activityId] === "object" ? nextOverrides[activityId] as Record<string, unknown> : {};
-          const fields = ["marketing", "capabilities"].filter((field) => JSON.stringify(before[field] ?? null) !== JSON.stringify(after[field] ?? null));
-          return fields.length ? [{
-            activityId,
-            fields,
-            oldValues: Object.fromEntries(fields.map((field) => [field, before[field] ?? null])),
-            newValues: Object.fromEntries(fields.map((field) => [field, after[field] ?? null])),
-          }] : [];
-        });
-        const auditError = await writeAuditLog({
-          tenantId: productionTenantIds[0],
-          action: "PLATFORM_ACTIVITY_MODULE_SETTINGS_UPDATED",
-          entityType: "activity_module_settings",
-          entityId: "bizcatalog",
-          oldValues: { changedActivities: changedActivities.map(({ activityId, fields, oldValues }) => ({ activityId, fields, ...oldValues })) },
-          newValues: {
-            changedActivities: changedActivities.map(({ activityId, fields, newValues }) => ({ activityId, fields, ...newValues })),
-            configuredActivityCount: Object.keys(nextOverrides).length,
-          },
-        });
-        auditLogged = !auditError;
-        if (auditError) console.error("activity module settings saved but audit logging failed", {
-          code: auditError.code, message: auditError.message, actorUserId: user.id,
-        });
+      if (!Object.keys(safe).length) {
+        return response(origin, { error: "EMPTY_SETTINGS_UPDATE" }, 400);
       }
+
+      const auditTenantId = productionTenantIds.includes("MNTY-PLATFORM")
+        ? "MNTY-PLATFORM"
+        : productionTenantIds[0];
+      const { data: atomicResult, error: atomicError } = await service.rpc(
+        "mnty_platform_admin_save_bizcatalog_settings_backend",
+        {
+          p_actor_user_id: user.id,
+          p_tenant_id: auditTenantId,
+          p_settings: safe,
+        },
+      );
+
+      if (atomicError) {
+        console.error("atomic platform settings save failed", {
+          code: atomicError.code,
+          actorUserId: user.id,
+          message: atomicError.message,
+        });
+        const message = String(atomicError.message || "");
+        const status = message.includes("PLATFORM_ADMIN_REQUIRED") ? 403
+          : message.includes("INVALID_") || message.includes("NOT_ALLOWED") ? 400
+          : message.includes("ACTIVE_PLATFORM_TENANT_REQUIRED") ? 409
+          : 503;
+        return response(origin, {
+          error: "ATOMIC_SETTINGS_WRITE_FAILED",
+          message: status === 503
+            ? "تعذر تأكيد الحفظ الذري لإعدادات المنصة وسجل التدقيق. لم يتم اعتماد التعديل."
+            : "بيانات إعدادات المنصة أو نطاقها غير صالح.",
+        }, status);
+      }
+
+      if (!atomicResult || atomicResult.success !== true || !atomicResult.settings) {
+        return response(origin, {
+          error: "ATOMIC_SETTINGS_RESULT_INVALID",
+          message: "لم يؤكد الخادم اكتمال حفظ الإعدادات وسجل التدقيق معًا.",
+        }, 503);
+      }
+
       return response(origin, {
         success: true,
-        settings: merged,
-        ...(auditLogged === undefined ? {} : {
-          auditLogged,
-          ...(auditLogged ? {} : { warning: "PLATFORM_AUDIT_WRITE_FAILED", message: "تم حفظ الإعدادات لكن تعذر تأكيد تسجيل التعديل في سجل العمليات." }),
-        }),
+        settings: atomicResult.settings,
+        auditLogged: atomicResult.auditLogged === true,
+        noChanges: atomicResult.auditLogged === false && Array.isArray(atomicResult.changedKeys) && atomicResult.changedKeys.length === 0,
+        changedKeys: Array.isArray(atomicResult.changedKeys) ? atomicResult.changedKeys : [],
       });
     }
 
