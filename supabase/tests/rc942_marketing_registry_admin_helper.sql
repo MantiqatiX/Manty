@@ -2,8 +2,8 @@
 set role authenticated;
 do $test$
 declare
-  platform_admin uuid := '30000000-0000-4000-8000-000000000015';
-  tenant_admin uuid := '30000000-0000-4000-8000-000000000020';
+  platform_admin uuid := '30000000-0000-4000-8000-000000000022';
+  tenant_admin uuid := '30000000-0000-4000-8000-000000000021';
 begin
   perform set_config('request.jwt.claim.sub',platform_admin::text,false);
   perform set_config('request.jwt.claims',
@@ -24,6 +24,12 @@ begin
     pg_catalog.jsonb_build_object('sub',platform_admin::text)::text,false);
   if private.mnty_marketing_is_platform_admin() then
     raise exception 'missing is_anonymous claim granted platform authority';
+  end if;
+
+  perform set_config('request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub',platform_admin::text,'is_anonymous',null)::text,false);
+  if private.mnty_marketing_is_platform_admin() then
+    raise exception 'NULL is_anonymous claim granted platform authority';
   end if;
 
   perform set_config('request.jwt.claims',
