@@ -1,3 +1,15 @@
+## 2026-12-03 — Production Edge CORS origin extension
+
+- [x] Retrieved the live Supabase Edge bundles for `api` v18 and `public-catalog` v13 before editing; preserved each deployed bundle rather than replacing it with potentially drifted repository source.
+- [x] Deployed `api` v19 with an additive origin allowlist for `https://mantiqatix.github.io`, retaining `https://islamnagy2022-eng.github.io`, existing headers/methods, request authentication logic and the existing `verify_jwt=false` configuration.
+- [x] Deployed `public-catalog` v14 with the same additive current-origin allowlist; retained the legacy hostname, localhost origins, all four deployed files, all local helper modules, public pricing/contact visibility behavior and its existing `verify_jwt=false` configuration.
+- [x] Read back both deployed bundles: versions are ACTIVE; each contains both old and current Pages origins. The public-catalog helper files remain present.
+- [ ] Re-run exact-head GitHub Actions live CORS and public-catalog smoke tests after this deployment; no live HTTP success is claimed until those checks pass.
+- **Scope:** only the two origin allowlists / API response-origin selection were changed. No database, migrations, Auth, RLS/GRANT, Storage, other Edge Functions, payment, wallet, settlement, or customer/business data were changed.
+- **Release gate:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED` remains unchanged; Pages stays gated until its live redirect and CORS checks pass.
+
+---
+
 ## 2026-12-03 — Canonical Pages origin and Supabase CORS repair
 
 - [x] Reproduced the exact-head SEO validation failure: browser URL serialization canonicalizes the GitHub Pages hostname to lowercase, while the app's default canonical origin used mixed case. This also made the live-origin equality check reject the actual site origin. Normalized the default origin and SEO test fixtures to `https://mantiqatix.github.io`.
