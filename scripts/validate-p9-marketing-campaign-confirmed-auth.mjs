@@ -17,6 +17,10 @@ const productionAudit = fs.readFileSync(
   'docs/audits/PASS_2241_2250_RC452_RC453_CRM_CAMPAIGNS_LIVE_RECHECK_20261124.md',
   'utf8'
 );
+const activityModuleView = fs.readFileSync(
+  'apps/catalog-frontend/src/modules/activities/ActivityModuleView.tsx',
+  'utf8'
+);
 const workflow = fs.readFileSync('.github/workflows/module-professionalization.yml', 'utf8');
 
 const expectedFunctions = [
@@ -81,6 +85,11 @@ assert.match(original, /coalesce\(\(auth\.jwt\(\) ->> 'is_anonymous'\)::boolean,
   'the historical RC453 migration must remain immutable; RC486 is a forward repair');
 assert.match(productionAudit, /both tables are absent; all four indexes are absent; all five exact RPC signatures are absent/);
 assert.match(productionAudit, /BLOCKED \/ NOT APPLIED/);
+assert.match(activityModuleView, /مسودة خطة/);
+assert.match(activityModuleView, /غير منشورة — للمراجعة/);
+assert.match(activityModuleView, /هذه أداة إعداد وتخطيط داخلية[\\s\\S]*لا يتم نشر إعلانات أو إرسال رسائل أو صرف ميزانيات/);
+assert.doesNotMatch(activityModuleView, /supabase\\.(?:from|rpc)\\(/,
+  'the Activity Module planning preview must not bypass the blocked RC453 backend through browser-side writes');
 
 assert.match(workflow, /p9-marketing-campaign-confirmed-auth-postgres:/);
 assert.match(workflow, /20261010220000_rc453_marketing_campaign_backend\.sql/);
