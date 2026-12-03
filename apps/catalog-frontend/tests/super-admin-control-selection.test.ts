@@ -84,3 +84,19 @@ assert.ok(businessSubscriberSource.includes('    setRoleEditorSupported(false);'
 assert.ok(businessSubscriberSource.includes('تغيير الدور متوقف مؤقتًا حتى تؤكد خدمة الإدارة دعم نطاق الفرع'), 'The UI must explain the deployment compatibility guard.');
 assert.ok(browserE2ESource.includes('omitScopedRoleCapabilities'), 'Browser E2E must exercise an older API response without the capability marker.');
 console.log('BUSINESS_SUBSCRIBER_ROLE_EDITOR_REQUIRES_SERVER_CAPABILITY=PASS');
+
+
+// P4 operational reports must use loaded business/catalog/membership data,
+// avoid exposing person-level identifiers, and never turn unavailable data into zero.
+const adminOverviewSource = readFileSync('src/components/admin/AdminOverview.tsx', 'utf8');
+assert.match(adminOverviewSource, /data-testid="admin-operational-reports"/);
+assert.match(adminOverviewSource, /mantiqatix-operational-report-/);
+assert.match(adminOverviewSource, /paymentStatus === 'overdue'/);
+assert.match(adminOverviewSource, /business\.governorate/);
+assert.match(adminOverviewSource, /product\.type === 'service'/);
+assert.match(adminOverviewSource, /subscriberDirectoryError/);
+assert.match(adminOverviewSource, /admin-report-subscribers-unavailable/);
+assert.match(adminOverviewSource, /replace\(\/"\/g, '\\"'/);
+assert.doesNotMatch(adminOverviewSource, /subscriber\.email|subscriber\.phone|actor_email|old_values|new_values/,
+  'Operational CSV reports must not export user PII or audit payloads.');
+console.log('P4_OPERATIONAL_REPORTS_PRIVACY_AND_DATA_AVAILABILITY=PASS');
