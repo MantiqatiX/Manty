@@ -345,7 +345,10 @@ begin
      or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','REFERENCES')
      or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','TRIGGER')
      or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','TRUNCATE')
-     or pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','status','UPDATE') then
+     or pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','status','UPDATE')
+     or not pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','profile_image_path','UPDATE')
+     or not pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','settings','UPDATE')
+     or not pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','updated_at','UPDATE') then
     raise exception 'RC943_PROVIDER_PROFILE_BASE_OR_APPROVAL_MUTATION_PRIVILEGE_REMAINS';
   end if;
 end;
