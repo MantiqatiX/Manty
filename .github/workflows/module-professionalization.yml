@@ -55,6 +55,7 @@ jobs:
           node scripts/validate-membership-refresh-contract.mjs
           node scripts/validate-rc933-platform-admin-forward-repair.mjs
           node scripts/validate-rc934-security-definer-search-path.mjs
+          node scripts/validate-rc935-confirmed-auth-rpc-guard.mjs
           node scripts/validate-platform-admin-registry-live-parity.mjs
           node scripts/validate-production-backup-runbook-current.mjs
 
@@ -458,3 +459,37 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/registry.sql
           docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/compatibility.sql
           docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/integration.sql
+
+  rc935-confirmed-auth-rpc-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rc935_confirmed_auth
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rc935_confirmed_auth"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate RC935 migration and source-body hashes
+        run: node scripts/validate-rc935-confirmed-auth-rpc-guard.mjs
+      - name: Apply disposable fixture and behavioral integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc935_confirmed_auth_rpc_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/tests/rc935_confirmed_auth_rpc_integration.sql "$pg_container:/tmp/integration.sql"
+          docker exec "$pg_container" psql -U postgres -d rc935_confirmed_auth -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d rc935_confirmed_auth -v ON_ERROR_STOP=1 -f /tmp/integration.sql
