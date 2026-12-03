@@ -9205,5 +9205,42 @@
     "semantic_parity_review_pending": true,
     "edge_deployed": false,
     "verification": "Read-only live RPC body and ACL readback; source-level caller path assertions; dedicated PostgreSQL 17 CI queued."
+  },
+  "create_order_confirmed_auth_boundary_20261203": {
+    "checked_at": "2026-12-03",
+    "production_live_rpc": {
+      "signature": "public.create_order_backend(uuid,character varying,uuid,character varying,uuid,character varying,numeric,numeric,numeric,numeric,numeric,character varying,text,text,text,jsonb,text,jsonb)",
+      "security_definer": true,
+      "search_path": "public",
+      "authenticated_execute": true,
+      "service_role_execute": true,
+      "anon_execute": false,
+      "actor_binding": "auth.uid() = p_customer_id",
+      "explicit_confirmed_auth_claim_required": false,
+      "other_guards": [
+        "active customer membership",
+        "active matching branch",
+        "published catalog",
+        "operational business",
+        "server-authoritative catalog price snapshot"
+      ]
+    },
+    "candidate": {
+      "migration": "supabase/migrations/20261203211000_require_confirmed_auth_for_create_order_backend.sql",
+      "fixture": "supabase/tests/create_order_confirmed_auth_fixture.sql",
+      "integration": "supabase/tests/create_order_confirmed_auth_integration.sql",
+      "static_validator": "scripts/validate-create-order-confirmed-auth.mjs",
+      "workflow": ".github/workflows/create-order-confirmed-auth-boundary.yml",
+      "explicit_confirmed_auth_claim": "(auth.jwt() ->> 'is_anonymous') IS DISTINCT FROM 'false'",
+      "search_path": "",
+      "digest_function": "extensions.digest(text,text)",
+      "acl": "authenticated and service_role EXECUTE preserved; anon denied"
+    },
+    "status": "SOURCE_ONLY_PENDING_POSTGRES17_CI",
+    "production_applied": false,
+    "edge_deployed": false,
+    "static_source_checks": "PASS_DURING_AUTHORING",
+    "behavioral_postgres17": "PENDING",
+    "safety": "Do not apply to Production until exact-head PostgreSQL 17 tests, chronological replay, backup/restore and coordinated release approval pass."
   }
 }
