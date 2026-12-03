@@ -5610,3 +5610,19 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 - [x] Opened documentation-only PR #1231 to refresh audit/continuity/runbook evidence. No Production mutation or Edge deployment was performed.
 
 **Release disposition:** public catalog deployment verified; full Enterprise Platform remains **BLOCKED / NOT CERTIFIED**. Do not deploy payment/financial Edge functions individually or replay migrations against Production.
+
+
+## P5 — Commercial systems kickoff (2026-12-04)
+
+**Status: IN PROGRESS / NOT VERIFIED. Production remains read-only.**
+
+- [ ] **Orders — source/runtime parity:** Draft PR [#1253](https://github.com/MantiqatiX/Manty/pull/1253) preserves the verified customer's JWT when invoking `create_order_backend` and aligns the CORS host. Production `order-create` v12 already carries this user-scoped contract; current-main source had drifted. Exact-head CI is queued.
+- [ ] **Inventory — purchase receiving:** Draft PR [#1254](https://github.com/MantiqatiX/Manty/pull/1254) keeps the current source on the fail-closed line-aware atomic RPC and aligns the CORS host. Production `erp-purchase-receive` v4 still performs separate writes; `receive_purchase_stock_with_order_line_backend(...)` is absent from the live catalog and the legacy RPC has no API-role EXECUTE grants. Exact-head CI is pending.
+- [ ] Reconcile RC434 → RC437 → RC438 and every live migration alias/physical effect before considering any ERP Edge deployment.
+- [ ] Complete authenticated order-creation and inventory receipt integration tests on a disposable PostgreSQL/Supabase environment, including replay, quantity limits, branch isolation and rollback.
+- [ ] Continue with financial journal/commission, wallet, Paymob/webhook, settlement and reconciliation only after their exact DB/Edge contracts and release dependencies are proven.
+- [ ] Keep payment activation and all live financial/inventory mutations disabled until coordinated release approval.
+
+**Evidence:** read-only Production catalog/ACL/RLS checks; source parity review; audit notes in `docs/audits/P5_ORDER_CREATE_USER_JWT_FIX_20261204.md` and `docs/audits/P5_ERP_PURCHASE_RECEIVING_RECONCILIATION_20261204.md`.
+
+**Safety:** no Production SQL, migrations, grants, RLS/Auth settings, Edge deployment, payment, wallet, journal, commission, settlement, purchase order, receipt or stock balance was changed.
