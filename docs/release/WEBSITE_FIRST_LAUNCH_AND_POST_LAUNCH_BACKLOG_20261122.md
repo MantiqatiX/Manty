@@ -4,7 +4,7 @@ This overlay supersedes older current migration-count/status summaries below; hi
 
 - Canonical source release contract: **91 required migration IDs**, sorted by immutable timestamp.
 - Latest read-only Production ledger: **328 rows through `20261203195847`**.
-- Exact source-ID intersection: **2/91 present, 89/91 absent**. The only exact required IDs currently present are `20261203195838_platform_admin_registry_boolean_guard` and `20261203195847_platform_admin_helper_registry_only`; both stored SQL bodies are restored byte-for-byte in Draft PR #1247. The preceding 89 source IDs still have 0 exact matches. This is an identity result, not proof all physical effects are absent.
+- Exact source-ID intersection: **2/91 exact required identifiers are present, 89/91 exact required identifiers are absent**. The only exact required IDs currently present are `20261203195838_platform_admin_registry_boolean_guard` and `20261203195847_platform_admin_helper_registry_only`; both stored SQL bodies are restored byte-for-byte in Draft PR #1247. The preceding 89 source IDs still have 0 exact matches. This is an identity result, not proof all physical effects are absent.
 - Current ledger evidence: `docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json` and `docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md`.
 - No migration history was fabricated or rewritten. Do not replay aliases or individual missing migrations against Production.
 - RC484 remains absent live; generic `is_platform_admin()` still grants global bypass based on active tenant ADMIN/SUPER_ADMIN membership. RC469/RC471/RC484 and dependent RC485+ must be rehearsed as one ordered release.
