@@ -8,6 +8,8 @@ const manifest = JSON.parse(read("docs/release/production-migration-reconciliati
 const securityDefinerInventory = read("docs/audits/PRODUCTION_SECURITY_DEFINER_INVENTORY_20261128.md");
 const requiredObjectAudit = read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261128.md");
 const requiredObjectAudit20261130 = read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261130.md");
+const requiredObjectAudit20261203 = read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261203.md");
+const requiredObjectSnapshot20261203 = JSON.parse(read("docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261203.json"));
 const schemaCheckpoint20261130 = JSON.parse(read("docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json"));
 const schemaCheckpoint20261203 = JSON.parse(read("docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json"));
 const ledger = manifest.required_release_migration_ledger_check;
@@ -60,6 +62,9 @@ for (const required of [
   "PRODUCTION_SCHEMA_CHECKPOINT_20261203.json",
   "PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
   "37/79 present, 42/79 absent or non-matching",
+  "Fresh 2026-12-03 read-back",
+  "PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261203.md",
+  "Core 11/32, Payment 3/14, Control Center 23/33",
   "not a database backup",
   "journal_entries",
   "RC449A/RC450 are absent",
@@ -223,6 +228,14 @@ assert.equal(schemaCheckpoint20261130.required_object_probe.missing_entries.leng
 const missingObjectRows = requiredObjectAudit.match(/^\| `public\.[^`]+` \|/gm) ?? [];
 const missingObjectNames = missingObjectRows.map((line) => line.split("|")[1].trim().slice(1, -1));
 assert.equal(missingObjectRows.length, 42, "79-object read-back must itemize all 42 not-found exact contracts.");
+assert.equal(requiredObjectSnapshot20261203.expected_objects, 79, "Dec 3 object snapshot must include all 79 required contracts");
+assert.equal(requiredObjectSnapshot20261203.present_objects, 37, "Dec 3 object snapshot must retain the fresh 37 present count");
+assert.equal(requiredObjectSnapshot20261203.absent_objects, 42, "Dec 3 object snapshot must retain the fresh 42 absent count");
+assert.equal(requiredObjectSnapshot20261203.groups.core.present, 11, "Dec 3 core object presence must be 11/32");
+assert.equal(requiredObjectSnapshot20261203.groups.payment.present, 3, "Dec 3 payment object presence must be 3/14");
+assert.equal(requiredObjectSnapshot20261203.groups.control.present, 23, "Dec 3 control-center object presence must be 23/33");
+assert.equal(requiredObjectSnapshot20261203.objects.filter(row => !row.exists).length, 42, "Dec 3 object snapshot must enumerate all 42 missing entries");
+assert.ok(requiredObjectAudit20261203.includes("| **Total** | **79** | **37** | **42** |"), "Dec 3 current object audit must document the fresh 37/79 versus 42/79 read-back");
 assert.equal(new Set(missingObjectNames).size, 36, "42 grouped entries must represent 36 unique object/signature names with six documented Core/Payment overlaps.");
 for (const required of [
   "20261009120000_rc425_atomic_mantigo_paymob_payment.sql",
