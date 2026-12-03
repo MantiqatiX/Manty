@@ -11,10 +11,10 @@ const anonJwt = `eyJhbGciOiJub25lIn0.${encode({ role: 'anon', ref: 'lkijdgqanbqj
 const productionAnonJwt = `eyJhbGciOiJub25lIn0.${encode({ role: 'anon', ref: 'moyhiluyhjsujhwlyeuu' })}.signature`;
 const serviceRoleJwt = `eyJhbGciOiJub25lIn0.${encode({ role: 'service_role', ref: 'lkijdgqanbqjudiducjt' })}.signature`;
 
-assert.equal(resolveVercelPreviewRuntime({ VERCEL_ENV: 'production' }), null, 'Production builds keep the committed production config');
+assert.throws(() => resolveVercelPreviewRuntime({ VERCEL_ENV: 'production' }), /Vercel Production deployment is disabled/, 'The mnti-demo Vercel project must never publish with the committed Production config');
+assert.throws(() => resolveCatalogBasePath({ VERCEL_ENV: 'production' }), /Vercel Production deployment is disabled/, 'The Vercel Production build must fail before emitting a root app bundle');
 assert.equal(resolveVercelPreviewRuntime({ VERCEL_ENV: 'development' }), null, 'Non-preview builds do not rewrite browser config');
 assert.equal(resolveCatalogBasePath({ VERCEL_ENV: 'preview' }), '/', 'Vercel Preview assets must resolve from the deployment root');
-assert.equal(resolveCatalogBasePath({ VERCEL_ENV: 'production' }), '/', 'Vercel Production assets must resolve from the deployment root');
 assert.equal(resolveCatalogBasePath({ VITE_BASE_PATH: '/MantiqatiX/' }), '/MantiqatiX/', 'GitHub Pages root must retain its repository base path');
 assert.equal(resolveCatalogBasePath({ VITE_BASE_PATH: '/MantiqatiX/legacy/' }), '/MantiqatiX/legacy/', 'GitHub Pages rollback alias must retain its explicit base path');
 
@@ -62,8 +62,8 @@ assert.throws(
 );
 assert.throws(
   () => resolveVercelPreviewRuntime({ ...previewEnv, VERCEL_ENV: 'production' }),
-  (error) => error instanceof Error && /Production deployment with the DEMO runtime selector/.test(error.message),
-  'The DEMO selector must never leak into a Production deployment',
+  (error) => error instanceof Error && /Vercel Production deployment is disabled/.test(error.message),
+  'Even a DEMO-selected Vercel Production build must remain disabled for this preview-only project',
 );
 
 const publishablePreview = resolveVercelPreviewRuntime({
@@ -73,4 +73,4 @@ const publishablePreview = resolveVercelPreviewRuntime({
 });
 assert.match(renderVercelPreviewConfig(publishablePreview), /sb_publishable_demo_only_key/);
 
-console.log('Vercel Preview DEMO-only runtime isolation and deployment base paths: PASS (14 scenarios).');
+console.log('Vercel Preview DEMO-only runtime isolation and deployment base paths: PASS (15 scenarios).');
