@@ -5,29 +5,29 @@ BEGIN;
 DO $preflight$
 DECLARE
   v_required text[] := ARRAY[
-    'accept_mantigo_bid_backend(uuid,text,text)',
-    'confirm_mantigo_cash_payment_backend(uuid,text)',
-    'create_mantigo_bid_backend(uuid,text,text,text,numeric,text,text,text,numeric,integer,text)',
-    'create_mantigo_ride_backend(uuid,text,text,text,text,text,text,numeric,text)',
-    'create_mantigo_ride_backend_v2(uuid,text,text,text,text,text,text,numeric,text,text,double precision,double precision,double precision,double precision)',
-    'expire_stale_mantigo_rides_backend(uuid,integer)',
-    'get_mantigo_admin_dashboard_backend(uuid)',
-    'get_mantigo_admin_financial_report_backend(uuid,timestamp with time zone,timestamp with time zone)',
-    'get_mantigo_captain_earnings_backend(uuid)',
-    'list_mantigo_captain_rides_backend(uuid)',
-    'list_mantigo_customer_rides_backend(uuid,text)',
-    'list_open_mantigo_rides_backend(uuid)',
-    'lock_mantigo_fare_backend(uuid,text)',
-    'mantigo_rate_ride(text,integer,text)',
-    'match_mantigo_ride_backend(uuid,text,integer)',
-    'mnty_business_employee_upsert(character varying,uuid,uuid,text,text,text,uuid,text,jsonb,character varying,uuid)',
-    'mnty_platform_admin_assign_custom_role(uuid,uuid,character varying,uuid,character varying,boolean,uuid)',
-    'review_mantigo_captain_application(uuid,uuid,text,text,text,text,jsonb)',
-    'set_mantigo_financial_config_backend(uuid,numeric,text)',
-    'settle_mantigo_captain_backend(uuid,text,text)',
-    'submit_mantigo_captain_application(uuid,text,text,text,jsonb)',
-    'update_mantigo_captain_presence_backend(uuid,text,double precision,double precision)',
-    'update_mantigo_trip_status_backend(uuid,text,text,text)'
+    'public.accept_mantigo_bid_backend(uuid,text,text)',
+    'public.confirm_mantigo_cash_payment_backend(uuid,text)',
+    'public.create_mantigo_bid_backend(uuid,text,text,text,numeric,text,text,text,numeric,integer,text)',
+    'public.create_mantigo_ride_backend(uuid,text,text,text,text,text,text,numeric,text)',
+    'public.create_mantigo_ride_backend_v2(uuid,text,text,text,text,text,text,numeric,text,text,double precision,double precision,double precision,double precision)',
+    'public.expire_stale_mantigo_rides_backend(uuid,integer)',
+    'public.get_mantigo_admin_dashboard_backend(uuid)',
+    'public.get_mantigo_admin_financial_report_backend(uuid,timestamp with time zone,timestamp with time zone)',
+    'public.get_mantigo_captain_earnings_backend(uuid)',
+    'public.list_mantigo_captain_rides_backend(uuid)',
+    'public.list_mantigo_customer_rides_backend(uuid,text)',
+    'public.list_open_mantigo_rides_backend(uuid)',
+    'public.lock_mantigo_fare_backend(uuid,text)',
+    'public.mantigo_rate_ride(text,integer,text)',
+    'public.match_mantigo_ride_backend(uuid,text,integer)',
+    'public.mnty_business_employee_upsert(character varying,uuid,uuid,text,text,text,uuid,text,jsonb,character varying,uuid)',
+    'public.mnty_platform_admin_assign_custom_role(uuid,uuid,character varying,uuid,character varying,boolean,uuid)',
+    'public.review_mantigo_captain_application(uuid,uuid,text,text,text,text,jsonb)',
+    'public.set_mantigo_financial_config_backend(uuid,numeric,text)',
+    'public.settle_mantigo_captain_backend(uuid,text,text)',
+    'public.submit_mantigo_captain_application(uuid,text,text,text,jsonb)',
+    'public.update_mantigo_captain_presence_backend(uuid,text,double precision,double precision)',
+    'public.update_mantigo_trip_status_backend(uuid,text,text,text)'
   ];
   v_found integer;
   v_owner oid;
@@ -63,6 +63,18 @@ BEGIN
 
   IF v_found<>23 THEN
     RAISE EXCEPTION 'RC935_RPC_INVENTORY_OR_ACL_DRIFT: expected 23 confirmed-auth RPC targets, found %',v_found;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p
+    WHERE p.oid='public.mnty_business_employee_upsert(character varying,uuid,uuid,text,text,text,uuid,text,jsonb,character varying,uuid)'::pg_catalog.regprocedure
+      AND p.proconfig @> ARRAY['search_path=""']
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p
+    WHERE p.oid='public.mnty_platform_admin_assign_custom_role(uuid,uuid,character varying,uuid,character varying,boolean,uuid)'::pg_catalog.regprocedure
+      AND p.proconfig @> ARRAY['search_path=""']
+  ) THEN
+    RAISE EXCEPTION 'RC935_REQUIRES_EMPTY_SEARCH_PATH_ROLE_RPCS';
   END IF;
 
   IF pg_catalog.to_regprocedure('public.mnty_require_confirmed_auth()') IS NOT NULL THEN
