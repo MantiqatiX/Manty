@@ -15,6 +15,29 @@
 - The owner ALL policy remains self-bound by `auth.uid() = owner_user_id` and rejects `is_anonymous=true`, but it does not restrict reads through the two permissive SELECT policies.
 - The restrictive policy `marketing_provider_profiles_confirmed_auth_select` is absent.
 
+## Additional confirmed table-grant/write boundary
+
+The same read-only ACL snapshot shows:
+- `anon`: table-level SELECT, plus SELECT on all 19 columns.
+- `authenticated`: table-level SELECT, INSERT, UPDATE and DELETE; column-level INSERT and UPDATE grants cover all 19 columns.
+- `service_role`: server-side full table privileges.
+
+The live permissive owner ALL policy is self-bound by `auth.uid() = owner_user_id` and rejects anonymous Auth sessions, but this does not replace the source's narrower field/operation contract. In Production, the broad authenticated table and column grants remain present.
+
+Current main contains two additional source migrations not yet applied live:
+- RC115 `20261125130000`: business/tenant-scoped CRM manager SELECT; anonymous Auth sessions are excluded. Its platform-wide full-control branch still derives authority from a PLATFORM membership and must be replaced by the canonical registry-only check as part of the P0 helper release.
+- RC116 `20261125140000`: drops the broad owner ALL policy, creates own-profile read and branding-only update policies, revokes authenticated INSERT/UPDATE/DELETE table grants, and grants UPDATE only for `profile_image_path`, `settings`, and `updated_at`.
+
+Fresh ledger lookup found **none** of RC115, RC116, RC479, RC479-forward, or RC926 in Production.
+
+## Public discovery compatibility
+
+The canonical catalog frontend does not directly query this base table. Both `public-catalog` and `public-catalog-directory` use server-side `service_role` clients and select only:
+`business_id,name_ar,name_en,provider_kind,description,slug,status,is_verified,is_featured`.
+Their response bodies are explicitly mapped; the primary frontend uses these curated Edge routes. The old `/web` entrypoint redirects to the canonical catalog and its legacy boot is guarded.
+
+This is a path to remove direct public base-table reads while preserving discovery. Owner/CRM consumers still need regression testing before changing authenticated grants or the remaining read policies.
+
 ## Existing source fixes and current limitations
 
 Current main already contains:
