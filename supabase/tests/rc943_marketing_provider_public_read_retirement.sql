@@ -18,6 +18,33 @@ END
 $unrelated$;
 RESET ROLE;
 
+-- Missing and anonymous claims remain denied after the global policy retirement.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub',
+  '30000000-0000-4000-8000-000000000011', false);
+SELECT set_config('request.jwt.claims',
+  '{"sub":"30000000-0000-4000-8000-000000000011","role":"authenticated"}', false);
+DO $missing$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.marketing_provider_profiles)
+     OR EXISTS (SELECT 1 FROM public.marketing_leads) THEN
+    RAISE EXCEPTION 'RC943_MISSING_CONFIRMATION_CLAIM_READ_GLOBAL_CRM';
+  END IF;
+END
+$missing$;
+
+SELECT set_config('request.jwt.claims',
+  '{"sub":"30000000-0000-4000-8000-000000000011","role":"authenticated","is_anonymous":true}', false);
+DO $anonymous$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.marketing_provider_profiles)
+     OR EXISTS (SELECT 1 FROM public.marketing_leads) THEN
+    RAISE EXCEPTION 'RC943_ANONYMOUS_AUTH_SESSION_READ_GLOBAL_CRM';
+  END IF;
+END
+$anonymous$;
+RESET ROLE;
+
 -- Tenant A manager sees its active provider and its own business lead only.
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub',
@@ -108,6 +135,24 @@ BEGIN
   END;
 END
 $owner$;
+RESET ROLE;
+
+-- A tenant-scoped SUPER_ADMIN remains limited to its own business/tenant.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub',
+  '30000000-0000-4000-8000-000000000014', false);
+SELECT set_config('request.jwt.claims',
+  '{"sub":"30000000-0000-4000-8000-000000000014","role":"authenticated","is_anonymous":false}', false);
+DO $tenant_super$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.marketing_leads WHERE id='50000000-0000-4000-8000-000000000004') THEN
+    RAISE EXCEPTION 'RC943_TENANT_SUPER_ADMIN_LOST_OWN_TENANT_LEAD';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.marketing_leads WHERE id='50000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'RC943_TENANT_SUPER_ADMIN_GAINED_GLOBAL_CRM_ACCESS';
+  END IF;
+END
+$tenant_super$;
 RESET ROLE;
 
 -- The protected registry grants global scope. Similar-looking membership metadata
