@@ -1,3 +1,13 @@
+## 2026-12-03 — Preserve directory fail-closed behavior while extending CORS
+
+- [x] The post-release CORS smoke reached `directory-listings` and showed its intentionally disabled deployed stub still allowed only the retired Pages origin.
+- [x] Deployed `directory-listings` v20 by preserving its exact 2 KB deployed stub and adding only `https://mantiqatix.github.io` to its allowlist. The previous origin and localhost origins remain.
+- [x] Read back v20 ACTIVE: GET remains an empty `directoryDisabled: true` response; POST remains `DIRECTORY_LISTINGS_DISABLED_FOR_V1` / 503; no listing records or claims were enabled.
+- [ ] Re-run live CORS checks after v20 deployment. This verifies CORS only; it does not authorize enabling the directory.
+- **Scope:** no database, Auth, membership, consent, RLS, listings, or customer data was changed.
+
+---
+
 ## 2026-12-03 — Production Edge CORS origin extension
 
 - [x] Retrieved the live Supabase Edge bundles for `api` v18 and `public-catalog` v13 before editing; preserved each deployed bundle rather than replacing it with potentially drifted repository source.
