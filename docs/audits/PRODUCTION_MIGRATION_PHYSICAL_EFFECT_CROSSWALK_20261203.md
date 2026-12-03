@@ -98,3 +98,25 @@ A matching pair is only a candidate alias and must be confirmed by reading and c
 | `20261118210000_rc480_digital_pages_anon_column_boundary.sql` | 470 | `b9ae243e0537047fba3b437dfbe320e2` | No |
 
 **Batch result:** 15/15 source files retrieved; 0 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 60/89 checked.
+
+## Batch 5 — source files 61–75 of 89
+
+| Source migration | Characters | MD5 | Exact metadata pair in live ledger |
+|---|---:|---|---|
+| `20261118220000_rc481_legal_edge_service_role_column_grants.sql` | 2339 | `75c675b346487328040a1a6a7d814238` | No |
+| `20261119020000_rc482_legal_platform_admin_registry_guard.sql` | 1641 | `c05a7833c16abb62521d1eed7ecad2b1` | No |
+| `20261119030000_rc483_atomic_legal_cms_create_audit.sql` | 5862 | `95961f86f25c2d0ec1eb6e4dc2886756` | No |
+| `20261119040000_rc484_registry_backed_is_platform_admin.sql` | 4245 | `184d1cf47d83ecc63ad58170552b81ba` | No |
+| `20261120193000_rc479_restrict_anonymous_auth_provider_profile_select.sql` | 537 | `0aba4da5af085af13b9423bcf1a5744b` | No |
+| `20261120200000_rc485_catalog_rpc_registry_root.sql` | 33408 | `8baa08fef67f4ffda4d12ccb04f4ec64` | No |
+| `20261120210000_rc486_catalog_price_version_serialization.sql` | 4051 | `820c78db32f2ce25ea2270fd8145d4a2` | No |
+| `20261120220000_rc487_remove_smm_first_user_admin_bootstrap.sql` | 1352 | `41da0e3476c89c6262930f08c1400ccf` | No |
+| `20261120230000_rc488_storage_anonymous_auth_write_guard.sql` | 2110 | `76f98dbf2ba7aceb4a50a340f5b85b86` | No |
+| `20261120240000_rc489_financial_anonymous_auth_read_guard.sql` | 6778 | `807ae8b77a790566e640a51adf741f84` | No |
+| `20261120250000_rc490_medical_anonymous_auth_read_guard.sql` | 1280 | `5fb44b2980e6eb614de0cf9a5254af3a` | No |
+| `20261120260000_rc491_support_anonymous_auth_boundary.sql` | 1405 | `094cd345da14cc68845b43cf1dfc67d7` | No |
+| `20261120270000_rc492_indrive_anonymous_auth_write_guard.sql` | 3578 | `412e61b0ba9615d8abf6f69866b88ee0` | No |
+| `20261120280000_rc493_private_crm_notification_read_guards.sql` | 2010 | `f62f17a9a12636e7d09da40b3a234d7a` | No |
+| `20261120290000_rc494_settlement_financial_atomic_registry_scope_hardening.sql` | 28166 | `d33c74d3f917dfd92c0441324223ab5b` | No |
+
+**Batch result:** 15/15 source files retrieved; 0 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 75/89 checked.
