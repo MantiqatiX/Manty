@@ -21,6 +21,18 @@ The two Dec-3 Production-applied helper migrations restored in Draft PR #1247 ar
 
 The current required source set therefore contains **91 versions**: 2 exact IDs are present in Production and **89 exact IDs remain absent**. No historical ledger row was synthesized, edited, or deleted.
 
+## Physical statement alias crosswalk — completed read-only batch
+
+Compared all **89** source migration files whose exact version IDs are absent against the character-count + MD5 metadata for all 328 live ledger rows. All 89 files were retrieved from current main; no source fetch failed.
+
+Two missing-ID source statements were then fetched in full from Production and verified byte-for-byte against their existing alternate-version ledger statements:
+- RC928 source `20261126010000` -> live ledger target `20261130214332`; 9,099 characters; MD5 `6f81892d625fee351abee9334dad9f38`.
+- RC929 source `20261126030000` -> live ledger target `20261130214439`; 4,262 characters; MD5 `06e82fbc0b7c89ae95924908e75f7eaa`.
+
+The remaining **87/89** files had no exact statement character-count + MD5 pair in the 328-row ledger metadata. This does not prove their schema/data effects are absent or that no partial/semantically equivalent implementation exists.
+
+Total known exact source aliases now **5** (the prior RC424, marketing contact, and directory-source-rights aliases plus RC928/RC929). Formal ledger repairs remain **0/5**. Do not replay aliases or synthesize source-version ledger rows. Full comparison and disposition details: `docs/audits/PRODUCTION_MIGRATION_PHYSICAL_EFFECT_CROSSWALK_20261203.md`.
+
 ## Release disposition
 
 - `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
