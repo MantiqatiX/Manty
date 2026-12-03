@@ -27,9 +27,10 @@ try {
     page.on('pageerror', (error) => pageErrors.push(error.message));
     page.on('response', (response) => {
       const url = response.url();
-      if (url.startsWith(base.origin) && (/^https?:\\/\\//.test(url)) &&
-          (/\\/assets\\/.*\\.(?:js|css)(?:\\?|$)/.test(url) || url.endsWith('/config.js')) &&
-          response.status() >= 400) {
+      const pathname = new URL(url).pathname;
+      const isBuildAsset = pathname.includes('/assets/') &&
+        (pathname.endsWith('.js') || pathname.endsWith('.css'));
+      if (url.startsWith(base.origin) && (isBuildAsset || pathname === '/config.js') && response.status() >= 400) {
         failedAssets.push({ url, status: response.status() });
       }
     });
