@@ -6,6 +6,9 @@ import { isLiveReconciliationVerified, REQUIRED_RELEASE_MIGRATION_VERSIONS, REQU
 const source = fs.readFileSync("scripts/production/verify-production.mjs", "utf8");
 const rc117ImageRepairValidator = fs.readFileSync("scripts/validate-rc117-image-provenance-forward-repair.mjs", "utf8");
 const rc932Validator = fs.readFileSync("scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs", "utf8");
+const rc933Validator = fs.readFileSync("scripts/validate-rc933-platform-admin-forward-repair.mjs", "utf8");
+const rc934Validator = fs.readFileSync("scripts/validate-rc934-security-definer-search-path.mjs", "utf8");
+const platformAdminRegistryParityValidator = fs.readFileSync("scripts/validate-platform-admin-registry-live-parity.mjs", "utf8");
 const mediaCleanupVaultFixture = fs.readFileSync("supabase/tests/baselines/production_replay_catalog_media_cleanup_vault_fixture.sql", "utf8");
 const mediaRetentionIntegration = fs.readFileSync("supabase/tests/catalog_media_unreferenced_five_day_window_integration.sql", "utf8");
 const mediaRetentionResumeMigration = fs.readFileSync("supabase/migrations/20261128081000_resume_catalog_media_cleanup_after_safe_retention.sql", "utf8");
@@ -154,6 +157,12 @@ assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc117-image-prov
 assert.ok(forwardReplayWorkflow.includes("supabase/tests/rc117_marketing_service_image_provenance_forward_repair.sql"), "forward replay must execute the RC117 image-provenance integration test");
 assert.ok(rc117ImageRepairValidator.includes("20261126020000_preserve_marketing_service_image_provenance.sql"), "RC117 repair validator must be present and bound to the exact migration");
 assert.ok(rc932Validator.includes("(auth.jwt()->>'is_anonymous') IS DISTINCT FROM 'false'"), "RC932 must strictly reject missing/null/anonymous JWT claims");
+assert.ok(rc933Validator.includes("RC933_HELPER_OWNER_MUST_MATCH_BYPASS_RLS_REGISTRY_OWNER") && rc933Validator.includes("RC933_ANONYMOUS_AUTH_PLATFORM_ROOT_BYPASS"), "RC933 source validator must cover owner/RLS and anonymous-identity denial");
+assert.ok(rc934Validator.includes("RC934_TEMP_SCHEMA_SHADOWING_SUCCEEDED") && rc934Validator.includes("RC934_UNSAFE_EXPOSED_SEARCH_PATH_REMAINS"), "RC934 source validator must cover temp-schema shadowing and all public-only paths");
+assert.ok(platformAdminRegistryParityValidator.includes("exact Production migration source parity"), "Dec-3 helper source-parity validator must be present");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-platform-admin-registry-live-parity.mjs"), "full forward replay must execute Dec-3 helper source-parity validation");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc933-platform-admin-forward-repair.mjs"), "full forward replay must execute RC933 source validation");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc934-security-definer-search-path.mjs"), "full forward replay must execute RC934 source validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs"), "full forward replay must run the RC932 source validator");
 assert.ok(forwardReplayWorkflow.includes("supabase/tests/rc932_mantigo_open_ride_explicit_confirmed_auth_integration.sql"), "full forward replay must execute RC932 missing/null-claim regression tests");
 assert.ok(forwardReplayWorkflow.includes("RESTORE_TEST_ONLY_CATALOG_MEDIA_CLEANUP_VAULT_PLACEHOLDERS") &&
