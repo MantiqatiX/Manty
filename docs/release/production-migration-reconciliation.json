@@ -8987,9 +8987,13 @@
     "additional_production_edge_entrypoints": {
       "order-create": {
         "version": 12,
-        "main_bytes": 13981,
+        "main_bytes_after_rpc_caller_fix": 14579,
         "production_bytes": 12800,
-        "byte_identical": false
+        "byte_identical": false,
+        "rpc_caller_contract_aligned": true,
+        "rpc_caller_authentication": "verified user JWT through anon/publishable-key client",
+        "service_role_scope": "auth verification and server-side reads only; not used for create_order_backend RPC",
+        "disposition": "Remain in semantic Edge parity review; no deployment."
       },
       "order-status-update": {
         "version": 7,
@@ -9179,5 +9183,27 @@
     "behavioral_tests": [
       "malformed string modules.ORDERS permission denied"
     ]
+  },
+  "order_create_rpc_actor_binding_20261203": {
+    "checked_at": "2026-12-03",
+    "edge_source": "supabase/functions/order-create/index.ts",
+    "source_rpc_client": "userClient",
+    "source_rpc_method": "create_order_backend",
+    "authorization_header": "Bearer <verified user token>",
+    "anon_or_publishable_key_required": true,
+    "service_role_used_for_rpc": false,
+    "service_role_read_scope": "auth.getUser and server-side business/catalog/branch/pricing/options reads",
+    "production_rpc_security_definer": true,
+    "production_rpc_authenticated_execute": true,
+    "production_rpc_anon_execute": false,
+    "production_rpc_service_role_execute": true,
+    "production_rpc_auth_uid_customer_match": true,
+    "branch_required": true,
+    "public_catalog_published_guard": true,
+    "business_operational_guard": true,
+    "source_byte_identical_to_live_v12": false,
+    "semantic_parity_review_pending": true,
+    "edge_deployed": false,
+    "verification": "Read-only live RPC body and ACL readback; source-level caller path assertions; dedicated PostgreSQL 17 CI queued."
   }
 }
