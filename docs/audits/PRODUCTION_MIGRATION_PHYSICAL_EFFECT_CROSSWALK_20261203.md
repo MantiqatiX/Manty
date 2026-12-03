@@ -54,3 +54,25 @@ A matching pair is only a candidate alias and must be confirmed by reading and c
 | `20261023020000_rc102_provider_services_owner_write_grants.sql` | 465 | `6bc3a88041b930fc7bc41dacb18ca968` | No |
 
 **Batch result:** 15/15 source files retrieved; 0 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 30/89 checked. Candidate aliases require exact stored-statement comparison before disposition.
+
+## Batch 3 — source files 31–45 of 89
+
+| Source migration | Characters | MD5 | Exact metadata pair in live ledger |
+|---|---:|---|---|
+| `20261023030000_rc103_order_status_branch_scope.sql` | 3767 | `47d38d457bb9cf9ffd310ed1167041ef` | No |
+| `20261023040000_rc104_order_idempotency_scope.sql` | 7854 | `a126a2eb1c50525d5558e6bafef36f5b` | No |
+| `20261023050000_rc105_order_create_service_role_identity.sql` | 8230 | `0fc72819e00fcd4b8573f581287b9eae` | No |
+| `20261023060000_rc106_order_status_service_role_identity.sql` | 4300 | `671b35647acdc96166c74cf62ff800a7` | No |
+| `20261027030000_rc113_super_admin_control_center_foundation.sql` | 12822 | `aeefc0e28a272d6152da15e757446b7f` | No |
+| `20261027040000_rc114_business_employee_hiring_system.sql` | 13445 | `5e5715a5b364cadc56a8ef8dee7e4581` | No |
+| `20261027050000_rc115_control_center_integration.sql` | 22918 | `16f45cb718f440508d1b81b91b6aeb5f` | No |
+| `20261027060000_rc116_business_subscriber_admin.sql` | 7113 | `be38f59aaec47813f13cfa61ee7a2f94` | No |
+| `20261027070000_rc117_default_images_and_activity_admin.sql` | 17427 | `955b8b8d54371937939c4b99bb46e9a1` | No |
+| `20261027090000_rc113_user_membership_business_scope_idempotency.sql` | 445 | `2e7f1f128b0c10301fa7323f2a301056` | No |
+| `20261027093000_add_qadam_alsaad_homewares_store.sql` | 6417 | `9e55502e85852a422f9337ac7114f1af` | No |
+| `20261031100000_rc463_trigger_only_security_definer_acl.sql` | 4517 | `00b07796a5331528d4be4f4cf05c1043` | No |
+| `20261113214500_rc464_platform_admin_live_registry_hardening.sql` | 17378 | `8cfde3b2634e729abc051f7d8bec6201` | No |
+| `20261113220000_rc464b_orders_select_policy_preflight.sql` | 3233 | `8eefd726a22b13200025e9bf7a8b2fbb` | No |
+| `20261114010000_rc465_orders_read_scope_hardening.sql` | 9573 | `9ba655c09f30c88e2aa0790c47d60952` | No |
+
+**Batch result:** 15/15 source files retrieved; 0 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 45/89 checked.
