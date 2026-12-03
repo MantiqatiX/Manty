@@ -182,3 +182,19 @@ The current-main `supabase/functions/order-create/index.ts` previously called `a
 
 Live Production readback confirms `create_order_backend` is SECURITY DEFINER, EXECUTE for `authenticated` and `service_role`, denied to `anon`, and contains the authenticated actor binding plus branch/publication/operational checks. A static validator and the dedicated workflow now include this exact caller contract. The main source remains byte-different from Production v12 because it retains additional request and scope validation, so semantic parity review remains open. No Edge deployment was performed.
 
+
+
+## 13. Direct create-order RPC confirmed-identity boundary
+
+A fresh read-only Production readback of `public.create_order_backend` confirms:
+
+- It is SECURITY DEFINER with `search_path=public`.
+- EXECUTE is granted to `authenticated` and `service_role`; `anon` is denied.
+- It binds `p_customer_id` to `auth.uid()` and checks active customer membership, branch, publication, operational status and server-authoritative catalog prices.
+- The function body does **not** require an explicit `auth.jwt() ->> 'is_anonymous' = 'false'` claim. The deployed `order-create` Edge entrypoint separately rejects anonymous users, but the SECURITY DEFINER RPC is directly executable by the authenticated database role; the RPC itself should enforce the confirmed-identity boundary rather than relying only on its current Edge caller.
+
+A new source-only forward migration, `20261203211000_require_confirmed_auth_for_create_order_backend.sql`, now adds the explicit confirmed-identity check, pins the function to an empty search_path, and schema-qualifies `extensions.digest` (the live Production pgcrypto function is in `extensions`). Existing authenticated/service_role EXECUTE and anon denial are preserved.
+
+A disposable PostgreSQL 17 fixture, integration suite and dedicated workflow cover missing claims, `is_anonymous=true`, a confirmed user reaching request validation, actor mismatch, service-role impersonation denial, empty search_path and ACL. Static source-contract checks passed during authoring. **PostgreSQL 17 behavioral execution is still pending; this migration has not been applied to Production.**
+
+**Disposition:** Keep the existing Edge user-JWT call path. Do not enable a service-role bypass. Apply the candidate only after its exact-head PostgreSQL 17 test, chronological replay, backup/restore and coordinated release gates pass.
