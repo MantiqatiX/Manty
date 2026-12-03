@@ -97,6 +97,11 @@ BEGIN
       AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS}'), 'true') <> 'false'
       AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,update}'), 'true') <> 'false'
       AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,write}'), 'true') <> 'false'
+      -- Unsupported JSON shapes are denied instead of being treated as an omitted permission.
+      AND (
+        pg_catalog.jsonb_typeof(m.permissions #> '{modules,ORDERS}') IS NULL
+        OR pg_catalog.jsonb_typeof(m.permissions #> '{modules,ORDERS}') IN ('boolean', 'array', 'object', 'null')
+      )
       -- Array grants must explicitly contain an update/write/manage capability.
       AND (
         pg_catalog.jsonb_typeof(m.permissions #> '{modules,ORDERS}') IS DISTINCT FROM 'array'
@@ -122,9 +127,18 @@ BEGIN
             OR (m.permissions #> '{modules,ORDERS}') ? 'write'
             OR (m.permissions #> '{modules,ORDERS}') ? 'manage'
           )
-          AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,update}'), 'true') <> 'false'
-          AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,write}'), 'true') <> 'false'
-          AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,manage}'), 'true') <> 'false'
+          AND (
+            NOT ((m.permissions #> '{modules,ORDERS}') ? 'update')
+            OR (m.permissions #> '{modules,ORDERS,update}') = 'true'::jsonb
+          )
+          AND (
+            NOT ((m.permissions #> '{modules,ORDERS}') ? 'write')
+            OR (m.permissions #> '{modules,ORDERS,write}') = 'true'::jsonb
+          )
+          AND (
+            NOT ((m.permissions #> '{modules,ORDERS}') ? 'manage')
+            OR (m.permissions #> '{modules,ORDERS,manage}') = 'true'::jsonb
+          )
         )
       )
       AND (
