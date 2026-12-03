@@ -155,9 +155,9 @@ jobs:
           test -n "$pg_container"
           docker cp supabase/tests/rc451_targeted_ads_search_path_fixture.sql "$pg_container:/tmp/p9_fixture.sql"
           docker cp supabase/migrations/20261010200000_rc451_targeted_ads_empty_search_path.sql "$pg_container:/tmp/rc451.sql"
-          docker cp supabase/migrations/20261204010000_rc485_targeted_ad_no_global_fallback.sql "$pg_container:/tmp/rc485.sql"
+          docker cp supabase/migrations/20261204010000_p9_targeted_ad_no_global_fallback.sql "$pg_container:/tmp/rc485.sql"
           docker cp supabase/tests/rc451_targeted_ads_search_path_integration.sql "$pg_container:/tmp/rc451_test.sql"
-          docker cp supabase/tests/rc485_targeted_ad_no_global_fallback_integration.sql "$pg_container:/tmp/rc485_test.sql"
+          docker cp supabase/tests/p9_targeted_ad_no_global_fallback_integration.sql "$pg_container:/tmp/rc485_test.sql"
           docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_targeted_ads_test -v ON_ERROR_STOP=1 -f /tmp/p9_fixture.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_targeted_ads_test -v ON_ERROR_STOP=1 -f /tmp/rc451.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_targeted_ads_test -v ON_ERROR_STOP=1 -f /tmp/rc451_test.sql
@@ -185,11 +185,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
-      - name: Validate RC453 and RC486 marketing campaign contracts
+      - name: Validate RC453 and P9-AUTH-01 marketing campaign contracts
         run: |
           node scripts/validate-marketing-campaign-backend.mjs
           node scripts/validate-p9-marketing-campaign-confirmed-auth.mjs
-      - name: Apply RC453 baseline and RC486 confirmed-auth hardening in disposable PostgreSQL
+      - name: Apply RC453 baseline and P9-AUTH-01 confirmed-auth hardening in disposable PostgreSQL
         shell: bash
         run: |
           set -euo pipefail
@@ -198,8 +198,8 @@ jobs:
           docker cp supabase/tests/rc453_marketing_campaign_fixture.sql "$pg_container:/tmp/rc453_fixture.sql"
           docker cp supabase/migrations/20261010220000_rc453_marketing_campaign_backend.sql "$pg_container:/tmp/rc453_migration.sql"
           docker cp supabase/tests/rc453_marketing_campaign_integration.sql "$pg_container:/tmp/rc453_test.sql"
-          docker cp supabase/migrations/20261204020000_rc486_marketing_campaign_confirmed_auth.sql "$pg_container:/tmp/rc486_migration.sql"
-          docker cp supabase/tests/rc486_marketing_campaign_confirmed_auth_integration.sql "$pg_container:/tmp/rc486_test.sql"
+          docker cp supabase/migrations/20261204020000_p9_marketing_campaign_confirmed_auth.sql "$pg_container:/tmp/rc486_migration.sql"
+          docker cp supabase/tests/p9_marketing_campaign_confirmed_auth_integration.sql "$pg_container:/tmp/rc486_test.sql"
           docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_marketing_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc453_fixture.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_marketing_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc453_migration.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_marketing_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc453_test.sql
