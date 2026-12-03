@@ -26,15 +26,15 @@
 - Exact-head CI and browser validation for PR #1248 have not yet been verified green. The observed Vercel status previously failed with the Hobby daily deployment API limit; this is not a successful Preview.
 - The last documented read-only production aggregate (2026-11-28) showed 1 active Egypt country row, 27 governorates and 165 center rows, but 0 normal advertisement rows, 0 advertisement target-location rows and 0 active/approved normal cover ads. Do not invent production campaigns or treat placeholder promotions as paid ads.
 - The geographic data source is not yet certified as the authoritative CAPMAS administrative master; the existing data note explicitly requires reconciliation before making that claim.
-- The production RPC has a documented fallback defect in which an unmatched normal regional ad may be labelled GLOBAL. The frontend currently rejects that identity/match-level mismatch, but this is only a fail-closed client mitigation. A separately reviewed forward SQL repair and isolated PostgreSQL regression remain required. No production SQL was changed in this PR.
+- The production RPC had a documented fallback defect in which an unmatched normal regional ad could be labelled GLOBAL. PR #1248 now includes forward-only migration `20261204010000_rc485_targeted_ad_no_global_fallback.sql`, which excludes unmatched rank-5 regional rows while preserving exact matches, country matches, consented-coordinate nearest matches and separately stored platform-global ads. A PostgreSQL 17 disposable fixture/regression job was added. This source migration has not been applied to Production.
 - A live ad campaign has not been created, approved or run as part of P9. Campaign billing, budget controls, delivery reporting and conversion attribution must be verified against real backend contracts before certification.
 
 ## Validation to close P9
 
-- [ ] Exact-head Pages/GitHub Actions pass, including TypeScript, build, geography privacy validator and targeted-ad unit tests.
+- [ ] Exact-head Pages/GitHub Actions pass, including TypeScript, build, geography privacy validator, targeted-ad unit tests and the new PostgreSQL 17 RC485 regression.
 - [ ] Browser E2E: explicit consent, allow, deny, timeout, unsupported browser, invalid/out-of-Egypt coordinates, selected governorate and exact Markaz.
 - [ ] Verify no precise coordinate persistence, no continuous tracking, and no ad request with coordinates before explicit consent.
-- [ ] Resolve the server-side GLOBAL fallback issue with a forward-only SQL change tested in disposable PostgreSQL; do not apply it to Production from this PR.
+- [ ] Obtain exact-head green evidence for RC485; only then include this SQL candidate in the coordinated release/migration reconciliation. Do not apply it to Production from this PR.
 - [ ] Reconcile the administrative master source and production geo rows.
 - [ ] Verify campaign create/edit/approve/pause/expiry and reporting through existing authorized Super Admin contracts.
 - [ ] Run a controlled, approved ad campaign in a non-production environment and verify impression/click reporting before considering a Production campaign.
