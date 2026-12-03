@@ -1505,6 +1505,13 @@ try {
       await page.getByTestId('admin-overview-shortcut-businesses').click();
       assert.equal(await platformAdminTabs.getByRole('button', { name: /الأنشطة التجارية/ }).getAttribute('aria-pressed'), 'true', 'an overview shortcut must navigate to the requested admin section');
       assert.equal(new URL(page.url()).searchParams.get('tab'), 'businesses', 'shortcut navigation must preserve the selected admin tab in the URL');
+      assert.equal(await platformAdminTabs.locator('button').count(), 10, 'all ten platform-admin navigation entries must remain available');
+      const controlCenterTab = platformAdminTabs.getByTestId('platform-admin-control-center-tab');
+      await controlCenterTab.click();
+      await page.getByRole('heading', { name: 'مركز التحكم في المنصة', exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(new URL(page.url()).searchParams.get('tab'), 'control_center', 'the visible control-center tab must open the role-management workspace');
+      await platformAdminTabs.getByTestId('platform-admin-overview-tab').click();
+      await page.getByTestId('platform-admin-overview').waitFor({ state: 'visible', timeout: 10000 });
       for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
         await page.setViewportSize(viewport);
         await assertNoHorizontalOverflow(page, 'platform admin overview at ' + viewport.width + 'px');
@@ -1514,7 +1521,7 @@ try {
     } finally { await context.close(); }
   }
 
-    // Super Admin can edit one canonical activity and persist its marketing/capability copy through the guarded platform settings endpoint.
+  // Activity-module settings remain read-only until the atomic settings-and-audit backend contract is deployed and verified.
   {
     const { context, page, platformAdminRequests, platformSettingsState } = await newScenario(
       browser,
@@ -1527,7 +1534,7 @@ try {
       const platformAdminTabs = page.getByTestId('platform-admin-tabs');
       await platformAdminTabs.waitFor({ state: 'visible', timeout: 10000 });
       assert.equal(await platformAdminTabs.getAttribute('aria-label'), 'أقسام إدارة المنصة');
-      assert.equal(await platformAdminTabs.locator('button').count(), 9, 'all platform-admin navigation entries including the overview must remain available');
+      assert.equal(await platformAdminTabs.locator('button').count(), 10, 'all platform-admin navigation entries including the overview and control center must remain available');
       const activityModulesTab = platformAdminTabs.getByRole('button', { name: 'إعدادات وحدات الأنشطة', exact: true });
       assert.equal(await activityModulesTab.getAttribute('aria-pressed'), 'true', 'the direct activity-module admin route must select its tab');
       assert.ok((await activityModulesTab.getAttribute('class')).includes('mx-v4-admin-tab-active'));
