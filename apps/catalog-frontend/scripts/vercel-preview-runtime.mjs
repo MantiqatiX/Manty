@@ -1,6 +1,14 @@
 export const DEMO_SUPABASE_URL = 'https://lkijdgqanbqjudiducjt.supabase.co';
 export const DEMO_SUPABASE_REF = 'lkijdgqanbqjudiducjt';
 const PRODUCTION_SUPABASE_URL = 'https://moyhiluyhjsujhwlyeuu.supabase.co';
+export function resolveCatalogBasePath(env = process.env) {
+  const vercelEnvironment = String(env.VERCEL_ENV || '').trim().toLowerCase();
+  // Vercel deploys this Vite app at the deployment root; GitHub Pages is the only
+  // target that uses the repository subpath and passes VITE_BASE_PATH explicitly.
+  if (vercelEnvironment === 'preview' || vercelEnvironment === 'production') return '/';
+  return String(env.VITE_BASE_PATH || '/MantiqatiX/');
+}
+
 
 function decodeJwtPayload(token) {
   const parts = String(token || '').split('.');
