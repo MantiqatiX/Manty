@@ -1,5 +1,6 @@
 create role anon nologin;
 create role authenticated nologin;
+create role service_role nologin bypassrls;
 create schema private;
 create table private.platform_admins(
   user_id uuid primary key,
@@ -51,6 +52,7 @@ create policy "Users create marketing leads"
   with check (requester_user_id = auth.uid());
 
 grant select on public.businesses,public.user_memberships,public.marketing_provider_profiles,public.marketing_leads to authenticated;
+grant select on public.marketing_provider_profiles to service_role;
 grant insert on public.marketing_leads to authenticated;
 grant insert, update on public.marketing_provider_profiles to authenticated;
 insert into public.businesses(id,tenant_id,name) values
