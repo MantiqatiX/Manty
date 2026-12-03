@@ -16,9 +16,9 @@ if (mode === "campaign") {
   for (const name of names) {
     assert.match(migration, new RegExp("create or replace function public\\."+name+"\\("), name+" must be replaced");
   }
-  assert.equal((migration.match(/\\(select \\(auth\\.jwt\\(\\) ->> 'is_anonymous'\\)::boolean\\) is (?:false|not false)/g)||[]).length, 5,
+  assert.equal(migration.split("(select (auth.jwt() ->> 'is_anonymous')::boolean) is ").length - 1, 5,
     "all five campaign authorization checks must require an explicit false claim");
-  assert.doesNotMatch(migration, /coalesce\\(\\(auth\\.jwt\\(\\) ->> 'is_anonymous'\\)::boolean, false\\)/);
+  assert.ok(!migration.includes("coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false)"));
   for (const phrase of [
     "missing is_anonymous claim was accepted by marketing business helper",
     "campaign creation accepted missing is_anonymous claim",
@@ -36,13 +36,13 @@ if (mode === "campaign") {
     assert.match(guard, new RegExp("alter table public\\."+table+" enable row level security"));
     assert.match(guard, new RegExp("on public\\."+table));
   }
-  assert.equal((guard.match(/\\(\\(select \\(auth\\.jwt\\(\\) ->> 'is_anonymous'\\)::boolean\\) is false\\)/g)||[]).length, 4,
+  assert.equal(guard.split("((select (auth.jwt() ->> 'is_anonymous')::boolean) is false)").length - 1, 4,
     "both CRM tables must fail closed for missing/anonymous claims on reads and writes");
   assert.equal((guard.match(/as restrictive/g)||[]).length, 2, "both CRM guards must be restrictive");
-  assert.match(scope,/um\\.business_id = b\\.id/);
-  assert.match(scope,/um\\.tenant_id = b\\.tenant_id/);
-  assert.match(scope,/um\\.tenant_id = 'MNTY-PLATFORM'/);
-  assert.match(scope,/um\\.permissions->>'full_control'/);
+  assert.ok(scope.includes("um.business_id = b.id"));
+  assert.ok(scope.includes("um.tenant_id = b.tenant_id"));
+  assert.ok(scope.includes("um.tenant_id = 'MNTY-PLATFORM'"));
+  assert.ok(scope.includes("um.permissions->>'full_control'"));
   for (const phrase of [
     "CRM lead visible without explicit confirmed Auth claim",
     "provider profile visible without explicit confirmed Auth claim",
@@ -55,10 +55,10 @@ if (mode === "campaign") {
 } else if (mode === "crm-write") {
   const scope = fs.readFileSync("supabase/migrations/20261204023000_rc939_crm_business_scoped_writes_forward.sql", "utf8");
   const test = fs.readFileSync("supabase/tests/rc939_marketing_crm_confirmed_auth_writes.sql", "utf8");
-  assert.match(scope,/requester_user_id = auth\\.uid\\(\\)/);
-  assert.match(scope,/requester_business_id is null/);
-  assert.match(scope,/revoke insert, update, delete/);
-  assert.match(scope,/grant update \\(profile_image_path, settings, updated_at\\)/);
+  assert.ok(scope.includes("requester_user_id = auth.uid()"));
+  assert.ok(scope.includes("requester_business_id is null"));
+  assert.ok(scope.includes("revoke insert, update, delete"));
+  assert.ok(scope.includes("grant update (profile_image_path, settings, updated_at)"));
   for (const phrase of [
     "missing is_anonymous claim created a CRM lead",
     "missing is_anonymous claim updated a provider profile",
