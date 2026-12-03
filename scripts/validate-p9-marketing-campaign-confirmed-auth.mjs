@@ -94,7 +94,7 @@ assert.doesNotMatch(activityModuleView, /supabase\.(?:from|rpc)\(/,
 assert.match(workflow, /p9-marketing-campaign-confirmed-auth-postgres:/);
 assert.match(workflow, /20261010220000_rc453_marketing_campaign_backend\.sql/);
 assert.match(workflow, /20261204020000_p9_marketing_campaign_confirmed_auth\.sql/);
-assert.match(workflow, /p9_auth_01_marketing_campaign_confirmed_auth_integration\.sql/);
+assert.match(workflow, /p9_marketing_campaign_confirmed_auth_integration\.sql/);
 assert.match(workflow, /node scripts\/validate-p9-marketing-campaign-confirmed-auth\.mjs/);
 
 console.log('P9-AUTH-01 marketing campaign confirmed-auth contract: PASS');
