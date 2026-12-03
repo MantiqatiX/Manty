@@ -62,7 +62,7 @@ try {
     await page.waitForFunction(() => {
       const root = document.querySelector('#root');
       return Boolean(root && root.children.length > 0 && !root.querySelector('[aria-busy="true"]'));
-    }, { timeout: 20000 });
+    }, null, { timeout: 20000 });
     const runtime = await page.evaluate(() => ({
       path: window.location.pathname,
       language: document.documentElement.lang,
