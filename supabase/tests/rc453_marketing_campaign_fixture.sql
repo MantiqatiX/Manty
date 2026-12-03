@@ -59,10 +59,12 @@ insert into public.user_memberships(id,user_id,tenant_id,organization_id,busines
 ('tenant-super-c','30000000-0000-4000-8000-000000000013','TENANT-C','ORG-C','30000000-0000-4000-8000-000000000003','SUPER_ADMIN','{"scope":"PLATFORM","full_control":true}','ACTIVE'),
 ('platform-admin','30000000-0000-4000-8000-000000000014','MNTY-PLATFORM',null,null,'SUPER_ADMIN','{"scope":"PLATFORM","full_control":true}','ACTIVE'),
 ('provider-b','30000000-0000-4000-8000-000000000015','TENANT-B','ORG-B','30000000-0000-4000-8000-000000000002','SERVICE_PROVIDER','{}','ACTIVE'),
-('customer-b','30000000-0000-4000-8000-000000000016','TENANT-B','ORG-B','30000000-0000-4000-8000-000000000002','CUSTOMER','{}','ACTIVE');
+('customer-b','30000000-0000-4000-8000-000000000016','TENANT-B','ORG-B','30000000-0000-4000-8000-000000000002','CUSTOMER','{}','ACTIVE'),
+('registry-platform-admin','30000000-0000-4000-8000-000000000022','MNTY-PLATFORM',null,null,'SUPER_ADMIN','{"scope":"PLATFORM","full_control":true}','ACTIVE');
 
 insert into private.platform_admins(user_id) values
-('30000000-0000-4000-8000-000000000014');
+('30000000-0000-4000-8000-000000000014'),
+('30000000-0000-4000-8000-000000000022');
 insert into public.marketing_provider_profiles(id,business_id,owner_user_id,provider_kind,name_ar,slug,status,is_verified) values
 ('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000015','PARTNER_COMPANY','Verified Partner B','partner-b','ACTIVE',true),
 ('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000017','PARTNER_COMPANY','Unverified Partner','partner-unverified','ACTIVE',false),
