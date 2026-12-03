@@ -18,24 +18,16 @@ as $function$
       where b.id = p_business_id
         and b.status = 'ACTIVE'
         and (
-          exists (
+          private.mnty_marketing_is_platform_admin()
+          or exists (
             select 1
             from public.user_memberships um
             where um.user_id = auth.uid()
               and um.status = 'ACTIVE'
               and um.tenant_id = b.tenant_id
+              and b.tenant_id <> 'MNTY-PLATFORM'
               and pg_catalog.upper(coalesce(um.role,'')) in ('SUPER_ADMIN','ADMIN','OWNER','MANAGER','BUSINESS_OWNER')
               and (um.business_id = b.id or um.business_id is null)
-          )
-          or exists (
-            select 1
-            from public.user_memberships platform_admin
-            where platform_admin.user_id = auth.uid()
-              and platform_admin.status = 'ACTIVE'
-              and pg_catalog.upper(platform_admin.role) = 'SUPER_ADMIN'
-              and platform_admin.tenant_id = 'MNTY-PLATFORM'
-              and platform_admin.permissions ->> 'scope' = 'PLATFORM'
-              and platform_admin.permissions ->> 'full_control' = 'true'
           )
         )
     )
