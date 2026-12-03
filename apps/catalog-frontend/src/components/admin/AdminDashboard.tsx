@@ -707,6 +707,18 @@ export const AdminDashboard: React.FC = () => {
           <Settings className="w-4 h-4" />
           <span>إعدادات الإدارة وواتساب الكتالوج</span>
         </button>
+        
+        {/* Super Admin control center — keep a visible route back from the dedicated control workspace. */}
+        <button
+          type="button"
+          aria-pressed={activeAdminTab === 'control_center'}
+          onClick={() => setActiveAdminTab('control_center')}
+          className={adminTabClass('control_center')}
+          data-testid="platform-admin-control-center-tab"
+        >
+          <ShieldCheck className="w-4 h-4" />
+          <span>مركز التحكم والصلاحيات</span>
+        </button>
 
       </nav>
 
