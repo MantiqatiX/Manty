@@ -4613,3 +4613,7 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
 
 - Additional P5 accounting work: Draft PR #1256 aligns the financial-journal source CORS origin and adds actor-bound RPC/wildcard-CORS regression tests. Production financial-journal v4 remains wildcard-CORS and the RC449A → RC450 DB boundary is not live. CI is queued; no deployment or financial writes.
+
+- Fresh Production commercial snapshot: 328 migration ledger rows through `20261203195847`; RC434/RC437/RC438/RC449A/RC450 exact IDs are absent. RC449A and RC450 source/runbook files are present; the runbook requires RC449A before RC450 and a coordinated Edge deployment. No migration was applied.
+- Wallet, commission, payment, financial obligation, journal and settlement tables returned zero rows in read-only counts. Generic wallet/commission mutation RPCs have no API-role EXECUTE grants. No test financial records were inserted.
+- Exact-head CI for PRs #1253, #1254 and #1256 remains queued; do not mark source changes verified or merge while the required workflows are pending.
