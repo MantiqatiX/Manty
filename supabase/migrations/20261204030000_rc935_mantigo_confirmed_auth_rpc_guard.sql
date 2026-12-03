@@ -1244,7 +1244,7 @@ CREATE OR REPLACE FUNCTION public.assert_financial_membership(p_tenant_id charac
  SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE v_role varchar;
-begin
+BEGIN
   perform public.mnty_require_confirmed_auth();
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'UNAUTHENTICATED'; END IF;
   SELECT role INTO v_role FROM public.user_memberships
@@ -1476,7 +1476,7 @@ DECLARE
   v_image_url text;
   v_compare_price numeric;
   v_active_count integer;
-begin
+BEGIN
   perform public.mnty_require_confirmed_auth();
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'AUTH_REQUIRED';
@@ -1651,7 +1651,7 @@ DECLARE
   v_id uuid;
   v_version bigint;
   v_item_branch_id character varying;
-begin
+BEGIN
   perform public.mnty_require_confirmed_auth();
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'AUTH_REQUIRED';
