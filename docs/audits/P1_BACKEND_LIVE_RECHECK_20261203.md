@@ -72,11 +72,11 @@ The deployed DEMO `catalog-admin` contains an `ITEM_DETAILS_UPDATE` action that 
 | Function | Main source bytes | Production version / bytes | Byte-identical |
 |---|---:|---:|---|
 | `order-create` | 13,981 | v12 / 12,800 | No |
-| `order-status-update` | 1,979 | v7 / 3,190 | No |
+| `order-status-update` | 3,190 (updated in branch) | v7 / 3,190 | Yes (source aligned in this PR; not deployed) |
 | `financial-journal` | 3,380 | v4 / 1,591 | No |
 | `paymob-webhook` | 12,400 | v11 / 11,538 | No |
 
-These are source/deployment mismatches only; a semantic diff is still required to identify the exact missing guards or behavior. `financial-journal` and `paymob-webhook` remain part of the coordinated payment/finance release boundary. Do not deploy any of these functions individually without their exact migration, RPC, ACL, backup/restore and sandbox-test prerequisites.
+`order-create`, `financial-journal` and `paymob-webhook` remain source/deployment mismatches requiring semantic review. `order-status-update` was subsequently aligned in this PR with deployed Production v7, including the caller-JWT path; it has not been deployed. `financial-journal` and `paymob-webhook` remain part of the coordinated payment/finance release boundary. Do not deploy any remaining mismatched functions individually without their exact migration, RPC, ACL, backup/restore and sandbox-test prerequisites.
 
 The main frontend's `apps/catalog-frontend/src/lib/production.ts` invokes Supabase functions directly (including `catalog-admin`, `catalog-platform-admin`, `public-catalog-directory`, and `public-catalog`). The separate DEMO `api-candidate` function is active at v1 but is not the current frontend's canonical invocation path; do not treat it as a replacement API without an explicit contract migration.
 
