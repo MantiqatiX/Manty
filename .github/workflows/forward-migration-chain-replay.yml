@@ -28,6 +28,10 @@ on:
       - "supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql"
       - "supabase/migrations/20261204010000_rc933_platform_admin_registry_root_forward_repair.sql"
       - "supabase/migrations/20261204020000_rc934_security_definer_search_path_pg_temp.sql"
+      - "supabase/migrations/20261204030000_rc935_mantigo_confirmed_auth_rpc_guard.sql"
+      - "supabase/tests/rc935_confirmed_auth_rpc_fixture.sql"
+      - "supabase/tests/rc935_confirmed_auth_rpc_integration.sql"
+      - "scripts/validate-rc935-confirmed-auth-rpc-guard.mjs"
       - "supabase/tests/platform_admin_registry_live_parity_fixture.sql"
       - "supabase/tests/platform_admin_registry_live_parity_integration.sql"
       - "supabase/tests/rc933_platform_admin_fixture.sql"
@@ -338,6 +342,8 @@ jobs:
         run: node scripts/validate-rc933-platform-admin-forward-repair.mjs
       - name: Validate RC934 SECURITY DEFINER search_path hardening
         run: node scripts/validate-rc934-security-definer-search-path.mjs
+      - name: Validate RC935 confirmed-Auth RPC boundary
+        run: node scripts/validate-rc935-confirmed-auth-rpc-guard.mjs
       - name: Validate current Production backup and migration release gate
         run: node scripts/validate-production-backup-runbook-current.mjs
 
