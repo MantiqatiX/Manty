@@ -89,6 +89,9 @@ if (mode === "campaign") {
   assert.ok(scope.includes("requester_business_id is null"));
   assert.ok(scope.includes("revoke insert, update, delete"));
   assert.ok(scope.includes("grant update (profile_image_path, settings, updated_at)"));
+  assert.ok(scope.includes("revoke all privileges (%I) on table public.marketing_provider_profiles from authenticated"));
+  assert.ok(test.includes("RC939_UNEXPECTED_AUTHENTICATED_COLUMN_UPDATE"));
+  assert.ok(test.includes("RC939_EXPECTED_OWNER_BRANDING_UPDATE_COLUMNS_MISSING"));
   assert.ok(scope.includes('drop policy if exists "Owners view own marketing provider profile"'));
   assert.ok(scope.includes('drop policy if exists "Owners update own provider profile branding"'),
     "forward migration must be idempotent after RC116 has already run");
@@ -127,7 +130,9 @@ if (mode === "campaign") {
   const test = fs.readFileSync("supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
   const retirement = fs.readFileSync("supabase/migrations/20261204024500_rc943_marketing_provider_public_read_retirement.sql", "utf8");
   const retirementTest = fs.readFileSync("supabase/tests/rc943_marketing_provider_public_read_retirement.sql", "utf8");
-  assert.ok(migration.includes("REVOKE ALL PRIVILEGES ON TABLE public.marketing_provider_profiles FROM anon"));
+  assert.ok(migration.includes("REVOKE ALL PRIVILEGES ON TABLE public.marketing_provider_profiles FROM PUBLIC, anon"));
+  assert.ok(migration.includes("REVOKE ALL PRIVILEGES (%I) ON TABLE public.marketing_provider_profiles FROM PUBLIC, anon"));
+  assert.ok(test.includes("RC940_ANON_COLUMN_PRIVILEGE_STILL_GRANTED"));
   assert.ok(test.includes("RC940_ANON_SELECT_STILL_GRANTED"));
   assert.ok(test.includes("RC940_AUTHENTICATED_SELECT_WAS_REMOVED"));
   assert.ok(test.includes("RC940_SERVICE_ROLE_SELECT_WAS_REMOVED"));
@@ -136,6 +141,8 @@ if (mode === "campaign") {
   assert.ok(retirement.includes("private.mnty_marketing_is_platform_admin()"));
   assert.ok(retirement.includes("mnty_guard_provider_profile_branding_only"));
   assert.ok(retirement.includes("um.tenant_id = b.tenant_id"));
+  assert.ok(retirement.includes("RC943_PROVIDER_PROFILE_COLUMN_ACL_PREREQUISITE_FAILED"));
+  assert.ok(retirementTest.includes("RC943_ANON_PROVIDER_PROFILE_COLUMN_ACCESS_REMAINS"));
   assert.ok(retirementTest.includes("RC943_MISSING_CONFIRMATION_CLAIM_READ_GLOBAL_CRM"));
   assert.ok(retirementTest.includes("RC943_ANONYMOUS_AUTH_SESSION_READ_GLOBAL_CRM"));
   assert.ok(retirementTest.includes("RC943_TENANT_SUPER_ADMIN_GAINED_GLOBAL_CRM_ACCESS"));
