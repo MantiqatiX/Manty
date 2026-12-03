@@ -14,6 +14,23 @@ begin
     raise exception 'missing is_anonymous claim was accepted by marketing business helper';
   end if;
 
+  -- Explicit NULL is not a confirmed identity either.
+  perform set_config('request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub', actor::text, 'is_anonymous', null)::text, false);
+  if public.mnty_can_manage_marketing_business(business_id) then
+    raise exception 'NULL is_anonymous claim was accepted by marketing business helper';
+  end if;
+  rejected := false;
+  begin
+    perform public.create_marketing_campaign_backend(
+      actor, business_id, 'Null Claim Campaign', 'LEADS', array['META'], 1,
+      'null-auth-0001', 'EGP', null, null, '{}'::jsonb, null
+    );
+  exception when others then
+    if sqlerrm = 'AUTH_REQUIRED' then rejected := true; else raise; end if;
+  end;
+  if not rejected then raise exception 'campaign creation accepted NULL is_anonymous claim'; end if;
+
   rejected := false;
   begin
     perform public.create_marketing_campaign_backend(
