@@ -7,6 +7,7 @@ DO $preflight$
 DECLARE
   v_count integer;
   v_platform_admin_safe boolean;
+  v_platform_admin_owner oid;
 BEGIN
   SELECT EXISTS (
     SELECT 1 FROM pg_catalog.pg_proc p
@@ -17,6 +18,21 @@ BEGIN
 
   IF NOT v_platform_admin_safe THEN
     RAISE EXCEPTION 'RC934_REQUIRES_RC933_PLATFORM_ADMIN_EMPTY_SEARCH_PATH';
+  END IF;
+
+  SELECT p.proowner INTO v_platform_admin_owner
+  FROM pg_catalog.pg_proc p
+  WHERE p.oid='public.is_platform_admin()'::pg_catalog.regprocedure;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p
+    JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public'
+      AND p.prosecdef
+      AND p.proconfig @> ARRAY['search_path=public']
+      AND p.proowner IS DISTINCT FROM v_platform_admin_owner
+  ) THEN
+    RAISE EXCEPTION 'RC934_SECURITY_DEFINER_OWNER_DRIFT';
   END IF;
 
   IF pg_catalog.has_schema_privilege('anon','public','CREATE')
