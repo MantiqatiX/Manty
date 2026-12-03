@@ -1,0 +1,37 @@
+name: P5 order-create user JWT contract
+
+on:
+  push:
+    branches:
+      - main
+      - fix/p5-order-create-user-jwt-rpc-20261204
+  pull_request:
+    paths:
+      - "supabase/functions/order-create/**"
+      - "scripts/validate-order-create-user-jwt.*"
+      - ".github/workflows/p5-order-create-user-jwt.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p5-order-create-user-jwt-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  order-create-user-jwt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate order-create user identity boundary
+        run: node scripts/validate-order-create-user-jwt.mjs
+      - name: Run regression tests
+        run: node --test scripts/validate-order-create-user-jwt.test.mjs
