@@ -7,6 +7,7 @@ on:
       - "supabase/migrations/20261203210000_order_status_update_permission_enforcement.sql"
       - "supabase/functions/order-status-update/index.ts"
       - "supabase/functions/order-create/index.ts"
+      - "supabase/functions/order-create/index.ts"
       - "supabase/tests/order_status_permission_boundary_fixture.sql"
       - "supabase/tests/order_status_permission_boundary_integration.sql"
       - "scripts/validate-order-status-permission-boundary.mjs"
@@ -16,6 +17,7 @@ on:
     paths:
       - "supabase/migrations/20261203210000_order_status_update_permission_enforcement.sql"
       - "supabase/functions/order-status-update/index.ts"
+      - "supabase/functions/order-create/index.ts"
       - "supabase/functions/order-create/index.ts"
       - "supabase/tests/order_status_permission_boundary_fixture.sql"
       - "supabase/tests/order_status_permission_boundary_integration.sql"
