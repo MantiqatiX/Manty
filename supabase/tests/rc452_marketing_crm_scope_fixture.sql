@@ -71,9 +71,11 @@ insert into public.user_memberships(id,user_id,tenant_id,business_id,role,status
 ('platform-admin','30000000-0000-4000-8000-000000000015','MNTY-PLATFORM',null,'SUPER_ADMIN','ACTIVE','{"scope":"PLATFORM","full_control":true}'),
 ('provider-a','30000000-0000-4000-8000-000000000016','TENANT-A','30000000-0000-4000-8000-000000000001','SERVICE_PROVIDER','ACTIVE','{}'),
 ('lead-owner','30000000-0000-4000-8000-000000000017','TENANT-B','30000000-0000-4000-8000-000000000003','CUSTOMER','ACTIVE','{}'),
-('fake-platform-root','30000000-0000-4000-8000-000000000021','MNTY-PLATFORM',null,'SUPER_ADMIN','ACTIVE','{"scope":"PLATFORM","full_control":true}');
+('fake-platform-root','30000000-0000-4000-8000-000000000021','MNTY-PLATFORM',null,'SUPER_ADMIN','ACTIVE','{"scope":"PLATFORM","full_control":true}'),
+('registry-platform-admin','30000000-0000-4000-8000-000000000022','MNTY-PLATFORM',null,'SUPER_ADMIN','ACTIVE','{"scope":"PLATFORM","full_control":true}');
 insert into private.platform_admins(user_id) values
-('30000000-0000-4000-8000-000000000015');
+('30000000-0000-4000-8000-000000000015'),
+('30000000-0000-4000-8000-000000000022');
 insert into public.marketing_provider_profiles(id,business_id,owner_user_id,name_ar,status) values
 ('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000016','Provider A','ACTIVE'),
 ('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001',null,'Pending Provider A','PENDING'),
