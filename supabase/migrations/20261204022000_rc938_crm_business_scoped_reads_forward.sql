@@ -13,7 +13,8 @@ create policy "CRM managers view marketing leads"
   using (
     coalesce((select auth.jwt()->>'is_anonymous'), 'false') <> 'true'
     and (
-(select private.mnty_marketing_is_platform_admin())
+
+      (select private.mnty_marketing_is_platform_admin())
       or (
         requester_business_id is not null
         and exists (
@@ -32,7 +33,7 @@ create policy "CRM managers view marketing leads"
             )
             and um.tenant_id = b.tenant_id
             and b.tenant_id <> 'MNTY-PLATFORM'
-            and upper(coalesce(um.role, '')) in ((coalesce(um.role, '')) in (
+            and upper(coalesce(um.role, '')) in (
               'SUPER_ADMIN', 'ADMIN', 'OWNER', 'MANAGER', 'BUSINESS_OWNER'
             )
         )
@@ -60,7 +61,8 @@ create policy "CRM managers view marketing providers"
   using (
     coalesce((select auth.jwt()->>'is_anonymous'), 'false') <> 'true'
     and (
-(select private.mnty_marketing_is_platform_admin())
+
+      (select private.mnty_marketing_is_platform_admin())
       or (
         marketing_provider_profiles.business_id is not null
         and exists (
@@ -79,7 +81,7 @@ create policy "CRM managers view marketing providers"
             )
             and um.tenant_id = b.tenant_id
             and b.tenant_id <> 'MNTY-PLATFORM'
-            and upper(coalesce(um.role, '')) in ((coalesce(um.role, '')) in (
+            and upper(coalesce(um.role, '')) in (
               'SUPER_ADMIN', 'ADMIN', 'OWNER', 'MANAGER', 'BUSINESS_OWNER'
             )
             and (
