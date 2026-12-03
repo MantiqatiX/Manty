@@ -9,6 +9,7 @@ const rc932Validator = fs.readFileSync("scripts/validate-rc932-mantigo-open-ride
 const rc933Validator = fs.readFileSync("scripts/validate-rc933-platform-admin-forward-repair.mjs", "utf8");
 const rc934Validator = fs.readFileSync("scripts/validate-rc934-security-definer-search-path.mjs", "utf8");
 const platformAdminRegistryParityValidator = fs.readFileSync("scripts/validate-platform-admin-registry-live-parity.mjs", "utf8");
+const backupRunbookValidator = fs.readFileSync("scripts/validate-production-backup-runbook-current.mjs", "utf8");
 const mediaCleanupVaultFixture = fs.readFileSync("supabase/tests/baselines/production_replay_catalog_media_cleanup_vault_fixture.sql", "utf8");
 const mediaRetentionIntegration = fs.readFileSync("supabase/tests/catalog_media_unreferenced_five_day_window_integration.sql", "utf8");
 const mediaRetentionResumeMigration = fs.readFileSync("supabase/migrations/20261128081000_resume_catalog_media_cleanup_after_safe_retention.sql", "utf8");
@@ -163,6 +164,8 @@ assert.ok(platformAdminRegistryParityValidator.includes("exact Production migrat
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-platform-admin-registry-live-parity.mjs"), "full forward replay must execute Dec-3 helper source-parity validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc933-platform-admin-forward-repair.mjs"), "full forward replay must execute RC933 source validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc934-security-definer-search-path.mjs"), "full forward replay must execute RC934 source validation");
+assert.ok(backupRunbookValidator.includes("93 exact migration versions") && backupRunbookValidator.includes("91 exact required IDs remain missing"), "backup/runbook validator must enforce the current 93-version contract");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-production-backup-runbook-current.mjs"), "full forward replay must execute the current backup/runbook release gate");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs"), "full forward replay must run the RC932 source validator");
 assert.ok(forwardReplayWorkflow.includes("supabase/tests/rc932_mantigo_open_ride_explicit_confirmed_auth_integration.sql"), "full forward replay must execute RC932 missing/null-claim regression tests");
 assert.ok(forwardReplayWorkflow.includes("RESTORE_TEST_ONLY_CATALOG_MEDIA_CLEANUP_VAULT_PLACEHOLDERS") &&
