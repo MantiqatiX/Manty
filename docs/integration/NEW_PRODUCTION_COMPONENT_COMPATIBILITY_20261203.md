@@ -55,6 +55,16 @@ Mkdirs is a directory starter, but MantiqatiX already has the core directory beh
 | Seller dashboard | Existing merchant dashboard and employee manager | Reuse interaction patterns, not Mercur/Medusa runtime or its role database. |
 | Order lifecycle | Existing MantiqatiX orders/payment contracts | No second order ledger or payment processor. |
 
+### Employee invitation lifecycle — concrete compatibility finding
+
+- Target `BusinessEmployeeManager.tsx` writes employee records through the existing `mnty_business_employee_upsert` RPC and reads through `mnty_business_employee_list_scoped`.
+- The current UI's `INVITED` state is a local business-employee record state. It does **not** send an email or create a Supabase Auth invitation.
+- Activation requires an already confirmed Supabase Auth user whose email matches the employee record. This is intentional and consistent with the existing Google OAuth identity contract.
+- The SaaS starter's invitation route uses a different Next.js organization-membership model, Resend delivery, and an `accept_invitation` RPC that is absent from the starter's included migrations. Copying it would introduce a second identity/invitation authority and an unverified acceptance path.
+- A target-native email invitation requires a separately designed, authenticated server-side flow and verified Supabase email/redirect configuration. It is not implemented here.
+- **Implemented safe UX improvement:** the employee manager now explicitly tells operators that `INVITED` only saves a pending employee record, does not send email, and requires the employee to sign in with Google using the same email and confirm their Supabase account before activation. The success message repeats this boundary.
+- Added source-contract assertions in `scripts/validate-professional-dashboard.mjs` for the disclosure text. This is static validation only; the exact-head CI result is still required.
+
 ## 3. Supabase SaaS Auth — reference patterns, not migrations
 
 - The starter's `lib/supabase/server.ts` creates an SSR client with the anon key and uses RLS; its admin client uses service-role and explicitly bypasses RLS.
