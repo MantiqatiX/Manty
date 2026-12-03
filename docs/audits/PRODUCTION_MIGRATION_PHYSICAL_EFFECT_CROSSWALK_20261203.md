@@ -32,3 +32,25 @@ A matching pair is only a candidate alias and must be confirmed by reading and c
 
 **Batch result:** 15/89 source files retrieved, 0 exact statement metadata matches, 0 missing source files.  
 **Current total:** 15/89 checked. Physical-effect and semantic-equivalence review remains open.
+
+## Batch 2 — source files 16–30 of 89
+
+| Source migration | Characters | MD5 | Exact metadata pair in live ledger |
+|---|---:|---|---|
+| `20261010030000_rc441_platform_admin_scope_hardening.sql` | 11534 | `65f6603d3bd07fef53972f41ae6b066b` | No |
+| `20261010060000_rc446_mantigo_open_ride_privacy_boundary.sql` | 1880 | `3440fab51952ece2421af391652af377` | No |
+| `20261010120000_rc442_approval_action_audit_atomicity.sql` | 4214 | `0416ef76296563699610f3947b53b44d` | No |
+| `20261010140000_rc444_crm_business_scope_rls.sql` | 2113 | `4e6bb27432e49695194c7bb8bef5d3cc` | No |
+| `20261010150000_rc447_matrimony_profile_privacy_boundary.sql` | 4990 | `ab611525b2eb397249ed62bb1dc1e804` | No |
+| `20261010161000_rc448_matrimony_request_lifecycle_authority.sql` | 11437 | `67d0a59af035204f425eeb7a92457d6e` | No |
+| `20261010170000_rc449_mantigo_platform_admin_scope_hardening.sql` | 11533 | `b819e1635120e47fbb3aa7f612059379` | No |
+| `20261010175000_rc449a_financial_journal_schema_prerequisites.sql` | 6749 | `6c8abcb3da11065bbcf60f43530327cb` | No |
+| `20261010180000_rc450_financial_journal_service_role_boundary.sql` | 9483 | `c9d074edd41a416477efc84f08265864` | No |
+| `20261010200000_rc451_targeted_ads_empty_search_path.sql` | 590 | `5e42722bc8ac9a1d088c011f204eabe4` | No |
+| `20261010210000_rc452_marketing_crm_tenant_scope.sql` | 6770 | `427a4a717c7e64bcdf6cfb0a96e26ff6` | No |
+| `20261010220000_rc453_marketing_campaign_backend.sql` | 25531 | `9bb865e860b9676b72fea02b47bd5f5e` | No |
+| `20261011010000_rc456_smm_service_role_access_boundary.sql` | 874 | `48e2936a0e2d5aa9368557d13443a134` | No |
+| `20261014230000_rc525_digital_page_product_platform_admin_scope.sql` | 1470 | `c88e031cc372ef5c7843d205fc4a8fa3` | No |
+| `20261023020000_rc102_provider_services_owner_write_grants.sql` | 465 | `6bc3a88041b930fc7bc41dacb18ca968` | No |
+
+**Batch result:** 15/15 source files retrieved; 0 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 30/89 checked. Candidate aliases require exact stored-statement comparison before disposition.
