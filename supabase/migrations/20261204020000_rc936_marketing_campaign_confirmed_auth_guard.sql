@@ -173,6 +173,7 @@ declare
   v_allocation numeric;
   v_agreed numeric;
   v_allocated numeric;
+  v_committed numeric;
   v_reinvite boolean := false;
 begin
   if auth.uid() is null or (select (auth.jwt() ->> 'is_anonymous')::boolean) is not false then raise exception 'AUTH_REQUIRED'; end if;
@@ -206,6 +207,15 @@ begin
     and cp.provider_id <> p_provider_id
     and cp.status in ('INVITED','ACCEPTED','ACTIVE');
   if v_allocated + v_allocation > 100 then raise exception 'MARKETING_ALLOCATION_OVER_100'; end if;
+
+  select coalesce(sum(cp.agreed_value),0) into v_committed
+  from public.marketing_campaign_participants cp
+  where cp.campaign_id=p_campaign_id
+    and cp.provider_id <> p_provider_id
+    and cp.status in ('INVITED','ACCEPTED','ACTIVE');
+  if v_committed + v_agreed > v_campaign.budget then
+    raise exception 'MARKETING_PARTNER_COMMITMENT_OVER_BUDGET';
+  end if;
 
   select * into v_participant
   from public.marketing_campaign_participants
