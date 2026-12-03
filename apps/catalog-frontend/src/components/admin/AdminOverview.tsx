@@ -6,6 +6,7 @@ import {
   Boxes,
   Building2,
   CircleDollarSign,
+  Download,
   ClipboardCheck,
   FileText,
   Layers3,
@@ -84,6 +85,48 @@ const MetricCard: React.FC<{
   );
 };
 
+
+type ReportItem = { label: string; count: number };
+
+const countBy = (values: Array<string | undefined | null>, fallback = 'غير محدد'): ReportItem[] => {
+  const counts = new Map<string, number>();
+  values.forEach((value) => {
+    const label = String(value || '').trim() || fallback;
+    counts.set(label, (counts.get(label) || 0) + 1);
+  });
+  return [...counts.entries()]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ar'))
+    .slice(0, 6);
+};
+
+const ReportDistribution: React.FC<{ title: string; items: ReportItem[]; total: number; testId: string }> = ({ title, items, total, testId }) => (
+  <article className="rounded-2xl border border-slate-200 bg-white p-4" data-testid={testId}>
+    <div className="flex items-center justify-between gap-3">
+      <h4 className="text-sm font-black text-slate-900">{title}</h4>
+      <span className="text-[11px] font-bold text-slate-500">{total.toLocaleString('ar-EG')} سجل</span>
+    </div>
+    {items.length === 0 ? <p className="mt-3 text-xs text-slate-500">لا توجد بيانات محمّلة لهذا التقرير.</p> : (
+      <div className="mt-3 space-y-3">
+        {items.map((item) => {
+          const percent = total > 0 ? Math.round((item.count / total) * 100) : 0;
+          return (
+            <div key={item.label} data-testid="admin-report-row" data-label={item.label} data-count={item.count}>
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="font-semibold text-slate-700">{item.label}</span>
+                <span className="font-black text-slate-900">{item.count.toLocaleString('ar-EG')} · {percent}%</span>
+              </div>
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div role="progressbar" aria-label={item.label} aria-valuemin={0} aria-valuemax={Math.max(total, 1)} aria-valuenow={item.count} className="h-full rounded-full bg-indigo-600" style={{ width: `${percent}%` }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    )}
+  </article>
+);
+
 export const AdminOverview: React.FC<Props> = ({ businesses, subscribers, subscribersLoading, subscriberDirectoryError, refreshPlatformSubscribers, products, onNavigate }) => {
   const activeSubscribers = subscribers.filter((subscriber) => subscriber.status === 'active').length;
   const publishedBusinesses = businesses.filter((business) =>
@@ -122,6 +165,53 @@ export const AdminOverview: React.FC<Props> = ({ businesses, subscribers, subscr
     { key: 'inactive', label: 'غير نشطة', count: inactiveBusinesses, color: 'bg-slate-500' },
     { key: 'unspecified', label: 'غير محددة الحالة', count: unspecifiedBusinesses, color: 'bg-amber-500' },
   ];
+  const subscriptionRows: ReportItem[] = [
+    { label: 'مسدد', count: businesses.filter((business) => business.paymentStatus === 'paid').length },
+    { label: 'مجاني', count: businesses.filter((business) => business.paymentStatus === 'free').length },
+    { label: 'قيد السداد', count: businesses.filter((business) => business.paymentStatus === 'pending').length },
+    { label: 'متأخر', count: businesses.filter((business) => business.paymentStatus === 'overdue').length },
+    { label: 'مجمّد ماليًا', count: businesses.filter((business) => business.paymentStatus === 'frozen').length },
+  ];
+  const catalogRows: ReportItem[] = [
+    { label: 'منتجات', count: products.filter((product) => product.type === 'product').length },
+    { label: 'خدمات', count: products.filter((product) => product.type === 'service').length },
+  ];
+  const subscriberRows: ReportItem[] = [
+    { label: 'نشط', count: subscribers.filter((subscriber) => subscriber.status === 'active').length },
+    { label: 'معلّق', count: subscribers.filter((subscriber) => subscriber.status === 'pending').length },
+    { label: 'موقوف', count: subscribers.filter((subscriber) => subscriber.status === 'suspended').length },
+  ];
+  const downloadOperationalReport = () => {
+    const rows: Array<[string, string, number]> = [
+      ['الأنشطة', 'الإجمالي', businesses.length],
+      ['الأنشطة', 'نشطة', activeBusinesses],
+      ['الأنشطة', 'مجمّدة', frozenBusinesses],
+      ['الأنشطة', 'غير نشطة', inactiveBusinesses],
+      ['الأنشطة', 'حالة غير محددة', unspecifiedBusinesses],
+      ...subscriptionRows.map((item): [string, string, number] => ['الاشتراكات', item.label, item.count]),
+      ...catalogRows.map((item): [string, string, number] => ['الكتالوج', item.label, item.count]),
+      ...countBy(businesses.map((business) => business.governorate)).map((item): [string, string, number] => ['المحافظات', item.label, item.count]),
+      ...countBy(businesses.map((business) => business.category)).map((item): [string, string, number] => ['الأنشطة والتخصصات', item.label, item.count]),
+    ];
+    if (!subscribersLoading && !subscriberDirectoryError) {
+      rows.push(...subscriberRows.map((item): [string, string, number] => ['المستخدمون', item.label, item.count]));
+    }
+    const csv = [
+      ['التقرير', 'المؤشر', 'العدد'].join(','),
+      ...rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')),
+    ].join('\\r\\n');
+    const blob = new Blob(['\\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `mantiqatix-operational-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+
 
   return (
     <section className="space-y-6" dir="rtl" data-testid="platform-admin-overview">
@@ -254,6 +344,37 @@ export const AdminOverview: React.FC<Props> = ({ businesses, subscribers, subscr
         </div>
         <p className="mt-3 text-[11px] leading-5 text-slate-500">
           السجلات التي لا تحتوي حالة تشغيل واضحة تظهر كـ «غير محددة» ولا تُحتسب تلقائيًا كنشطة أو غير نشطة. الأرقام ليست إحصاءً شاملًا خارج البيانات المحمّلة.
+        </p>
+      </section>
+
+
+      <section className="space-y-4" data-testid="admin-operational-reports" aria-labelledby="admin-operational-reports-title">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 id="admin-operational-reports-title" className="text-lg font-black text-slate-900">التقارير والإحصائيات التشغيلية</h3>
+            <p className="mt-1 text-xs text-slate-500">ملخصات قابلة للمراجعة من سجلات الأنشطة والاشتراكات والكتالوج المحمّلة حاليًا، دون إنشاء مصدر بيانات موازٍ.</p>
+          </div>
+          <button type="button" onClick={downloadOperationalReport} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-800 hover:bg-slate-50">
+            <Download className="h-4 w-4" /> تصدير ملخص CSV
+          </button>
+        </header>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ReportDistribution title="حالة الاشتراكات" items={subscriptionRows.filter((item) => item.count > 0)} total={businesses.length} testId="admin-report-subscriptions" />
+          <ReportDistribution title="توزيع عناصر الكتالوج" items={catalogRows} total={products.length} testId="admin-report-catalog" />
+          <ReportDistribution title="أكثر المحافظات تسجيلًا" items={countBy(businesses.map((business) => business.governorate))} total={businesses.length} testId="admin-report-governorates" />
+          <ReportDistribution title="أكثر الأنشطة والتخصصات تسجيلًا" items={countBy(businesses.map((business) => business.category))} total={businesses.length} testId="admin-report-activities" />
+          {subscribersLoading || subscriberDirectoryError ? (
+            <article className="rounded-2xl border border-amber-200 bg-amber-50 p-4" data-testid="admin-report-subscribers-unavailable">
+              <h4 className="text-sm font-black text-amber-950">تقرير المستخدمين غير متاح</h4>
+              <p className="mt-2 text-xs leading-5 text-amber-900">{subscribersLoading ? 'جار تحميل بيانات المستخدمين من الخادم.' : 'تعذر تحميل دليل المستخدمين؛ لن نعرض أرقامًا صفرية أو تقديرية.'}</p>
+              {!subscribersLoading && <button type="button" onClick={() => void refreshPlatformSubscribers()} className="mt-3 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-black text-amber-900">إعادة تحميل المستخدمين</button>}
+            </article>
+          ) : (
+            <ReportDistribution title="حالة المستخدمين والعضويات" items={subscriberRows} total={subscribers.length} testId="admin-report-subscribers" />
+          )}
+        </div>
+        <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[11px] leading-5 text-slate-600">
+          التصدير يحتوي مؤشرات مجمعة فقط ولا يتضمن أسماء أو هواتف أو عناوين بريد أو بيانات تدقيق فردية. الأرقام تعكس البيانات التي حمّلتها جلسة الإدارة فقط، ولا تمثل تقريرًا ماليًا أو إحصاءً شاملًا قبل التحقق من اكتمال المزامنة.
         </p>
       </section>
 
