@@ -23,7 +23,27 @@ alter table public.user_memberships enable row level security;
 create policy memberships_select_self on public.user_memberships for select to authenticated using(auth.uid()=user_id);
 alter table public.businesses enable row level security;
 create policy businesses_member_select on public.businesses for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.tenant_id=businesses.tenant_id and um.status='ACTIVE'));
-create table public.marketing_provider_profiles(id uuid primary key,business_id uuid,owner_user_id uuid,name_ar text not null,status text not null);
+create table public.marketing_provider_profiles(
+  id uuid primary key,
+  provider_kind text not null default 'FREELANCER',
+  business_id uuid,
+  owner_user_id uuid,
+  name_ar text not null,
+  name_en text,
+  slug text not null default 'provider',
+  description text,
+  specialties jsonb not null default '[]'::jsonb,
+  service_areas jsonb not null default '[]'::jsonb,
+  portfolio jsonb not null default '[]'::jsonb,
+  status text not null default 'PENDING',
+  is_verified boolean not null default false,
+  is_featured boolean not null default false,
+  ranking_weight numeric not null default 0,
+  settings jsonb not null default '{}'::jsonb,
+  profile_image_path text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 alter table public.marketing_provider_profiles enable row level security;
 alter table public.marketing_provider_profiles force row level security;
 create policy "CRM managers view marketing providers" on public.marketing_provider_profiles for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.status='ACTIVE' and upper(coalesce(um.role,'')) in ('SUPER_ADMIN','ADMIN','OWNER','MANAGER','BUSINESS_OWNER')));
@@ -40,7 +60,23 @@ create policy "Owners manage their marketing provider profile"
     and auth.uid() = owner_user_id
   );
 create policy "Public can view active marketing providers" on public.marketing_provider_profiles for select to anon, authenticated using(status='ACTIVE');
-create table public.marketing_leads(id uuid primary key,requester_user_id uuid,requester_business_id uuid,title text not null,status text not null default 'OPEN',source text not null default 'PLATFORM',assigned_provider_id uuid);
+create table public.marketing_leads(
+  id uuid primary key,
+  requester_user_id uuid,
+  requester_business_id uuid,
+  title text not null,
+  description text,
+  budget_min numeric,
+  budget_max numeric,
+  currency text not null default 'EGP',
+  required_services jsonb not null default '[]'::jsonb,
+  service_area text,
+  status text not null default 'OPEN',
+  source text not null default 'PLATFORM',
+  assigned_provider_id uuid,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 alter table public.marketing_leads enable row level security;
 create policy "CRM managers view marketing leads" on public.marketing_leads for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.status='ACTIVE' and upper(coalesce(um.role,'')) in ('SUPER_ADMIN','ADMIN','OWNER','MANAGER','BUSINESS_OWNER')));
 create policy "Users view own marketing leads" on public.marketing_leads for select to authenticated using(requester_user_id=auth.uid());
