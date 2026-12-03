@@ -99,6 +99,17 @@ BEGIN
     RAISE EXCEPTION 'RC935_REQUIRES_EMPTY_SEARCH_PATH_ROLE_RPCS';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p
+    WHERE p.oid='public.assert_financial_membership(character varying)'::pg_catalog.regprocedure
+      AND p.prosecdef
+      AND p.proowner=v_owner
+      AND p.proconfig @> ARRAY['search_path=public, pg_temp']
+      AND NOT pg_catalog.has_function_privilege('anon',p.oid,'EXECUTE')
+  ) THEN
+    RAISE EXCEPTION 'RC935_REQUIRES_HARDENED_FINANCIAL_MEMBERSHIP_HELPER';
+  END IF;
+
   IF pg_catalog.to_regprocedure('public.mnty_require_confirmed_auth()') IS NOT NULL THEN
     RAISE EXCEPTION 'RC935_HELPER_ALREADY_EXISTS_OR_PARTIAL_APPLY';
   END IF;
