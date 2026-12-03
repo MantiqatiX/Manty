@@ -480,6 +480,24 @@ jobs:
           set -euo pipefail
           npm install --prefix /tmp/v6-preview-playwright --no-audit --no-fund playwright@1.64.1 axe-core@4.10.3
           /tmp/v6-preview-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser smoke-test Vercel Preview root using DEMO build
+        working-directory: apps/catalog-frontend
+        env:
+          PLAYWRIGHT_MODULE: /tmp/v6-preview-playwright/node_modules/playwright/index.mjs
+          VERCEL_PREVIEW_ROOT_URL: http://127.0.0.1:4174/
+        run: |
+          set -euo pipefail
+          OUTPUT_DIR="${RUNNER_TEMP}/mantiqatix-vercel-preview-build"
+          ./node_modules/.bin/vite preview --outDir "${OUTPUT_DIR}" --host 127.0.0.1 --port 4174 --strictPort > /tmp/mantiqatix-vercel-preview-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --silent --fail "http://127.0.0.1:4174/config.js" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --show-error "http://127.0.0.1:4174/" >/dev/null
+          node ../../scripts/test-vercel-preview-root-browser.mjs
+
       - name: Test V6 Preview alias on desktop and mobile
         env:
           PLAYWRIGHT_PACKAGE: /tmp/v6-preview-playwright/node_modules/playwright
