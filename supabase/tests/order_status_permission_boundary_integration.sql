@@ -109,6 +109,21 @@ BEGIN
   END;
   IF NOT rejected THEN RAISE EXCEPTION 'TEST_FAILED: other-business ADMIN changed order'; END IF;
 
+  -- An OWNER with only a branch binding and no business binding is not a
+  -- tenant-wide owner; matching branch text must not cross business boundaries.
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000013',false);
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"sub":"40000000-0000-4000-8000-000000000013","role":"authenticated","is_anonymous":false}',false);
+  rejected:=false;
+  BEGIN
+    PERFORM public.update_order_status_backend('30000000-0000-4000-8000-000000000017','tenant-a','40000000-0000-4000-8000-000000000013','CONFIRMED',NULL);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM<>'INVALID_ORDER_TRANSITION' THEN RAISE; END IF;
+    rejected:=true;
+  END;
+  IF NOT rejected OR (SELECT status FROM public.orders WHERE id='30000000-0000-4000-8000-000000000017')<>'PENDING' THEN
+    RAISE EXCEPTION 'TEST_FAILED: partially scoped OWNER crossed business boundary';
+  END IF;
+
   -- Legacy permission flags, including read-only, are enforced.
   actor:='40000000-0000-4000-8000-000000000003'; order_id:='30000000-0000-4000-8000-000000000004';
   PERFORM pg_catalog.set_config('request.jwt.claim.sub',actor::text,false);
