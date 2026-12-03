@@ -4642,3 +4642,11 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Corrected `order-create` RPC actor binding: verified user's Bearer JWT now reaches `create_order_backend` through the anon/publishable-key client. The service-role client is retained for server-side verification and read-only catalog/pricing queries. Live Production RPC ACL confirms authenticated EXECUTE, anon denied and `auth.uid() = p_customer_id` guard. Added static assertions and workflow trigger for the Edge source.
 - [ ] Dedicated PostgreSQL 17 and exact-head CI remain queued; no test or deployment pass is claimed.
 
+
+
+### P1 follow-up — create-order direct RPC confirmed identity (2026-12-03)
+
+- [x] Re-read Production `create_order_backend`: SECURITY DEFINER, `search_path=public`, authenticated/service_role EXECUTE, anon denied, `auth.uid() = p_customer_id`; explicit `is_anonymous=false` was not present in the RPC body.
+- [x] Added forward-only source candidate `20261203211000_require_confirmed_auth_for_create_order_backend.sql`, setting empty search_path, requiring an explicit confirmed Auth claim and qualifying `extensions.digest`.
+- [x] Added disposable PostgreSQL 17 fixture/integration suite, static validator and dedicated CI workflow. Static source checks passed; PostgreSQL 17 behavioral CI remains pending.
+- [ ] Do not apply to Production until exact-head CI, chronological replay, encrypted backup/restore and coordinated release gates pass. No Production mutation or Edge deployment occurred.
