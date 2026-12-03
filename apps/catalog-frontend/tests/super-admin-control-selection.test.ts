@@ -119,10 +119,10 @@ const p4Csv = buildOperationalReportCsv([
   ['التخصصات', '=1+1', 2],
   ['الأنشطة', 'مطعم, حلويات "أ"', 3],
 ]);
-assert.ok(p4Csv.startsWith('\\uFEFF'), 'CSV must carry a UTF-8 BOM for Arabic spreadsheet imports.');
+assert.ok(p4Csv.startsWith('\uFEFF'), 'CSV must carry a UTF-8 BOM for Arabic spreadsheet imports.');
 assert.ok(p4Csv.includes('"\'=1+1"'), 'CSV must neutralize formula-like labels.');
 assert.ok(p4Csv.includes('"مطعم, حلويات ""أ"""'), 'CSV must quote commas and escape embedded quotes.');
-assert.ok(p4Csv.includes('\\r\\n'), 'CSV rows must use CRLF line endings.');
+assert.ok(p4Csv.includes('\r\n'), 'CSV rows must use CRLF line endings.');
 assert.match(adminOverviewSource, /business\.activitySpecialty/);
 assert.match(adminOverviewSource, /admin-report-specialties/);
 console.log('P4_ACTIVITY_SPECIALTY_REPORT_AND_CSV_SERIALIZATION=PASS');
