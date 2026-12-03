@@ -4601,3 +4601,19 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Read-only deployed Edge source inspection found the live `health` function is ACTIVE v3 and returns unauthenticated runtime-only status. Main source is DB-aware and token-protected; deploy parity remains outstanding.
 - **Next owner dependency:** configure the same high-entropy token in GitHub Actions and Supabase Edge Function Secrets; deploy the reviewed health source; verify the authenticated service-role database result; rerun the monitor.
 - **Safety:** no Production DB/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement, or business/customer-data mutation occurred. Full platform remains BLOCKED / NOT CERTIFIED.
+
+---
+
+## 2026-12-03 — P1 backend live recheck
+
+- [x] Reconnected read-only to active Production and isolated DEMO Supabase projects. Production ledger: 328 rows through `20261203195847`; DEMO ledger: 17 rows through `20261203193922`.
+- [x] Intersected the canonical 89 required source migration IDs against all 328 Production rows: 0/89 exact IDs found. This is an identity mismatch, not proof that all physical effects are absent; alias and object-effect reconciliation remains open.
+- [x] Verified registry-backed platform-admin helper definitions in both environments (SECURITY DEFINER, empty search_path, explicit non-anonymous identity and private registry membership).
+- [x] Compared current-main and deployed catalog Edge entrypoints; `catalog-admin`, `catalog-platform-admin`, `public-catalog`, and `public-catalog-directory` are all byte-different.
+- [x] Traced priced catalog writes: frontend calls `ITEM_PRICE_UPSERT`; deployed Production/DEMO catalog-admin returns 503 for that action. Separate `ITEM_DETAILS_UPDATE`/`PRICE_UPSERT` handlers are not wired to the current frontend. Keep writes fail-closed until a reviewed atomic metadata-preserving item+price contract and tests exist.
+- [x] Confirmed five Realtime publication tables in both environments. `sync_logs` exists, but no dedicated offline/outbox/replay RPC or outbox table was found in the inspected public schema/function inventory.
+- [x] Captured Security Advisor counts and reviewed the DEMO private bootstrap ledger's direct grants; no broad grant/policy change was made.
+- [ ] Complete exact migration alias/physical-effect crosswalk, semantic Edge diffs, PostgreSQL 17 order/catalog contract tests, function-by-function ACL review, and offline outbox design.
+- [ ] PR #1245 is open and documentation-only. Exact-head GitHub Actions are queued/pending; do not merge until checks complete and review confirms the manifest/TODO diff.
+- **Safety:** read-only live database inspection and documentation-only GitHub branch changes. No Production SQL writes, migrations, grants/RLS, Auth settings, Storage, Edge deployment, payments, wallet, settlement, or application-data mutation occurred. Production remains BLOCKED / NOT CERTIFIED.
+
