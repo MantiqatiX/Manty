@@ -1,3 +1,14 @@
+## 2026-12-03 — Canonical Pages origin and Supabase CORS repair
+
+- [x] Reproduced the exact-head SEO validation failure: browser URL serialization canonicalizes the GitHub Pages hostname to lowercase, while the app's default canonical origin used mixed case. This also made the live-origin equality check reject the actual site origin. Normalized the default origin and SEO test fixtures to `https://mantiqatix.github.io`.
+- [x] Normalized the canonical origin in the R6 `api`, `public-catalog`, `public-catalog-directory`, `directory-listings`, `catalog-admin`, and `catalog-platform-admin` Edge Function source, plus the directory-origin validator, disclosure smoke test and Pages CORS check. These remain source-only changes on this PR branch.
+- [x] Confirmed the live Supabase preflight still returns HTTP 403 and the response advertises the retired `https://islamnagy2022-eng.github.io` origin. This proves deployed Edge configuration is stale relative to the current source; do not claim this is fixed until a coordinated Edge release and live preflight pass.
+- [ ] Re-run exact-head CI and deployed-origin checks after these source changes. Keep PR #1244 Draft until all required checks pass.
+- **Production boundary:** no Supabase Edge Function was deployed; no database, Auth, RLS/GRANT, Storage, payment, wallet, settlement, or customer/business data was changed.
+- **Release gate:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED` remains unchanged.
+
+---
+
 # 2026-12-03 — New-production-code compatibility and merchant onboarding clarity
 
 - [x] Preserved `MantiqatiX/New-production-code` as an independent reusable source library; no changes or merge were made to it.
