@@ -13,16 +13,7 @@ create policy "CRM managers view marketing leads"
   using (
     coalesce((select auth.jwt()->>'is_anonymous'), 'false') <> 'true'
     and (
-      exists (
-        select 1
-        from public.user_memberships um
-        where um.user_id = auth.uid()
-          and um.tenant_id = 'MNTY-PLATFORM'
-          and um.status = 'ACTIVE'
-          and upper(coalesce(um.role, '')) in ('SUPER_ADMIN', 'ADMIN')
-          and coalesce(um.permissions->>'scope', '') = 'PLATFORM'
-          and coalesce(um.permissions->>'full_control', 'false') = 'true'
-      )
+(select private.mnty_marketing_is_platform_admin())
       or (
         requester_business_id is not null
         and exists (
@@ -40,7 +31,8 @@ create policy "CRM managers view marketing leads"
               )
             )
             and um.tenant_id = b.tenant_id
-            and upper(coalesce(um.role, '')) in (
+            and b.tenant_id <> 'MNTY-PLATFORM'
+            and upper(coalesce(um.role, '')) in ((coalesce(um.role, '')) in (
               'SUPER_ADMIN', 'ADMIN', 'OWNER', 'MANAGER', 'BUSINESS_OWNER'
             )
         )
@@ -68,16 +60,7 @@ create policy "CRM managers view marketing providers"
   using (
     coalesce((select auth.jwt()->>'is_anonymous'), 'false') <> 'true'
     and (
-      exists (
-        select 1
-        from public.user_memberships um
-        where um.user_id = auth.uid()
-          and um.tenant_id = 'MNTY-PLATFORM'
-          and um.status = 'ACTIVE'
-          and upper(coalesce(um.role, '')) in ('SUPER_ADMIN', 'ADMIN')
-          and coalesce(um.permissions->>'scope', '') = 'PLATFORM'
-          and coalesce(um.permissions->>'full_control', 'false') = 'true'
-      )
+(select private.mnty_marketing_is_platform_admin())
       or (
         marketing_provider_profiles.business_id is not null
         and exists (
@@ -95,7 +78,8 @@ create policy "CRM managers view marketing providers"
               )
             )
             and um.tenant_id = b.tenant_id
-            and upper(coalesce(um.role, '')) in (
+            and b.tenant_id <> 'MNTY-PLATFORM'
+            and upper(coalesce(um.role, '')) in ((coalesce(um.role, '')) in (
               'SUPER_ADMIN', 'ADMIN', 'OWNER', 'MANAGER', 'BUSINESS_OWNER'
             )
             and (
