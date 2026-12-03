@@ -1,0 +1,95 @@
+name: P8 Marketing CRM Confirmed Auth
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "supabase/migrations/20261204020000_rc936_marketing_campaign_confirmed_auth_guard.sql"
+      - "supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql"
+      - "supabase/tests/rc936_marketing_campaign_confirmed_auth.sql"
+      - "supabase/tests/rc937_marketing_crm_confirmed_auth.sql"
+      - "scripts/validate-marketing-confirmed-auth.mjs"
+      - ".github/workflows/p8-marketing-crm-confirmed-auth.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20261204020000_rc936_marketing_campaign_confirmed_auth_guard.sql"
+      - "supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql"
+      - "supabase/tests/rc936_marketing_campaign_confirmed_auth.sql"
+      - "supabase/tests/rc937_marketing_crm_confirmed_auth.sql"
+      - "scripts/validate-marketing-confirmed-auth.mjs"
+      - ".github/workflows/p8-marketing-crm-confirmed-auth.yml"
+permissions:
+  contents: read
+jobs:
+  campaign-confirmed-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mnty_rc936_campaign_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mnty_rc936_campaign_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/validate-marketing-confirmed-auth.mjs campaign
+      - name: Apply campaign fixture and source migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc453_marketing_campaign_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261010220000_rc453_marketing_campaign_backend.sql "$pg_container:/tmp/rc453.sql"
+          docker cp supabase/migrations/20261204020000_rc936_marketing_campaign_confirmed_auth_guard.sql "$pg_container:/tmp/rc936.sql"
+          docker cp supabase/tests/rc453_marketing_campaign_integration.sql "$pg_container:/tmp/base_test.sql"
+          docker cp supabase/tests/rc936_marketing_campaign_confirmed_auth.sql "$pg_container:/tmp/rc936_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc453.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc936.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/base_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc936_test.sql
+  crm-confirmed-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mnty_rc937_crm_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mnty_rc937_crm_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/validate-marketing-confirmed-auth.mjs crm
+      - name: Apply CRM fixture and source migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc452_marketing_crm_scope_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261125130000_rc115_crm_business_scoped_reads.sql "$pg_container:/tmp/rc115.sql"
+          docker cp supabase/migrations/20261125140000_rc116_crm_business_scoped_writes.sql "$pg_container:/tmp/rc116.sql"
+          docker cp supabase/tests/rc452_marketing_crm_scope_integration.sql "$pg_container:/tmp/base_test.sql"
+          docker cp supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql "$pg_container:/tmp/rc937.sql"
+          docker cp supabase/tests/rc937_marketing_crm_confirmed_auth.sql "$pg_container:/tmp/rc937_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mnty_rc937_crm_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc937_crm_test -v ON_ERROR_STOP=1 -f /tmp/rc115.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc937_crm_test -v ON_ERROR_STOP=1 -f /tmp/rc116.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc937_crm_test -v ON_ERROR_STOP=1 -f /tmp/base_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc937_crm_test -v ON_ERROR_STOP=1 -f /tmp/rc937.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc937_crm_test -v ON_ERROR_STOP=1 -f /tmp/rc937_test.sql
