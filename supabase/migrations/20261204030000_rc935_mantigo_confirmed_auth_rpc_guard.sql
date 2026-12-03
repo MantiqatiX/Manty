@@ -27,7 +27,14 @@ DECLARE
     'public.settle_mantigo_captain_backend(uuid,text,text)',
     'public.submit_mantigo_captain_application(uuid,text,text,text,jsonb)',
     'public.update_mantigo_captain_presence_backend(uuid,text,double precision,double precision)',
-    'public.update_mantigo_trip_status_backend(uuid,text,text,text)'
+    'public.update_mantigo_trip_status_backend(uuid,text,text,text)',
+    'public.claim_digital_page_payment_intent_backend(uuid,uuid,text,text)',
+    'public.finalize_digital_page_payment_intent_backend(uuid,uuid,text,text)',
+    'public.release_digital_page_payment_intent_claim_backend(uuid,uuid,text)',
+    'public.submit_job_application_backend(uuid,uuid,text,text,text,text)',
+    'public.upsert_catalog_item_backend(character varying,uuid,character varying,character varying,character varying,text,text,text,character varying,numeric,jsonb,uuid)',
+    'public.upsert_catalog_price_backend(character varying,uuid,uuid,character varying,character varying,numeric,timestamp with time zone,timestamp with time zone)',
+    'public.mnty_platform_admin_manage_membership(uuid,text,text)'
   ];
   v_found integer;
   v_owner oid;
@@ -54,10 +61,10 @@ BEGIN
     JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
     WHERE n.nspname='public'
       AND p.prosecdef
-      AND p.proname = ANY(ARRAY['accept_mantigo_bid_backend','confirm_mantigo_cash_payment_backend','create_mantigo_bid_backend','create_mantigo_ride_backend','create_mantigo_ride_backend_v2','expire_stale_mantigo_rides_backend','get_mantigo_admin_dashboard_backend','get_mantigo_admin_financial_report_backend','get_mantigo_captain_earnings_backend','list_mantigo_captain_rides_backend','list_mantigo_customer_rides_backend','list_open_mantigo_rides_backend','lock_mantigo_fare_backend','mantigo_rate_ride','match_mantigo_ride_backend','review_mantigo_captain_application','set_mantigo_financial_config_backend','settle_mantigo_captain_backend','submit_mantigo_captain_application','update_mantigo_captain_presence_backend','update_mantigo_trip_status_backend'])
+      AND p.proname = ANY(ARRAY['accept_mantigo_bid_backend','confirm_mantigo_cash_payment_backend','create_mantigo_bid_backend','create_mantigo_ride_backend','create_mantigo_ride_backend_v2','expire_stale_mantigo_rides_backend','get_mantigo_admin_dashboard_backend','get_mantigo_admin_financial_report_backend','get_mantigo_captain_earnings_backend','list_mantigo_captain_rides_backend','list_mantigo_customer_rides_backend','list_open_mantigo_rides_backend','lock_mantigo_fare_backend','mantigo_rate_ride','match_mantigo_ride_backend','review_mantigo_captain_application','set_mantigo_financial_config_backend','settle_mantigo_captain_backend','submit_mantigo_captain_application','update_mantigo_captain_presence_backend','update_mantigo_trip_status_backend','claim_digital_page_payment_intent_backend','finalize_digital_page_payment_intent_backend','release_digital_page_payment_intent_claim_backend','submit_job_application_backend','assert_financial_membership','upsert_catalog_item_backend','upsert_catalog_price_backend'])
       AND p.proconfig @> ARRAY['search_path=public, pg_temp']
-  )<>21 THEN
-    RAISE EXCEPTION 'RC935_REQUIRES_RC934_MANTIGO_PATHS';
+  )<>28 THEN
+    RAISE EXCEPTION 'RC935_REQUIRES_RC934_CONFIRMED_AUTH_PATHS';
   END IF;
 
   SELECT p.proowner INTO v_owner
@@ -72,8 +79,8 @@ BEGIN
     AND pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE')
     AND NOT pg_catalog.has_function_privilege('anon',p.oid,'EXECUTE');
 
-  IF v_found<>23 THEN
-    RAISE EXCEPTION 'RC935_RPC_INVENTORY_OR_ACL_DRIFT: expected 23 confirmed-auth RPC targets, found %',v_found;
+  IF v_found<>30 THEN
+    RAISE EXCEPTION 'RC935_RPC_INVENTORY_OR_ACL_DRIFT: expected 30 confirmed-auth RPC targets, found %',v_found;
   END IF;
 
   IF NOT EXISTS (
@@ -83,6 +90,10 @@ BEGIN
   ) OR NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_proc p
     WHERE p.oid='public.mnty_platform_admin_assign_custom_role(uuid,uuid,character varying,uuid,character varying,boolean,uuid)'::pg_catalog.regprocedure
+      AND p.proconfig @> ARRAY['search_path=""']
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p
+    WHERE p.oid='public.mnty_platform_admin_manage_membership(uuid,text,text)'::pg_catalog.regprocedure
       AND p.proconfig @> ARRAY['search_path=""']
   ) THEN
     RAISE EXCEPTION 'RC935_REQUIRES_EMPTY_SEARCH_PATH_ROLE_RPCS';
@@ -1214,6 +1225,566 @@ begin
  return jsonb_build_object('id',p_ride_id,'previous_status',v_status,'status',v_target,'payment_status',v_payment_status,'reason',p_reason);
 end $function$;
 
+
+CREATE OR REPLACE FUNCTION public.assert_financial_membership(p_tenant_id character varying)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE v_role varchar;
+begin
+  perform public.mnty_require_confirmed_auth();
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'UNAUTHENTICATED'; END IF;
+  SELECT role INTO v_role FROM public.user_memberships
+  WHERE user_id = auth.uid() AND tenant_id = p_tenant_id AND status = 'ACTIVE'
+  ORDER BY created_at ASC LIMIT 1;
+  IF v_role IS NULL THEN RAISE EXCEPTION 'TENANT_ACCESS_DENIED'; END IF;
+  IF upper(v_role) NOT IN ('ADMIN','SUPER_ADMIN','OWNER','BUSINESS_OWNER','ACCOUNTANT','FINANCE_MANAGER','FINANCE') THEN RAISE EXCEPTION 'FINANCE_ROLE_REQUIRED'; END IF;
+END; $function$;
+
+CREATE OR REPLACE FUNCTION public.claim_digital_page_payment_intent_backend(p_order_id uuid, p_user_id uuid, p_idempotency_key text, p_claim_token text)
+ RETURNS TABLE(id uuid, user_id uuid, amount numeric, currency text, payment_status text, fulfillment_status text, pricing_hash text, provider_intent_id text, title text, page_type text, claim_status text)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp', 'pg_temp'
+AS $function$
+declare
+  v_order public.digital_page_orders%rowtype;
+  v_claim jsonb;
+  v_claimed_at timestamptz;
+begin
+  perform public.mnty_require_confirmed_auth();
+  if auth.uid() is null or auth.uid() <> p_user_id then
+    raise exception 'FORBIDDEN';
+  end if;
+
+  select * into v_order
+  from public.digital_page_orders
+  where id = p_order_id
+  for update;
+
+  if not found then
+    raise exception 'ORDER_NOT_FOUND';
+  end if;
+
+  if v_order.user_id <> p_user_id then
+    raise exception 'FORBIDDEN';
+  end if;
+
+  if v_order.idempotency_key <> p_idempotency_key then
+    raise exception 'IDEMPOTENCY_KEY_MISMATCH';
+  end if;
+
+  if v_order.payment_status = 'PAID' then
+    raise exception 'ALREADY_PAID';
+  end if;
+
+  if v_order.provider_intent_id is not null then
+    return query
+      select v_order.id,v_order.user_id,v_order.amount,v_order.currency,v_order.payment_status,
+             v_order.fulfillment_status,v_order.pricing_hash,v_order.provider_intent_id,
+             v_order.title,v_order.page_type,'EXISTING'::text;
+    return;
+  end if;
+
+  v_claim := coalesce(v_order.metadata->'payment_intent_claim','null'::jsonb);
+  v_claimed_at := nullif(v_claim->>'claimed_at','')::timestamptz;
+
+  if v_claim ? 'token'
+     and v_claimed_at is not null
+     and v_claimed_at > now() - interval '5 minutes'
+     and (v_claim->>'token') <> p_claim_token then
+    return query
+      select v_order.id,v_order.user_id,v_order.amount,v_order.currency,v_order.payment_status,
+             v_order.fulfillment_status,v_order.pricing_hash,v_order.provider_intent_id,
+             v_order.title,v_order.page_type,'IN_PROGRESS'::text;
+    return;
+  end if;
+
+  update public.digital_page_orders
+  set metadata = jsonb_set(
+      coalesce(metadata,'{}'::jsonb),
+      '{payment_intent_claim}',
+      jsonb_build_object('token',p_claim_token,'claimed_at',now()::text),
+      true
+    ),
+    updated_at = now()
+  where id = v_order.id;
+
+  return query
+    select v_order.id,v_order.user_id,v_order.amount,v_order.currency,v_order.payment_status,
+           v_order.fulfillment_status,v_order.pricing_hash,v_order.provider_intent_id,
+           v_order.title,v_order.page_type,'CLAIMED'::text;
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.finalize_digital_page_payment_intent_backend(p_order_id uuid, p_user_id uuid, p_claim_token text, p_provider_intent_id text)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp', 'pg_temp'
+AS $function$
+declare
+  v_claim jsonb;
+begin
+  perform public.mnty_require_confirmed_auth();
+  if auth.uid() is null or auth.uid() <> p_user_id then
+    raise exception 'FORBIDDEN';
+  end if;
+
+  update public.digital_page_orders
+  set provider='PAYMOB',
+      provider_intent_id=p_provider_intent_id,
+      payment_status='PENDING',
+      metadata=metadata - 'payment_intent_claim',
+      updated_at=now()
+  where id=p_order_id
+    and user_id=p_user_id
+    and provider_intent_id is null
+    and payment_status='PENDING'
+    and metadata->'payment_intent_claim'->>'token'=p_claim_token;
+
+  if found then
+    return true;
+  end if;
+
+  select metadata->'payment_intent_claim' into v_claim
+  from public.digital_page_orders
+  where id=p_order_id
+    and user_id=p_user_id;
+
+  return false;
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.mnty_platform_admin_manage_membership(p_membership_id uuid, p_action text, p_role text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_actor uuid := auth.uid();
+  v_membership public.user_memberships%rowtype;
+  v_old jsonb;
+  v_action text := upper(coalesce(p_action,''));
+begin
+  if v_actor is null or coalesce((auth.jwt()->>'is_anonymous')::boolean,false) then raise exception 'AUTH_REQUIRED'; end if;
+  if not exists(select 1 from private.platform_admins pa where pa.user_id=v_actor) then raise exception 'PLATFORM_ADMIN_REQUIRED'; end if;
+  if v_action not in ('SUSPEND','RESTORE','CHANGE_ROLE') then raise exception 'INVALID_MEMBERSHIP_ACTION'; end if;
+  select * into v_membership from public.user_memberships where id=p_membership_id for update;
+  if not found then raise exception 'MEMBERSHIP_NOT_FOUND'; end if;
+  if not exists (
+    select 1 from auth.users u
+    where u.id=v_membership.user_id and u.is_anonymous is false
+  ) then
+    raise exception 'TARGET_CONFIRMED_AUTH_USER_REQUIRED';
+  end if;
+  if upper(coalesce(v_membership.role,'')) in ('SUPER_ADMIN','PLATFORM_ADMIN')
+    or exists(select 1 from private.platform_admins pa where pa.user_id=v_membership.user_id) then
+    raise exception 'PLATFORM_OWNER_MEMBERSHIP_PROTECTED';
+  end if;
+  v_old:=jsonb_build_object('user_id',v_membership.user_id,'role',v_membership.role,'status',v_membership.status);
+  if v_action='SUSPEND' then
+    update public.user_memberships set status='INACTIVE' where id=p_membership_id returning * into v_membership;
+  elsif v_action='RESTORE' then
+    update public.user_memberships set status='ACTIVE' where id=p_membership_id returning * into v_membership;
+  else
+    if nullif(trim(p_role),'') is null or upper(trim(p_role)) in ('SUPER_ADMIN','PLATFORM_ADMIN','SERVICE_ROLE') then raise exception 'INVALID_MEMBERSHIP_ROLE'; end if;
+    update public.user_memberships set role=upper(trim(p_role)) where id=p_membership_id returning * into v_membership;
+  end if;
+  insert into public.audit_logs(id,tenant_id,actor_user_id,action,entity_type,entity_id,old_values,new_values,result)
+  values(gen_random_uuid()::text,v_membership.tenant_id,v_actor,
+    case v_action when 'SUSPEND' then 'PLATFORM_MEMBERSHIP_SUSPENDED' when 'RESTORE' then 'PLATFORM_MEMBERSHIP_RESTORED' else 'PLATFORM_MEMBERSHIP_ROLE_CHANGED' end,
+    'user_membership',v_membership.id::text,v_old,
+    jsonb_build_object('user_id',v_membership.user_id,'role',v_membership.role,'status',v_membership.status),'SUCCESS');
+  return jsonb_build_object('id',v_membership.id,'user_id',v_membership.user_id,'role',v_membership.role,'status',v_membership.status);
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.release_digital_page_payment_intent_claim_backend(p_order_id uuid, p_user_id uuid, p_claim_token text)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp', 'pg_temp'
+AS $function$
+begin
+  perform public.mnty_require_confirmed_auth();
+  if auth.uid() is null or auth.uid() <> p_user_id then
+    raise exception 'FORBIDDEN';
+  end if;
+
+  update public.digital_page_orders
+  set metadata=metadata - 'payment_intent_claim',
+      updated_at=now()
+  where id=p_order_id
+    and user_id=p_user_id
+    and provider_intent_id is null
+    and metadata->'payment_intent_claim'->>'token'=p_claim_token;
+
+  return found;
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.submit_job_application_backend(p_user_id uuid, p_job_id uuid, p_applicant_name text, p_applicant_phone text, p_qualifications text, p_cv_summary_text text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp', 'pg_temp'
+AS $function$
+declare v_id uuid;
+begin
+  perform public.mnty_require_confirmed_auth();
+ if p_user_id is null or p_user_id<>auth.uid() then raise exception 'AUTH_USER_MISMATCH'; end if;
+ if p_job_id is null then raise exception 'INVALID_JOB'; end if;
+ if nullif(trim(coalesce(p_applicant_name,'')),'') is null then raise exception 'APPLICANT_NAME_REQUIRED'; end if;
+ if nullif(trim(coalesce(p_applicant_phone,'')),'') is null then raise exception 'APPLICANT_PHONE_REQUIRED'; end if;
+ if nullif(trim(coalesce(p_qualifications,'')),'') is null then raise exception 'QUALIFICATIONS_REQUIRED'; end if;
+ if nullif(trim(coalesce(p_cv_summary_text,'')),'') is null then raise exception 'CV_SUMMARY_REQUIRED'; end if;
+ if not exists(select 1 from public.jobs where id=p_job_id) then raise exception 'JOB_NOT_FOUND'; end if;
+ if exists(select 1 from public.job_applications where job_id=p_job_id and applicant_user_id=auth.uid()) then
+  select id into v_id from public.job_applications where job_id=p_job_id and applicant_user_id=auth.uid() limit 1;
+  return jsonb_build_object('id',v_id,'status','ALREADY_APPLIED');
+ end if;
+ insert into public.job_applications(job_id,applicant_user_id,applicant_name,applicant_phone,qualifications,cv_summary_text)
+ values(p_job_id,auth.uid(),trim(p_applicant_name),trim(p_applicant_phone),trim(p_qualifications),trim(p_cv_summary_text))
+ returning id into v_id;
+ return jsonb_build_object('id',v_id,'status','SUBMITTED');
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.upsert_catalog_item_backend(p_tenant_id character varying, p_business_id uuid, p_branch_id character varying, p_legacy_ref character varying, p_item_type character varying, p_name_ar text, p_name_en text, p_description text, p_sku character varying, p_tax_rate numeric, p_metadata jsonb, p_id uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_id uuid;
+  v_public jsonb;
+  v_image_url text;
+  v_compare_price numeric;
+  v_active_count integer;
+begin
+  perform public.mnty_require_confirmed_auth();
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'AUTH_REQUIRED';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.user_memberships m
+    WHERE m.user_id = auth.uid()
+      AND m.tenant_id = p_tenant_id
+      AND coalesce(m.status, 'ACTIVE') = 'ACTIVE'
+      AND (
+        (
+          upper(m.role) = 'SUPER_ADMIN'
+          AND coalesce(m.permissions->>'scope', '') = 'PLATFORM'
+          AND coalesce((m.permissions->>'full_control')::boolean, false) = true
+        )
+        OR (
+          upper(m.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'BUSINESS_OWNER')
+          AND (m.business_id = p_business_id OR (upper(m.role::text) = 'OWNER' AND m.business_id IS NULL AND m.branch_id IS NULL))
+          AND ((upper(m.role::text) = 'MANAGER' AND m.branch_id IS NOT NULL AND m.branch_id = p_branch_id) OR (upper(m.role::text) <> 'MANAGER' AND (m.branch_id IS NULL OR m.branch_id = p_branch_id)))
+        )
+      )
+  ) THEN
+    RAISE EXCEPTION 'CATALOG_WRITE_FORBIDDEN';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.businesses b
+    WHERE b.id = p_business_id
+      AND b.tenant_id = p_tenant_id
+  ) THEN
+    RAISE EXCEPTION 'BUSINESS_TENANT_MISMATCH';
+  END IF;
+
+  IF p_branch_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1
+    FROM public.branches br
+    WHERE br.id = p_branch_id
+      AND br.tenant_id = p_tenant_id
+      AND br.business_id = p_business_id
+      AND upper(coalesce(br.status, '')) = 'ACTIVE'
+  ) THEN
+    RAISE EXCEPTION 'BRANCH_BUSINESS_MISMATCH';
+  END IF;
+
+  IF p_name_ar IS NULL OR nullif(trim(p_name_ar), '') IS NULL
+     OR p_tax_rate IS NULL OR p_tax_rate < 0 OR p_tax_rate > 100
+     OR p_tax_rate::text IN ('NaN', 'Infinity', '-Infinity') THEN
+    RAISE EXCEPTION 'INVALID_CATALOG_ITEM';
+  END IF;
+
+  IF upper(coalesce(p_item_type, 'PRODUCT')) NOT IN ('PRODUCT', 'SERVICE') THEN
+    RAISE EXCEPTION 'INVALID_CATALOG_ITEM_TYPE';
+  END IF;
+
+  v_image_url := nullif(trim(coalesce(p_metadata->'catalog_public'->>'image_url', '')), '');
+  IF length(coalesce(v_image_url, '')) > 1500
+     OR (v_image_url IS NOT NULL AND v_image_url !~* '^https://') THEN
+    RAISE EXCEPTION 'INVALID_CATALOG_IMAGE_URL';
+  END IF;
+
+  BEGIN
+    v_compare_price := nullif(trim(coalesce(p_metadata->'catalog_public'->>'compare_price', '')), '')::numeric;
+  EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range THEN
+    RAISE EXCEPTION 'INVALID_COMPARE_PRICE';
+  END;
+
+  IF v_compare_price IS NOT NULL AND
+     (v_compare_price < 0 OR v_compare_price::text IN ('NaN', 'Infinity', '-Infinity')) THEN
+    RAISE EXCEPTION 'INVALID_COMPARE_PRICE';
+  END IF;
+
+  IF length(coalesce(p_metadata->'catalog_public'->>'category', '')) > 100
+     OR length(coalesce(p_metadata->'catalog_public'->>'unit', '')) > 40 THEN
+    RAISE EXCEPTION 'INVALID_CATALOG_METADATA';
+  END IF;
+
+  v_public := jsonb_strip_nulls(jsonb_build_object(
+    'category', nullif(trim(coalesce(p_metadata->'catalog_public'->>'category', '')), ''),
+    'unit', nullif(trim(coalesce(p_metadata->'catalog_public'->>'unit', '')), ''),
+    'image_url', v_image_url,
+    'compare_price', v_compare_price,
+    'track_stock', CASE
+      WHEN jsonb_typeof(p_metadata->'catalog_public'->'track_stock') = 'boolean'
+      THEN (p_metadata->'catalog_public'->>'track_stock')::boolean
+      ELSE false
+    END,
+    'is_available', CASE
+      WHEN jsonb_typeof(p_metadata->'catalog_public'->'is_available') = 'boolean'
+      THEN (p_metadata->'catalog_public'->>'is_available')::boolean
+      ELSE true
+    END
+  ));
+
+  IF p_id IS NULL THEN
+    -- Serialize item creation per business to prevent concurrent requests from
+    -- exceeding the published module limit of 150 active products/services.
+    PERFORM pg_advisory_xact_lock(hashtext(p_business_id::text)::bigint);
+    SELECT count(*)::integer INTO v_active_count
+      FROM public.catalog_items
+     WHERE business_id = p_business_id AND status = 'ACTIVE';
+    IF v_active_count >= 150 THEN
+      RAISE EXCEPTION 'CATALOG_ITEM_LIMIT_REACHED';
+    END IF;
+
+    INSERT INTO public.catalog_items(
+      tenant_id, business_id, branch_id, legacy_ref, item_type,
+      name_ar, name_en, description, sku, tax_rate, metadata
+    ) VALUES (
+      p_tenant_id, p_business_id, p_branch_id,
+      nullif(trim(p_legacy_ref), ''), upper(coalesce(p_item_type, 'PRODUCT')),
+      trim(p_name_ar), nullif(trim(p_name_en), ''), p_description, nullif(trim(p_sku), ''),
+      p_tax_rate, jsonb_strip_nulls(jsonb_build_object('source', left(coalesce(nullif(trim(p_metadata->>'source'), ''), 'MNTY_CATALOG_MANAGER'), 80), 'provider_kind', nullif(trim(coalesce(p_metadata->>'provider_kind', '')), ''), 'catalog_public', v_public))
+    )
+    RETURNING id INTO v_id;
+  ELSE
+    UPDATE public.catalog_items
+       SET branch_id = p_branch_id,
+           legacy_ref = nullif(trim(p_legacy_ref), ''),
+           item_type = upper(coalesce(p_item_type, item_type)),
+           name_ar = trim(p_name_ar),
+           name_en = nullif(trim(p_name_en), ''),
+           description = p_description,
+           sku = nullif(trim(p_sku), ''),
+           tax_rate = p_tax_rate,
+           metadata = jsonb_set(coalesce(metadata, '{}'::jsonb), '{catalog_public}', v_public, true),
+           updated_at = now()
+     WHERE id = p_id
+       AND tenant_id = p_tenant_id
+       AND business_id = p_business_id
+       AND (
+         branch_id = p_branch_id
+         OR (
+           branch_id IS NULL
+           AND EXISTS (
+             SELECT 1 FROM public.user_memberships m
+              WHERE m.user_id = auth.uid() AND m.tenant_id = p_tenant_id
+                AND m.status = 'ACTIVE' AND (m.business_id = p_business_id OR (upper(m.role::text) = 'OWNER' AND m.business_id IS NULL AND m.branch_id IS NULL))
+                AND m.branch_id IS NULL
+                AND upper(m.role) IN ('OWNER','ADMIN','BUSINESS_OWNER')
+           )
+         )
+         OR EXISTS (
+           SELECT 1 FROM public.user_memberships m
+            WHERE m.user_id = auth.uid() AND m.tenant_id = p_tenant_id
+              AND m.status = 'ACTIVE' AND upper(m.role) = 'SUPER_ADMIN'
+              AND m.business_id IS NULL
+              AND coalesce(m.permissions->>'scope','') = 'PLATFORM'
+              AND coalesce((m.permissions->>'full_control')::boolean,false) = true
+         )
+       )
+    RETURNING id INTO v_id;
+
+    IF v_id IS NULL THEN
+      RAISE EXCEPTION 'CATALOG_ITEM_NOT_FOUND';
+    END IF;
+  END IF;
+
+  RETURN jsonb_build_object('id', v_id);
+END
+$function$;
+
+CREATE OR REPLACE FUNCTION public.upsert_catalog_price_backend(p_tenant_id character varying, p_business_id uuid, p_catalog_item_id uuid, p_branch_id character varying, p_currency character varying, p_unit_price numeric, p_effective_from timestamp with time zone DEFAULT now(), p_effective_to timestamp with time zone DEFAULT NULL::timestamp with time zone)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_id uuid;
+  v_version bigint;
+  v_item_branch_id character varying;
+begin
+  perform public.mnty_require_confirmed_auth();
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'AUTH_REQUIRED';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.user_memberships m
+    WHERE m.user_id = auth.uid()
+      AND m.tenant_id = p_tenant_id
+      AND coalesce(m.status, 'ACTIVE') = 'ACTIVE'
+      AND (
+        (
+          upper(m.role) = 'SUPER_ADMIN'
+          AND coalesce(m.permissions->>'scope', '') = 'PLATFORM'
+          AND coalesce((m.permissions->>'full_control')::boolean, false) = true
+        )
+        OR (
+          upper(m.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'BUSINESS_OWNER')
+          AND (m.business_id = p_business_id OR (upper(m.role::text) = 'OWNER' AND m.business_id IS NULL AND m.branch_id IS NULL))
+          AND ((upper(m.role::text) = 'MANAGER' AND m.branch_id IS NOT NULL AND m.branch_id = p_branch_id) OR (upper(m.role::text) <> 'MANAGER' AND (m.branch_id IS NULL OR m.branch_id = p_branch_id)))
+        )
+      )
+  ) THEN
+    RAISE EXCEPTION 'CATALOG_WRITE_FORBIDDEN';
+  END IF;
+
+  SELECT ci.branch_id
+    INTO v_item_branch_id
+    FROM public.catalog_items ci
+   WHERE ci.id = p_catalog_item_id
+     AND ci.tenant_id = p_tenant_id
+     AND ci.business_id = p_business_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'CATALOG_ITEM_NOT_FOUND';
+  END IF;
+
+  -- A branch-owned item can only receive a price for the same branch.
+  -- Shared items (branch_id IS NULL) may still have global or branch-specific prices.
+  IF v_item_branch_id IS NOT NULL
+     AND p_branch_id IS DISTINCT FROM v_item_branch_id THEN
+    RAISE EXCEPTION 'CATALOG_ITEM_BRANCH_MISMATCH';
+  END IF;
+
+  IF p_branch_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1
+    FROM public.branches br
+    WHERE br.id = p_branch_id
+      AND br.tenant_id = p_tenant_id
+      AND br.business_id = p_business_id
+      AND upper(coalesce(br.status, '')) = 'ACTIVE'
+  ) THEN
+    RAISE EXCEPTION 'BRANCH_BUSINESS_MISMATCH';
+  END IF;
+
+  IF p_unit_price IS NULL OR p_unit_price < 0
+     OR p_unit_price::text IN ('NaN', 'Infinity', '-Infinity') THEN
+    RAISE EXCEPTION 'INVALID_PRICE';
+  END IF;
+
+  IF p_currency IS NULL OR upper(trim(p_currency)) !~ '^[A-Z]{3}
+DECLARE
+  v_mantigo integer;
+  v_confirmed_rpc_count integer;
+BEGIN
+  SELECT count(*) INTO v_mantigo
+  FROM pg_catalog.pg_proc p
+  JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname='public'
+    AND p.prosecdef
+    AND p.proname = ANY(ARRAY['accept_mantigo_bid_backend','confirm_mantigo_cash_payment_backend','create_mantigo_bid_backend','create_mantigo_ride_backend','create_mantigo_ride_backend_v2','expire_stale_mantigo_rides_backend','get_mantigo_admin_dashboard_backend','get_mantigo_admin_financial_report_backend','get_mantigo_captain_earnings_backend','list_mantigo_captain_rides_backend','list_mantigo_customer_rides_backend','list_open_mantigo_rides_backend','lock_mantigo_fare_backend','mantigo_rate_ride','match_mantigo_ride_backend','review_mantigo_captain_application','set_mantigo_financial_config_backend','settle_mantigo_captain_backend','submit_mantigo_captain_application','update_mantigo_captain_presence_backend','update_mantigo_trip_status_backend'])
+    AND pg_catalog.pg_get_functiondef(p.oid) ILIKE '%PERFORM public.mnty_require_confirmed_auth()%'
+    AND p.proconfig @> ARRAY['search_path=public, pg_temp'];
+
+  IF v_mantigo<>21 THEN
+    RAISE EXCEPTION 'RC935_MANTIGO_CONFIRMED_AUTH_GUARD_MISSING: expected 21, found %',v_mantigo;
+  END IF;
+
+  SELECT count(*) INTO v_confirmed_rpc_count
+  FROM pg_catalog.pg_proc p
+  JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname='public'
+    AND p.prosecdef
+    AND p.proname = ANY(ARRAY['accept_mantigo_bid_backend','confirm_mantigo_cash_payment_backend','create_mantigo_bid_backend','create_mantigo_ride_backend','create_mantigo_ride_backend_v2','expire_stale_mantigo_rides_backend','get_mantigo_admin_dashboard_backend','get_mantigo_admin_financial_report_backend','get_mantigo_captain_earnings_backend','list_mantigo_captain_rides_backend','list_mantigo_customer_rides_backend','list_open_mantigo_rides_backend','lock_mantigo_fare_backend','mantigo_rate_ride','match_mantigo_ride_backend','review_mantigo_captain_application','set_mantigo_financial_config_backend','settle_mantigo_captain_backend','submit_mantigo_captain_application','update_mantigo_captain_presence_backend','update_mantigo_trip_status_backend','claim_digital_page_payment_intent_backend','finalize_digital_page_payment_intent_backend','release_digital_page_payment_intent_claim_backend','submit_job_application_backend','assert_financial_membership','upsert_catalog_item_backend','upsert_catalog_price_backend'])
+    AND pg_catalog.pg_get_functiondef(p.oid) ILIKE '%PERFORM public.mnty_require_confirmed_auth()%'
+    AND p.proconfig @> ARRAY['search_path=public, pg_temp'];
+
+  IF v_confirmed_rpc_count<>28 THEN
+    RAISE EXCEPTION 'RC935_CONFIRMED_AUTH_RPC_GUARD_MISSING: expected 28, found %',v_confirmed_rpc_count;
+  END IF;
+
+  IF pg_catalog.pg_get_functiondef('public.mnty_platform_admin_assign_custom_role(uuid,uuid,character varying,uuid,character varying,boolean,uuid)'::pg_catalog.regprocedure)
+       NOT ILIKE '%TARGET_CONFIRMED_AUTH_USER_REQUIRED%' THEN
+    RAISE EXCEPTION 'RC935_PLATFORM_ROLE_TARGET_MUST_BE_PERMANENT_AUTH_USER';
+  END IF;
+
+  IF pg_catalog.pg_get_functiondef('public.mnty_platform_admin_manage_membership(uuid,text,text)'::pg_catalog.regprocedure)
+       NOT ILIKE '%TARGET_CONFIRMED_AUTH_USER_REQUIRED%' THEN
+    RAISE EXCEPTION 'RC935_PLATFORM_MEMBERSHIP_TARGET_MUST_BE_PERMANENT_AUTH_USER';
+  END IF;
+
+  IF (SELECT count(*) FROM pg_catalog.pg_proc p
+      WHERE p.oid='public.mnty_business_employee_upsert(character varying,uuid,uuid,text,text,text,uuid,text,jsonb,character varying,uuid)'::pg_catalog.regprocedure
+        AND (length(pg_catalog.pg_get_functiondef(p.oid))-length(replace(pg_catalog.pg_get_functiondef(p.oid),'u.is_anonymous is false','')))/length('u.is_anonymous is false')>=2)<>1 THEN
+    RAISE EXCEPTION 'RC935_EMPLOYEE_TARGET_MUST_BE_PERMANENT_AUTH_USER';
+  END IF;
+
+  IF pg_catalog.has_function_privilege('anon','public.mnty_require_confirmed_auth()','EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('authenticated','public.mnty_require_confirmed_auth()','EXECUTE') THEN
+    RAISE EXCEPTION 'RC935_CONFIRMED_AUTH_HELPER_ACL_INVALID';
+  END IF;
+END;
+$postflight$;
+
+COMMIT;
+ THEN
+    RAISE EXCEPTION 'INVALID_CURRENCY';
+  END IF;
+
+  -- Serialize version allocation for this exact item/branch scope.
+  -- The unique expression index below remains the final race-safety guard.
+  PERFORM pg_advisory_xact_lock(
+    hashtextextended(p_catalog_item_id::text || '|' || coalesce(p_branch_id, ''), 0)
+  );
+
+  SELECT coalesce(max(version), 0) + 1
+    INTO v_version
+    FROM public.catalog_item_prices
+   WHERE catalog_item_id = p_catalog_item_id
+     AND coalesce(branch_id, '') = coalesce(p_branch_id, '');
+
+  INSERT INTO public.catalog_item_prices(
+    tenant_id, catalog_item_id, branch_id, currency, unit_price,
+    version, effective_from, effective_to
+  ) VALUES (
+    p_tenant_id, p_catalog_item_id, p_branch_id, upper(trim(p_currency)),
+    p_unit_price, v_version, coalesce(p_effective_from, now()), p_effective_to
+  )
+  RETURNING id INTO v_id;
+
+  RETURN jsonb_build_object('id', v_id, 'version', v_version);
+END
+$function$;
 DO $postflight$
 DECLARE
   v_mantigo integer;
