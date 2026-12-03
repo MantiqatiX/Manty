@@ -102,7 +102,13 @@ BEGIN
         pg_catalog.jsonb_typeof(m.permissions #> '{modules,ORDERS}') IS DISTINCT FROM 'array'
         OR EXISTS (
           SELECT 1
-          FROM pg_catalog.jsonb_array_elements_text(m.permissions #> '{modules,ORDERS}') AS action(value)
+          FROM pg_catalog.jsonb_array_elements_text(
+            CASE
+              WHEN pg_catalog.jsonb_typeof(m.permissions #> '{modules,ORDERS}') = 'array'
+                THEN m.permissions #> '{modules,ORDERS}'
+              ELSE '[]'::jsonb
+            END
+          ) AS action(value)
           WHERE pg_catalog.lower(action.value) IN ('update', 'write', 'manage')
         )
       )
