@@ -228,6 +228,10 @@ export const MarketplaceHome: React.FC = () => {
   );
   const openSearch = () => setCurrentView('directory');
   const enableNearbyAdTargeting = (): void => {
+    if (!window.isSecureContext) {
+      setAdLocationStatus('unavailable');
+      return;
+    }
     if (!navigator.geolocation) {
       setAdLocationStatus('unavailable');
       return;
@@ -246,6 +250,9 @@ export const MarketplaceHome: React.FC = () => {
           return;
         }
         setAdCoordinates({ latitude, longitude });
+        // A fresh GPS consent supersedes an older manual region choice for this
+        // request only; do not send a stale Markaz alongside the visitor's GPS.
+        setAdGeography({ governorate: null, centerCode: null });
         setAdLocationStatus('ready');
       },
       () => {
