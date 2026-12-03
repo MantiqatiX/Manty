@@ -246,7 +246,9 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'RC943_AUTHENTICATED_COLUMN_WRITE_PRIVILEGE_REMAINS';
   END IF;
-  IF NOT pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','profile_image_path','UPDATE') THEN
+  IF NOT pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','profile_image_path','UPDATE')
+     OR NOT pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','settings','UPDATE')
+     OR NOT pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','updated_at','UPDATE') THEN
     RAISE EXCEPTION 'RC943_PROVIDER_OWNER_LOST_PROFILE_BRANDING_UPDATE';
   END IF;
 END
