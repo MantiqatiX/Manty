@@ -19,6 +19,8 @@ if (mode === "campaign") {
   assert.equal(migration.split("(select (auth.jwt() ->> 'is_anonymous')::boolean) is ").length - 1, 5,
     "all five campaign authorization checks must require an explicit false claim");
   assert.ok(!migration.includes("coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false)"));
+  assert.ok(test.includes("campaign creation accepted NULL is_anonymous claim"),
+    "explicit NULL claim regression must remain present");
   for (const phrase of [
     "missing is_anonymous claim was accepted by marketing business helper",
     "campaign creation accepted missing is_anonymous claim",
@@ -59,6 +61,9 @@ if (mode === "campaign") {
   assert.ok(scope.includes("requester_business_id is null"));
   assert.ok(scope.includes("revoke insert, update, delete"));
   assert.ok(scope.includes("grant update (profile_image_path, settings, updated_at)"));
+  assert.ok(scope.includes('drop policy if exists "Owners view own marketing provider profile"'));
+  assert.ok(scope.includes('drop policy if exists "Owners update own provider profile branding"'),
+    "forward migration must be idempotent after RC116 has already run");
   for (const phrase of [
     "missing is_anonymous claim created a CRM lead",
     "missing is_anonymous claim updated a provider profile",
