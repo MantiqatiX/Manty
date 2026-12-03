@@ -1509,7 +1509,7 @@ try {
         page.waitForEvent('download'),
         page.getByRole('button', { name: 'تصدير ملخص CSV', exact: true }).click(),
       ]);
-      assert.match(reportDownload.suggestedFilename(), /^mantiqatix-operational-report-\\d{4}-\\d{2}-\\d{2}\\.csv$/);
+      assert.match(reportDownload.suggestedFilename(), /^mantiqatix-operational-report-\d{4}-\d{2}-\d{2}\.csv$/);
       const reportDownloadPath = await reportDownload.path();
       assert.ok(reportDownloadPath, 'aggregate operational CSV must be written by the browser');
       const reportCsv = readFileSync(reportDownloadPath, 'utf8');
