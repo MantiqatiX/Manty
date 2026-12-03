@@ -219,8 +219,6 @@ export const AdminDashboard: React.FC = () => {
 
   // Admin WhatsApp & Password Settings
   const [adminPhone, setAdminPhone] = useState(adminSettings.adminWhatsApp);
-  const [settingsSaving, setSettingsSaving] = useState(false);
-  const [settingsFeedback, setSettingsFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Payment gateway configuration is intentionally unavailable in the catalog pilot.
   const [selectedPaymobBiz, setSelectedPaymobBiz] = useState<Business | null>(null);
@@ -1049,6 +1047,9 @@ export const AdminDashboard: React.FC = () => {
          ========================================================================= */}
       {activeAdminTab === 'taxonomy' && (
         <div className="space-y-6">
+          <div role="status" data-testid="taxonomy-write-disabled" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-950">
+            **معاينة التصنيفات للقراءة فقط:** بيانات الأنشطة والمجموعات والتخصصات متاحة للمراجعة، لكن الإضافة والحذف متوقفان مؤقتًا حتى توفير حفظ ذري يحدّث الإعدادات ويسجل التدقيق في المعاملة نفسها. لم يُرسل أي تعديل.
+          </div>
           <div className="bg-gradient-to-r from-[#3a0000] via-[#7a0000] to-[#3a0000] border border-[#f6c04d]/25 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -1236,17 +1237,7 @@ export const AdminDashboard: React.FC = () => {
                         </td>
                         <td className="py-3 px-4 text-center">
                           {cat.isCustom ? (
-                            <button
-                              onClick={() => {
-                                if (window.confirm(`هل أنت متأكد من حذف تصنيف (${cat.name})؟`)) {
-                                  void deleteCategory(cat.id).catch((error) => window.alert(error instanceof Error ? error.message : 'تعذر حذف التصنيف من إعدادات المنصة.'));
-                                }
-                              }}
-                              className="text-rose-500 hover:text-rose-700 font-bold p-1"
-                              title="حذف هذا التصنيف المخصص"
-                            >
-                              <Trash2 className="w-4 h-4 inline" />
-                            </button>
+                            <span data-testid="taxonomy-delete-disabled" className="text-amber-700 text-[10px] font-bold" title="الحذف متوقف حتى نشر حفظ ذري مع سجل التدقيق">الحذف موقوف مؤقتًا</span>
                           ) : (
                             <span className="text-slate-400 text-[10px]">نظام أساسي</span>
                           )}
@@ -1841,6 +1832,9 @@ export const AdminDashboard: React.FC = () => {
          ========================================================================= */}
       {activeAdminTab === 'settings' && (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6">
+          <div role="status" data-testid="platform-settings-write-disabled" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-950">
+            إعدادات المنصة معروضة للمراجعة فقط. الحفظ موقوف حتى يضمن الخادم حفظ الإعدادات وسجل التدقيق في معاملة واحدة قابلة للتراجع.
+          </div>
           <div>
             <h3 className="font-extrabold text-lg text-slate-900">
               إعدادات إدارة منصة MantiqatiX والواتساب الرسمي
@@ -1861,8 +1855,10 @@ export const AdminDashboard: React.FC = () => {
                   type="tel"
                   dir="ltr"
                   value={adminPhone}
-                  onChange={(e) => setAdminPhone(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-3 py-2.5 text-xs text-slate-900 text-right font-bold"
+                  disabled
+                  aria-disabled="true"
+                  data-testid="platform-settings-whatsapp-readonly"
+                  className="w-full bg-slate-100 border border-slate-200 rounded-xl pr-10 pl-3 py-2.5 text-xs text-slate-500 text-right font-bold cursor-not-allowed"
                 />
               </div>
               <p className="text-[11px] text-slate-400 mt-1">
@@ -1895,32 +1891,12 @@ export const AdminDashboard: React.FC = () => {
           <div className="pt-4 flex justify-end">
             <button
               type="button"
-              disabled={settingsSaving}
-              onClick={async () => {
-                if (settingsSaving) return;
-                setSettingsFeedback(null);
-                const phoneDigits = adminPhone.replace(/\D/g, '');
-                if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-                  setSettingsFeedback({ type: 'error', message: 'أدخل رقم واتساب صحيحًا من 10 إلى 15 رقمًا.' });
-                  return;
-                }
-                setSettingsSaving(true);
-                try {
-                  await updateAdminSettings({
-                    adminWhatsApp: adminPhone.trim(),
-                    currency: 'ج.م',
-                    platformName: 'MantiqatiX',
-                  });
-                  setSettingsFeedback({ type: 'success', message: 'أكد الخادم حفظ إعدادات المنصة في قاعدة الإنتاج.' });
-                } catch (error) {
-                  setSettingsFeedback({ type: 'error', message: error instanceof Error ? error.message : 'تعذر حفظ الإعدادات لدى الخادم؛ لم يتم اعتماد التغيير.' });
-                } finally {
-                  setSettingsSaving(false);
-                }
-              }}
-              className="bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-black text-xs px-6 py-2.5 rounded-xl shadow-md cursor-pointer"
+              disabled
+              aria-disabled="true"
+              data-testid="platform-settings-save-disabled"
+              className="bg-slate-300 text-slate-600 font-black text-xs px-6 py-2.5 rounded-xl cursor-not-allowed"
             >
-              {settingsSaving ? 'جارٍ حفظ الإعدادات...' : 'حفظ إعدادات المنصة'}
+              الحفظ متوقف مؤقتًا لحماية سجل التدقيق
             </button>
           </div>
         </div>
