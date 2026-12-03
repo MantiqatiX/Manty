@@ -116,10 +116,10 @@
   },
   "required_release_migration_ledger_check": {
     "status": "VERIFIED_NOT_APPLIED",
-    "checked_at": "2026-11-30",
-    "method": "Direct read-only SQL intersection of the 89 immutable source version IDs against all 315 rows in Production supabase_migrations.schema_migrations on 2026-11-30. Exact IDs matched: 0; missing exact IDs: 89. This does not prove all physical effects are absent. Five 2026-11-28 media source/ledger aliases remain exactly matched as documented separately.",
-    "live_ledger_count": 315,
-    "latest_live_version": "20261128075604",
+    "checked_at": "2026-12-03",
+    "method": "Direct read-only intersection of the 89 immutable source version IDs against all 328 rows in Production supabase_migrations.schema_migrations on 2026-12-03. Exact IDs matched: 0; missing exact IDs: 89. This does not prove all physical effects are absent; reconcile aliases and exact object/statement effects separately.",
+    "live_ledger_count": 328,
+    "latest_live_version": "20261203195847",
     "expected_migration_versions": 89,
     "found_in_live_ledger": 0,
     "required_versions": [
@@ -305,7 +305,7 @@
       "20261127235334"
     ],
     "recorded_required_versions": [],
-    "interpretation": "None of the 89 exact required source-version identifiers is recorded in the 315-row live ledger. This is an identity gap, not proof every corresponding physical effect is absent. Five additional media source migrations are confirmed byte-for-byte aliases of existing live rows under alternate version identifiers; they are not part of the 89-version contract and must not be replayed or given duplicate ledger rows. The three older known aliases remain separate and require their documented controlled review/repair process. Never fabricate ledger rows or blindly replay migrations against Production. RC928, RC117 forward repair, RC929, RC930 and RC932 remain outside this exact-ID result unless separately proven applied.",
+    "interpretation": "None of the 89 exact required source-version identifiers is recorded in the current 328-row live ledger. This is an identity gap, not proof that every corresponding physical effect is absent. Confirmed source aliases and forward repairs must be reconciled by exact stored statement and physical-object evidence; never synthesize ledger rows or replay aliases.",
     "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json"
   },
   "critical_edge_function_source_parity_check": {
@@ -8953,5 +8953,32 @@
     "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json",
     "disposition": "READ_ONLY / BLOCKED / NOT CERTIFIED"
   },
-  "production_change_boundary_2026_11_30": "NONE — all Production database and Edge checks read-only; no migrations, DDL, RLS/GRANT, Auth, Storage, Edge deployments, payments, wallet, settlement, or customer/business records changed."
+  "production_change_boundary_2026_11_30": "NONE — all Production database and Edge checks read-only; no migrations, DDL, RLS/GRANT, Auth, Storage, Edge deployments, payments, wallet, settlement, or customer/business records changed.",
+  "current_production_readback_20261203": {
+    "checked_at": "2026-12-03",
+    "method": "Read-only Supabase migration inventory and targeted catalog/Edge/RPC/Realtime/Advisor inspection.",
+    "live_ledger_count": 328,
+    "latest_live_version": "20261203195847",
+    "latest_live_name": "platform_admin_helper_registry_only",
+    "required_source_versions": 89,
+    "required_exact_versions_found": 0,
+    "required_exact_versions_missing": 89,
+    "production_edge_functions_compared": [
+      "catalog-admin",
+      "catalog-platform-admin",
+      "public-catalog",
+      "public-catalog-directory"
+    ],
+    "production_edge_entrypoints_byte_identical_to_current_main": 0,
+    "realtime_publication_tables": [
+      "approval_requests",
+      "mantigo_bids",
+      "mantigo_rides",
+      "notifications",
+      "order_status_history"
+    ],
+    "offline_sync": "sync_logs exists; no dedicated offline/outbox/replay RPC or outbox table found in inspected public schema/function inventory.",
+    "safety": "Read-only only; no Production writes, migrations, grants, RLS/Auth changes, Storage changes, Edge deployments or financial actions.",
+    "evidence_ref": "docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md"
+  }
 }
