@@ -1,10 +1,37 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const migration=readFileSync("supabase/migrations/20261204030000_rc935_mantigo_confirmed_auth_rpc_guard.sql","utf8");
 const fixture=readFileSync("supabase/tests/rc935_confirmed_auth_rpc_fixture.sql","utf8");
 const integration=readFileSync("supabase/tests/rc935_confirmed_auth_rpc_integration.sql","utf8");
 const workflow=readFileSync(".github/workflows/module-professionalization.yml","utf8");
+
+const expectedOriginalFunctionMd5 = {
+  "accept_mantigo_bid_backend": "79bb70ff90241755a3c378753b409244",
+  "confirm_mantigo_cash_payment_backend": "bc6b9145762ab19c29af0da64408c67d",
+  "create_mantigo_bid_backend": "c0ddd541dc8ab5fd06229cf6413ad8da",
+  "create_mantigo_ride_backend": "14caf781b28a433401a23ba1b40731ab",
+  "create_mantigo_ride_backend_v2": "81c71775dc3f1f458aee3110595b1ba6",
+  "expire_stale_mantigo_rides_backend": "09118aef654630478ccd2a46d5ad42b0",
+  "get_mantigo_admin_dashboard_backend": "e70fa7e89df3b3c9780b91ea8f4706ee",
+  "get_mantigo_admin_financial_report_backend": "70c62a8010ec2ecfff59c4ee3c4426b5",
+  "get_mantigo_captain_earnings_backend": "7c71e041ecffbc1f81c9ac5bba0de02c",
+  "list_mantigo_captain_rides_backend": "75e3c896150e7cbfc1e69a884c16347a",
+  "list_mantigo_customer_rides_backend": "5fdf22a5b61025ebc98f0297d092019e",
+  "list_open_mantigo_rides_backend": "f7e035f268f5c3497c3bdc5390a66187",
+  "lock_mantigo_fare_backend": "22b0ab147912da2c65f800f7eb0bb6cd",
+  "mantigo_rate_ride": "23b679c2df1d7650c1566c03aa36a240",
+  "match_mantigo_ride_backend": "27c5513e8fc30e3b0cf30d4738fe3e64",
+  "mnty_business_employee_upsert": "04aec48565016fc4fdcff7fe83e56b8a",
+  "mnty_platform_admin_assign_custom_role": "c74133f7b1a46beed662116957806450",
+  "review_mantigo_captain_application": "c2d180cf2addc02d96b11542fbb42ee6",
+  "set_mantigo_financial_config_backend": "49391d4d3e9dd642498d520db2a4d274",
+  "settle_mantigo_captain_backend": "87813956826cb6edafeaa6fe02fdd94f",
+  "submit_mantigo_captain_application": "6cee000f731229b62463b8fa0b7ea18c",
+  "update_mantigo_captain_presence_backend": "257dac36c6b6dd8734fea665ac5d069d",
+  "update_mantigo_trip_status_backend": "288bbdd1859939efa91586ca3fd5074d"
+};
 
 const mantigoFunctions=[
 "accept_mantigo_bid_backend","confirm_mantigo_cash_payment_backend","create_mantigo_bid_backend",
@@ -15,6 +42,25 @@ const mantigoFunctions=[
 "set_mantigo_financial_config_backend","settle_mantigo_captain_backend","submit_mantigo_captain_application",
 "update_mantigo_captain_presence_backend","update_mantigo_trip_status_backend"
 ];
+
+function restoredOriginalMd5(name) {
+  const start = migration.indexOf("CREATE OR REPLACE FUNCTION public." + name + "(");
+  assert.ok(start >= 0, "missing function definition: " + name);
+  const open = migration.indexOf("AS $function$", start);
+  const close = migration.indexOf("$function$", open + "AS $function$".length);
+  assert.ok(open > start && close > open, "missing function delimiter: " + name);
+  let source = migration.slice(start, close + "$function$".length).trim();
+  if (name === "mnty_platform_admin_assign_custom_role") {
+    source = source.replace("  if not exists (\n    select 1 from auth.users u\n    where u.id=p_user_id and u.is_anonymous is false\n  ) then\n    raise exception 'TARGET_CONFIRMED_AUTH_USER_REQUIRED';\n  end if;\n", "");
+  } else if (name === "mnty_business_employee_upsert") {
+    source = source.replaceAll("and u.is_anonymous is false and ", "and ");
+  } else {
+    source = source.replace("  perform public.mnty_require_confirmed_auth();\n", "");
+    source = source.replace("SET search_path TO 'public', 'pg_temp'", "SET search_path TO 'public'");
+  }
+  return createHash("md5").update(source, "utf8").digest("hex");
+}
+
 const checks=[
  ["RC935 is transactional",migration.startsWith("-- RC935") && /BEGIN;[\s\S]*COMMIT;\s*$/.test(migration)],
  ["RC935 requires RC933 and RC934",migration.includes("RC935_REQUIRES_RC933") && migration.includes("RC935_REQUIRES_RC934")],
@@ -23,6 +69,7 @@ const checks=[
  ["helper is not executable by anon/service_role and is granted to authenticated",migration.includes("REVOKE ALL ON FUNCTION public.mnty_require_confirmed_auth() FROM PUBLIC,anon,service_role") && migration.includes("GRANT EXECUTE ON FUNCTION public.mnty_require_confirmed_auth() TO authenticated")],
  ["all 21 MantiGO SECURITY DEFINER RPCs call the confirmed-auth helper",mantigoFunctions.every(n=>{const i=migration.indexOf("CREATE OR REPLACE FUNCTION public."+n+"(");if(i<0)return false;const e=migration.indexOf("$function$;",i);return e>i && migration.slice(i,e).includes("PERFORM public.mnty_require_confirmed_auth();");})],
  ["all 21 MantiGO RPCs preserve RC934 public,pg_temp search_path",mantigoFunctions.every(n=>{const i=migration.indexOf("CREATE OR REPLACE FUNCTION public."+n+"(");const e=migration.indexOf("$function$;",i);return i>=0 && migration.slice(i,e).includes("SET search_path TO 'public', 'pg_temp'");})],
+ ["all 23 original function bodies are byte-preserved except the explicit guard/path edits",Object.entries(expectedOriginalFunctionMd5).every(([name,md5])=>restoredOriginalMd5(name)===md5)],
  ["platform role assignment rejects anonymous target users",migration.includes("TARGET_CONFIRMED_AUTH_USER_REQUIRED") && migration.includes("u.is_anonymous is false")],
  ["business employee assignment requires a permanent confirmed-email target",((migration.match(/u.is_anonymous is false/g)||[]).length>=2)],
  ["fixture creates permanent and anonymous Auth identities",fixture.includes("is_anonymous boolean NOT NULL") && fixture.includes("30000000-0000-4000-8000-000000000001") && fixture.includes("30000000-0000-4000-8000-000000000002")],
