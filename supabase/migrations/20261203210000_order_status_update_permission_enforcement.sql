@@ -124,19 +124,29 @@ BEGIN
         )
       )
       AND (
+        -- Only a fully unscoped OWNER/ADMIN retains tenant-wide branch access.
         (
           pg_catalog.upper(m.role) IN ('OWNER', 'ADMIN')
-          AND (m.business_id IS NULL OR m.business_id = v_order.business_id)
-          AND (m.branch_id IS NULL OR m.branch_id = v_order.branch_id)
+          AND m.business_id IS NULL
+          AND m.branch_id IS NULL
         )
         OR
+        -- Every partially/business-scoped OWNER or ADMIN must match both
+        -- the order business and its exact branch (including NULL = NULL).
+        (
+          pg_catalog.upper(m.role) IN ('OWNER', 'ADMIN')
+          AND m.business_id = v_order.business_id
+          AND m.branch_id IS NOT DISTINCT FROM v_order.branch_id
+        )
+        OR
+        -- Operational memberships are always exact business + exact branch.
         (
           pg_catalog.upper(m.role) IN (
             'MANAGER', 'STAFF', 'CASHIER', 'DRIVER',
             'BUSINESS_OWNER', 'SERVICE_PROVIDER', 'EMPLOYEE', 'BRANCH_MANAGER'
           )
           AND m.business_id = v_order.business_id
-          AND (m.branch_id IS NULL OR m.branch_id = v_order.branch_id)
+          AND m.branch_id IS NOT DISTINCT FROM v_order.branch_id
         )
       )
     ORDER BY
