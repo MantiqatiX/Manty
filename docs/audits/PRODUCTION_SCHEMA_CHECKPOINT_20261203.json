@@ -130,7 +130,7 @@
         }
       }
     ],
-    "current_required_contract_count": 93,
+    "current_required_contract_count": 94,
     "current_exact_ids_found": 2,
     "current_exact_ids_missing": [
       "20261009120000",
@@ -223,7 +223,8 @@
       "20261127010000",
       "20261127235334",
       "20261204010000",
-      "20261204020000"
+      "20261204020000",
+      "20261204030000"
     ],
     "current_required_contract_updated_at": "2026-12-04"
   },
