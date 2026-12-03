@@ -1258,7 +1258,7 @@ CREATE OR REPLACE FUNCTION public.claim_digital_page_payment_intent_backend(p_or
  RETURNS TABLE(id uuid, user_id uuid, amount numeric, currency text, payment_status text, fulfillment_status text, pricing_hash text, provider_intent_id text, title text, page_type text, claim_status text)
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp', 'pg_temp'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 declare
   v_order public.digital_page_orders%rowtype;
@@ -1334,7 +1334,7 @@ CREATE OR REPLACE FUNCTION public.finalize_digital_page_payment_intent_backend(p
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp', 'pg_temp'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 declare
   v_claim jsonb;
@@ -1418,7 +1418,7 @@ CREATE OR REPLACE FUNCTION public.release_digital_page_payment_intent_claim_back
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp', 'pg_temp'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 begin
   perform public.mnty_require_confirmed_auth();
@@ -1442,7 +1442,7 @@ CREATE OR REPLACE FUNCTION public.submit_job_application_backend(p_user_id uuid,
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp', 'pg_temp'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 declare v_id uuid;
 begin
