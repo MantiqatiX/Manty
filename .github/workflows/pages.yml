@@ -698,12 +698,10 @@ jobs:
           MANTIQUATIX_E2E_BASE_URL="${ROOT_URL}" \
           node apps/catalog-frontend/tests/activity-share-dialog.browser.e2e.mjs
 
-  # Informational PR probe only: the current live site predates this branch, so a
-  # missing 404 redirect cannot block the release that introduces it. The deploy job
-  # repeats this browser check after the new Pages artifact has actually been deployed.
+  # Manual diagnostic for a non-production ref only. The production deploy job
+  # performs the authoritative browser redirect check after publishing the new 404.html.
   deployed-origin-redirect-regression:
-    if: github.event_name == 'pull_request'
-    continue-on-error: true
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
