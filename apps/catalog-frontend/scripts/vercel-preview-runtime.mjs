@@ -68,5 +68,5 @@ export function renderVercelPreviewConfig(config) {
     "window.MNTY_SUPPORT = { whatsapp: '' };",
     "window.MNTY_DATA_SOURCE = 'DEMO_SUPABASE';",
     '',
-  ].join('\\n');
+  ].join('\n');
 }
