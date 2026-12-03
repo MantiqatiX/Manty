@@ -1,0 +1,835 @@
+{
+  "schema_version": 1,
+  "project_id": "moyhiluyhjsujhwlyeuu",
+  "checked_at": "2026-12-03",
+  "method": "Read-only PostgreSQL catalog inspection with exact contract-aware checks: to_regprocedure for signatures; pg_proc for bare function names; to_regclass for relations; information_schema.columns for known columns; pg_class/pg_constraint for indexes/constraints; pg_trigger scoped to the exact owning table for trigger objects. No application rows were selected.",
+  "expected_objects": 79,
+  "present": 37,
+  "missing": 42,
+  "groups": {
+    "core": {
+      "total": 32,
+      "present": 11,
+      "missing": 21,
+      "missing_objects": [
+        {
+          "name": "public.claim_subscription_provider_intent_creation_backend",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.create_purchase_order_with_lines_backend",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.create_subscription_payment_intent_claimable_backend",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.erp_purchase_order_lines",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.erp_purchase_order_lines_scope_idx",
+          "kind": "index_or_constraint"
+        },
+        {
+          "name": "public.erp_purchase_orders_business_order_number_uidx",
+          "kind": "index_or_constraint"
+        },
+        {
+          "name": "public.finalize_digital_page_payment_intent_backend(uuid,uuid,text,text,text)",
+          "kind": "function_signature"
+        },
+        {
+          "name": "public.journal_entries_tenant_entry_number_uidx",
+          "kind": "index_or_constraint"
+        },
+        {
+          "name": "public.journal_entry_lines_entry_line_uidx",
+          "kind": "index_or_constraint"
+        },
+        {
+          "name": "public.mantigo_payment_provider_events",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.post_financial_journal_atomic_backend",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.process_verified_mantigo_payment_backend",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.process_verified_provider_payment_failure",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.process_verified_subscription_payment_backend",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.process_verified_subscription_payment_failure",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.receive_purchase_stock_atomic_backend",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.receive_purchase_stock_with_order_line_backend",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.review_directory_listing_claim_atomic(uuid,text,uuid,text,uuid,boolean,boolean)",
+          "kind": "function_signature"
+        },
+        {
+          "name": "public.set_purchase_order_lines_backend",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.smm_wallet_transactions_reference_type_uidx",
+          "kind": "index_or_constraint"
+        },
+        {
+          "name": "public.uq_payment_intents_one_active_per_order",
+          "kind": "relation_or_function_missing"
+        }
+      ]
+    },
+    "payment": {
+      "total": 14,
+      "present": 3,
+      "missing": 11,
+      "missing_objects": [
+        {
+          "name": "public.claim_subscription_provider_intent_creation_backend(uuid,uuid)",
+          "kind": "function_signature"
+        },
+        {
+          "name": "public.create_subscription_payment_intent_claimable_backend(uuid,text,text,text,text,uuid)",
+          "kind": "function_signature"
+        },
+        {
+          "name": "public.process_verified_mantigo_payment_backend(text,text,text,boolean,numeric,text,text,jsonb)",
+          "kind": "function_signature"
+        },
+        {
+          "name": "public.process_verified_provider_payment_failure(text,text,text,text,text,text,boolean,numeric,text,text,text,jsonb)",
+          "kind": "function_signature"
+        },
+        {
+          "name": "public.process_verified_subscription_payment_backend(text,text,uuid,text,numeric,text,text,boolean,jsonb)",
+          "kind": "function_signature"
+        },
+        {
+          "name": "public.process_verified_subscription_payment_failure(text,text,uuid,text,numeric,text,text,boolean,jsonb)",
+          "kind": "function_signature"
+        },
+        {
+          "name": "public.subscription_payment_intents.client_secret_ciphertext",
+          "kind": "trigger_or_column_missing"
+        },
+        {
+          "name": "public.subscription_payment_intents.client_secret_iv",
+          "kind": "trigger_or_column_missing"
+        },
+        {
+          "name": "public.subscription_payment_intents.client_secret_key_version",
+          "kind": "trigger_or_column_missing"
+        },
+        {
+          "name": "public.subscription_payment_intents.provider_creation_claimed_at",
+          "kind": "trigger_or_column_missing"
+        },
+        {
+          "name": "public.subscription_payment_intents.provider_creation_state",
+          "kind": "trigger_or_column_missing"
+        }
+      ]
+    },
+    "control": {
+      "total": 33,
+      "present": 23,
+      "missing": 10,
+      "missing_objects": [
+        {
+          "name": "public.businesses.mnty_business_default_images",
+          "kind": "trigger_or_column_missing"
+        },
+        {
+          "name": "public.catalog_items.mnty_catalog_item_default_image",
+          "kind": "trigger_or_column_missing"
+        },
+        {
+          "name": "public.marketing_services.image_source",
+          "kind": "trigger_or_column_missing"
+        },
+        {
+          "name": "public.marketing_services.image_url",
+          "kind": "trigger_or_column_missing"
+        },
+        {
+          "name": "public.marketing_services.mnty_marketing_service_default_image",
+          "kind": "trigger_or_column_missing"
+        },
+        {
+          "name": "public.mnty_default_business_images_trigger",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.mnty_default_catalog_item_image_trigger",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.mnty_default_image_url",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.mnty_default_marketing_service_image_trigger",
+          "kind": "relation_or_function_missing"
+        },
+        {
+          "name": "public.ux_user_memberships_user_business_branch_nullsafe",
+          "kind": "relation_or_function_missing"
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "group_name": "control",
+      "object_name": "public.business_employees",
+      "observed_kind": "relation",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.business_employees_business_status_idx",
+      "observed_kind": "index_or_constraint",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.business_employees_email_per_business_unique",
+      "observed_kind": "index_or_constraint",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.business_employees_user_active_idx",
+      "observed_kind": "index_or_constraint",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.business_job_positions",
+      "observed_kind": "relation",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.business_job_positions_business_active_idx",
+      "observed_kind": "index_or_constraint",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.businesses.mnty_business_default_images",
+      "observed_kind": "trigger",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.catalog_items.mnty_catalog_item_default_image",
+      "observed_kind": "trigger",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.marketing_services.image_source",
+      "observed_kind": "column",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.marketing_services.image_url",
+      "observed_kind": "column",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.marketing_services.mnty_marketing_service_default_image",
+      "observed_kind": "trigger",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_business_employee_list",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_business_employee_position_upsert",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_business_employee_upsert",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_default_business_images_trigger",
+      "observed_kind": "function_name",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_default_catalog_item_image_trigger",
+      "observed_kind": "function_name",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_default_image_url",
+      "observed_kind": "function_name",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_default_marketing_service_image_trigger",
+      "observed_kind": "function_name",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_admin_assign_custom_role",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_admin_list_audit",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_admin_list_businesses",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_admin_list_custom_roles",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_admin_list_people",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_admin_list_role_assignments",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_admin_manage_business",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_admin_manage_membership",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_admin_upsert_custom_role",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.mnty_platform_has_permission",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.platform_custom_roles",
+      "observed_kind": "relation",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.platform_role_assignments",
+      "observed_kind": "relation",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.platform_role_assignments_active_unique",
+      "observed_kind": "index_or_constraint",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.platform_role_assignments_user_scope_idx",
+      "observed_kind": "index_or_constraint",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "control",
+      "object_name": "public.ux_user_memberships_user_business_branch_nullsafe",
+      "observed_kind": "index_or_constraint",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "private.platform_admins",
+      "observed_kind": "relation",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.claim_subscription_provider_intent_creation_backend",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.create_purchase_order_with_lines_backend",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.create_subscription_payment_intent_claimable_backend",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.erp_purchase_order_lines",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.erp_purchase_order_lines_scope_idx",
+      "observed_kind": "index_or_constraint",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.erp_purchase_orders_business_order_number_uidx",
+      "observed_kind": "index_or_constraint",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.expire_stale_mantigo_rides_backend",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.finalize_digital_page_payment_intent_backend(uuid,uuid,text,text,text)",
+      "observed_kind": "function_signature",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.get_mantigo_admin_dashboard_backend",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.get_mantigo_admin_financial_report_backend",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.is_platform_admin()",
+      "observed_kind": "function_signature",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.journal_entries_tenant_entry_number_uidx",
+      "observed_kind": "index_or_constraint",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.journal_entry_lines_entry_line_uidx",
+      "observed_kind": "index_or_constraint",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.mantigo_payment_provider_events",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.mnty_can_platform_admin",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.post_financial_journal_atomic_backend",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.process_verified_digital_page_payment_backend",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.process_verified_mantigo_payment_backend",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.process_verified_provider_payment",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.process_verified_provider_payment_failure",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.process_verified_subscription_payment_backend",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.process_verified_subscription_payment_failure",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.receive_purchase_stock_atomic_backend",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.receive_purchase_stock_with_order_line_backend",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.review_directory_listing_claim_atomic(uuid,text,uuid,text,uuid,boolean,boolean)",
+      "observed_kind": "function_signature",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.set_purchase_order_lines_backend",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.settle_mantigo_captain_backend",
+      "observed_kind": "function_name",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.smm_wallet_transactions_reference_type_uidx",
+      "observed_kind": "index_or_constraint",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.update_medical_appointment_status_backend(uuid,text,text)",
+      "observed_kind": "function_signature",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.update_purchase_order_status_backend(varchar,varchar)",
+      "observed_kind": "function_signature",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "core",
+      "object_name": "public.uq_payment_intents_one_active_per_order",
+      "observed_kind": "relation_or_function_missing",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.claim_subscription_provider_intent_creation_backend(uuid,uuid)",
+      "observed_kind": "function_signature",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.create_subscription_payment_intent_claimable_backend(uuid,text,text,text,text,uuid)",
+      "observed_kind": "function_signature",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.digital_page_orders.provider_order_id",
+      "observed_kind": "column",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.payment_intents.provider_order_id",
+      "observed_kind": "column",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.process_verified_mantigo_payment_backend(text,text,text,boolean,numeric,text,text,jsonb)",
+      "observed_kind": "function_signature",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.process_verified_provider_payment_failure(text,text,text,text,text,text,boolean,numeric,text,text,text,jsonb)",
+      "observed_kind": "function_signature",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.process_verified_provider_payment(character varying,character varying,character varying,character varying,character varying,character varying,boolean,numeric,character varying,numeric)",
+      "observed_kind": "function_signature",
+      "object_exists": true,
+      "physical_checked_at": "2026-12-03",
+      "status": "PRESENT_UNVERIFIED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.process_verified_subscription_payment_backend(text,text,uuid,text,numeric,text,text,boolean,jsonb)",
+      "observed_kind": "function_signature",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.process_verified_subscription_payment_failure(text,text,uuid,text,numeric,text,text,boolean,jsonb)",
+      "observed_kind": "function_signature",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.subscription_payment_intents.client_secret_ciphertext",
+      "observed_kind": "column",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.subscription_payment_intents.client_secret_iv",
+      "observed_kind": "column",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.subscription_payment_intents.client_secret_key_version",
+      "observed_kind": "column",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.subscription_payment_intents.provider_creation_claimed_at",
+      "observed_kind": "column",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    },
+    {
+      "group_name": "payment",
+      "object_name": "public.subscription_payment_intents.provider_creation_state",
+      "observed_kind": "column",
+      "object_exists": false,
+      "physical_checked_at": "2026-12-03",
+      "status": "BLOCKED"
+    }
+  ],
+  "interpretation": "Presence only is not behavioral or security-contract acceptance. Bare function-name requirements establish name presence, not an exact signature. Existing functions also need body/search_path/ACL/scope/runtime testing. For the known RC117 contracts, the three table-qualified image objects are triggers, the two marketing_services image fields are columns, and mnty_default_*_trigger names are trigger functions. The current catalog finds these required RC117 objects absent. Missing object names are blockers but do not prove every physical effect of their source migration is absent; check aliases/forward repairs before applying."
+}
