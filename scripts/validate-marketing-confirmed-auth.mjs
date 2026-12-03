@@ -119,7 +119,7 @@ if (mode === "campaign") {
   console.log("Marketing lead Edge CORS and confirmed-Auth contract: PASS");
 
 } else if (mode === "provider-anon") {
-  const migration = fs.readFileSync("supabase/migrations/20261204024000_rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
+  const migration = fs.readFileSync("supabase/migrations/20261204020500_rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
   const test = fs.readFileSync("supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
   const retirement = fs.readFileSync("supabase/migrations/20261204026000_rc943_marketing_provider_public_read_retirement.sql", "utf8");
   const retirementTest = fs.readFileSync("supabase/tests/rc943_marketing_provider_public_read_retirement.sql", "utf8");
