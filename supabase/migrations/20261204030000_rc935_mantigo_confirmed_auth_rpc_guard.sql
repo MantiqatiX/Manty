@@ -49,6 +49,17 @@ BEGIN
     RAISE EXCEPTION 'RC935_REQUIRES_RC934';
   END IF;
 
+  IF (
+    SELECT count(*) FROM pg_catalog.pg_proc p
+    JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public'
+      AND p.prosecdef
+      AND p.proname = ANY(ARRAY['accept_mantigo_bid_backend','confirm_mantigo_cash_payment_backend','create_mantigo_bid_backend','create_mantigo_ride_backend','create_mantigo_ride_backend_v2','expire_stale_mantigo_rides_backend','get_mantigo_admin_dashboard_backend','get_mantigo_admin_financial_report_backend','get_mantigo_captain_earnings_backend','list_mantigo_captain_rides_backend','list_mantigo_customer_rides_backend','list_open_mantigo_rides_backend','lock_mantigo_fare_backend','mantigo_rate_ride','match_mantigo_ride_backend','review_mantigo_captain_application','set_mantigo_financial_config_backend','settle_mantigo_captain_backend','submit_mantigo_captain_application','update_mantigo_captain_presence_backend','update_mantigo_trip_status_backend'])
+      AND p.proconfig @> ARRAY['search_path=public, pg_temp']
+  )<>21 THEN
+    RAISE EXCEPTION 'RC935_REQUIRES_RC934_MANTIGO_PATHS';
+  END IF;
+
   SELECT p.proowner INTO v_owner
   FROM pg_catalog.pg_proc p
   WHERE p.oid='public.is_platform_admin()'::pg_catalog.regprocedure;
