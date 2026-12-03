@@ -67,6 +67,17 @@ The current main-branch entrypoint files and deployed entrypoints were compared 
 
 The deployed DEMO `catalog-admin` contains an `ITEM_DETAILS_UPDATE` action that is not present in current main. Other extracted action-name sets matched for the compared catalog functions, but byte-level mismatch requires a semantic diff before any deployment or parity claim.
 
+### Additional Production Edge entrypoints checked
+
+| Function | Main source bytes | Production version / bytes | Byte-identical |
+|---|---:|---:|---|
+| `order-create` | 13,981 | v12 / 12,800 | No |
+| `order-status-update` | 1,979 | v7 / 3,190 | No |
+| `financial-journal` | 3,380 | v4 / 1,591 | No |
+| `paymob-webhook` | 12,400 | v11 / 11,538 | No |
+
+These are source/deployment mismatches only; a semantic diff is still required to identify the exact missing guards or behavior. `financial-journal` and `paymob-webhook` remain part of the coordinated payment/finance release boundary. Do not deploy any of these functions individually without their exact migration, RPC, ACL, backup/restore and sandbox-test prerequisites.
+
 The main frontend's `apps/catalog-frontend/src/lib/production.ts` invokes Supabase functions directly (including `catalog-admin`, `catalog-platform-admin`, `public-catalog-directory`, and `public-catalog`). The separate DEMO `api-candidate` function is active at v1 but is not the current frontend's canonical invocation path; do not treat it as a replacement API without an explicit contract migration.
 
 ## 5. Realtime and offline synchronization
@@ -100,14 +111,14 @@ DEMO also has `private.mantiqatix_demo_bootstrap_ledger` with RLS disabled, flag
 
 - Migration reconciliation: **IN PROGRESS / BLOCKING RELEASE** — 0/89 exact required IDs are recorded in 328 live rows; refresh the identity/alias/effect crosswalk and verify physical effects against current source.
 - RPC/API contract parity: **IN PROGRESS** — document Production-vs-DEMO order contract differences and semantically diff the four catalog Edge bundles.
-- Edge Function parity: **IN PROGRESS** — four critical catalog entrypoints differ from current main; do not deploy isolated functions.
+- Edge Function parity: **IN PROGRESS** — four critical catalog entrypoints and four additional Production order/payment/finance entrypoints differ from current main; do not deploy isolated functions.
 - Realtime: **PARTIAL** — five tables are published; validate the required event coverage and tenant-safe subscription behavior.
 - Offline synchronization: **NOT VERIFIED** — only sync_logs was found; design/test an idempotent outbox and conflict-resolution contract before calling this complete.
 
 ## Next safe work
 
 1. Refresh the exact 89-version release manifest and alias/effect crosswalk against the 328-row live Production ledger, without replaying or applying anything.
-2. Produce semantic diffs for the four catalog Edge entrypoints and trace every current frontend call to its deployed function and RPC signature.
+2. Produce semantic diffs for the four catalog Edge entrypoints and the four additional Production order/payment/finance entrypoints; trace every current frontend call to its deployed function and RPC signature.
 3. Add isolated PostgreSQL 17 contract tests for Production and DEMO order behavior, including tenant, business, branch, membership, idempotency and anonymous-session denials.
 4. Review the 70 Production / 40 DEMO SECURITY DEFINER Advisor warnings by function and effective ACL; retain only intentionally callable APIs with explicit authorization evidence.
 5. Define the outbox, idempotency, cursor, retry and conflict-resolution contracts for offline sync; do not add Realtime tables merely to mask missing synchronization logic.
