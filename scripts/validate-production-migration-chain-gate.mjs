@@ -159,7 +159,7 @@ assert.ok(rc117ImageRepairValidator.includes("20261126020000_preserve_marketing_
 assert.ok(rc932Validator.includes("(auth.jwt()->>'is_anonymous') IS DISTINCT FROM 'false'"), "RC932 must strictly reject missing/null/anonymous JWT claims");
 assert.ok(rc933Validator.includes("RC933_HELPER_OWNER_MUST_MATCH_BYPASS_RLS_REGISTRY_OWNER") && rc933Validator.includes("RC933_ANONYMOUS_AUTH_PLATFORM_ROOT_BYPASS"), "RC933 source validator must cover owner/RLS and anonymous-identity denial");
 assert.ok(rc934Validator.includes("RC934_TEMP_SCHEMA_SHADOWING_SUCCEEDED") && rc934Validator.includes("RC934_UNSAFE_EXPOSED_SEARCH_PATH_REMAINS"), "RC934 source validator must cover temp-schema shadowing and all public-only paths");
-assert.ok(platformAdminRegistryParityValidator.includes("exact Production migration source parity"), "Dec-3 helper source-parity validator must be present");
+assert.ok(platformAdminRegistryParityValidator.includes("exact Production migration parity"), "Dec-3 helper source-parity validator must be present");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-platform-admin-registry-live-parity.mjs"), "full forward replay must execute Dec-3 helper source-parity validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc933-platform-admin-forward-repair.mjs"), "full forward replay must execute RC933 source validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc934-security-definer-search-path.mjs"), "full forward replay must execute RC934 source validation");
