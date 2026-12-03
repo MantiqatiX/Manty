@@ -8967,7 +8967,11 @@
       "catalog-admin",
       "catalog-platform-admin",
       "public-catalog",
-      "public-catalog-directory"
+      "public-catalog-directory",
+      "order-create",
+      "order-status-update",
+      "financial-journal",
+      "paymob-webhook"
     ],
     "production_edge_entrypoints_byte_identical_to_current_main": 0,
     "realtime_publication_tables": [
@@ -8979,6 +8983,32 @@
     ],
     "offline_sync": "sync_logs exists; no dedicated offline/outbox/replay RPC or outbox table found in inspected public schema/function inventory.",
     "safety": "Read-only only; no Production writes, migrations, grants, RLS/Auth changes, Storage changes, Edge deployments or financial actions.",
-    "evidence_ref": "docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md"
+    "evidence_ref": "docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md",
+    "additional_production_edge_entrypoints": {
+      "order-create": {
+        "version": 12,
+        "main_bytes": 13981,
+        "production_bytes": 12800,
+        "byte_identical": false
+      },
+      "order-status-update": {
+        "version": 7,
+        "main_bytes": 1979,
+        "production_bytes": 3190,
+        "byte_identical": false
+      },
+      "financial-journal": {
+        "version": 4,
+        "main_bytes": 3380,
+        "production_bytes": 1591,
+        "byte_identical": false
+      },
+      "paymob-webhook": {
+        "version": 11,
+        "main_bytes": 12400,
+        "production_bytes": 11538,
+        "byte_identical": false
+      }
+    }
   }
 }
