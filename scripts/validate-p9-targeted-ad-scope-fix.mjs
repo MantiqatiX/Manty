@@ -30,7 +30,7 @@ assert.match(integration, /'GLOBAL'/);
 assert.match(workflow, /p9-targeted-ad-scope-postgres:/,
   'a disposable PostgreSQL regression job must exist');
 assert.match(workflow, /20261204010000_p9_targeted_ad_no_global_fallback\.sql/);
-assert.match(workflow, /p9_geo_01_targeted_ad_no_global_fallback_integration\.sql/);
+assert.match(workflow, /p9_targeted_ad_no_global_fallback_integration\.sql/);
 assert.match(workflow, /node scripts\/validate-p9-targeted-ad-scope-fix\.mjs/);
 
 console.log('P9 targeted-ad database false-global guard: PASS');
