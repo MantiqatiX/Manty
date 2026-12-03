@@ -35,6 +35,8 @@ if (mode === "campaign") {
   assert.ok(registry.includes("is not distinct from 'false'"));
   assert.ok(registryTest.includes("MNTY-PLATFORM membership metadata granted registry-root authority"));
   assert.ok(registryTest.includes("NULL is_anonymous claim granted platform authority"));
+  assert.ok(migration.includes("MARKETING_PARTNER_COMMITMENT_OVER_BUDGET"));
+  assert.ok(fs.readFileSync("supabase/tests/rc453_marketing_campaign_integration.sql","utf8").includes("partner commitments exceeded campaign budget"));
   assert.ok(migration.includes("private.mnty_marketing_is_platform_admin()"));
   assert.ok(!migration.includes("from public.user_memberships platform_admin"));
   assert.ok(readPolicy.includes("marketing_campaigns_confirmed_auth_guard"));
