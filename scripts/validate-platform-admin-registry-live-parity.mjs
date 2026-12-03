@@ -14,7 +14,7 @@ for (const [path, chars, md5] of files) {
 }
 const fixture = readFileSync("supabase/tests/platform_admin_registry_live_parity_fixture.sql", "utf8");
 const integration = readFileSync("supabase/tests/platform_admin_registry_live_parity_integration.sql", "utf8");
-const workflow = readFileSync(".github/workflows/platform-admin-registry-live-parity.yml", "utf8");
+const workflow = readFileSync(".github/workflows/module-professionalization.yml", "utf8");
 
 for (const token of [
   "ALTER TABLE private.platform_admins FORCE ROW LEVEL SECURITY",
@@ -32,9 +32,12 @@ for (const token of [
   "P0_ANON_CAN_EXECUTE_PLATFORM_ADMIN_HELPER",
 ]) assert.ok(integration.includes(token), "integration test missing " + token);
 
-assert.ok(workflow.indexOf("-f /tmp/fixture.sql") < workflow.indexOf("-f /tmp/registry.sql"));
-assert.ok(workflow.indexOf("-f /tmp/registry.sql") < workflow.indexOf("-f /tmp/compatibility.sql"));
-assert.ok(workflow.indexOf("-f /tmp/compatibility.sql") < workflow.indexOf("-f /tmp/integration.sql"));
+assert.ok(workflow.includes("platform-admin-registry-live-parity-postgres"));
+assert.ok(workflow.includes("node scripts/validate-platform-admin-registry-live-parity.mjs"));
+const parityJob = workflow.slice(workflow.indexOf("platform-admin-registry-live-parity-postgres:"));
+assert.ok(parityJob.indexOf("-f /tmp/fixture.sql") < parityJob.indexOf("-f /tmp/registry.sql"));
+assert.ok(parityJob.indexOf("-f /tmp/registry.sql") < parityJob.indexOf("-f /tmp/compatibility.sql"));
+assert.ok(parityJob.indexOf("-f /tmp/compatibility.sql") < parityJob.indexOf("-f /tmp/integration.sql"));
 
 console.log("PASS: exact Production migration parity (2/2)");
 console.log("PASS: registry-only and fail-closed identity assertions");
