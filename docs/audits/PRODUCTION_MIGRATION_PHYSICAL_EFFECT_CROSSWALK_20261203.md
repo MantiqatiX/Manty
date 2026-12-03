@@ -76,3 +76,25 @@ A matching pair is only a candidate alias and must be confirmed by reading and c
 | `20261114010000_rc465_orders_read_scope_hardening.sql` | 9573 | `9ba655c09f30c88e2aa0790c47d60952` | No |
 
 **Batch result:** 15/15 source files retrieved; 0 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 45/89 checked.
+
+## Batch 4 — source files 46–60 of 89
+
+| Source migration | Characters | MD5 | Exact metadata pair in live ledger |
+|---|---:|---|---|
+| `20261114020000_rc466_business_branch_read_scope_hardening.sql` | 25474 | `3a2fde52beed6f40ecc5bd72c0f416a8` | No |
+| `20261115010000_rc467_commission_scope_hardening.sql` | 27831 | `9e9120156c2eb5d5d10feeee71577cf8` | No |
+| `20261115030000_rc468_digital_page_payment_claim_hardening.sql` | 6630 | `4a34349782be9f41bc86362e74532751` | No |
+| `20261117010000_rc469_shared_platform_admin_caller_search_path.sql` | 3881 | `1df13ddb8a6f76b740dae5c84fab6e23` | No |
+| `20261117020000_rc470_digital_page_webhook_forward_repair.sql` | 10566 | `7b9b2d8ae8660f96d3c43f9ab71cb138` | No |
+| `20261117190000_rc471_mantigo_platform_admin_forward_hardening.sql` | 15241 | `c63b921df381ff9527303b2c1403ea2a` | No |
+| `20261118010000_rc472_directory_claim_review_atomicity.sql` | 8719 | `9289599aea6bb3a795690b2de1099511` | No |
+| `20261118020000_rc473_directory_listing_contact_consent.sql` | 1802 | `c226254bc442b6f9aa761dd7ff10d4fb` | No |
+| `20261118030000_rc474_payment_intent_business_branch_scope.sql` | 8517 | `b748e33311b23e2ec539654f7c17c113` | No |
+| `20261118040000_rc475_paymob_atomic_webhook_forward_repair.sql` | 40334 | `bebc8e5f752dd2434226c0139859352c` | No |
+| `20261118050000_rc476_mantigo_captain_earnings_live_ledger_columns.sql` | 4020 | `28e61c8dcd55947de8f6c20e46c47044` | No |
+| `20261118060000_rc477_mantigo_customer_bid_contact_privacy.sql` | 3037 | `f4ec64d147f5e8b88fe4c7458e901296` | No |
+| `20261118070000_rc478_mantigo_open_ride_privacy_forward_repair.sql` | 4076 | `a5084d910634b6ce0bf569c5caca0f47` | No |
+| `20261118190000_rc479_revoke_anon_provider_profile_base_read.sql` | 316 | `c13ff1eeee0af25fe23393da589f2d14` | No |
+| `20261118210000_rc480_digital_pages_anon_column_boundary.sql` | 470 | `b9ae243e0537047fba3b437dfbe320e2` | No |
+
+**Batch result:** 15/15 source files retrieved; 0 candidate exact statement metadata matches; 0 source fetch failures. **Cumulative:** 60/89 checked.
