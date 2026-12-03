@@ -5649,3 +5649,14 @@ Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 
 Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 
+### P1 follow-up — live migration source recovery and order-status authorization (2026-12-03)
+
+- [x] Recovered 11 later Production migration statements missing from current main into exact versioned `supabase/migrations/` source paths. Each of the 11 restored SQL files was re-fetched and compared character-for-character with the corresponding live `supabase_migrations.schema_migrations.statements` value (11/11 exact).
+- [x] Confirmed two further live ledger rows are exact aliases of already-existing sources: RC928 `20261126010000` → live `20261130214332`; RC929 `20261126030000` → live `20261130214439`. Do not replay or synthesize duplicate rows for these aliases.
+- [x] Recorded the source-comment dependency mismatch in the final registry helper migration: `20261203195847` comments on a dependency version `20261203153000` that is not in the live ledger; the immediately preceding live guard row is `20261203195838`. Preserve exact recovered SQL and resolve the dependency documentation during a reviewed follow-up, not by rewriting applied history.
+- [x] Recovered migration source statements are outside the existing 89-ID release contract; exact required migration intersection remains 0/89. This does not change the physical-effect reconciliation requirement.
+- [x] Added candidate forward repair `20261203210000_order_status_update_permission_enforcement.sql` plus disposable PostgreSQL 17 fixture, adversarial integration tests, static validator and dedicated workflow. It restores top-level and nested ORDERS write/read-only checks lost by the later live status RPC replacement, strict confirmed-user JWT binding, exact business/branch scope, pending-only customer cancellation, paid-order guard, reason length and status-history insert.
+- [x] Tightened scoped OWNER/ADMIN checks: only fully unscoped memberships (both business_id and branch_id NULL) remain tenant-wide; any partially/business-scoped OWNER/ADMIN and operational membership must match both order business and exact branch. Added a negative test for a branch-only OWNER trying to cross into another business, and a positive test for an exact business+branch OWNER.
+- [ ] Dedicated PostgreSQL 17 behavioral workflow must pass before source acceptance; static source checks alone are insufficient. Do not apply the candidate migration to Production or deploy Edge functions from this PR.
+- **Safety:** 11 source artifacts were reconstructed from read-only live SQL statements and added to the candidate branch; candidate forward migration/test source only. No live Production migration, SQL write, GRANT/RLS/Auth change, Edge deployment, payment or business-data mutation occurred.
+
