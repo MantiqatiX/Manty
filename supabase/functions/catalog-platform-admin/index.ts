@@ -66,6 +66,17 @@ Deno.serve(async (req: Request) => {
     }
     if (registryResult !== true) return response(origin, { error: "PLATFORM_ADMIN_REQUIRED" }, 403);
 
+    // Fail closed: the legacy settings path upserts first and writes the audit row
+    // separately. No settings mutation is allowed until the transaction-atomic RPC
+    // exists and its rollback/authorization tests pass.
+    if (action === "SAVE_SETTINGS") {
+      return response(origin, {
+        error: "ATOMIC_SETTINGS_AUDIT_UNAVAILABLE",
+        message: "حفظ إعدادات المنصة متوقف مؤقتًا حتى نشر واختبار معاملة ذرية تحفظ الإعدادات وسجل التدقيق معًا.",
+        writeDisabled: true,
+      }, 503);
+    }
+
     // Membership data is only a preferred organization hint after registry authorization;
     // it never grants platform-wide access or determines which tenants are visible.
     const { data: membershipPreferences, error: membershipPreferenceError } = await service.from("user_memberships")
