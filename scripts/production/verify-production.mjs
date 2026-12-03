@@ -110,7 +110,9 @@ const requiredReleaseMigrations=[
   "20261127010000_rc930_serialize_job_deactivation_and_application.sql",
   "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql",
   "20261203195838_platform_admin_registry_boolean_guard.sql",
-  "20261203195847_platform_admin_helper_registry_only.sql"
+  "20261203195847_platform_admin_helper_registry_only.sql",
+  "20261204010000_rc933_platform_admin_registry_root_forward_repair.sql",
+  "20261204020000_rc934_security_definer_search_path_pg_temp.sql"
 ];
 const missingReleaseMigrations=requiredReleaseMigrations.filter(name=>!mf.includes(name));
 const presentReleaseMigrations=requiredReleaseMigrations.filter(name=>mf.includes(name));
