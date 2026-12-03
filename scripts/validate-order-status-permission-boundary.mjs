@@ -6,11 +6,13 @@ const fixturePath = "supabase/tests/order_status_permission_boundary_fixture.sql
 const integrationPath = "supabase/tests/order_status_permission_boundary_integration.sql";
 const workflowPath = ".github/workflows/order-status-permission-boundary.yml";
 const edgePath = "supabase/functions/order-status-update/index.ts";
+const orderCreateEdgePath = "supabase/functions/order-create/index.ts";
 const migration = fs.readFileSync(migrationPath, "utf8");
 const fixture = fs.readFileSync(fixturePath, "utf8");
 const integration = fs.readFileSync(integrationPath, "utf8");
 const workflow = fs.readFileSync(workflowPath, "utf8");
 const edge = fs.readFileSync(edgePath, "utf8");
+const orderCreateEdge = fs.readFileSync(orderCreateEdgePath, "utf8");
 
 assert.match(migration, /CREATE OR REPLACE FUNCTION public\.update_order_status_backend\(/);
 assert.match(migration, /SECURITY DEFINER\s+SET search_path TO ''/i);
@@ -84,6 +86,12 @@ assert.match(edge, /INVALID_ORDER_ID/);
 assert.match(edge, /INVALID_TENANT_SCOPE/);
 assert.match(edge, /allowedStatuses/);
 assert.match(edge, /REASON_TOO_LONG/);
+assert.match(orderCreateEdge, /admin\.auth\.getUser\(token\)/);
+assert.match(orderCreateEdge, /SUPABASE_ANON_KEY.*SUPABASE_PUBLISHABLE_KEY/);
+assert.match(orderCreateEdge, /userClient\.rpc\(["']create_order_backend["']/);
+assert.doesNotMatch(orderCreateEdge, /admin\.rpc\(["']create_order_backend["']/);
+assert.match(orderCreateEdge, /Authorization: `Bearer \\${token\\}`/);
+assert.match(orderCreateEdge, /SERVER_AUTH_CONFIGURATION_MISSING/);
 assert.match(workflow, /postgres:17/);
 assert.ok(workflow.includes("supabase/functions/order-status-update/index.ts"), "workflow must rerun when the Edge caller contract changes");
 assert.match(workflow, /node scripts\/validate-order-status-permission-boundary\.mjs/);
