@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const migration = fs.readFileSync(
+  'supabase/migrations/20261204020000_rc486_marketing_campaign_confirmed_auth.sql',
+  'utf8'
+);
+const integration = fs.readFileSync(
+  'supabase/tests/rc486_marketing_campaign_confirmed_auth_integration.sql',
+  'utf8'
+);
+const original = fs.readFileSync(
+  'supabase/migrations/20261010220000_rc453_marketing_campaign_backend.sql',
+  'utf8'
+);
+const productionAudit = fs.readFileSync(
+  'docs/audits/PASS_2241_2250_RC452_RC453_CRM_CAMPAIGNS_LIVE_RECHECK_20261124.md',
+  'utf8'
+);
+const workflow = fs.readFileSync('.github/workflows/module-professionalization.yml', 'utf8');
+
+const expectedFunctions = [
+  'mnty_can_manage_marketing_business',
+  'create_marketing_campaign_backend',
+  'invite_marketing_campaign_partner_backend',
+  'respond_marketing_campaign_invitation_backend',
+  'update_marketing_campaign_status_backend',
+];
+for (const name of expectedFunctions) {
+  assert.match(migration, new RegExp('create or replace function public\\.' + name + '\\('),
+    'RC486 must replace the exact RC453 function: ' + name);
+}
+assert.equal(
+  (migration.match(/create or replace function public\\./g) || []).length,
+  5,
+  'RC486 may replace only the existing helper and four RC453 RPCs'
+);
+assert.equal(
+  (migration.match(/is anonymous/gi) || []).length,
+  0,
+  'unexpected unrelated anonymous policy text in RC486'
+);
+assert.match(migration, /auth\.uid\(\) is null or \(auth\.jwt\(\) ->> 'is_anonymous'\) is distinct from 'false'/,
+  'every PL/pgSQL campaign mutation must require an explicit confirmed Auth claim');
+assert.equal(
+  (migration.match(/auth\.uid\(\) is null or \(auth\.jwt\(\) ->> 'is_anonymous'\) is distinct from 'false'/g) || []).length,
+  4,
+  'all four mutation RPCs must reject missing, null and true anonymous claims'
+);
+assert.match(migration, /and \(auth\.jwt\(\) ->> 'is_anonymous'\) is not distinct from 'false'/,
+  'the SQL authorization helper must return false when the claim is missing or null');
+assert.doesNotMatch(migration, /coalesce\(\(auth\.jwt\(\) ->> 'is_anonymous'\)::boolean, false\)/,
+  'RC486 must remove the permissive missing-claim fallback from all five functions');
+assert.equal((migration.match(/security definer/gi) || []).length, 5);
+assert.equal((migration.match(/set search_path = ''/gi) || []).length, 5);
+assert.match(migration, /RC486_RC453_CAMPAIGN_TABLES_MISSING/);
+assert.match(migration, /RC486_RC453_FUNCTION_MISSING/);
+assert.match(migration, /has_function_privilege\('anon'/);
+assert.match(migration, /has_function_privilege\('authenticated'/);
+assert.match(migration, /RC486_EMPTY_SEARCH_PATH_REQUIRED/);
+assert.match(migration, /RC486_EXECUTE_ACL_CHANGED/);
+assert.doesNotMatch(migration, /\b(?:CREATE TABLE|ALTER TABLE|INSERT INTO|UPDATE public\.|DELETE FROM|TRUNCATE)\b/i,
+  'RC486 must not create tables, change grants, or mutate campaign rows');
+assert.doesNotMatch(migration, /\b(?:GRANT|REVOKE)\b/i,
+  'CREATE OR REPLACE must preserve the existing function execution ACLs unchanged');
+
+for (const mode of ['MISSING','NULL','TRUE']) {
+  assert.ok(integration.includes("'" + mode + "'"), 'integration must cover ' + mode + ' is_anonymous claim');
+  for (const operation of ['CREATE','INVITE','RESPOND','STATUS']) {
+    assert.ok(integration.includes('RC486_' + operation + '_ACCEPTED_%_AUTH_CLAIM'),
+      operation + ' must be denied when is_anonymous is ' + mode.toLowerCase());
+  }
+}
+assert.match(integration, /mnty_can_manage_marketing_business\(v_business\) is distinct from false/);
+assert.match(integration, /mnty_can_manage_marketing_business\(v_business\) is distinct from true/);
+assert.match(integration, /RC486_REJECTED_CALL_MUTATED_CAMPAIGN_STATE/);
+assert.match(integration, /RC486_REJECTED_CREATE_LEFT_CAMPAIGN_ROWS/);
+assert.match(integration, /'is_anonymous',false/);
+assert.match(integration, /RC486 explicit confirmed-auth campaign boundary: PASS/);
+
+assert.match(original, /coalesce\(\(auth\.jwt\(\) ->> 'is_anonymous'\)::boolean, false\)/,
+  'the historical RC453 migration must remain immutable; RC486 is a forward repair');
+assert.match(productionAudit, /both tables are absent; all four indexes are absent; all five exact RPC signatures are absent/);
+assert.match(productionAudit, /BLOCKED \/ NOT APPLIED/);
+
+assert.match(workflow, /p9-marketing-campaign-confirmed-auth-postgres:/);
+assert.match(workflow, /20261010220000_rc453_marketing_campaign_backend\.sql/);
+assert.match(workflow, /20261204020000_rc486_marketing_campaign_confirmed_auth\.sql/);
+assert.match(workflow, /rc486_marketing_campaign_confirmed_auth_integration\.sql/);
+assert.match(workflow, /node scripts\/validate-p9-marketing-campaign-confirmed-auth\.mjs/);
+
+console.log('P9 RC486 marketing campaign confirmed-auth contract: PASS');
