@@ -124,8 +124,16 @@ if (mode === "campaign") {
     "lead creation must verify a confirmed Auth identity");
   assert.ok(edge.includes("SUPABASE_SERVICE_ROLE_KEY"),
     "service role must remain server-side");
-  assert.ok(edge.includes("new TextEncoder().encode(raw).byteLength > maxBodyBytes"),
-    "request body limit must be enforced in UTF-8 bytes");
+  assert.ok(edge.includes("readLimitedText(req, maxBodyBytes)"),
+    "request body must be streamed through a bounded reader");
+  assert.ok(edge.includes("req.body.getReader()") && edge.includes("reader.cancel()"),
+    "oversized bodies must be stopped while streaming, not buffered in full");
+  assert.ok(edge.includes("business_not_active"),
+    "lead creation must reject inactive business memberships");
+  assert.ok(edge.includes("[...new Set("),
+    "duplicate active memberships must not force unnecessary business selection");
+  assert.ok(edge.includes("budgetMax > 1000000000"),
+    "lead budget inputs must stay within the supported ceiling");
   assert.ok(!edge.includes("const allowedOrigin = "),
     "single legacy-only CORS origin must not regress");
   console.log("Marketing lead Edge CORS and confirmed-Auth contract: PASS");
