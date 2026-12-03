@@ -254,6 +254,7 @@ export const MerchantDashboard: React.FC = () => {
   const [formType, setFormType] = useState<'product' | 'service'>('product');
   const [formPrice, setFormPrice] = useState<string>('');
   const [formComparePrice, setFormComparePrice] = useState<string>('');
+  const [formRequiresQuote, setFormRequiresQuote] = useState(false);
   const [formDescription, setFormDescription] = useState('');
   const [formImageUrl, setFormImageUrl] = useState('');
   const [formImageSource, setFormImageSource] = useState<'auto' | 'owner' | 'ai'>('auto');
@@ -663,6 +664,7 @@ export const MerchantDashboard: React.FC = () => {
     setFormType('product');
     setFormPrice('');
     setFormComparePrice('');
+    setFormRequiresQuote(false);
     setFormDescription('');
     setFormImageSource('auto');
     setFormImageUrl(resolveDefaultImage({ name: '', category: businessProducts[0]?.category, kind: 'product' }));
@@ -677,8 +679,9 @@ export const MerchantDashboard: React.FC = () => {
     setFormName(p.name);
     setFormCategory(p.category);
     setFormType(p.type);
-    setFormPrice(String(p.price));
-    setFormComparePrice(p.comparePrice ? String(p.comparePrice) : '');
+    setFormPrice(p.requiresQuote ? '' : String(p.price));
+    setFormComparePrice(p.requiresQuote ? '' : (p.comparePrice ? String(p.comparePrice) : ''));
+    setFormRequiresQuote(p.type === 'service' && p.requiresQuote === true);
     setFormDescription(p.description);
     setFormImageSource(p.imageSource === 'auto' ? 'auto' : p.imageSource === 'ai' ? 'ai' : 'owner');
     setFormImageUrl(p.imageUrl || resolveDefaultImage({ name: p.name, description: p.description, category: p.category, kind: p.type === 'service' ? 'service' : 'product' }));
@@ -699,13 +702,18 @@ export const MerchantDashboard: React.FC = () => {
       setFormError('يرجى إدخال اسم المنتج أو الخدمة.');
       return;
     }
-    const priceValue = formPrice.trim() === '' ? Number.NaN : Number(formPrice);
-    if (!Number.isFinite(priceValue) || priceValue < 0) {
+    if (formImageSource === 'owner' && formImageUrl.trim() && !/^https:\/\//i.test(formImageUrl.trim())) {
+      setFormError('رابط الصورة المخصص يجب أن يبدأ بـ HTTPS. يمكنك استخدام الصورة التلقائية من المنصة بدلًا منه.');
+      return;
+    }
+    const requiresQuote = formType === 'service' && formRequiresQuote;
+    const priceValue = requiresQuote ? 0 : formPrice.trim() === '' ? Number.NaN : Number(formPrice);
+    if (!requiresQuote && (!Number.isFinite(priceValue) || priceValue < 0)) {
       setFormError('أدخل السعر الحقيقي للمنتج أو الخدمة بالجنيه المصري. اتركه دون حفظ حتى تعرف السعر الصحيح.');
       return;
     }
 
-    const comparePriceVal = formComparePrice.trim() ? Number(formComparePrice) : undefined;
+    const comparePriceVal = requiresQuote ? undefined : (formComparePrice.trim() ? Number(formComparePrice) : undefined);
     if (comparePriceVal !== undefined && (!Number.isFinite(comparePriceVal) || comparePriceVal < 0)) {
       setFormError('السعر قبل الخصم يجب أن يكون رقمًا صالحًا غير سالب.');
       return;
@@ -720,6 +728,7 @@ export const MerchantDashboard: React.FC = () => {
         type: formType,
         price: priceValue,
         comparePrice: comparePriceVal,
+        requiresQuote,
         description: formDescription,
         imageUrl: formImageUrl || resolveDefaultImage({ name: formName, description: formDescription, category: formCategory, kind: formType === 'service' ? 'service' : 'product' }),
         imageSource: formImageUrl.trim() ? formImageSource : 'auto',
@@ -735,6 +744,7 @@ export const MerchantDashboard: React.FC = () => {
         type: formType,
         price: priceValue,
         comparePrice: comparePriceVal,
+        requiresQuote,
         description: formDescription,
         imageUrl: formImageUrl || resolveDefaultImage({ name: formName, description: formDescription, category: formCategory, kind: formType === 'service' ? 'service' : 'product' }),
         imageSource: formImageUrl.trim() ? formImageSource : 'auto',
@@ -1105,11 +1115,17 @@ export const MerchantDashboard: React.FC = () => {
                         </td>
                         <td className="py-3 px-4 text-slate-600 font-semibold">{p.category}</td>
                         <td className="py-3 px-4 font-black text-slate-900">
-                          <span>{p.price.toLocaleString('ar-EG')} ج.م</span>
-                          {p.comparePrice && (
-                            <span className="block text-[10px] text-slate-400 line-through">
-                              {p.comparePrice.toLocaleString('ar-EG')} ج.م
-                            </span>
+                          {p.requiresQuote ? (
+                            <span className="text-amber-800">السعر عند الطلب</span>
+                          ) : (
+                            <>
+                              <span>{p.price.toLocaleString('ar-EG')} ج.م</span>
+                              {p.comparePrice && (
+                                <span className="block text-[10px] text-slate-400 line-through">
+                                  {p.comparePrice.toLocaleString('ar-EG')} ج.م
+                                </span>
+                              )}
+                            </>
                           )}
                         </td>
                         <td className="py-3 px-4 text-slate-500">{p.unit || '—'}</td>
@@ -1843,7 +1859,7 @@ export const MerchantDashboard: React.FC = () => {
               {editingProduct ? 'تعديل صنف في الكتالوج' : 'إضافة منتج أو خدمة جديدة'}
             </h3>
             <p className="text-xs text-slate-500 mb-5">
-              السعر بالجنيه المصري (ج.م) • يتم إدراجه في الكتالوج وإتاحته لطلبات الواتساب فوراً.
+              حدد السعر بالجنيه المصري، أو اختر «السعر عند الطلب» للخدمات التي تحتاج عرض سعر قبل الاتفاق.
             </p>
 
             {formError && (
@@ -1873,7 +1889,11 @@ export const MerchantDashboard: React.FC = () => {
                   <label className="block text-xs font-black text-slate-800 mb-1">النوع</label>
                   <select
                     value={formType}
-                    onChange={(e) => setFormType(e.target.value as 'product' | 'service')}
+                    onChange={(e) => {
+                      const nextType = e.target.value as 'product' | 'service';
+                      setFormType(nextType);
+                      if (nextType !== 'service') setFormRequiresQuote(false);
+                    }}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-hidden"
                   >
                     <option value="product">منتج مادي</option>
@@ -1895,37 +1915,65 @@ export const MerchantDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-black text-slate-800 mb-1">
-                    السعر الحالي بالجنيه المصري (ج.م) <span className="text-rose-500">*</span>
-                  </label>
+              {formType === 'service' && (
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
                   <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    required
-                    value={formPrice}
-                    onChange={(e) => setFormPrice(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-bold focus:outline-hidden"
+                    type="checkbox"
+                    checked={formRequiresQuote}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setFormRequiresQuote(checked);
+                      if (checked) {
+                        setFormPrice('');
+                        setFormComparePrice('');
+                      }
+                    }}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                   />
-                </div>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-black text-slate-900">السعر عند الطلب</span>
+                    <span className="mt-1 block text-[11px] leading-5 text-slate-600">لن يظهر سعر رقمي للعميل. سيطلب عرض سعر عبر التواصل مع النشاط.</span>
+                  </span>
+                </label>
+              )}
 
-                <div>
-                  <label className="block text-xs font-black text-slate-800 mb-1">
-                    السعر قبل الخصم (اختياري ج.م)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    value={formComparePrice}
-                    onChange={(e) => setFormComparePrice(e.target.value)}
-                    placeholder="مثال: 65"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-hidden"
-                  />
+              {formRequiresQuote && formType === 'service' ? (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-5 text-amber-900">
+                  سيتم حفظ الخدمة دون سعر منشور. لا يتم اعتبارها خدمة مجانية، ولا تُضاف إلى سلة الشراء.
                 </div>
-              </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-black text-slate-800 mb-1">
+                      السعر الحالي بالجنيه المصري (ج.م) <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      required
+                      value={formPrice}
+                      onChange={(e) => setFormPrice(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-bold focus:outline-hidden"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-black text-slate-800 mb-1">
+                      السعر قبل الخصم (اختياري ج.م)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={formComparePrice}
+                      onChange={(e) => setFormComparePrice(e.target.value)}
+                      placeholder="مثال: 65"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-hidden"
+                    />
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-black text-slate-800 mb-1">
@@ -1945,7 +1993,9 @@ export const MerchantDashboard: React.FC = () => {
                   رابط صورة الصنف (URL)
                 </label>
                 <input
-                  type="url"
+                  type="text"
+                  inputMode="url"
+                  autoComplete="off"
                   value={formImageUrl}
                   onChange={(e) => { setFormImageSource('owner'); setFormImageUrl(e.target.value); }}
                   placeholder="الصورة الافتراضية ستتغير تلقائياً حسب الاسم والوصف"

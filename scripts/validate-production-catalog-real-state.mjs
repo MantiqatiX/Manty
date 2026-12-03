@@ -654,6 +654,41 @@ assert.match(activityModuleView, /onLoadMoreListings/,
   'Activity and specialty folders must expose their own load-more action.');
 assert.doesNotMatch(directory, /fetchPublicDirectoryListings\(\)/,
   'The main directory must not fall back to the capped legacy directory fetch.');
+// Quote-only service creation must not depend on the price-write RPC.
+assert.ok(merchantDashboard.includes("const [formRequiresQuote, setFormRequiresQuote] = useState(false)"),
+  'Merchant product editor must expose a dedicated quote-only state.');
+assert.ok(merchantDashboard.includes("حدد السعر بالجنيه المصري، أو اختر «السعر عند الطلب»"),
+  'The merchant editor intro must describe both priced and quote-only service modes.');
+assert.ok(merchantDashboard.includes("formType === 'service' && (") &&
+  merchantDashboard.includes('checked={formRequiresQuote}') &&
+  merchantDashboard.includes('السعر عند الطلب'),
+  'The quote-only option must be visible only for services.');
+assert.ok(merchantDashboard.includes("const requiresQuote = formType === 'service' && formRequiresQuote;") &&
+  merchantDashboard.includes("const priceValue = requiresQuote ? 0 :"),
+  'Quote-only mode must be service-only and must not require a numeric price.');
+assert.equal((merchantDashboard.match(/^\\s*requiresQuote,$/gm) || []).length, 2,
+  'Both new and edited service submissions must pass the quote-only state to AppContext.');
+assert.ok(merchantDashboard.includes("if (nextType !== 'service') setFormRequiresQuote(false)"),
+  'Switching the editor to a physical product must clear quote-only mode.');
+assert.ok(merchantDashboard.includes("const comparePriceVal = requiresQuote ? undefined :") &&
+  merchantDashboard.includes('formRequiresQuote && formType === \'service\''),
+  'Quote-only services must not retain compare-price disclosure.');
+assert.ok(merchantDashboard.includes("{p.requiresQuote ? (") &&
+  merchantDashboard.includes('text-amber-800">السعر عند الطلب</span>'),
+  'Merchant catalog rows must show quote-only state instead of displaying a zero price.');
+assert.ok(merchantDashboard.includes('inputMode="url"') &&
+  merchantDashboard.includes("formImageSource === 'owner'") &&
+  merchantDashboard.includes("formImageUrl.trim()") &&
+  merchantDashboard.includes(String.raw`/^https:\/\//i`),
+  'The default local image path must not trigger native type=url validation; manually supplied image URLs must still be HTTPS-validated in the submit handler.');
+assert.ok(context.includes("const requiresQuote = data.type === 'service' && data.requiresQuote === true;") &&
+  context.includes("const requiresQuote = updated.type === 'service' && updated.requiresQuote === true;"),
+  'The application context must independently constrain quote-only writes to services.');
+assert.ok(context.includes("if (requiresQuote)") &&
+  context.includes("action: 'ITEM_UPSERT'") &&
+  context.includes("itemType: 'SERVICE'"),
+  'Quote-only services must use the no-price item RPC, never the price RPC.');
+
 // Owner image uploads: confirm server-side authorization, file validation, persistence and UI wiring.
 assert.ok(aiGeminiProxy.includes('action === "upload_catalog_image"') && aiGeminiProxy.includes('uploadedFile instanceof File'),
   'The media proxy must expose a dedicated multipart image-upload action.');

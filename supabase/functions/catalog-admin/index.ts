@@ -748,12 +748,26 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "ITEM_UPSERT") {
+      const itemType = String(body.itemType || "").trim().toUpperCase();
+      const submittedMetadata = body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
+        ? body.metadata : {};
+      const submittedCatalogMetadata = submittedMetadata.catalog_public &&
+        typeof submittedMetadata.catalog_public === "object" && !Array.isArray(submittedMetadata.catalog_public)
+        ? submittedMetadata.catalog_public : {};
+      // ITEM_UPSERT is the no-price path. Keep it limited to explicitly quote-only
+      // services so a physical product cannot bypass the price-write gate.
+      if (itemType !== "SERVICE" || submittedCatalogMetadata.show_price !== false) {
+        return out(origin, {
+          error: "QUOTE_ONLY_SERVICE_REQUIRED",
+          message: "مسار الحفظ دون سعر مخصص للخدمات التي تُعرض بسعر عند الطلب فقط.",
+        }, 400);
+      }
       const { data, error } = await userClient.rpc("upsert_catalog_item_backend", {
         p_tenant_id: tenantId, p_business_id: businessId, p_branch_id: branchId,
-        p_legacy_ref: body.legacyRef ?? null, p_item_type: body.itemType ?? "PRODUCT",
+        p_legacy_ref: body.legacyRef ?? null, p_item_type: itemType,
         p_name_ar: String(body.nameAr || ""), p_name_en: body.nameEn ?? null,
         p_description: body.description ?? null, p_sku: body.sku ?? null,
-        p_tax_rate: Number(body.taxRate ?? 0), p_metadata: catalogMetadataWithImage(body.metadata, String(body.nameAr || ""), String(body.description || ""), String(body.itemType || "PRODUCT")),
+        p_tax_rate: Number(body.taxRate ?? 0), p_metadata: catalogMetadataWithImage(body.metadata, String(body.nameAr || ""), String(body.description || ""), itemType),
         p_id: body.id ?? null,
       });
       if (error) throw error;

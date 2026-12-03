@@ -391,6 +391,10 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
         if (Array.isArray(body.promotionalImages)) catalogProfileState.promotionalImages = [...body.promotionalImages];
         return json({ success: true, businessId: body.businessId, publicEnabled: false });
       }
+      if (['ITEM_UPSERT', 'ITEM_PRICE_UPSERT', 'PRICE_UPSERT'].includes(body.action)) {
+        catalogAdminRequests.push({ ...body });
+        return json({ success: true, id: 'catalog-item-e2e-created' });
+      }
       if (body.action === 'BUSINESS_LIST') return json({ businesses: Array.isArray(options.platformBusinesses) ? options.platformBusinesses : [fakeBusiness] });
       return json({ businesses: [], items: [], prices: [], branches: [] });
     }
@@ -978,7 +982,77 @@ try {
     } finally { await context.close(); }
   }
 
-  // 8. Catalog GPS asks only after click, handles granted/denied permissions, and never persists visitor coordinates.
+  // 8. Quote-only services use the no-price item RPC and never send a numeric price.
+  {
+    const { context, page, catalogAdminRequests } = await newScenario(
+      browser,
+      roles.businessOwner,
+      [],
+      { initialRoute: '?view=merchant_admin' },
+    );
+    try {
+      const merchantTabs = page.getByTestId('merchant-dashboard-tabs');
+      await merchantTabs.waitFor({ state: 'visible', timeout: 15000 });
+      await merchantTabs.getByRole('button', { name: /^الكتالوج/ }).click();
+      await page.getByRole('button', { name: 'إضافة منتج أو خدمة جديدة', exact: true }).click();
+
+      const modalHeading = page.getByRole('heading', { name: 'إضافة منتج أو خدمة جديدة', exact: true });
+      await modalHeading.waitFor({ state: 'visible', timeout: 5000 });
+      const form = page.locator('form').last();
+      await form.locator('select').first().selectOption('service');
+      await form.getByRole('checkbox', { name: /السعر عند الطلب/ }).check();
+      assert.equal(await form.locator('input[type="number"]').count(), 0,
+        'quote-only service mode must hide numeric price and compare-price fields');
+      const serviceNameInput = form.locator('input[type="text"]').first();
+      await serviceNameInput.fill('خدمة تصميم جرافيك');
+      assert.equal(await serviceNameInput.inputValue(), 'خدمة تصميم جرافيك',
+        'the quote-only service name must be entered into the required name field');
+      const invalidControls = await form.locator(':invalid').evaluateAll((elements) =>
+        elements.map((element) => ({
+          tag: element.tagName,
+          type: element.getAttribute('type'),
+          value: element.value,
+          required: element.required,
+          message: element.validationMessage,
+        })),
+      );
+      assert.deepEqual(invalidControls, [],
+        'quote-only service form must have no invalid native HTML controls after hiding the price inputs');
+      await form.getByRole('button', { name: 'إضافة للكتالوج', exact: true }).click();
+      try {
+        await modalHeading.waitFor({ state: 'detached', timeout: 10000 });
+      } catch {
+        const formError = await form.locator('.bg-rose-50').first().textContent().catch(() => '');
+        const nativeInvalid = await form.locator(':invalid').evaluateAll((elements) =>
+          elements.map((element) => ({
+            tag: element.tagName,
+            type: element.getAttribute('type'),
+            value: element.value,
+            required: element.required,
+            message: element.validationMessage,
+          })),
+        );
+        throw new Error(
+          'Quote-only service did not save and close the editor. Form error: ' +
+          String(formError || 'none') + '; native invalid controls: ' + JSON.stringify(nativeInvalid) +
+          '; catalog actions: ' +
+          JSON.stringify(catalogAdminRequests.map((entry) => ({ action: entry.action, itemType: entry.itemType, metadata: entry.metadata }))),
+        );
+      }
+
+      const quoteWrite = catalogAdminRequests.find((entry) => entry.action === 'ITEM_UPSERT');
+      assert.ok(quoteWrite, 'quote-only service must use the item-only upsert action');
+      assert.equal(quoteWrite.itemType, 'SERVICE');
+      assert.equal(quoteWrite.metadata?.catalog_public?.show_price, false);
+      assert.equal(Object.prototype.hasOwnProperty.call(quoteWrite, 'unitPrice'), false,
+        'quote-only service request must not carry a numeric price');
+      assert.equal(catalogAdminRequests.some((entry) => entry.action === 'ITEM_PRICE_UPSERT'),
+        false, 'quote-only service must never call the price-write action');
+      results.push('merchant-quote-only-service-saves-without-price-rpc');
+    } finally { await context.close(); }
+  }
+
+  // 9. Catalog GPS asks only after click, handles granted/denied permissions, and never persists visitor coordinates.
   {
     const { context, page } = await newScenario(browser, null, [], { geoFirstVisit: true });
     try {
