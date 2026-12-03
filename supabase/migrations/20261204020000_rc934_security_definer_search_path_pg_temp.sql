@@ -31,10 +31,25 @@ BEGIN
   WHERE n.nspname='public'
     AND p.prosecdef
     AND p.proconfig @> ARRAY['search_path=public']
-    AND pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE');
+;
 
-  IF v_count<>31 THEN
-    RAISE EXCEPTION 'RC934_SECURITY_DEFINER_PATH_DRIFT: expected 31 exposed functions at search_path=public; found %',v_count;
+  IF v_count<>90 THEN
+    RAISE EXCEPTION 'RC934_SECURITY_DEFINER_PATH_DRIFT: expected 90 exposed functions at search_path=public; found %',v_count;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_proc p
+    JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public'
+      AND p.prosecdef
+      AND p.proconfig @> ARRAY['search_path=public']
+      AND (
+        lower(pg_catalog.pg_get_functiondef(p.oid)) ~ 'create[[:space:]]+(temporary|temp)[[:space:]]+table'
+        OR lower(pg_catalog.pg_get_functiondef(p.oid)) LIKE '%pg_temp.%'
+      )
+  ) THEN
+    RAISE EXCEPTION 'RC934_TEMP_OBJECT_DEPENDENCY_FOUND';
   END IF;
 END;
 $preflight$;
@@ -55,7 +70,7 @@ BEGIN
     WHERE n.nspname='public'
       AND p.prosecdef
       AND p.proconfig @> ARRAY['search_path=public']
-      AND pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE')
+
     ORDER BY p.proname
   LOOP
     EXECUTE pg_catalog.format(
@@ -65,8 +80,8 @@ BEGIN
     v_updated:=v_updated+1;
   END LOOP;
 
-  IF v_updated<>31 THEN
-    RAISE EXCEPTION 'RC934_UPDATED_FUNCTION_COUNT_MISMATCH: expected 31, updated %',v_updated;
+  IF v_updated<>90 THEN
+    RAISE EXCEPTION 'RC934_UPDATED_FUNCTION_COUNT_MISMATCH: expected 90, updated %',v_updated;
   END IF;
 
   SELECT count(*) INTO v_remaining
@@ -75,7 +90,7 @@ BEGIN
   WHERE n.nspname='public'
     AND p.prosecdef
     AND p.proconfig @> ARRAY['search_path=public']
-    AND pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE');
+;
 
   IF v_remaining<>0 THEN
     RAISE EXCEPTION 'RC934_UNSAFE_EXPOSED_SEARCH_PATH_REMAINS: %',v_remaining;
