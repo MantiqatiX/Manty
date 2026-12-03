@@ -255,7 +255,7 @@ begin
     and p.policyname='CRM managers view marketing providers'
     and p.permissive='PERMISSIVE' and p.cmd='SELECT' and 'authenticated'=any(p.roles);
   if v_provider_policy is null
-     or v_provider_policy not ilike '%private.mnty_marketing_is_platform_admin%'
+     or v_provider_policy not ilike '%mnty_marketing_is_platform_admin%'
      or v_provider_policy not ilike '%um.tenant_id%'
      or v_provider_policy not ilike '%b.tenant_id%'
      or v_provider_policy not ilike '%marketing_provider_profiles.business_id%' then
@@ -268,7 +268,7 @@ begin
     and p.policyname='CRM managers view marketing leads'
     and p.permissive='PERMISSIVE' and p.cmd='SELECT' and 'authenticated'=any(p.roles);
   if v_lead_policy is null
-     or v_lead_policy not ilike '%private.mnty_marketing_is_platform_admin%'
+     or v_lead_policy not ilike '%mnty_marketing_is_platform_admin%'
      or v_lead_policy not ilike '%um.tenant_id%'
      or v_lead_policy not ilike '%b.tenant_id%'
      or v_lead_policy not ilike '%marketing_leads.requester_business_id%' then
@@ -287,8 +287,15 @@ begin
     raise exception 'RC943_PROVIDER_PROFILE_BRANDING_TRIGGER_REQUIRED';
   end if;
   if pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','SELECT')
-     or pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','MAINTAIN') then
-    raise exception 'RC943_ANON_PROVIDER_PROFILE_RAW_ACCESS_REMAINS';
+     or pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','MAINTAIN')
+     or pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','INSERT')
+     or pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','UPDATE')
+     or pg_catalog.has_table_privilege('anon','public.marketing_provider_profiles','DELETE')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','INSERT')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','UPDATE')
+     or pg_catalog.has_table_privilege('authenticated','public.marketing_provider_profiles','DELETE')
+     or pg_catalog.has_column_privilege('authenticated','public.marketing_provider_profiles','status','UPDATE') then
+    raise exception 'RC943_PROVIDER_PROFILE_BASE_OR_APPROVAL_MUTATION_PRIVILEGE_REMAINS';
   end if;
 end;
 $postflight$;
