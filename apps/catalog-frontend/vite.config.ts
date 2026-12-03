@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {defineConfig} from 'vite';
-import { renderVercelPreviewConfig, resolveVercelPreviewRuntime } from './scripts/vercel-preview-runtime.mjs';
+import { renderVercelPreviewConfig, resolveCatalogBasePath, resolveVercelPreviewRuntime } from './scripts/vercel-preview-runtime.mjs';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
@@ -13,7 +13,7 @@ const vercelPreviewRuntimePlugin = {
   apply: 'build' as const,
   enforce: 'post' as const,
   transformIndexHtml(html: string) {
-    if (process.env.VERCEL_ENV !== 'preview') return html;
+    if (!process.env.VERCEL_ENV) return html;
     return html.replace('src="/MantiqatiX/config.js"', 'src="/config.js"');
   },
   writeBundle(outputOptions: { dir?: string }) {
@@ -33,7 +33,7 @@ const vercelPreviewRuntimePlugin = {
 
 export default defineConfig(() => {
   return {
-    base: process.env.VITE_BASE_PATH || '/MantiqatiX/',
+    base: resolveCatalogBasePath(process.env),
     plugins: [react(), tailwindcss(), vercelPreviewRuntimePlugin],
     resolve: {
       alias: {
