@@ -19,6 +19,19 @@ if (mode === "campaign") {
   assert.equal(migration.split("(select (auth.jwt() ->> 'is_anonymous')::boolean) is ").length - 1, 5,
     "all five campaign authorization checks must require an explicit false claim");
   assert.ok(!migration.includes("coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false)"));
+  const schema = fs.readFileSync("supabase/migrations/20261204019000_rc935_marketing_campaign_workspace_forward.sql", "utf8");
+  const readPolicy = fs.readFileSync("supabase/migrations/20261204025000_rc941_marketing_campaign_scoped_reads.sql", "utf8");
+  const readTest = fs.readFileSync("supabase/tests/rc941_marketing_campaign_scoped_reads.sql", "utf8");
+  assert.ok(schema.includes("create table public.marketing_campaigns"));
+  assert.ok(schema.includes("create table public.marketing_campaign_participants"));
+  assert.ok(schema.includes("enable row level security"));
+  assert.ok(schema.includes("revoke all privileges"));
+  assert.ok(readPolicy.includes("marketing_campaigns_confirmed_auth_guard"));
+  assert.ok(readPolicy.includes("marketing_campaign_participants_confirmed_auth_guard"));
+  assert.ok(readPolicy.includes("marketing_campaigns_scoped_read"));
+  assert.ok(readPolicy.includes("marketing_campaign_participants_scoped_read"));
+  assert.ok(readTest.includes("campaign visible without explicit confirmed Auth claim"));
+  assert.ok(readTest.includes("confirmed manager crossed campaign business boundary"));
   assert.ok(test.includes("campaign creation accepted NULL is_anonymous claim"),
     "explicit NULL claim regression must remain present");
   for (const phrase of [
@@ -97,7 +110,7 @@ if (mode === "campaign") {
 } else if (mode === "provider-anon") {
   const migration = fs.readFileSync("supabase/migrations/20261204024000_rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
   const test = fs.readFileSync("supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
-  assert.ok(migration.includes("REVOKE SELECT ON TABLE public.marketing_provider_profiles FROM anon"));
+  assert.ok(migration.includes("REVOKE ALL PRIVILEGES ON TABLE public.marketing_provider_profiles FROM anon"));
   assert.ok(test.includes("RC940_ANON_SELECT_STILL_GRANTED"));
   assert.ok(test.includes("RC940_AUTHENTICATED_SELECT_WAS_REMOVED"));
   assert.ok(test.includes("RC940_SERVICE_ROLE_SELECT_WAS_REMOVED"));
