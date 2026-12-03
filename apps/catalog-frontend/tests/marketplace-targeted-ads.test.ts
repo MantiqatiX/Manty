@@ -300,3 +300,30 @@ test('requests both homepage placements within the selected governorate', async 
   assert.ok(seen.every((args) => args.p_lat === null && args.p_lon === null));
   assert.equal(ads.length, 2);
 });
+
+
+test('resolves only the exact Egyptian Markaz in its selected governorate', () => {
+  const markaz = EGYPT_GEO_DISTRICTS.find((item) => item.name === 'مركز شبين الكوم');
+  assert.ok(markaz, 'the canonical administrative directory must contain مركز شبين الكوم');
+  assert.equal(getPublicCenterAdCode(markaz.name, markaz.governorateName, EGYPT_GEO_DISTRICTS), markaz.id);
+  assert.equal(getPublicCenterAdCode(markaz.name, 'الغربية', EGYPT_GEO_DISTRICTS), null);
+  assert.equal(getPublicCenterAdCode('مدينة شبين الكوم', markaz.governorateName, EGYPT_GEO_DISTRICTS), null);
+});
+
+test('passes a validated Markaz code to the public ad RPC without storing coordinates', async () => {
+  const markaz = EGYPT_GEO_DISTRICTS.find((item) => item.name === 'مركز شبين الكوم');
+  assert.ok(markaz);
+  const seen: Array<Record<string, unknown>> = [];
+  await loadTargetedAdvertisements(async (_name, args) => {
+    seen.push(args);
+    return { data: [validAd('center-targeted', { ad_space_id: 'HOME_HERO' })], error: null };
+  }, {
+    adSpaces: ['HOME_HERO'],
+    governorate: markaz.governorateName,
+    centerCode: getPublicCenterAdCode(markaz.name, markaz.governorateName, EGYPT_GEO_DISTRICTS),
+  });
+  assert.equal(seen[0]?.p_governorate_code, '17');
+  assert.equal(seen[0]?.p_center_code, markaz.id);
+  assert.equal(seen[0]?.p_lat, null);
+  assert.equal(seen[0]?.p_lon, null);
+});
