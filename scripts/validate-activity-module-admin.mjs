@@ -52,4 +52,26 @@ assert.match(production, /activityModuleOverridesAvailable: data\?\.activityModu
 assert.match(context, /if \(directory\.activityModuleOverridesAvailable\)/, 'Public pages must only replace settings after a verified public settings read.');
 assert.match(todo, /CAT-ACTIVITY-MODULE-ADMIN-20261031-02/, 'The implementation must remain registered in the master TODO.');
 
+
+const settingsMutationIndex = backend.indexOf('service.from("bizcatalog_platform_settings").upsert(');
+const atomicWriteGuardIndex = backend.indexOf('ATOMIC_SETTINGS_AUDIT_UNAVAILABLE');
+assert.ok(atomicWriteGuardIndex >= 0 && settingsMutationIndex > atomicWriteGuardIndex,
+  'SAVE_SETTINGS must fail closed before the legacy settings upsert until the atomic RPC is installed.');
+assert.match(backend, /if \(action === "SAVE_SETTINGS"\) \{[\s\S]*?ATOMIC_SETTINGS_AUDIT_UNAVAILABLE[\s\S]*?\}, 503\)/,
+  'The Edge Function must return an explicit 503 when atomic settings/audit support is not available.');
+const updateAdminSettingsBlock = context.slice(
+  context.indexOf('const updateAdminSettings = async'),
+  context.indexOf('const addBusinessCategory', context.indexOf('const updateAdminSettings = async')),
+);
+assert.match(updateAdminSettingsBlock, /throw new Error\(/, 'AppContext must reject all platform settings writes while the atomic service is absent.');
+assert.doesNotMatch(updateAdminSettingsBlock, /callPlatformAdmin\(/, 'AppContext must not reach the non-atomic SAVE_SETTINGS action.');
+assert.match(adminDashboard, /data-testid="taxonomy-write-disabled"/, 'Taxonomy must show an explicit read-only state.');
+assert.match(adminDashboard, /data-testid="taxonomy-delete-disabled"/, 'Custom taxonomy delete actions must be removed while the write path is unsafe.');
+assert.match(adminDashboard, /data-testid="platform-settings-write-disabled"/, 'Platform settings must show an explicit read-only state.');
+assert.match(adminDashboard, /data-testid="platform-settings-save-disabled"/, 'Platform settings save must remain disabled.');
+const browserE2E = read('apps/catalog-frontend/tests/professional-dashboard.browser.e2e.mjs');
+assert.match(browserE2E, /platform-taxonomy-read-only-until-atomic-audit-backend/);
+assert.match(browserE2E, /platform-settings-read-only-until-atomic-audit-backend/);
+assert.match(browserE2E, /platformAdminRequests\.filter\(\(request\) => request\.action === 'SAVE_SETTINGS'\)\.length, 0/);
+
 console.log('Activity module admin contract: PASS');
