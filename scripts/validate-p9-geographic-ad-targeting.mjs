@@ -10,6 +10,10 @@ assert.match(home, /onClick=\{enableNearbyAdTargeting\}/,
   'homepage geolocation must start only after an explicit user action');
 assert.match(home, /navigator\.geolocation\.getCurrentPosition/,
   'homepage location action must use the browser geolocation API');
+assert.match(home, /if \(!window\.isSecureContext\)/,
+  'homepage GPS must fail closed outside a secure browser context');
+assert.match(home, /setAdGeography\(\{ governorate: null, centerCode: null \}\)/,
+  'a fresh GPS consent must not be combined with a stale manually selected Markaz');
 assert.match(home, /latitude < 21\.5 \|\| latitude > 32\.2 \|\| longitude < 24 \|\| longitude > 37\.5/,
   'homepage location targeting must reject coordinates outside the supported Egypt bounds');
 assert.match(home, /getPublicCenterAdCode\(markaz, governorate, EGYPT_GEO_DISTRICTS\)/,
