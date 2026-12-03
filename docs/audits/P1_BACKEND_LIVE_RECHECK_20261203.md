@@ -14,7 +14,7 @@ Read-only inspection of the two active Supabase projects connected to MantiqatiX
 | Production | 328 | `20261203195847` | `platform_admin_helper_registry_only` |
 | DEMO | 17 | `20261203193922` | `platform_admin_helper_registry_only` |
 
-The canonical production reconciliation record last captured 315 Production rows through `20261128075604` and an 89-version release contract. The live Production ledger has since advanced to 328 rows. The existing 89-version source/alias/effect crosswalk must be refreshed against the 328-row ledger before any release decision.
+The canonical production reconciliation record last captured 315 Production rows through `20261128075604` and an 89-version release contract. The live Production ledger has since advanced to 328 rows. A fresh exact-ID intersection confirms **0/89 required source version IDs are present** in the 328-row ledger. This remains an identity mismatch only: it does not prove that every physical effect is absent. The source/alias/effect crosswalk must be refreshed before any release decision.
 
 The DEMO ledger is intentionally separate and is not a chronological copy of Production. Its 17 versions are DEMO-specific and must not be replayed into Production.
 
@@ -98,7 +98,7 @@ DEMO also has `private.mantiqatix_demo_bootstrap_ledger` with RLS disabled, flag
 
 ## 7. P1 disposition
 
-- Migration reconciliation: **IN PROGRESS / BLOCKING RELEASE** — refresh the 89-version identity/alias/effect crosswalk against 328 live rows and current source.
+- Migration reconciliation: **IN PROGRESS / BLOCKING RELEASE** — 0/89 exact required IDs are recorded in 328 live rows; refresh the identity/alias/effect crosswalk and verify physical effects against current source.
 - RPC/API contract parity: **IN PROGRESS** — document Production-vs-DEMO order contract differences and semantically diff the four catalog Edge bundles.
 - Edge Function parity: **IN PROGRESS** — four critical catalog entrypoints differ from current main; do not deploy isolated functions.
 - Realtime: **PARTIAL** — five tables are published; validate the required event coverage and tenant-safe subscription behavior.
