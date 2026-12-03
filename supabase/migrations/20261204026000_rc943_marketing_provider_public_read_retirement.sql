@@ -228,7 +228,11 @@ end;
 $function$;
 
 revoke all on function public.mnty_guard_provider_profile_branding_only()
-  from public, anon, authenticated, service_role;
+  from public, anon, service_role;
+-- Trigger functions cannot be invoked as ordinary SQL functions; the grant keeps
+-- authenticated row updates compatible with PostgreSQL's trigger-function ACL check.
+grant execute on function public.mnty_guard_provider_profile_branding_only()
+  to authenticated;
 drop trigger if exists mnty_provider_profile_branding_only
   on public.marketing_provider_profiles;
 create trigger mnty_provider_profile_branding_only
