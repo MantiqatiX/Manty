@@ -4601,3 +4601,13 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Read-only deployed Edge source inspection found the live `health` function is ACTIVE v3 and returns unauthenticated runtime-only status. Main source is DB-aware and token-protected; deploy parity remains outstanding.
 - **Next owner dependency:** configure the same high-entropy token in GitHub Actions and Supabase Edge Function Secrets; deploy the reviewed health source; verify the authenticated service-role database result; rerun the monitor.
 - **Safety:** no Production DB/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement, or business/customer-data mutation occurred. Full platform remains BLOCKED / NOT CERTIFIED.
+
+
+## 2026-12-04 — P5 kickoff: orders and inventory
+
+- Began P5 on the current `MantiqatiX/Manty` main and the live `MANTIQATIX FINAL` Supabase project; the ZIP is treated as a historical snapshot, not the source of truth.
+- Opened Draft PR #1253 for order-create JWT/source parity. Production `order-create` v12 already uses a user-scoped client; current-main source used the service-role client for the customer-bound RPC. Regression CI is queued.
+- Opened Draft PR #1254 for ERP receiving source/CI hardening. Production `erp-purchase-receive` v4 remains multi-request/non-atomic; current source expects a line-aware atomic RPC absent from Production. Legacy RPC EXECUTE is revoked. Regression CI is pending.
+- Added this checkpoint to Master TODO and issue #599. Both PRs remain unmerged; no Production writes or deployments were performed.
+- **Next:** obtain exact-head CI results; reconcile the RC434/RC437/RC438 chain and live migration aliases/physical effects; build disposable positive/negative PostgreSQL tests before any coordinated rollout.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
