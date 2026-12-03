@@ -124,7 +124,14 @@ BEGIN
     RAISE EXCEPTION 'TEST_FAILED: partially scoped OWNER crossed business boundary';
   END IF;
 
-  -- Legacy permission flags, including read-only, are enforced.
+  -- A business- and branch-scoped OWNER retains access only to that exact scope.
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000014',false);
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"sub":"40000000-0000-4000-8000-000000000014","role":"authenticated","is_anonymous":false}',false);
+  IF (public.update_order_status_backend('30000000-0000-4000-8000-000000000018','tenant-a','40000000-0000-4000-8000-000000000014','CONFIRMED',NULL)->>'status')<>'CONFIRMED' THEN
+    RAISE EXCEPTION 'TEST_FAILED: exact business-and-branch OWNER membership was denied';
+  END IF;
+
+    -- Legacy permission flags, including read-only, are enforced.
   actor:='40000000-0000-4000-8000-000000000003'; order_id:='30000000-0000-4000-8000-000000000004';
   PERFORM pg_catalog.set_config('request.jwt.claim.sub',actor::text,false);
   PERFORM pg_catalog.set_config('request.jwt.claims',pg_catalog.jsonb_build_object('sub',actor::text,'role','authenticated','is_anonymous',false)::text,false);
