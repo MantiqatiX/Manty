@@ -12,8 +12,8 @@ Target project: `MANTIQATIX FINAL`, PostgreSQL 17.6.1.155, status `ACTIVE_HEALTH
 - Exact source migration IDs for RC452, RC453, RC115, RC116 and RC935–RC941 are absent from the live ledger. This is a version identity gap; physical effects must be reconciled individually.
 - `public.marketing_campaigns` and `public.marketing_campaign_participants` do not exist in Production, and the RC453 campaign RPCs are absent. The internal campaign workspace is therefore not yet backed by the Production campaign schema. RC935 now provides a forward-only table bootstrap, RC936 installs strict RPCs, and RC941 installs the confirmed-Auth scoped read policies.
 - `marketing_leads` has a broad role-only CRM manager SELECT policy and a legacy requester-only INSERT policy; no business-row correlation was observed in the live policy definitions.
-- `marketing_provider_profiles` has a broad role-only CRM manager SELECT policy, a broad owner `ALL` policy, and a public ACTIVE SELECT policy. Read-only ACL checks confirm effective `anon SELECT=true`, `authenticated SELECT=true`, `authenticated INSERT=true`, and `authenticated UPDATE=true`.
-- The raw public provider-profile exposure is tracked separately by PR #1228 / RC931, which must be reviewed and deployed with its curated service-role projection path. RC937–RC939 do not claim to close the anon raw-table read.
+- `marketing_provider_profiles` has a broad role-only CRM manager SELECT policy, a broad owner `ALL` policy, and a public ACTIVE SELECT policy. Read-only ACL checks confirm `anon` has both `SELECT` and `MAINTAIN`, while authenticated has table-wide `INSERT` and `UPDATE`.
+- The raw public provider-profile exposure was tracked in PR #1228 / RC931. The live production `public.is_platform_admin()` helper is still a non-SECURITY-DEFINER function over broadly assigned `public.user_memberships`, which does not satisfy RC931's registry-backed helper precondition. P8 therefore carries a separately reviewed `private.mnty_marketing_is_platform_admin()` helper and an adapted forward retirement migration (RC942/RC943); it does not depend on that legacy helper.
 
 ## Source findings and changes in this PR
 
@@ -23,11 +23,13 @@ Target project: `MANTIQATIX FINAL`, PostgreSQL 17.6.1.155, status `ACTIVE_HEALTH
 - RC935 creates the two missing campaign tables and indexes with RLS enabled and no anonymous/direct-write privileges.
 - RC936 installs the five campaign authorization functions and accepts only an explicit `is_anonymous=false` claim. Missing, NULL and true claims fail closed.
 - RC941 adds restrictive confirmed-Auth policies and business/partner-scoped campaign and invitation reads.
+- RC942 creates a P8-specific registry-backed platform-admin helper using only `private.platform_admins`, strict confirmed-Auth, empty search path and authenticated-only execution. It avoids the live legacy `public.is_platform_admin()` implementation.
+- RC943 retires raw global provider-profile SELECT policy for both `anon` and ordinary authenticated users, scopes provider/lead CRM reads by exact business + tenant membership or protected platform registry, and restricts owner JSONB settings updates to the logo path. It preserves curated public directory reads through service-role Edge projections.
 - RC937 adds restrictive confirmed-Auth policies to `marketing_leads` and `marketing_provider_profiles`.
-- RC940 removes all direct table privileges from `anon` on `marketing_provider_profiles`; public directory access remains through curated Edge projections.
+- RC940 removes all direct table privileges from `anon` on `marketing_provider_profiles` (including the observed MAINTAIN privilege); RC943 removes the global public ACTIVE RLS policy. Public directory access remains through curated Edge projections.
 - RC938 is a forward-only reapplication of the reviewed RC115 business/tenant-scoped CRM read policies.
 - RC939 is a forward-only reapplication of the reviewed RC116 constrained CRM lead insert and owner-branding update policies.
-- Adds PostgreSQL 17 integration regressions and a dedicated CI workflow with campaign, CRM-read, CRM-write, provider-anon and Edge CORS gates.
+- Adds PostgreSQL 17 integration regressions and a dedicated CI workflow with campaign schema/RPC/read, CRM-read/write, provider anon privilege, provider global-read retirement/owner preservation, protected registry, and Edge CORS gates.
 - SMM gateway remains hard-disabled in source until a separate post-launch approval and narrow-read contract are complete.
 
 ## Token refresh behavior
@@ -36,9 +38,9 @@ Supabase documents that an anonymous account linked to an email, phone or OAuth 
 
 ## Required release gates
 
-1. Exact-head GitHub Actions must complete all three PostgreSQL 17 jobs and the migration-version/collision checks.
-2. Reconcile RC452/RC453/RC115/RC116/RC935–RC941 source effects against Production's physical objects and the 328-row ledger. Do not synthesize ledger rows or replay the entire chain without the approved crosswalk.
-3. Complete PR #1228 / RC931 and verify provider directory public data still flows only through the curated service-role projection; do not leave the raw provider base table publicly selectable.
+1. Exact-head GitHub Actions must complete all five PostgreSQL 17 security/workflow gates and the repo-wide migration-version/collision checks.
+2. Reconcile RC452/RC453/RC115/RC116/RC935–RC943 source effects against Production's physical objects and the 328-row ledger. Do not synthesize ledger rows or replay the entire chain without the approved crosswalk.
+3. Reconcile PR #1228 / RC931 against live physical helper differences. The P8 RC943 adaptation must pass exact-head tests and be reviewed with the owner-controlled backup/restore plan; verify public directory data still flows only through curated service-role projections.
 4. Verify the campaign workspace with confirmed Auth identities against a disposable PostgreSQL 17 database and an isolated Preview.
 5. Verify marketing lead creation through `marketing-lead-create`, provider onboarding, business isolation, campaign creation, invitations, responses, lifecycle transitions, audit and idempotency.
 6. Complete an encrypted backup/restore and rollback review before any live migration.
@@ -46,6 +48,6 @@ Supabase documents that an anonymous account linked to an email, phone or OAuth 
 
 ## Release decision
 
-`P8_SOURCE_GUARDS_ADDED`; `P8_PRODUCTION_GATE=BLOCKED / NOT CERTIFIED`.
+`P8_SOURCE_GUARDS_ADDED`; `P8_PRODUCTION_GATE=BLOCKED / NOT CERTIFIED`. RC935–RC943 are branch-only candidates and have not been applied to the live database or Edge Functions.
 
 No Production SQL, migration, Auth, RLS/GRANT, Storage, Edge Function, campaign, budget, wallet, payment or customer/business data was changed.
