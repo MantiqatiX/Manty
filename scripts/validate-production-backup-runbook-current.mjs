@@ -51,8 +51,8 @@ for (const required of runbookRequirements) {
   assert.ok(runbook.includes(required), "Current backup runbook is missing required scope: " + required);
 }
 
-const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-12-03");
-assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the latest 2026-12-03 Production gate.");
+const currentRunbookStart = runbook.indexOf("# CURRENT PRODUCTION RECHECK — 2026-12-04");
+assert.ok(currentRunbookStart >= 0, "Backup runbook must start with the latest 2026-12-04 Production gate.");
 // Validate only the latest overlay. Older dated overlays remain preserved
 // below the divider and are not treated as current Production state.
 const currentRunbookEnd = runbook.indexOf("\n---\n", currentRunbookStart);
@@ -60,6 +60,10 @@ assert.ok(currentRunbookEnd > currentRunbookStart, "Latest Production overlay mu
 const currentRunbook = runbook.slice(currentRunbookStart, currentRunbookEnd).replaceAll('**', '');
 for (const required of [
   "328 live migration rows",
+  "RC933",
+  "RC934",
+  "20261204010000",
+  "20261204020000",
   "93 chronologically ordered migration IDs",
   "2/93 exact IDs present",
   "91/93 missing",
@@ -190,7 +194,7 @@ const backlogRequirements = [
   "RC927 is merged source-only",
 ];
 for (const required of backlogRequirements) {
-  assert.ok(backlog.includes(required), "Release backlog is missing current 91-version gate text: " + required);
+  assert.ok(backlog.includes(required), "Release backlog is missing current 93-version gate text: " + required);
 }
 assert.ok(!backlog.includes("76 required migration IDs"), "Release backlog still describes 76 as the current required migration count.");
 assert.ok(!backlog.includes("0/76 present") && !backlog.includes("0/78 exact required identifiers"), "Release backlog still uses a superseded migration status.");
