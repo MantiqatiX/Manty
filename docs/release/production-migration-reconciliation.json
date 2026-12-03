@@ -9164,7 +9164,10 @@
       "all scoped OWNER/ADMIN and operational memberships match exact business_id and branch_id",
       "pending-only customer cancellation and succeeded-payment cancellation denial",
       "status history insert and maximum reason length",
-      "PUBLIC/anon EXECUTE revoked; authenticated and service_role ACL preserved"
+      "PUBLIC/anon EXECUTE revoked; authenticated and service_role ACL preserved",
+      "unsupported modules.ORDERS JSON types fail closed",
+      "array expansion is type-safe for malformed values",
+      "declared update/write/manage object keys must be JSON Boolean true"
     ],
     "production_applied": false,
     "edge_deployed": false,
@@ -9172,6 +9175,9 @@
     "safety": "Source-only candidate; do not apply to Production until dedicated PostgreSQL 17 and chronological forward replay checks pass.",
     "edge_caller_aligned_to_live_v7": true,
     "edge_caller_rpc_authentication": "user JWT through anon/publishable client; no service-role RPC call",
-    "edge_source_status": "ALIGNED_IN_BRANCH_NOT_DEPLOYED"
+    "edge_source_status": "ALIGNED_IN_BRANCH_NOT_DEPLOYED",
+    "behavioral_tests": [
+      "malformed string modules.ORDERS permission denied"
+    ]
   }
 }
