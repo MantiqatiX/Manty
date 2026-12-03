@@ -108,9 +108,12 @@ create policy "Owners update own provider profile branding"
 -- The provider UI currently updates only image path, branding settings, and timestamp.
 -- Column-level grants prevent direct owner APIs from changing business/owner/status/
 -- verification/ranking fields, even if an update policy were accidentally broadened.
-revoke insert, update, delete
+revoke all privileges
   on table public.marketing_provider_profiles
   from authenticated;
+grant select
+  on table public.marketing_provider_profiles
+  to authenticated;
 
 -- Remove legacy per-column grants as well; table-level REVOKE does not revoke
 -- column-specific privileges granted independently in older releases.
