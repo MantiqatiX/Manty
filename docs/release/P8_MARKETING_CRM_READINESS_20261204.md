@@ -12,7 +12,7 @@ Target project: `MANTIQATIX FINAL`, PostgreSQL 17.6.1.155, status `ACTIVE_HEALTH
 - Exact source migration IDs for RC452, RC453, RC115, RC116 and RC935–RC943 are absent from the live ledger. This is a version identity gap; physical effects must be reconciled individually.
 - `public.marketing_campaigns` and `public.marketing_campaign_participants` do not exist in Production, and the RC453 campaign RPCs are absent. The internal campaign workspace is therefore not yet backed by the Production campaign schema. RC935 now provides a forward-only table bootstrap, RC936 installs strict RPCs, and RC941 installs the confirmed-Auth scoped read policies.
 - `marketing_leads` has a broad role-only CRM manager SELECT policy and a legacy requester-only INSERT policy; no business-row correlation was observed in the live policy definitions.
-- `marketing_provider_profiles` has a broad role-only CRM manager SELECT policy, a broad owner `ALL` policy, and a public ACTIVE SELECT policy. Read-only ACL checks confirm `anon` has both `SELECT` and `MAINTAIN`, while authenticated has table-wide `INSERT` and `UPDATE`.
+- `marketing_provider_profiles` has a broad role-only CRM manager SELECT policy, a broad owner `ALL` policy, and a public ACTIVE SELECT policy. Read-only ACL checks confirm `anon` has `SELECT` and `MAINTAIN`; authenticated had `INSERT`, `UPDATE`, `DELETE`, and `MAINTAIN` at table level.
 - The raw public provider-profile exposure was tracked in PR #1228 / RC931. The live production `public.is_platform_admin()` helper is still a non-SECURITY-DEFINER function over broadly assigned `public.user_memberships`, which does not satisfy RC931's registry-backed helper precondition. P8 therefore carries a separately reviewed `private.mnty_marketing_is_platform_admin()` helper and an adapted forward retirement migration (RC942/RC943); it does not depend on that legacy helper.
 
 ## Source findings and changes in this PR
@@ -28,9 +28,9 @@ Target project: `MANTIQATIX FINAL`, PostgreSQL 17.6.1.155, status `ACTIVE_HEALTH
 - RC937 adds restrictive confirmed-Auth policies to `marketing_leads` and `marketing_provider_profiles`.
 - RC940 removes all direct table privileges from `anon` on `marketing_provider_profiles` (including the observed MAINTAIN privilege); RC943 removes the global public ACTIVE RLS policy. Public directory access remains through curated Edge projections.
 - RC938 is a forward-only business/tenant-scoped CRM read repair that calls the RC942 protected registry helper for global reads; it explicitly denies local tenant memberships any `MNTY-PLATFORM` business scope.
-- RC939 is a forward-only reapplication of the reviewed RC116 constrained CRM lead insert and owner-branding update policies.
+- RC939 is a forward-only reapplication of the reviewed RC116 constrained CRM lead insert and owner-profile policies. It strips legacy authenticated table/column privileges, restores table SELECT only, and grants UPDATE only on `profile_image_path`, `settings`, and `updated_at`; the RC943 trigger limits JSON settings changes to `branding.logo_path`.
 - RC940 is intentionally ordered before CRM policy repairs to revoke all raw `anon` table privileges (including `MAINTAIN`) as early as possible.
-- Adds PostgreSQL 17 integration regressions and a dedicated CI workflow with campaign schema/RPC/read, CRM-read/write, provider anon privilege, provider global-read retirement/owner preservation, protected registry, and Edge CORS gates.
+- Adds PostgreSQL 17 integration regressions and a dedicated CI workflow with campaign schema/RPC/read, CRM-read/write, provider anon and authenticated table/column ACLs, provider global-read retirement/owner preservation, protected registry, Deno Edge type-check, and campaign UI contract gates.
 - SMM gateway remains hard-disabled in source until a separate post-launch approval and narrow-read contract are complete.
 
 ## Token refresh behavior
