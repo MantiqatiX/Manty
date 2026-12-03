@@ -26,6 +26,8 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Test fail-closed Vercel preview runtime isolation
+        run: node scripts/test-vercel-preview-runtime.mjs
       - name: Build and type-check catalog module
         working-directory: apps/catalog-frontend
         run: |
