@@ -37,6 +37,7 @@ on:
       - "scripts/validate-platform-admin-registry-live-parity.mjs"
       - "scripts/validate-rc933-platform-admin-forward-repair.mjs"
       - "scripts/validate-rc934-security-definer-search-path.mjs"
+      - "scripts/validate-production-backup-runbook-current.mjs"
       - ".github/workflows/generate-rc932-mantigo-open-ride-confirmed-auth.yml"
       - "scripts/validate-rc117-image-provenance-forward-repair.mjs"
       - "supabase/tests/rc117_marketing_service_image_provenance_forward_repair.sql"
@@ -337,6 +338,8 @@ jobs:
         run: node scripts/validate-rc933-platform-admin-forward-repair.mjs
       - name: Validate RC934 SECURITY DEFINER search_path hardening
         run: node scripts/validate-rc934-security-definer-search-path.mjs
+      - name: Validate current Production backup and migration release gate
+        run: node scripts/validate-production-backup-runbook-current.mjs
 
       - name: Validate RC117 marketing-service image provenance forward repair
         run: node scripts/validate-rc117-image-provenance-forward-repair.mjs
