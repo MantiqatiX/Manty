@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
   if (!description || description.length > 5000) return reply({ error: "invalid_description" }, 400);
   if (serviceArea.length > 200) return reply({ error: "invalid_service_area" }, 400);
   if (requiredServices.length > 10 || requiredServices.some(x => x.length > 80)) return reply({ error: "invalid_required_services" }, 400);
-  if (!Number.isFinite(budgetMin) || !Number.isFinite(budgetMax) || budgetMin < 0 || budgetMax < budgetMin) {
+  if (!Number.isFinite(budgetMin) || !Number.isFinite(budgetMax) || budgetMin < 0 || budgetMax < budgetMin || budgetMax > 1000000000) {
     return reply({ error: "invalid_budget" }, 400);
   }
 
