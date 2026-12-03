@@ -6,7 +6,7 @@ const registry = readFileSync("supabase/migrations/20261203195838_platform_admin
 const compatibility = readFileSync("supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql", "utf8");
 const fixture = readFileSync("supabase/tests/platform_admin_registry_live_parity_fixture.sql", "utf8");
 const integration = readFileSync("supabase/tests/platform_admin_registry_live_parity_integration.sql", "utf8");
-const workflow = readFileSync(".github/workflows/platform-admin-registry-live-parity.yml", "utf8");
+const workflow = readFileSync(".github/workflows/platform-admin-rls-helper.yml", "utf8");
 
 const expected = [
   [registry, 1017, "e72342d5286bf9b2ba6c8c57bc5d28c8", "20261203195838"],
@@ -41,9 +41,27 @@ for (const token of [
 
 assert.ok(fixture.includes("ALTER TABLE private.platform_admins FORCE ROW LEVEL SECURITY"));
 assert.ok(fixture.includes("GRANT ALL ON TABLE private.platform_admins TO service_role"));
-assert.ok(workflow.indexOf("platform_admin_registry_live_parity_fixture.sql") < workflow.indexOf("20261203195838_platform_admin_registry_boolean_guard.sql"));
-assert.ok(workflow.indexOf("20261203195838_platform_admin_registry_boolean_guard.sql") < workflow.indexOf("20261203195847_platform_admin_helper_registry_only.sql"));
-assert.ok(workflow.indexOf("20261203195847_platform_admin_helper_registry_only.sql") < workflow.indexOf("platform_admin_registry_live_parity_integration.sql"));
+const jobStart = workflow.indexOf("  registry-helper-live-parity:");
+assert.notEqual(jobStart, -1, "existing Platform Admin workflow must contain the registry-helper-live-parity job");
+const parityJob = workflow.slice(jobStart);
+assert.match(workflow, /image: postgres:17/, "registry parity must use disposable PostgreSQL 17");
+assert.ok(workflow.includes("supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql"));
+assert.ok(workflow.includes("supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql"));
+assert.ok(workflow.includes("supabase/tests/platform_admin_registry_live_parity_fixture.sql"));
+assert.ok(workflow.includes("supabase/tests/platform_admin_registry_live_parity_integration.sql"));
+assert.ok(parityJob.includes("node scripts/validate-platform-admin-registry-live-parity.mjs"));
+const fixtureCopy = parityJob.indexOf("docker cp supabase/tests/platform_admin_registry_live_parity_fixture.sql");
+const registryCopy = parityJob.indexOf("docker cp supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql");
+const compatibilityCopy = parityJob.indexOf("docker cp supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql");
+const integrationCopy = parityJob.indexOf("docker cp supabase/tests/platform_admin_registry_live_parity_integration.sql");
+assert.ok(fixtureCopy >= 0 && fixtureCopy < registryCopy && registryCopy < compatibilityCopy && compatibilityCopy < integrationCopy,
+  "fixture and migrations must be copied in dependency order before integration");
+const fixtureApply = parityJob.indexOf("-f /tmp/fixture.sql");
+const registryApply = parityJob.indexOf("-f /tmp/registry.sql");
+const compatibilityApply = parityJob.indexOf("-f /tmp/compatibility.sql");
+const integrationApply = parityJob.indexOf("-f /tmp/integration.sql");
+assert.ok(fixtureApply >= 0 && fixtureApply < registryApply && registryApply < compatibilityApply && compatibilityApply < integrationApply,
+  "PostgreSQL execution must apply fixture, registry helper, compatibility helper, then integration");
 
 console.log("PASS: exact live migration source parity (2/2)");
 console.log("PASS: registry-only authorization and execution ACL source contracts");
