@@ -13,8 +13,16 @@ const vercelPreviewRuntimePlugin = {
   apply: 'build' as const,
   enforce: 'post' as const,
   transformIndexHtml(html: string) {
-    if (!process.env.VERCEL_ENV) return html;
-    return html.replace('src="/MantiqatiX/config.js"', 'src="/config.js"');
+    const vercelEnvironment = String(process.env.VERCEL_ENV || '').trim().toLowerCase();
+    if (!vercelEnvironment) return html;
+    let transformed = html.replace('src="/MantiqatiX/config.js"', 'src="/config.js"');
+    if (vercelEnvironment === 'preview') {
+      transformed = transformed.replace(
+        '<meta name="robots" content="index,follow" />',
+        '<meta name="robots" content="noindex,nofollow" />',
+      );
+    }
+    return transformed;
   },
   writeBundle(outputOptions: { dir?: string }) {
     const demoRuntime = resolveVercelPreviewRuntime(process.env);
