@@ -114,3 +114,16 @@ DEMO also has `private.mantiqatix_demo_bootstrap_ledger` with RLS disabled, flag
 6. Keep Production unchanged until encrypted backup, isolated restore/rollback, exact chronological replay, full adversarial tests, and coordinated release approval are complete.
 
 **Overall:** P1 backend work remains incomplete. Production remains **BLOCKED / NOT CERTIFIED**. This audit performed read-only verification only.
+
+## Addendum — catalog item/price write-path contract
+
+A targeted call-site-to-Edge/RPC trace found a concrete mismatch affecting priced catalog item writes:
+
+- Current main `apps/catalog-frontend/src/context/AppContext.tsx` calls `ITEM_PRICE_UPSERT` for non-quote item creation and updates. It does not call `ITEM_DETAILS_UPDATE` or `PRICE_UPSERT`.
+- Deployed Production `catalog-admin` v34 and DEMO `catalog-admin` v3 return HTTP 503 for `ITEM_PRICE_UPSERT` (`CATALOG_ITEM_AND_PRICE_UPSERT_DISABLED`, reason `ITEM_METADATA_PRESERVATION_REQUIRED`).
+- Current main `catalog-admin/index.ts` also fails closed for both `ITEM_PRICE_UPSERT` and `PRICE_UPSERT` (`CATALOG_PRICE_WRITES_TEMPORARILY_DISABLED`, reason `RC486_PRODUCTION_VERIFICATION_REQUIRED`). The live bundle instead has a separate `ITEM_DETAILS_UPDATE` action and permits `PRICE_UPSERT`; neither is called by the current frontend.
+- Production contains `upsert_catalog_item_and_price_backend` (SECURITY DEFINER, `search_path=public`, EXECUTE for authenticated and not anon). DEMO does not contain this combined RPC. The existing combined Production RPC delegates to item and price RPCs; its metadata merge behavior must be reviewed before re-enabling the route.
+- The deployed `ITEM_DETAILS_UPDATE` path merges owner-editable metadata while preserving server-managed flags and uses an `updated_at` compare-and-set. It is not a replacement for an atomic item+price transaction.
+
+**Disposition:** priced product/service creation and update are currently fail-closed at the Edge boundary. This is not a reason to bypass the guard or split the operation into two uncoordinated writes. The correct repair is a reviewed atomic item+price RPC that preserves server-managed metadata, with matching Edge action, frontend contract, DEMO migration parity and PostgreSQL 17 tests. Keep price writes disabled until RC486's required verification and the full migration/source crosswalk are complete. Quote-only `ITEM_UPSERT` remains a separate path and was not runtime-tested in this audit.
+
