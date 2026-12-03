@@ -94,6 +94,16 @@ if (mode === "campaign") {
     "single legacy-only CORS origin must not regress");
   console.log("Marketing lead Edge CORS and confirmed-Auth contract: PASS");
 
+} else if (mode === "provider-anon") {
+  const migration = fs.readFileSync("supabase/migrations/20261204024000_rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
+  const test = fs.readFileSync("supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql", "utf8");
+  assert.ok(migration.includes("REVOKE SELECT ON TABLE public.marketing_provider_profiles FROM anon"));
+  assert.ok(test.includes("RC940_ANON_SELECT_STILL_GRANTED"));
+  assert.ok(test.includes("RC940_AUTHENTICATED_SELECT_WAS_REMOVED"));
+  assert.ok(test.includes("RC940_SERVICE_ROLE_SELECT_WAS_REMOVED"));
+  assert.ok(test.includes("RC940_ANON_DIRECT_READ_SUCCEEDED"));
+  console.log("RC940 provider-profile anonymous base-table boundary: PASS");
+
 } else {
-  throw new Error("Expected campaign, crm-read, crm-write, or edge-cors mode");
+  throw new Error("Expected campaign, crm-read, crm-write, edge-cors, or provider-anon mode");
 }
