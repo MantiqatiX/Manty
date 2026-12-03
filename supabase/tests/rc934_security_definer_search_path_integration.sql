@@ -7,7 +7,7 @@ BEGIN
   JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
   WHERE n.nspname='public' AND p.prosecdef
     AND p.proconfig @> ARRAY['search_path=public']
-    AND pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE');
+;
   IF v_unsafe<>0 THEN
     RAISE EXCEPTION 'RC934_UNSAFE_EXPOSED_SEARCH_PATH_REMAINS: %',v_unsafe;
   END IF;
