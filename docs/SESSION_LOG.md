@@ -29,6 +29,16 @@
 - **P1 commission scope (#884):** four commission RPCs remain on old live authorization. Draft management, draft preview and resolution still use membership-derived platform/tenant manager authorization; operational preview still relies on tenant-only financial membership without exact business/branch binding. RC467 source, static validator and PG17 fixture already exist on main; live ID `20261115010000` is absent. The current `commission_rules` count is 0, so no disclosure was observed. See `docs/audits/P1_COMMISSION_SCOPE_LIVE_RECHECK_20261203.md`.
 - The helper/caller/commission findings were added to issues [#867](https://github.com/MantiqatiX/Manty/issues/867) and [#884](https://github.com/MantiqatiX/Manty/issues/884). They are release blockers, not permission to mutate Production.
 
+### Dec 3 release-contract rebaseline — 91 source migrations / 328 live ledger rows
+
+- [x] Refreshed the entire Production migration metadata inventory read-only: **328 rows** through `20261203195847`; snapshot: `docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json`.
+- [x] Previous 89 source IDs still have 0 exact ID matches. Two additional Dec-3 applied migrations were restored byte-for-byte into source: `20261203195838` and `20261203195847`. The current 91-ID contract therefore has **2/91 exact IDs present and 89/91 missing**.
+- [x] Updated `REQUIRED_RELEASE_MIGRATION_VERSIONS`, the Production verifier, chronological release gate, reconciliation manifest, nine dependent source validators and backup-runbook validator to the current 91-ID contract.
+- [x] Refreshed the current backup/release overlay and backlog; the 315-row / 89-version Nov-30 checkpoint remains archived as historical evidence and is no longer described as current.
+- [ ] Exact-head GitHub Actions for PR #1247 must pass the source-parity PostgreSQL 17 fixture, 91-source static/uniqueness/collision checks and full chronological replay before the branch can be considered ready. No pass is claimed while checks are queued.
+- **Important:** exact migration IDs are an identity check, not proof that physical effects are absent/present. Do not fabricate ledger rows or replay aliases. No Production mutation occurred.
+- **Disposition:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. Encrypted Production DB + Storage backup, off-site retrieval, Auth/Vault recovery, independent PostgreSQL 17 restore/rollback, measured RPO/RTO and release approval remain mandatory.
+
 ### Next ordered actions
 1. Finish exact-head tests for PR #1247; fix any fixture/validator/replay failures before marking ready.
 2. Reconcile the current 328-row live ledger against all source migrations and physical effects; previous 89-version / 315-row overlays are stale and must not be treated as the current inventory.
