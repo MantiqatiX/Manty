@@ -218,7 +218,7 @@ export const AdminDashboard: React.FC = () => {
   const [taxonomyGroupFilter, setTaxonomyGroupFilter] = useState<string>('all');
 
   // Admin WhatsApp & Password Settings
-  const [adminPhone, setAdminPhone] = useState(adminSettings.adminWhatsApp);
+  const [adminPhone] = useState(adminSettings.adminWhatsApp);
 
   // Payment gateway configuration is intentionally unavailable in the catalog pilot.
   const [selectedPaymobBiz, setSelectedPaymobBiz] = useState<Business | null>(null);
@@ -1048,7 +1048,7 @@ export const AdminDashboard: React.FC = () => {
       {activeAdminTab === 'taxonomy' && (
         <div className="space-y-6">
           <div role="status" data-testid="taxonomy-write-disabled" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-950">
-            **معاينة التصنيفات للقراءة فقط:** بيانات الأنشطة والمجموعات والتخصصات متاحة للمراجعة، لكن الإضافة والحذف متوقفان مؤقتًا حتى توفير حفظ ذري يحدّث الإعدادات ويسجل التدقيق في المعاملة نفسها. لم يُرسل أي تعديل.
+            <strong>معاينة التصنيفات للقراءة فقط:</strong> بيانات الأنشطة والمجموعات والتخصصات متاحة للمراجعة، لكن الإضافة والحذف متوقفان مؤقتًا حتى توفير حفظ ذري يحدّث الإعدادات ويسجل التدقيق في المعاملة نفسها. لم يُرسل أي تعديل.
           </div>
           <div className="bg-gradient-to-r from-[#3a0000] via-[#7a0000] to-[#3a0000] border border-[#f6c04d]/25 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
