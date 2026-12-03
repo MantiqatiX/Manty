@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   DEMO_SUPABASE_URL,
+  resolveCatalogBasePath,
   resolveVercelPreviewRuntime,
   renderVercelPreviewConfig,
 } from '../apps/catalog-frontend/scripts/vercel-preview-runtime.mjs';
@@ -12,6 +13,10 @@ const serviceRoleJwt = `eyJhbGciOiJub25lIn0.${encode({ role: 'service_role', ref
 
 assert.equal(resolveVercelPreviewRuntime({ VERCEL_ENV: 'production' }), null, 'Production builds keep the committed production config');
 assert.equal(resolveVercelPreviewRuntime({ VERCEL_ENV: 'development' }), null, 'Non-preview builds do not rewrite browser config');
+assert.equal(resolveCatalogBasePath({ VERCEL_ENV: 'preview' }), '/', 'Vercel Preview assets must resolve from the deployment root');
+assert.equal(resolveCatalogBasePath({ VERCEL_ENV: 'production' }), '/', 'Vercel Production assets must resolve from the deployment root');
+assert.equal(resolveCatalogBasePath({ VITE_BASE_PATH: '/MantiqatiX/' }), '/MantiqatiX/', 'GitHub Pages root must retain its repository base path');
+assert.equal(resolveCatalogBasePath({ VITE_BASE_PATH: '/MantiqatiX/legacy/' }), '/MantiqatiX/legacy/', 'GitHub Pages rollback alias must retain its explicit base path');
 
 const previewEnv = {
   VERCEL_ENV: 'preview',
@@ -68,4 +73,4 @@ const publishablePreview = resolveVercelPreviewRuntime({
 });
 assert.match(renderVercelPreviewConfig(publishablePreview), /sb_publishable_demo_only_key/);
 
-console.log('Vercel Preview DEMO-only runtime isolation: PASS (10 scenarios).');
+console.log('Vercel Preview DEMO-only runtime isolation and deployment base paths: PASS (14 scenarios).');
