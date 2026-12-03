@@ -1,6 +1,6 @@
 -- P9-AUTH-01: require an explicitly confirmed Supabase Auth identity for the P9 marketing campaign workflow.
 -- Forward-only hardening. RC453 tables/functions must already exist; ACLs and campaign data are preserved.
-do $rc486_preflight$
+do $p9_auth_01_preflight$
 declare
   v_signature text;
 begin
@@ -26,7 +26,7 @@ begin
     end if;
   end loop;
 end;
-$rc486_preflight$;
+$p9_auth_01_preflight$;
 
 create or replace function public.mnty_can_manage_marketing_business(p_business_id uuid)
 returns boolean
@@ -393,7 +393,7 @@ end;
 $function$;
 
 
-do $rc486_postflight$
+do $p9_auth_01_postflight$
 declare
   v_signature text;
   v_oid regprocedure;
@@ -428,4 +428,4 @@ begin
     end if;
   end loop;
 end;
-$rc486_postflight$;
+$p9_auth_01_postflight$;
