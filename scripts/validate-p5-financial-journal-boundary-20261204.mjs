@@ -1,0 +1,48 @@
+import { readFile } from "node:fs/promises";
+
+export function validateFinancialJournalBoundary(source) {
+  const errors = [];
+  const requireMatch = (pattern, message) => {
+    if (!pattern.test(source)) errors.push(message);
+  };
+
+  requireMatch(
+    /const allowedOrigin\s*=\s*"https:\/\/mantiqatix\.github\.io";/,
+    "Financial journal CORS origin must match the canonical GitHub Pages host.",
+  );
+  requireMatch(
+    /admin\.auth\.getUser\(token\)/,
+    "Financial journal must verify the caller's bearer token.",
+  );
+  requireMatch(
+    /if\s*\(authError\s*\|\|\s*!user\s*\|\|\s*user\.is_anonymous\)/,
+    "Financial journal must reject missing and anonymous Auth users.",
+  );
+  requireMatch(
+    /admin\.rpc\("post_financial_journal_backend"/,
+    "Financial journal must call the actor-bound backend RPC.",
+  );
+  requireMatch(
+    /p_user_id:\s*user\.id/,
+    "Financial journal actor must come from the verified Auth user.",
+  );
+
+  if (/Access-Control-Allow-Origin["']?\s*:\s*["']\*["']/.test(source)) {
+    errors.push("Financial journal must not use wildcard CORS.");
+  }
+  if (/admin\.rpc\("post_financial_journal"/.test(source)) {
+    errors.push("Financial journal must not call the legacy auth.uid()-dependent RPC.");
+  }
+  return errors;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const source = await readFile("supabase/functions/financial-journal/index.ts", "utf8");
+  const errors = validateFinancialJournalBoundary(source);
+  if (errors.length) {
+    console.error(errors.join("\\n"));
+    process.exitCode = 1;
+  } else {
+    console.log("P5_FINANCIAL_JOURNAL_BOUNDARY=PASS");
+  }
+}
