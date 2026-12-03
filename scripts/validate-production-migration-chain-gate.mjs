@@ -8,6 +8,7 @@ const rc117ImageRepairValidator = fs.readFileSync("scripts/validate-rc117-image-
 const rc932Validator = fs.readFileSync("scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs", "utf8");
 const rc933Validator = fs.readFileSync("scripts/validate-rc933-platform-admin-forward-repair.mjs", "utf8");
 const rc934Validator = fs.readFileSync("scripts/validate-rc934-security-definer-search-path.mjs", "utf8");
+const rc935Validator = fs.readFileSync("scripts/validate-rc935-confirmed-auth-rpc-guard.mjs", "utf8");
 const platformAdminRegistryParityValidator = fs.readFileSync("scripts/validate-platform-admin-registry-live-parity.mjs", "utf8");
 const backupRunbookValidator = fs.readFileSync("scripts/validate-production-backup-runbook-current.mjs", "utf8");
 const rc935Validator = fs.readFileSync("scripts/validate-rc935-confirmed-auth-rpc-guard.mjs", "utf8");
@@ -167,6 +168,7 @@ assert.ok(forwardReplayWorkflow.includes("node scripts/validate-platform-admin-r
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc933-platform-admin-forward-repair.mjs"), "full forward replay must execute RC933 source validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc934-security-definer-search-path.mjs"), "full forward replay must execute RC934 source validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc935-confirmed-auth-rpc-guard.mjs"), "full forward replay must execute RC935 confirmed-Auth source validation");
+assert.ok(rc935Validator.includes("all 23 original function bodies") && rc935Validator.includes("CONFIRMED_AUTH_REQUIRED"), "RC935 must pin all 23 function bodies and the confirmed-Auth guard contract");
 assert.ok(backupRunbookValidator.includes("94 exact migration versions") && backupRunbookValidator.includes("92 exact required IDs remain missing"), "backup/runbook validator must enforce the current 94-version contract");
 assert.ok(rc935Validator.includes("RC935_REQUIRES_RC933") && rc935Validator.includes("all 23 original function bodies"), "RC935 validator must pin confirmed-auth RPC source changes");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-production-backup-runbook-current.mjs"), "full forward replay must execute the current backup/runbook release gate");
