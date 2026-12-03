@@ -67,7 +67,8 @@ if (mode === "campaign") {
   assert.equal((guard.match(/as restrictive/g)||[]).length, 2, "both CRM guards must be restrictive");
   assert.ok(scope.includes("um.business_id = b.id"));
   assert.ok(scope.includes("um.tenant_id = b.tenant_id"));
-  assert.ok(scope.includes("um.tenant_id = 'MNTY-PLATFORM'"));
+  assert.ok(scope.includes("private.mnty_marketing_is_platform_admin()"));
+  assert.ok(scope.includes("b.tenant_id <> 'MNTY-PLATFORM'"));
   assert.ok(scope.includes("um.permissions->>'full_control'"));
   for (const phrase of [
     "CRM lead visible without explicit confirmed Auth claim",
