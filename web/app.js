@@ -1266,31 +1266,56 @@ async function loadMarketingCampaignData(){
  live.marketingCampaignErrors=[];
  live.marketingCampaignUnavailable=false;
  live.marketingCampaignUnavailableReason=null;
- const providersQuery=sb.from('marketing_provider_profiles').select('id,business_id,name_ar,provider_kind,status,is_verified').eq('status','ACTIVE').eq('is_verified',true).in('provider_kind',['PARTNER_COMPANY','FREELANCER']).limit(100);
- if(!live.businessId){
-  // Never read campaign/participant rows across all memberships without an active business scope.
-  live.marketingCampaignUnavailable=true;
-  live.marketingCampaignUnavailableReason='NO_ACTIVE_BUSINESS';
-  live.marketingCampaigns=[];
-  live.marketingCampaignParticipants=[];
-  const providers=await providersQuery;
-  live.marketingCampaignProviders=providers.error?[]:(providers.data||[]);
-  if(providers.error)live.marketingCampaignErrors.push('marketing_provider_profiles');
-  return;
- }
- const [campaigns,participants,providers]=await Promise.all([
-  sb.from('marketing_campaigns').select('id,business_id,title,objective,channels,budget,currency,status,start_at,end_at,created_at,brief').eq('business_id',live.businessId).order('created_at',{ascending:false}).limit(50),
-  sb.from('marketing_campaign_participants').select('id,business_id,campaign_id,provider_id,role,allocation_percent,agreed_value,status,responded_at,created_at').eq('business_id',live.businessId).order('created_at',{ascending:false}).limit(100),
-  providersQuery
+ const businessId=String(live.businessId||'').trim();
+ const providerId=String(live.myProviderProfile?.id||'').trim();
+ const emptyResult={data:[],error:null};
+ const providersQuery=businessId
+  ?sb.rpc('list_marketing_invitable_providers_backend',{p_business_id:businessId,p_limit:100})
+  :Promise.resolve(emptyResult);
+ const campaignsQuery=businessId
+  ?sb.from('marketing_campaigns').select('id,business_id,title,objective,channels,budget,currency,status,start_at,end_at,created_at,brief').eq('business_id',businessId).order('created_at',{ascending:false}).limit(50)
+  :Promise.resolve(emptyResult);
+ const participantsQuery=businessId
+  ?sb.from('marketing_campaign_participants').select('id,business_id,campaign_id,provider_id,role,allocation_percent,agreed_value,status,responded_at,created_at').eq('business_id',businessId).order('created_at',{ascending:false}).limit(100)
+  :Promise.resolve(emptyResult);
+ const ownedParticipantsQuery=providerId
+  ?sb.from('marketing_campaign_participants').select('id,business_id,campaign_id,provider_id,role,allocation_percent,agreed_value,status,responded_at,created_at').eq('provider_id',providerId).order('created_at',{ascending:false}).limit(100)
+  :Promise.resolve(emptyResult);
+ const [campaigns,participants,providers,ownedParticipants]=await Promise.all([
+  campaignsQuery,participantsQuery,providersQuery,ownedParticipantsQuery
  ]);
- live.marketingCampaignUnavailable=[campaigns.error,participants.error].some(e=>Boolean(e)&&(['42P01','PGRST205'].includes(String(e.code||''))||/relation .* does not exist|could not find the table .*schema cache/i.test(String(e.message||''))));
- live.marketingCampaignUnavailableReason=live.marketingCampaignUnavailable?'SCHEMA_MISSING':null;
- live.marketingCampaigns=campaigns.error?[]:(campaigns.data||[]);
- live.marketingCampaignParticipants=participants.error?[]:(participants.data||[]);
- live.marketingCampaignProviders=providers.error?[]:(providers.data||[]);
+ const missingSchema=e=>Boolean(e)&&(['42P01','PGRST205'].includes(String(e.code||''))||/relation .* does not exist|could not find the table .*schema cache/i.test(String(e.message||'')));
+ const campaignErrors=[campaigns.error,participants.error,ownedParticipants.error].filter(Boolean);
+ live.marketingCampaignUnavailable=campaignErrors.some(missingSchema);
+ live.marketingCampaignUnavailableReason=live.marketingCampaignUnavailable?'SCHEMA_MISSING':(!businessId&&!providerId?'NO_ACTIVE_BUSINESS':null);
  if(campaigns.error)live.marketingCampaignErrors.push('marketing_campaigns');
  if(participants.error)live.marketingCampaignErrors.push('marketing_campaign_participants');
- if(providers.error)live.marketingCampaignErrors.push('marketing_provider_profiles');
+ if(ownedParticipants.error)live.marketingCampaignErrors.push('provider_campaign_invitations');
+ if(providers.error)live.marketingCampaignErrors.push('list_marketing_invitable_providers_backend');
+
+ const managerCampaigns=campaigns.error?[]:(campaigns.data||[]);
+ const managerParticipants=participants.error?[]:(participants.data||[]);
+ const providerParticipants=ownedParticipants.error?[]:(ownedParticipants.data||[]);
+ const campaignIds=[...new Set(providerParticipants.map(p=>String(p.campaign_id||'')).filter(Boolean))];
+ let invitedCampaigns=[];
+ if(campaignIds.length){
+  const invited=await sb.from('marketing_campaigns')
+   .select('id,business_id,title,objective,channels,budget,currency,status,start_at,end_at,created_at,brief')
+   .in('id',campaignIds.slice(0,100)).limit(100);
+  if(invited.error)live.marketingCampaignErrors.push('provider_invited_campaigns');
+  else invitedCampaigns=invited.data||[];
+ }
+ const campaignMap=new Map();
+ [...managerCampaigns,...invitedCampaigns].forEach(row=>campaignMap.set(String(row.id),row));
+ const participantMap=new Map();
+ [...managerParticipants,...providerParticipants].forEach(row=>participantMap.set(String(row.id),row));
+ live.marketingCampaigns=[...campaignMap.values()];
+ live.marketingCampaignParticipants=[...participantMap.values()];
+ live.marketingCampaignProviders=providers.error?[]:(providers.data||[]);
+ if(!businessId&&!providerId){
+  live.marketingCampaigns=[];
+  live.marketingCampaignParticipants=[];
+ }
 }
 function marketingCampaignWorkspace(){
  const activeBusinessId=String(live.businessId||'');
