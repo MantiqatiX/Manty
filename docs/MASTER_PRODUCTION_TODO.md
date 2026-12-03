@@ -5685,3 +5685,13 @@ Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 
 Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 
+
+
+### P1 follow-up — direct create-order RPC confirmed identity (2026-12-03)
+
+- [x] Read back Production `create_order_backend`: actor binding exists, but the SECURITY DEFINER function itself does not require explicit `is_anonymous=false`; deployed Edge rejects anonymous users, but the RPC remains directly executable by the authenticated database role.
+- [x] Added source-only forward migration `20261203211000_require_confirmed_auth_for_create_order_backend.sql` with confirmed-identity guard, empty search_path and schema-qualified `extensions.digest`; preserved authenticated/service_role grants and anon denial.
+- [x] Added disposable PostgreSQL 17 fixture, tests for missing/anonymous claims, actor mismatch, service-role impersonation and valid confirmed identity, static validator and dedicated workflow. Static source checks passed during authoring.
+- [ ] Await exact-head PostgreSQL 17 behavioral CI and chronological replay. Do not apply to Production or deploy Edge functions until backup/restore and coordinated release gates pass.
+
+Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
