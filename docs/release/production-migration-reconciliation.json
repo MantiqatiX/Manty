@@ -3,8 +3,8 @@
   "project": "moyhiluyhjsujhwlyeuu",
   "status": "BLOCKED",
   "verified": false,
-  "live_ledger_last_version": "20261128075604",
-  "live_ledger_last_name": "resume_catalog_media_cleanup_after_safe_retention",
+  "live_ledger_last_version": "20261203195847",
+  "live_ledger_last_name": "platform_admin_helper_registry_only",
   "rc424_source_filename_version": "20261009010000",
   "source_ledger_identity_reconciled": true,
   "required_release_migrations_applied": false,
@@ -22,9 +22,9 @@
   "tenant_isolation_tests": "PASS — run 42271053737 repeated synthetic Tenant A/B read and mutation checks for orders/payment intents. Tenant A could read its own rows but not Tenant B private rows and could not update Tenant B rows; reciprocal Tenant B restrictions also passed. This is a limited synthetic contract test, not complete adversarial Production RLS certification.",
   "payment_finance_e2e": "NOT VERIFIED — current read-only aggregate counts were zero for orders, payment_intents, payment_provider_events, subscription_payment_intents, digital_page_orders, digital_page_payment_events and mantigo_financial_ledger. No Paymob sandbox request, callback replay, refund, settlement or journal posting was initiated. Physical DB contracts remain incomplete: RC427 active-order unique index absent; subscription RC435 claim and RC439 encrypted-checkout columns absent; new atomic standard/subscription/MantiGO failure/success processors absent; provider-order binding and RC450 journal ACL not fully live. Empty tables do not establish safe payment readiness.",
   "backup_restore_rehearsal": "NOT VERIFIED — no actual Production database/Storage export, off-site upload/retrieval, Vault recovery, separate-project PostgreSQL 17 restore, measured RPO/RTO or rollback rehearsal occurred. The 2026-11-30 schema checkpoint is metadata-only and not a backup. CI schema-only replay is not restore evidence.",
-  "evidence_ref": "docs/audits/PRODUCTION_RECONCILIATION_20261114.md",
-  "checked_at": "2026-11-30",
-  "reason": "BLOCKED / NOT CERTIFIED as of 2026-11-30. Live Production contains 315 migration records through 20261128075604; the canonical 89 source version IDs have 0 exact ID matches. This is an identity mismatch, not proof that all 89 physical effects are absent. The exact 79-object probe found 37 contracts and 42 missing/non-matching entries (core 11/32, payment 3/14, control-center 23/33). Journal schema is missing RC449A fields and RC450 boundary; payment dependencies remain incomplete; deployed financial-journal v3 and paymob-webhook v10 are behind current source. Disposable PostgreSQL 17 replay passed only from an older 283-row checkpoint, not current Production. Protected health monitoring remains incomplete until HEALTH_MONITOR_TOKEN is configured in GitHub Actions and Supabase Production. No Production mutation occurred.",
+  "evidence_ref": "docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
+  "checked_at": "2026-12-03",
+  "reason": "BLOCKED / NOT CERTIFIED as of 2026-12-03. A fresh read-only inventory found 328 Production migration records through 20261203195847. The previous 89 immutable source-version IDs still have 0 exact-ID matches; two additional Production-applied registry-helper migrations, 20261203195838 and 20261203195847, were restored byte-for-byte into source and are present in the live ledger. The current 91-version source contract therefore has 2 exact IDs present and 89 exact IDs missing. This is an identity gap, not proof that every missing physical effect is absent. The 2026-11-30 79-object probe (37 present / 42 missing or non-matching), payment/finance drift, Edge bundle parity, and backup/restore findings remain historical until refreshed. No encrypted Production DB + Storage backup, off-site retrieval, Vault recovery, independent PostgreSQL 17 restore/rollback or measured RPO/RTO is evidenced. Do not apply migrations or change Production permissions until the full physical-effect/alias reconciliation and recovery gate is complete.",
   "edge_function_contracts": "PARTIAL — 13 high-impact deployed Edge entrypoints were compared byte-for-byte with current main. Nine matched exactly (public-catalog, public-catalog-directory, payment-webhook, mantigo-payment-intent, api, order-status-update, post-financial-journal, settlement-create, subscription-start-trial). Material drift remains in paymob-webhook v10, payment-intent v8, subscription-payment-intent v4, digital-page-payment-intent v5, settlement-financial-atomic v4, financial-journal v3, order-create v8, catalog-admin v20, mnty-push-dispatch v4, health v3 and erp-purchase-receive v3. directory-listings v18 is intentionally fail-closed and must remain so until RC472/RC473 consent gates are live. Do not deploy individual mismatched functions; coordinate exact DB contracts, migrations and Edge bundles.",
   "smm_gateway_parity": "PARTIAL — live SMM gateway remains ACTIVE v13, verify_jwt=true, and source matches main with SMM_INITIAL_LAUNCH_DEFERRED=true. Anonymous/authenticated negative runtime tests still unverified; keep deferred.",
   "auth_security_settings": "NOT VERIFIED — leaked-password protection remains disabled per live Supabase Security Advisor on 2026-11-30. No connector exposes an authorized Auth-setting mutation path; no Auth settings were changed.",
@@ -41,11 +41,11 @@
     "resolution": "Read-only comparison of supabase_migrations.schema_migrations.statements[1] against the RC424 source file matched exactly. Preserve the applied ledger version; document the filename timestamp difference as a legacy version alias instead of rewriting migration history."
   },
   "rc424_reconciliation_evidence_checked_at": "2026-10-11",
-  "live_ledger_inventory_count": 315,
+  "live_ledger_inventory_count": 328,
   "latest_live_ledger_reconciliation": {
     "status": "VERIFIED",
-    "checked_at": "2026-10-28",
-    "method": "Read-only SELECT of supabase_migrations.schema_migrations.statements, followed by exact string comparison against checked-in SQL source files.",
+    "checked_at": "2026-12-03",
+    "method": "Historical exact source/alias checks remain retained in entries; the current live inventory was refreshed independently on 2026-12-03. No full source-to-statement byte parity is implied by the inventory refresh.",
     "entries": [
       {
         "version": "20261027010135",
@@ -90,15 +90,16 @@
     ],
     "resolution": "The three pre-existing latest live ledger statement bodies and the new RC451 forward-repair statement match their checked-in exact-version SQL sources character-for-character. The pre-existing 20261027100000 marketing contact migration remains unchanged as an exact idempotent alias of 20261027041411. RC451's original source version 20261010200000 remains absent; its search_path effect is now reconciled by the recorded forward repair 20261027223523. No historical migration was edited or deleted.",
     "current_inventory": {
-      "checked_at": "2026-11-30",
-      "method": "Direct read-only Supabase production schema_migrations inventory plus statement metadata digest collection.",
-      "live_ledger_count": 315,
-      "latest_version": "20261128075604",
-      "latest_name": "resume_catalog_media_cleanup_after_safe_retention",
+      "checked_at": "2026-12-03",
+      "method": "Direct read-only SELECT of all Production schema_migrations rows, statement counts, character counts and MD5 digests, ordered by immutable version.",
+      "live_ledger_count": 328,
+      "latest_version": "20261203195847",
+      "latest_name": "platform_admin_helper_registry_only",
       "statement_body_parity_for_315_rows": "STATEMENT_MD5_CAPTURED; individual source-to-ledger equality still requires exact comparison",
-      "note": "A full 315-entry version/name/statement-count/character-count/MD5 catalog snapshot is stored in docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json. This is metadata only, not a database backup."
+      "note": "Full 328-entry live ledger metadata snapshot is docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json. It contains version/name/statement count/character count/MD5 for each row. Metadata only; not a database backup, full schema dump, or restore rehearsal.",
+      "statement_body_parity_for_328_rows": "METADATA_CAPTURED; individual source-to-ledger statement equality remains pending except the two Dec-3 helper migrations verified byte-for-byte."
     },
-    "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json"
+    "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json"
   },
   "smm_gateway_live_source_evidence": {
     "status": "PARTIAL",
@@ -116,12 +117,12 @@
   },
   "required_release_migration_ledger_check": {
     "status": "VERIFIED_NOT_APPLIED",
-    "checked_at": "2026-11-30",
-    "method": "Direct read-only SQL intersection of the 89 immutable source version IDs against all 315 rows in Production supabase_migrations.schema_migrations on 2026-11-30. Exact IDs matched: 0; missing exact IDs: 89. This does not prove all physical effects are absent. Five 2026-11-28 media source/ledger aliases remain exactly matched as documented separately.",
-    "live_ledger_count": 315,
-    "latest_live_version": "20261128075604",
-    "expected_migration_versions": 89,
-    "found_in_live_ledger": 0,
+    "checked_at": "2026-12-03",
+    "method": "Read-only SQL intersection of the 91 immutable source migration IDs against all 328 rows in Production supabase_migrations.schema_migrations on 2026-12-03. The prior 89 source IDs returned 0 exact ID matches; two Dec-3 applied registry-helper migrations are exact matches. This is an ID/metadata check and not proof of all physical object effects.",
+    "live_ledger_count": 328,
+    "latest_live_version": "20261203195847",
+    "expected_migration_versions": 91,
+    "found_in_live_ledger": 2,
     "required_versions": [
       "20261009120000",
       "20261009130000",
@@ -211,7 +212,9 @@
       "20261126020000",
       "20261126030000",
       "20261127010000",
-      "20261127235334"
+      "20261127235334",
+      "20261203195838",
+      "20261203195847"
     ],
     "missing_versions": [
       "20261009120000",
@@ -304,9 +307,12 @@
       "20261127010000",
       "20261127235334"
     ],
-    "recorded_required_versions": [],
-    "interpretation": "None of the 89 exact required source-version identifiers is recorded in the 315-row live ledger. This is an identity gap, not proof every corresponding physical effect is absent. Five additional media source migrations are confirmed byte-for-byte aliases of existing live rows under alternate version identifiers; they are not part of the 89-version contract and must not be replayed or given duplicate ledger rows. The three older known aliases remain separate and require their documented controlled review/repair process. Never fabricate ledger rows or blindly replay migrations against Production. RC928, RC117 forward repair, RC929, RC930 and RC932 remain outside this exact-ID result unless separately proven applied.",
-    "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json"
+    "recorded_required_versions": [
+      "20261203195838",
+      "20261203195847"
+    ],
+    "interpretation": "The 91-version current source contract has two exact entries in the live 328-row ledger: 20261203195838 and 20261203195847 (the Dec-3 platform-admin registry helper migrations). The preceding 89 required exact source-version IDs remain absent. Their absence is a source/ledger identity gap, not evidence that every corresponding physical effect is missing. Reconcile every version against stored SQL statements, deployed object effects and aliases; do not fabricate ledger rows or blindly replay. The two Dec-3 live statements were restored byte-for-byte into version-matched source files and are independently tested on disposable PostgreSQL 17 through PR #1247.",
+    "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json"
   },
   "critical_edge_function_source_parity_check": {
     "status": "BLOCKED",
@@ -3399,7 +3405,7 @@
     ],
     "interpretation": "Dashboard-specific live dependencies are installed and verified by read-only queries. Historical migrations were not edited and the 41-version full-platform release chain, finance/payment/Edge Function parity, backup/restore rehearsal, Auth hardening, monitoring, and unrelated release evidence remain BLOCKED. Deployment may proceed only through the existing scoped catalog/dashboard gate; do not mark the full platform production-certified."
   },
-  "live_ledger_checked_at": "2026-11-29",
+  "live_ledger_checked_at": "2026-12-03",
   "live_ledger_verification_method": "Read-only Supabase Production inventory refreshed 2026-11-29: 315 live ledger rows through 20261128075604. The 89 canonical required source identifiers still have 0 exact-ID matches. Separately, five media source migration files were compared byte-for-byte with their one stored statement at the corresponding alternate ledger versions; all five statement-equality predicates returned true with identical character counts and MD5 digests. Those five are confirmed aliases already represented in live history and require no replay or ledger repair. Three older documented aliases remain governed by their separate controlled-repair gate. No Production write occurred.",
   "professional_dashboard_post_deploy_browser_e2e": {
     "status": "PASS",
@@ -8953,5 +8959,51 @@
     "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261130.json",
     "disposition": "READ_ONLY / BLOCKED / NOT CERTIFIED"
   },
-  "production_change_boundary_2026_11_30": "NONE — all Production database and Edge checks read-only; no migrations, DDL, RLS/GRANT, Auth, Storage, Edge deployments, payments, wallet, settlement, or customer/business records changed."
+  "production_change_boundary_2026_11_30": "NONE — all Production database and Edge checks read-only; no migrations, DDL, RLS/GRANT, Auth, Storage, Edge deployments, payments, wallet, settlement, or customer/business records changed.",
+  "current_production_readback_2026_12_03": {
+    "checked_at": "2026-12-03",
+    "production_project": "moyhiluyhjsujhwlyeuu",
+    "postgres_version": "17.6.1.155",
+    "live_ledger_count": 328,
+    "latest_version": "20261203195847",
+    "latest_name": "platform_admin_helper_registry_only",
+    "exact_source_id_intersection": {
+      "required_count": 91,
+      "found_count": 2,
+      "missing_count": 89,
+      "recorded_versions": [
+        "20261203195838",
+        "20261203195847"
+      ]
+    },
+    "source_statements_restored_exactly": [
+      {
+        "version": "20261203195838",
+        "name": "platform_admin_registry_boolean_guard",
+        "chars": 1017,
+        "md5": "e72342d5286bf9b2ba6c8c57bc5d28c8"
+      },
+      {
+        "version": "20261203195847",
+        "name": "platform_admin_helper_registry_only",
+        "chars": 951,
+        "md5": "57329443c0983ac1e14ee1f3d2510c8f"
+      }
+    ],
+    "evidence": "docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
+    "snapshot": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json",
+    "production_mutation": false,
+    "disposition": "BLOCKED / NOT CERTIFIED; two exact helper migrations are applied, 89 other required exact IDs remain absent, physical effects/aliases and recovery readiness remain outstanding."
+  },
+  "security_advisor_snapshot_20261203": {
+    "checked_at": "2026-12-03",
+    "public_security_definer_count": 156,
+    "authenticated_executable_security_definer_count": 69,
+    "anon_executable_security_definer_count": 1,
+    "functions_missing_function_level_search_path": 0,
+    "anonymous_access_policy_findings": 92,
+    "rls_enabled_without_policy_info_findings": 10,
+    "leaked_password_protection": "DISABLED",
+    "note": "Advisor inventory only. Each function, RLS policy and public API requires contract-specific review; no blanket revoke or policy denial."
+  }
 }
