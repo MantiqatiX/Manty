@@ -73,6 +73,27 @@ if (mode === "campaign") {
   ]) assert.ok(test.includes(phrase), "missing regression assertion: "+phrase);
   console.log("RC939 CRM write-scope contract: PASS");
 
+
+} else if (mode === "edge-cors") {
+  const edge = fs.readFileSync("supabase/functions/marketing-lead-create/index.ts", "utf8");
+  assert.ok(edge.includes('const canonicalPublicOrigin = "https://mantiqatix.github.io"'),
+    "marketing lead Edge Function must use the canonical Pages origin");
+  assert.ok(edge.includes('"https://islamnagy2022-eng.github.io"'),
+    "legacy Pages origin must remain available for compatibility");
+  assert.ok(edge.includes('if (origin && !allowedOrigins.has(origin))'),
+    "untrusted browser origins must be rejected");
+  assert.ok(edge.includes('req.method === "OPTIONS"') && edge.includes("corsHeadersFor(origin)"),
+    "preflight must return origin-aware CORS headers");
+  assert.ok(edge.includes("admin.auth.getUser(token)") && edge.includes("actor.is_anonymous"),
+    "lead creation must verify a confirmed Auth identity");
+  assert.ok(edge.includes("SUPABASE_SERVICE_ROLE_KEY"),
+    "service role must remain server-side");
+  assert.ok(edge.includes("new TextEncoder().encode(raw).byteLength > maxBodyBytes"),
+    "request body limit must be enforced in UTF-8 bytes");
+  assert.ok(!edge.includes("const allowedOrigin = "),
+    "single legacy-only CORS origin must not regress");
+  console.log("Marketing lead Edge CORS and confirmed-Auth contract: PASS");
+
 } else {
-  throw new Error("Expected campaign, crm-read, or crm-write mode");
+  throw new Error("Expected campaign, crm-read, crm-write, or edge-cors mode");
 }
