@@ -4618,7 +4618,8 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Reconciled uploaded AI Studio R7 ZIP: wrong Supabase project ref, local JSON authority, unauthenticated sync/pull handlers using a service-role-capable key path, predictable default secrets and 7-table SQL vs 11/24-table docs. Rejected R7 backend/migration for production reuse; selective UI/assets comparison only.
 - [ ] Complete exact migration alias/physical-effect crosswalk, semantic Edge diffs, PostgreSQL 17 order/catalog contract tests, function-by-function ACL review, and offline outbox design.
 - [ ] PR #1245 is open and now contains recovered SQL source artifacts plus a candidate forward migration and PostgreSQL 17 tests; exact-head checks are not green yet. Do not merge until the new security workflow, migration uniqueness/collision checks and migration replay pass.
-- **Safety:** live database inspection remained read-only. Candidate migration source was authored only in the PR branch; no Production SQL writes, migrations, grants/RLS, Auth settings, Storage, Edge deployment, payments, wallet, settlement, or application-data mutation occurred. Production remains BLOCKED / NOT CERTIFIED.
+- **Safety:** live database inspection remained read-only. Candidate migration source was authored only in the PR branch; no Production SQL writes, migrations, grants/RLS, Auth settings, Storage, Edge deployment, payments, wallet, settlement, or application-data mutation occurred.
+- [x] Aligned the current-main `order-status-update` Edge entrypoint with deployed Production v7: `auth.getUser` validates the token, input is bounded/allowlisted, and RPC uses the user's Bearer JWT through the anon/publishable client. Static validator and dedicated PG17 workflow now pin this caller contract. No Edge deployment performed. Production remains BLOCKED / NOT CERTIFIED.
 
 ### P1 follow-up — live migration source recovery and order-status authorization (2026-12-03)
 
@@ -4630,4 +4631,5 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Tightened scoped OWNER/ADMIN checks: only fully unscoped memberships (both business_id and branch_id NULL) remain tenant-wide; any partially/business-scoped OWNER/ADMIN and operational membership must match both order business and exact branch. Added a negative test for a branch-only OWNER trying to cross into another business, and a positive test for an exact business+branch OWNER.
 - [ ] Dedicated PostgreSQL 17 behavioral workflow must pass before source acceptance; static source checks alone are insufficient. Do not apply the candidate migration to Production or deploy Edge functions from this PR.
 - **Safety:** 11 source artifacts were reconstructed from read-only live SQL statements and added to the candidate branch; candidate forward migration/test source only. No live Production migration, SQL write, GRANT/RLS/Auth change, Edge deployment, payment or business-data mutation occurred.
+
 
