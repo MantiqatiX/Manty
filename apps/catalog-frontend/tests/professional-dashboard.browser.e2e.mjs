@@ -1570,6 +1570,39 @@ try {
     } finally { await context.close(); }
   }
 
+  // Taxonomy and platform settings are read-only until database writes and audit entries share one transaction.
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=taxonomy' },
+    );
+    try {
+      await page.getByTestId('taxonomy-write-disabled').waitFor({ state: 'visible', timeout: 15000 });
+      assert.equal(await page.locator('button[title="حذف هذا التصنيف المخصص"]').count(), 0, 'custom taxonomy deletion must not be actionable before atomic audit support');
+      assert.equal(await page.getByRole('button', { name: /إضافة تصنيف تجاري جديد/ }).count(), 0, 'taxonomy creation must not be available until the audited write path is deployed');
+      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'opening taxonomy must not send a platform settings write');
+      results.push('platform-taxonomy-read-only-until-atomic-audit-backend');
+    } finally { await context.close(); }
+  }
+
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=settings' },
+    );
+    try {
+      await page.getByTestId('platform-settings-write-disabled').waitFor({ state: 'visible', timeout: 15000 });
+      assert.equal(await page.getByTestId('platform-settings-whatsapp-readonly').isDisabled(), true, 'platform WhatsApp settings must remain read-only');
+      assert.equal(await page.getByTestId('platform-settings-save-disabled').isDisabled(), true, 'platform settings save control must remain disabled');
+      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'platform settings screen must not issue SAVE_SETTINGS');
+      results.push('platform-settings-read-only-until-atomic-audit-backend');
+    } finally { await context.close(); }
+  }
+
   // Super Admin control-center navigation retains its five permission/audit areas and URL-backed active state.
   {
     const { context, page } = await newScenario(
