@@ -1,3 +1,12 @@
+## 2026-12-03 — Vercel Production fail-closed guard
+
+- [x] The Vercel project is `mnti-demo` and its deployment protection has SSO enabled. Its role is Preview only; the approved production publisher remains GitHub Pages.
+- [x] Updated the Vercel runtime/base-path resolver to reject **all** `VERCEL_ENV=production` builds for this project before emitting a bundle. This prevents a future Vercel Production deployment from silently falling back to the committed Production Supabase config.
+- [x] Added negative tests for both production runtime selection and the production base-path resolver; retained DEMO-only Preview generation and GitHub Pages root/legacy subpaths.
+- [ ] Re-run exact-head CI after this source guard. No Vercel deployment or alias promotion was created by this change.
+
+---
+
 ## 2026-12-03 — MantiqatiX integration and exact-head validation closeout
 
 - [x] Kept `New-production-code` as an independent reusable library; no source-library write or bulk import was performed. Added compatibility/adoption mapping only.
