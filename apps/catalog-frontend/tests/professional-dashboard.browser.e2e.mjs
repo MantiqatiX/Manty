@@ -404,10 +404,10 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
         settings: body.settings || null,
         authorization: request.headers().authorization || '',
       });
-      if (action === 'GET_SETTINGS') return json({ settings: platformSettingsState.settings });
+      if (action === 'GET_SETTINGS') return json({ settings: platformSettingsState.settings, capabilities: { atomicSettingsAudit: options.atomicSettingsAudit === true } });
       if (action === 'SAVE_SETTINGS') {
         platformSettingsState.settings = { ...platformSettingsState.settings, ...(body.settings || {}) };
-        return json({ success: true, settings: platformSettingsState.settings, auditLogged: true });
+        return json({ success: true, settings: platformSettingsState.settings, auditLogged: true, noChanges: false, changedKeys: Object.keys(body.settings || {}) });
       }
       if (action === 'LIST_SUBSCRIBERS') return json({ subscribers: [] });
       if (action === 'LIST_BUSINESSES') return json({
@@ -1600,6 +1600,62 @@ try {
       assert.equal(await page.getByTestId('platform-settings-save-disabled').isDisabled(), true, 'platform settings save control must remain disabled');
       assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'platform settings screen must not issue SAVE_SETTINGS');
       results.push('platform-settings-read-only-until-atomic-audit-backend');
+    } finally { await context.close(); }
+  }
+
+  // Server-reported atomic audit capability enables only the audited settings workflows.
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=settings', atomicSettingsAudit: true },
+    );
+    try {
+      await page.getByTestId('platform-settings-write-enabled').waitFor({ state: 'visible', timeout: 15000 });
+      const phone = page.getByTestId('platform-settings-whatsapp-editable');
+      assert.equal(await phone.isDisabled(), false, 'the verified atomic capability must enable platform settings input');
+      await phone.fill('+201234567890');
+      await page.getByTestId('platform-settings-save-enabled').click();
+      await page.getByText('تم حفظ الإعدادات وسجل التدقيق ذريًا.', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+      const save = platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').at(-1);
+      assert.equal(save?.settings?.adminWhatsApp, '+201234567890', 'the UI must send the edited setting only through the audited Edge action');
+      results.push('platform-settings-enable-only-after-server-atomic-audit-capability');
+    } finally { await context.close(); }
+  }
+
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=taxonomy', atomicSettingsAudit: true },
+    );
+    try {
+      await page.getByTestId('taxonomy-write-enabled').waitFor({ state: 'visible', timeout: 15000 });
+      const add = page.getByTestId('taxonomy-add-category');
+      await add.waitFor({ state: 'visible', timeout: 10000 });
+      await add.click();
+      await page.getByRole('heading', { name: 'إضافة تصنيف تجاري جديد', exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'opening the taxonomy editor must not write until a user submits');
+      results.push('platform-taxonomy-editor-enabled-by-atomic-audit-capability');
+    } finally { await context.close(); }
+  }
+
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=activity_modules', atomicSettingsAudit: true },
+    );
+    try {
+      await page.getByLabel('اختر النشاط').waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByRole('button', { name: 'حفظ إعدادات النشاط', exact: true }).click();
+      await page.getByTestId('activity-module-save-feedback').waitFor({ state: 'visible', timeout: 10000 });
+      assert.ok(platformAdminRequests.some((request) => request.action === 'SAVE_SETTINGS' && request.settings?.activityModuleOverrides),
+        'activity module editor must submit through the single atomic settings action');
+      results.push('activity-module-editor-enabled-through-atomic-audit-capability');
     } finally { await context.close(); }
   }
 
