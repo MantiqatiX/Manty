@@ -8969,11 +8969,11 @@
       "public-catalog",
       "public-catalog-directory",
       "order-create",
-      "order-status-update",
       "financial-journal",
-      "paymob-webhook"
+      "paymob-webhook",
+      "order-status-update"
     ],
-    "production_edge_entrypoints_byte_identical_to_current_main": 0,
+    "production_edge_entrypoints_byte_identical_to_current_main": 1,
     "realtime_publication_tables": [
       "approval_requests",
       "mantigo_bids",
@@ -8993,9 +8993,10 @@
       },
       "order-status-update": {
         "version": 7,
-        "main_bytes": 1979,
+        "main_bytes_after_branch_change": 3190,
         "production_bytes": 3190,
-        "byte_identical": false
+        "byte_identical": true,
+        "status": "SOURCE_ALIGNED_TO_LIVE_V7_IN_BRANCH_NOT_DEPLOYED"
       },
       "financial-journal": {
         "version": 4,
@@ -9026,7 +9027,8 @@
       "live_function_registry_root_guard": false,
       "live_function_strict_anonymous_claim_guard": false,
       "disposition": "Concurrency/uniqueness physical effects are present via a later forward-repair record, but the live function is not the full RC486/RC923/RC925 source contract. Keep price writes fail-closed."
-    }
+    },
+    "remaining_production_edge_entrypoints_byte_mismatched_to_main": 7
   },
   "uploaded_ai_studio_r7_source_reconciliation_20261203": {
     "checked_at": "2026-12-03",
@@ -9167,6 +9169,9 @@
     "production_applied": false,
     "edge_deployed": false,
     "pg17_ci_status": "QUEUED_AT_LAST_CHECK",
-    "safety": "Source-only candidate; do not apply to Production until dedicated PostgreSQL 17 and chronological forward replay checks pass."
+    "safety": "Source-only candidate; do not apply to Production until dedicated PostgreSQL 17 and chronological forward replay checks pass.",
+    "edge_caller_aligned_to_live_v7": true,
+    "edge_caller_rpc_authentication": "user JWT through anon/publishable client; no service-role RPC call",
+    "edge_source_status": "ALIGNED_IN_BRANCH_NOT_DEPLOYED"
   }
 }
