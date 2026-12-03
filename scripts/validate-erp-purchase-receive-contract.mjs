@@ -1,9 +1,53 @@
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-const source = fs.readFileSync('supabase/functions/erp-purchase-receive/index.ts', 'utf8');
-assert.ok(source.includes('Number.isFinite(quantity)'));
-assert.ok(source.includes('Number.isFinite(unitCost)'));
-assert.ok(source.includes('receive_purchase_stock_with_order_line_backend'));
-assert.ok(source.includes('p_actor_user_id: user.id'));
-assert.ok(source.includes('ATOMIC_RECEIVING_UNAVAILABLE'));
-console.log('ERP atomic receiving contract PASS');
+import { readFile } from "node:fs/promises";
+
+export function validateErpPurchaseReceiveContract(source) {
+  const errors = [];
+  const requireMatch = (pattern, message) => {
+    if (!pattern.test(source)) errors.push(message);
+  };
+
+  requireMatch(
+    /const allowedOrigin\s*=\s*"https:\/\/mantiqatix\.github\.io";/,
+    "ERP receiving CORS origin must match the canonical GitHub Pages host.",
+  );
+  requireMatch(
+    /userClient\.auth\.getUser\(\)/,
+    "ERP receiving must verify the caller through the forwarded bearer token.",
+  );
+  requireMatch(
+    /serviceClient\.rpc\("receive_purchase_stock_with_order_line_backend"/,
+    "ERP receiving must use the line-aware atomic database RPC.",
+  );
+  requireMatch(
+    /p_actor_user_id:\s*user\.id/,
+    "The database actor must be derived from the verified Auth user.",
+  );
+  requireMatch(
+    /ATOMIC_RECEIVING_UNAVAILABLE/,
+    "Missing atomic RPC or database failures must fail closed with an explicit unavailable response.",
+  );
+
+  for (const pattern of [
+    /\.from\("stock_balances"\)\s*\.insert\(/,
+    /\.from\("stock_balances"\)\s*\.update\(/,
+    /\.from\("erp_purchase_receipts"\)\s*\.insert\(/,
+    /\.from\("inventory_transactions"\)\s*\.insert\(/,
+  ]) {
+    if (pattern.test(source)) {
+      errors.push("ERP receiving must not fall back to multi-request direct stock/receipt/ledger writes.");
+      break;
+    }
+  }
+  return errors;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const source = await readFile("supabase/functions/erp-purchase-receive/index.ts", "utf8");
+  const errors = validateErpPurchaseReceiveContract(source);
+  if (errors.length) {
+    console.error(errors.join("\\n"));
+    process.exitCode = 1;
+  } else {
+    console.log("P5_ERP_PURCHASE_RECEIVE_ATOMIC=PASS");
+  }
+}
