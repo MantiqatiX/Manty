@@ -1,3 +1,38 @@
+## Latest verified checkpoint — 2026-12-03 — P0 platform-admin and directory privacy
+
+**Source branch:** `security/p0-live-admin-helper-source-parity-20261203`  
+**Draft PR:** [#1247 — restore live platform-admin migration source parity](https://github.com/MantiqatiX/Manty/pull/1247)  
+**Production project:** `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`, PostgreSQL 17.6.1.155
+
+### Production facts — read-only recheck
+- Live migration ledger: **328 rows**, latest `20261203195847`.
+- `public.mnty_is_registered_platform_admin()` and `public.mnty_can_platform_admin()` are live registry-backed SECURITY DEFINER helpers with empty `search_path`; the first requires a non-null Auth identity, `is_anonymous=false`, and a row in `private.platform_admins`.
+- `private.platform_admins`: RLS enabled; FORCE RLS **disabled**; direct anon/authenticated table privileges denied; trusted `service_role` retains SELECT/INSERT/UPDATE/DELETE.
+- Generic `public.is_platform_admin()` is still the legacy SECURITY INVOKER function using active tenant `ADMIN`/ `SUPER_ADMIN` membership. It does not yet consult the private registry. Live dependency footprint: 56 public-schema policy references over 23 tables plus one storage policy reference (57 / 24 total).
+- Aggregate read-back found no active tenant ADMIN or SUPER_ADMIN outside the registry at this time. This does not fix the latent cross-tenant authorization defect.
+- Security Advisor inventory: 156 public SECURITY DEFINER functions; 69 authenticated-callable and one anon-callable. Current catalog snapshot shows explicit function-level search_path for all 156. The one anon-callable targeted-advertisement RPC was inspected and has an active/approved ad-only projection; retain a scoped public endpoint test rather than blanket revoke.
+- `directory-listings` is ACTIVE v20, `verify_jwt=false`, and deliberately fail-closed: GET returns an empty disabled payload; POST returns 503. Neither public nor private contact-consent registry table exists in Production. Do not enable the directory until RC472/RC473 and the compatible full Edge bundle pass together.
+- Supabase Advisor reports 92 anonymous-access policy findings, 10 RLS-enabled/no-policy INFO findings, and leaked-password protection disabled. Treat these as triage inventories; do not blanket-deny public catalog policies or infer exploitable exposure without per-table, per-command and JWT tests.
+
+### Source / CI work
+- Restored the exact Production-applied migration statements `20261203195838_platform_admin_registry_boolean_guard` (1,017 chars; MD5 `e72342d5286bf9b2ba6c8c57bc5d28c8`) and `20261203195847_platform_admin_helper_registry_only` (951 chars; MD5 `57329443c0983ac1e14ee1f3d2510c8f`) into version-matched GitHub source files.
+- Added disposable PostgreSQL 17 fixture/integration tests for registry-only authority, tenant ADMIN/SUPER_ADMIN denial, anonymous Auth denial, null identity denial, helper/table ACLs, FORCE RLS and service-role preservation.
+- Added a source parity validator, dedicated workflow and read-only audit. The historical SQL comment in the second live statement names a different prerequisite timestamp; it is documented without altering the byte-identical recorded statement.
+- PR #1247 remains **Draft**. The dedicated registry parity workflow, migration collision guard and chronological replay were still queued at the last exact-head read. **No CI pass is claimed.**
+- RC484 is already source-merged with PG17 adversarial coverage, but `20261119040000` is absent from the current live migration ledger. RC484 remains required to replace the old generic `is_platform_admin()` implementation and enable FORCE RLS. Do not merge/replay/apply it independently of the reconciled dependency chain.
+
+### Next ordered actions
+1. Finish exact-head tests for PR #1247; fix any fixture/validator/replay failures before marking ready.
+2. Reconcile the current 328-row live ledger against all source migrations and physical effects; previous 89-version / 315-row overlays are stale and must not be treated as the current inventory.
+3. Rehearse the complete RC464 → RC469 → RC484 and dependent RC485+ chain on a current PostgreSQL 17 Production schema checkpoint, including all 57 policies and every SECURITY DEFINER caller.
+4. Preserve tenant/business/branch-local semantics; do not replace local administration with a platform-root shortcut.
+5. Keep Production read-only until an owner-controlled encrypted DB + Storage backup, off-site retrieval, Vault recovery, independent PostgreSQL 17 restore/rollback, measured RPO/RTO and release approval are evidenced.
+6. Keep directory contact-consent migration and the complete `directory-listings` Edge bundle in the same controlled release. Its current fail-closed v20 mitigation stays active.
+
+**Disposition:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. No Production SQL/DDL/DML, migration, Auth, RLS/GRANT, Storage, Edge, payment, wallet, settlement or customer/business-data mutation was performed during this checkpoint.
+
+---
+
 # Current verified checkpoint — 2026-11-29
 
 This dated overlay supersedes older "latest" snapshots below. Historical audit entries are retained as evidence and are not current instructions.
