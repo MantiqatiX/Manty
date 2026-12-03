@@ -136,6 +136,9 @@ if (mode === "campaign") {
   assert.ok(retirement.includes("private.mnty_marketing_is_platform_admin()"));
   assert.ok(retirement.includes("mnty_guard_provider_profile_branding_only"));
   assert.ok(retirement.includes("um.tenant_id = b.tenant_id"));
+  assert.ok(retirementTest.includes("RC943_MISSING_CONFIRMATION_CLAIM_READ_GLOBAL_CRM"));
+  assert.ok(retirementTest.includes("RC943_ANONYMOUS_AUTH_SESSION_READ_GLOBAL_CRM"));
+  assert.ok(retirementTest.includes("RC943_TENANT_SUPER_ADMIN_GAINED_GLOBAL_CRM_ACCESS"));
   assert.ok(retirementTest.includes("RC943_UNRELATED_CONFIRMED_USER_READ_PROVIDER_PROFILES"));
   assert.ok(retirementTest.includes("RC943_UNREGISTERED_MNTY_PLATFORM_MEMBER_READ_GLOBAL_CRM"));
   assert.ok(retirementTest.includes("RC943_PROVIDER_OWNER_CHANGED_NON_LOGO_BRANDING"));
