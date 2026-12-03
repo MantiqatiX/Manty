@@ -61,6 +61,7 @@ BEGIN
   RETURN true;
 END;
 $function$;
+REVOKE ALL ON FUNCTION public.rc935_probe() FROM PUBLIC,anon,service_role;
 GRANT EXECUTE ON FUNCTION public.rc935_probe() TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.rc935_target_probe(p_user_id uuid)
@@ -76,4 +77,5 @@ BEGIN
   RETURN true;
 END;
 $function$;
+REVOKE ALL ON FUNCTION public.rc935_target_probe(uuid) FROM PUBLIC,anon,service_role;
 GRANT EXECUTE ON FUNCTION public.rc935_target_probe(uuid) TO authenticated;
