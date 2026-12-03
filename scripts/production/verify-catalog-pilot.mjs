@@ -122,7 +122,8 @@ assert.ok(directorySmoke.includes('DIRECTORY_LISTINGS_DISABLED_FOR_V1') && direc
 assert.ok(directoryE2E.includes('unclaimed-directory-api-and-direct-listing-routes-disabled-for-v1'), 'Browser E2E must prove direct unclaimed listing routes remain closed');
 
 assert.ok(vite.includes('base: resolveCatalogBasePath(process.env)'), 'Catalog Vite base path must be selected by the deployment-aware resolver');
-assert.ok(catalogRuntimeBuild.includes("if (vercelEnvironment === 'preview' || vercelEnvironment === 'production') return '/';"), 'Vercel deployments must use the Vercel deployment root');
+assert.ok(catalogRuntimeBuild.includes("if (vercelEnvironment === 'preview') return '/';"), 'Vercel Preview must use the Vercel deployment root');
+assert.ok(catalogRuntimeBuild.includes("if (vercelEnvironment === 'production') {") && catalogRuntimeBuild.includes('Vercel Production deployment is disabled for mnti-demo'), 'Vercel Production must fail closed for the preview-only project');
 assert.ok(catalogRuntimeBuild.includes("return String(env.VITE_BASE_PATH || '/MantiqatiX/');"), 'GitHub Pages must retain its repository subpath and explicit legacy rollback path');
 assert.ok(pagesWorkflow.includes('Build Vercel Preview contract with synthetic DEMO-only credentials'), 'Pages CI must execute a full Vercel-like DEMO build contract');
 assert.equal(manifest.scope, '/MantiqatiX/', 'Catalog PWA scope must not claim the platform root');
