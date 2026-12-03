@@ -30,7 +30,15 @@ const expectedOriginalFunctionMd5 = {
   "settle_mantigo_captain_backend": "87813956826cb6edafeaa6fe02fdd94f",
   "submit_mantigo_captain_application": "6cee000f731229b62463b8fa0b7ea18c",
   "update_mantigo_captain_presence_backend": "257dac36c6b6dd8734fea665ac5d069d",
-  "update_mantigo_trip_status_backend": "288bbdd1859939efa91586ca3fd5074d"
+  "update_mantigo_trip_status_backend": "288bbdd1859939efa91586ca3fd5074d",
+  "assert_financial_membership": "5899cecb7b911966fdb0ac0761eb82b2",
+  "claim_digital_page_payment_intent_backend": "31cfece185d21e74b934f124b97bc38a",
+  "finalize_digital_page_payment_intent_backend": "cebb214a195653ae202801d6f36842a8",
+  "release_digital_page_payment_intent_claim_backend": "121ceb9dbf59adb08190f0e3648afebd",
+  "submit_job_application_backend": "cbeda4c9474e684d5c2bf6a629f23aa6",
+  "upsert_catalog_item_backend": "b6277c4907481520bd19f6915639da65",
+  "upsert_catalog_price_backend": "aac3c69050092bc8641b95f5fd6b2e09",
+  "mnty_platform_admin_manage_membership": "30934c3a9e84da5bb27bf62648e3c8f2"
 };
 
 const mantigoFunctions=[
@@ -42,6 +50,13 @@ const mantigoFunctions=[
 "set_mantigo_financial_config_backend","settle_mantigo_captain_backend","submit_mantigo_captain_application",
 "update_mantigo_captain_presence_backend","update_mantigo_trip_status_backend"
 ];
+const confirmedAuthFunctions=[
+"assert_financial_membership","claim_digital_page_payment_intent_backend","finalize_digital_page_payment_intent_backend",
+"release_digital_page_payment_intent_claim_backend","submit_job_application_backend",
+"upsert_catalog_item_backend","upsert_catalog_price_backend"
+];
+const roleTargetFunctions=["mnty_business_employee_upsert","mnty_platform_admin_assign_custom_role","mnty_platform_admin_manage_membership"];
+const pathChangedFunctions=new Set([...mantigoFunctions,"assert_financial_membership","upsert_catalog_item_backend","upsert_catalog_price_backend"]);
 
 function restoredOriginalMd5(name) {
   const start = migration.indexOf("CREATE OR REPLACE FUNCTION public." + name + "(");
@@ -52,11 +67,13 @@ function restoredOriginalMd5(name) {
   let source = migration.slice(start, close + "$function$".length).trim();
   if (name === "mnty_platform_admin_assign_custom_role") {
     source = source.replace("  if not exists (\n    select 1 from auth.users u\n    where u.id=p_user_id and u.is_anonymous is false\n  ) then\n    raise exception 'TARGET_CONFIRMED_AUTH_USER_REQUIRED';\n  end if;\n", "");
+  } else if (name === "mnty_platform_admin_manage_membership") {
+    source = source.replace("  if not exists (\n    select 1 from auth.users u\n    where u.id=v_membership.user_id and u.is_anonymous is false\n  ) then\n    raise exception 'TARGET_CONFIRMED_AUTH_USER_REQUIRED';\n  end if;\n", "");
   } else if (name === "mnty_business_employee_upsert") {
     source = source.replaceAll("and u.is_anonymous is false and ", "and ");
   } else {
     source = source.replace("  perform public.mnty_require_confirmed_auth();\n", "");
-    source = source.replace("SET search_path TO 'public', 'pg_temp'", "SET search_path TO 'public'");
+    if (pathChangedFunctions.has(name)) source = source.replace("SET search_path TO 'public', 'pg_temp'", "SET search_path TO 'public'");
   }
   return createHash("md5").update(source, "utf8").digest("hex");
 }
@@ -68,8 +85,11 @@ const checks=[
  ["helper fails closed on null UID, anonymous JWT, or missing false claim",migration.includes("auth.uid() IS NULL") && migration.includes("IS DISTINCT FROM 'false'") && migration.includes("CONFIRMED_AUTH_REQUIRED")],
  ["helper is not executable by anon/service_role and is granted to authenticated",migration.includes("REVOKE ALL ON FUNCTION public.mnty_require_confirmed_auth() FROM PUBLIC,anon,service_role") && migration.includes("GRANT EXECUTE ON FUNCTION public.mnty_require_confirmed_auth() TO authenticated")],
  ["all 21 MantiGO SECURITY DEFINER RPCs call the confirmed-auth helper",mantigoFunctions.every(n=>{const i=migration.indexOf("CREATE OR REPLACE FUNCTION public."+n+"(");if(i<0)return false;const e=migration.indexOf("$function$;",i);return e>i && migration.slice(i,e).includes("PERFORM public.mnty_require_confirmed_auth();");})],
+ ["all 28 MantiGO, digital-payment, job, catalog and financial functions call the helper",[...mantigoFunctions,...confirmedAuthFunctions].every(n=>{const i=migration.indexOf("CREATE OR REPLACE FUNCTION public."+n+"(");if(i<0)return false;const e=migration.indexOf("$function$;",i);return e>i && migration.slice(i,e).includes("PERFORM public.mnty_require_confirmed_auth();");})],
+ ["all 3 role assignment paths reject anonymous targets",roleTargetFunctions.every(n=>migration.includes("CREATE OR REPLACE FUNCTION public."+n+"(")) && migration.includes("TARGET_CONFIRMED_AUTH_USER_REQUIRED") && (migration.match(/u\.is_anonymous is false/g)||[]).length>=3],
+ ["financial membership helper is a preflighted RC934 dependency",migration.includes("RC935_REQUIRES_HARDENED_FINANCIAL_MEMBERSHIP_HELPER")],
  ["all 21 MantiGO RPCs preserve RC934 public,pg_temp search_path",mantigoFunctions.every(n=>{const i=migration.indexOf("CREATE OR REPLACE FUNCTION public."+n+"(");const e=migration.indexOf("$function$;",i);return i>=0 && migration.slice(i,e).includes("SET search_path TO 'public', 'pg_temp'");})],
- ["all 23 original function bodies are byte-preserved except the explicit guard/path edits",Object.entries(expectedOriginalFunctionMd5).every(([name,md5])=>restoredOriginalMd5(name)===md5)],
+ ["all 31 original function bodies are byte-preserved except the explicit guard/path edits",Object.entries(expectedOriginalFunctionMd5).every(([name,md5])=>restoredOriginalMd5(name)===md5)],
  ["platform role assignment rejects anonymous target users",migration.includes("TARGET_CONFIRMED_AUTH_USER_REQUIRED") && migration.includes("u.is_anonymous is false")],
  ["business employee assignment requires a permanent confirmed-email target",((migration.match(/u.is_anonymous is false/g)||[]).length>=2)],
  ["fixture creates permanent and anonymous Auth identities",fixture.includes("is_anonymous boolean NOT NULL") && fixture.includes("30000000-0000-4000-8000-000000000001") && fixture.includes("30000000-0000-4000-8000-000000000002")],
