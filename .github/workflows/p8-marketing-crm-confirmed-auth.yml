@@ -4,6 +4,9 @@ on:
     branches: ["**"]
     paths:
       - "supabase/migrations/20261204020000_rc936_marketing_campaign_confirmed_auth_guard.sql"
+      - "supabase/migrations/20261204019000_rc935_marketing_campaign_workspace_forward.sql"
+      - "supabase/migrations/20261204025000_rc941_marketing_campaign_scoped_reads.sql"
+      - "supabase/tests/rc941_marketing_campaign_scoped_reads.sql"
       - "supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql"
       - "supabase/migrations/20261204022000_rc938_crm_business_scoped_reads_forward.sql"
       - "supabase/migrations/20261204023000_rc939_crm_business_scoped_writes_forward.sql"
@@ -19,6 +22,9 @@ on:
     branches: [main]
     paths:
       - "supabase/migrations/20261204020000_rc936_marketing_campaign_confirmed_auth_guard.sql"
+      - "supabase/migrations/20261204019000_rc935_marketing_campaign_workspace_forward.sql"
+      - "supabase/migrations/20261204025000_rc941_marketing_campaign_scoped_reads.sql"
+      - "supabase/tests/rc941_marketing_campaign_scoped_reads.sql"
       - "supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql"
       - "supabase/migrations/20261204022000_rc938_crm_business_scoped_reads_forward.sql"
       - "supabase/migrations/20261204023000_rc939_crm_business_scoped_writes_forward.sql"
@@ -61,15 +67,19 @@ jobs:
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           test -n "$pg_container"
           docker cp supabase/tests/rc453_marketing_campaign_fixture.sql "$pg_container:/tmp/fixture.sql"
-          docker cp supabase/migrations/20261010220000_rc453_marketing_campaign_backend.sql "$pg_container:/tmp/rc453.sql"
+          docker cp supabase/migrations/20261204019000_rc935_marketing_campaign_workspace_forward.sql "$pg_container:/tmp/rc935.sql"
           docker cp supabase/migrations/20261204020000_rc936_marketing_campaign_confirmed_auth_guard.sql "$pg_container:/tmp/rc936.sql"
+          docker cp supabase/migrations/20261204025000_rc941_marketing_campaign_scoped_reads.sql "$pg_container:/tmp/rc941.sql"
           docker cp supabase/tests/rc453_marketing_campaign_integration.sql "$pg_container:/tmp/base_test.sql"
           docker cp supabase/tests/rc936_marketing_campaign_confirmed_auth.sql "$pg_container:/tmp/rc936_test.sql"
+          docker cp supabase/tests/rc941_marketing_campaign_scoped_reads.sql "$pg_container:/tmp/rc941_test.sql"
           docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
-          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc453.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc935.sql
           docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc936.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc941.sql
           docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/base_test.sql
           docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc936_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc941_test.sql
 
   crm-read-confirmed-auth:
     runs-on: ubuntu-latest
