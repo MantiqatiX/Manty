@@ -11,7 +11,7 @@ on:
       - "scripts/validate-order-status-permission-boundary.mjs"
       - ".github/workflows/order-status-permission-boundary.yml"
   push:
-    branches: ["main"]
+    branches: ["main", "audit/p1-backend-live-recheck-20261203"]
     paths:
       - "supabase/migrations/20261203210000_order_status_update_permission_enforcement.sql"
       - "supabase/functions/order-status-update/index.ts"
