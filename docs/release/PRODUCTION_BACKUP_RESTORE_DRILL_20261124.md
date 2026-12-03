@@ -1,4 +1,25 @@
-# CURRENT PRODUCTION RECHECK — 2026-12-03
+# CURRENT PRODUCTION RECHECK — 2026-12-04
+
+This overlay supersedes the Dec-3 current-status overlay below. The Dec-3 evidence remains preserved as a dated snapshot.
+
+- Canonical Production project: `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`, status ACTIVE_HEALTHY, PostgreSQL 17.6.1.155.
+- Freshest available live migration inventory: **328 live migration rows** through `20261203195847_platform_admin_helper_registry_only`. The full metadata snapshot is `PRODUCTION_SCHEMA_CHECKPOINT_20261203.json`; it is metadata only, not a database backup.
+- Current source release contract: **93 chronologically ordered migration IDs**. The exact-ID check finds **2/93 exact IDs present** and **91/93 missing**. The two exact live source entries are `20261203195838` and `20261203195847`. Five source aliases are documented; RC928 and RC929 have exact statement matches at alternate live versions. The other 89 missing source IDs (87 older unmatched statements plus the two new Dec-4 forward migrations) have no exact source statement match in the current metadata crosswalk. This is a migration identity/effect reconciliation blocker, not permission to replay or fabricate ledger rows.
+- Current migration ledger evidence: `PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md` and `PRODUCTION_MIGRATION_PHYSICAL_EFFECT_CROSSWALK_20261203.md`. The 2026-12-03 schema checkpoint has 328 rows and latest version `20261203195847`.
+- **P0 platform root remains uncorrected in Production.** `public.is_platform_admin()` still trusts ACTIVE tenant ADMIN/SUPER_ADMIN membership; 57 live RLS policy references span 24 tables. The registry-backed helper pair is live, but RC484 is absent. Registry FORCE RLS is disabled.
+- Draft PR #1251 prepares RC933 and RC934 only. RC933 adds registry-only platform-root authority, explicit Anonymous Auth denial, and FORCE RLS. RC934 changes 90 remaining public-only SECURITY DEFINER function search paths to `public, pg_temp`. Neither migration has been applied to Production.
+- Security Advisor review remains open: 69 authenticated-executable SECURITY DEFINER functions, one intentional public ad-read RPC, 92 Anonymous Access Policy findings, leaked-password protection disabled, and 10 RLS-enabled/no-policy tables. Do not globally revoke function execution or add blanket RLS policies; finish function/table-specific scope review.
+- The 2026-12-03 read-back of the 79 named Core/Payment/Control Center contracts found **37 present / 42 absent** (Core 11/32, Payment 3/14, Control Center 23/33). This is name/signature presence only; body/search_path/ACL/scope/runtime parity remains separate. Evidence: `PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261203.md` and `.json`.
+- Payment/finance runtime parity remains unverified. RC449A/RC450 are absent from the current exact-ID ledger intersection; the `financial-journal` and `paymob-webhook` runtime contracts require a fresh current-schema/source-bundle verification before release. The `journal_entries` contract is not fully certified.
+- `HEALTH_MONITOR_TOKEN` is an owner-managed monitor secret; current Actions/Edge consistency was not reverified in the ledger-only checkpoint and remains a separate release check.
+- `directory-listings` remains intentionally fail-closed at ACTIVE v20: GET returns an empty disabled payload and POST returns 503. Consent registry tables remain absent. Do not enable the directory independently of RC472/RC473 and the full compatibility gate.
+- No owner-controlled encrypted Production database + Storage export, off-site retrieval, Vault/Auth recovery, independent PostgreSQL 17 restore/rollback, measured RPO/RTO, or approved release packet is evidenced. The metadata checkpoint is **not a database backup**.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+- **Change boundary:** PR #1251 is source/tests/docs/CI only; no Production database, Auth/RLS/GRANT, Storage, Edge, payment, wallet, settlement, or customer/business-data mutation was performed.
+
+---
+
+# Historical Production recheck — 2026-12-03
 
 This overlay supersedes prior current-status statements below. Earlier snapshots remain archived with their original dates.
 
