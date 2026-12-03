@@ -1,0 +1,86 @@
+-- Behavioral acceptance for the exact live Dec-3 helper migrations.
+-- Run only after the disposable fixture and both migrations.
+DO $metadata$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p
+    WHERE p.oid='public.mnty_is_registered_platform_admin()'::regprocedure
+      AND p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+  ) THEN RAISE EXCEPTION 'P0_REGISTRY_HELPER_SECURITY_CONTRACT_FAILED'; END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p
+    WHERE p.oid='public.mnty_can_platform_admin()'::regprocedure
+      AND p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+  ) THEN RAISE EXCEPTION 'P0_COMPAT_HELPER_SECURITY_CONTRACT_FAILED'; END IF;
+
+  IF has_table_privilege('anon','private.platform_admins','SELECT')
+     OR has_table_privilege('authenticated','private.platform_admins','SELECT')
+     OR has_table_privilege('anon','private.platform_admins','INSERT')
+     OR has_table_privilege('authenticated','private.platform_admins','INSERT')
+     OR has_table_privilege('anon','private.platform_admins','UPDATE')
+     OR has_table_privilege('authenticated','private.platform_admins','UPDATE')
+     OR has_table_privilege('anon','private.platform_admins','DELETE')
+     OR has_table_privilege('authenticated','private.platform_admins','DELETE') THEN
+    RAISE EXCEPTION 'P0_CLIENT_ROLE_HAS_DIRECT_REGISTRY_ACCESS';
+  END IF;
+
+  IF NOT has_table_privilege('service_role','private.platform_admins','SELECT')
+     OR NOT has_table_privilege('service_role','private.platform_admins','INSERT')
+     OR NOT has_table_privilege('service_role','private.platform_admins','UPDATE')
+     OR NOT has_table_privilege('service_role','private.platform_admins','DELETE') THEN
+    RAISE EXCEPTION 'P0_TRUSTED_SERVICE_ROLE_REGISTRY_ACCESS_NOT_PRESERVED';
+  END IF;
+
+  IF has_function_privilege('anon','public.mnty_is_registered_platform_admin()','EXECUTE')
+     OR has_function_privilege('anon','public.mnty_can_platform_admin()','EXECUTE') THEN
+    RAISE EXCEPTION 'P0_ANON_CAN_EXECUTE_PLATFORM_ADMIN_HELPER';
+  END IF;
+  IF NOT has_function_privilege('authenticated','public.mnty_is_registered_platform_admin()','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.mnty_can_platform_admin()','EXECUTE') THEN
+    RAISE EXCEPTION 'P0_AUTHENTICATED_HELPER_EXECUTE_MISSING';
+  END IF;
+END;
+$metadata$;
+
+SET ROLE authenticated;
+DO $behavior$
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","is_anonymous":false}',true);
+  IF NOT public.mnty_is_registered_platform_admin() OR NOT public.mnty_can_platform_admin() THEN
+    RAISE EXCEPTION 'P0_REGISTERED_PLATFORM_ROOT_DENIED';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","is_anonymous":false}',true);
+  IF public.mnty_is_registered_platform_admin() OR public.mnty_can_platform_admin() THEN
+    RAISE EXCEPTION 'P0_TENANT_ADMIN_GRANTED_PLATFORM_ROOT';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000003","is_anonymous":false}',true);
+  IF public.mnty_is_registered_platform_admin() OR public.mnty_can_platform_admin() THEN
+    RAISE EXCEPTION 'P0_TENANT_SUPER_ADMIN_GRANTED_PLATFORM_ROOT';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000004',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000004","is_anonymous":true}',true);
+  IF public.mnty_is_registered_platform_admin() OR public.mnty_can_platform_admin() THEN
+    RAISE EXCEPTION 'P0_ANONYMOUS_AUTH_USER_GRANTED_PLATFORM_ROOT';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub','',true);
+  PERFORM set_config('request.jwt.claims','{}',true);
+  IF public.mnty_is_registered_platform_admin() OR public.mnty_can_platform_admin() THEN
+    RAISE EXCEPTION 'P0_NULL_AUTH_UID_GRANTED_PLATFORM_ROOT';
+  END IF;
+END;
+$behavior$;
+RESET ROLE;
+
+DO $final$
+BEGIN
+  RAISE NOTICE 'PASS: registry-only helpers, tenant-role denial, anonymous Auth denial, null identity denial, ACL boundaries';
+END;
+$final$;
