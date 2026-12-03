@@ -112,6 +112,27 @@ revoke insert, update, delete
   on table public.marketing_provider_profiles
   from authenticated;
 
+-- Remove legacy per-column grants as well; table-level REVOKE does not revoke
+-- column-specific privileges granted independently in older releases.
+do $column_acl$
+declare
+  v_column record;
+begin
+  for v_column in
+    select a.attname
+    from pg_catalog.pg_attribute a
+    where a.attrelid='public.marketing_provider_profiles'::regclass
+      and a.attnum>0
+      and not a.attisdropped
+  loop
+    execute pg_catalog.format(
+      'revoke all privileges (%I) on table public.marketing_provider_profiles from authenticated',
+      v_column.attname
+    );
+  end loop;
+end;
+$column_acl$;
+
 grant update (profile_image_path, settings, updated_at)
   on table public.marketing_provider_profiles
   to authenticated;
