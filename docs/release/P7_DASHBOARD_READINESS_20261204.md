@@ -56,6 +56,38 @@ No P7 branch or P7 pull request existed in this repository at the time of this a
 4. Keep operational telemetry read-only and redact tokens, personal data, SQL parameters and payment data.
 5. Add alert thresholds only after ownership, delivery and incident-response evidence are defined.
 
+## 3.1 Live backend contract recheck (read-only, 2026-12-04)
+
+The Production project `MANTIQATIX FINAL` is `ACTIVE_HEALTHY`. The following checks were read-only; no row values, secrets or customer records were retrieved.
+
+### Orders
+
+- Production Edge Function `owner-orders` is ACTIVE v2 with `verify_jwt=true`.
+- Its server-side path validates a confirmed Supabase user, checks the user's active membership, allowed role and ORDERS read permission, binds tenant/business/branch, validates that the business and branch are active, caps the requested page size at 100 and queries only the selected branch.
+- The current `main` repository does **not** contain `supabase/functions/owner-orders/index.ts`; the deployed function is therefore not source-tracked at the expected path.
+- The live response currently includes customer name, phone, delivery address and free-text notes in addition to order totals/items. Those fields are PII/contact data and must not be sent to a broad dashboard list without a separately reviewed purpose/permission and data-minimization contract.
+- The `orders` table RLS policies include tenant-membership-based manager/staff/finance reads without an exact branch predicate. Do not query `orders` directly from the browser for the P7 merchant list. Use a reviewed server-side branch-scoped contract only.
+- The current Merchant Dashboard does not invoke `owner-orders` and has no orders tab. `AuthSession.membershipBranchId` exists, but the dashboard has no verified branch-selection flow for business-wide memberships.
+
+**P7.1 order-list gate:** `BLOCKED` until the deployed Edge source is tracked/reconciled, its PII projection is reviewed, and the UI can bind a verified branch scope. Do not enable a UI based only on the existence of the live function.
+
+### Wallet and finance
+
+- `wallet_accounts` and `wallet_transactions` have RLS-enabled finance-read policies, but those policies currently scope by tenant and finance-capable role, not by exact business/branch.
+- `wallet_accounts` has no `branch_id` column; `wallet_transactions` has no direct `business_id` or `branch_id` column.
+- The inspected `create_wallet_transaction_backend` RPC is not executable by `anon`, `authenticated` or `service_role`. This is a write boundary, not a usable read API.
+- No verified business/branch-scoped wallet-summary read RPC or Edge Function was identified in the inspected production contracts.
+
+**P7.1 wallet gate:** `BLOCKED`. Do not read wallet tables directly from the merchant browser or infer a business balance from tenant-wide rows. A ledger-derived, exact-scope read contract and negative isolation tests are required first. No wallet mutation is part of P7 dashboard work.
+
+### Observability
+
+- Production `health` Edge Function v5 is a monitor-token-protected, read-only health probe. It returns service/database status and a timestamp after one minimal database read.
+- It does not provide latency histograms, sample windows, P95/P99, connection-pool metrics or business/branch operational analytics.
+- The inspected current-main `AdminDashboard.tsx` has no P95/P99/hyperscale telemetry surface.
+
+**P7.3 telemetry gate:** `BLOCKED` pending a real metrics source, measurement definitions, freshness metadata and alert/incident ownership. Do not display simulated values as production telemetry.
+
 ## 4. Security and data boundaries
 
 - Supabase remains the authority for identity, membership, business/branch scope, data and RLS.
