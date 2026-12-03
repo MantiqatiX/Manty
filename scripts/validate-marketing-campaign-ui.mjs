@@ -10,7 +10,7 @@ assert.match(app, /function bindMarketingAgencyWorkspace\(\)/, "agency tabs must
 assert.match(app, /function bindMarketingCampaignWorkspace\(\)/, "campaign actions must be interactive");
 assert.match(app, /async function loadMarketingCampaignData\(\)/, "campaign reads must use a dedicated loader");
 const loaderStart = app.indexOf("async function loadMarketingCampaignData(){");
-const loaderEnd = app.indexOf("\\nfunction marketingCampaignWorkspace(){", loaderStart);
+const loaderEnd = app.indexOf("\nfunction marketingCampaignWorkspace(){", loaderStart);
 assert.ok(loaderStart >= 0 && loaderEnd > loaderStart, "campaign loader boundaries must be present");
 const campaignLoader = app.slice(loaderStart, loaderEnd);
 assert.match(campaignLoader, /marketing_campaigns'\)\.select\('id,business_id,title,objective,channels,budget,currency,status,start_at,end_at,created_at,brief'/, "manager campaign reads must use an explicit field allowlist");
@@ -21,7 +21,7 @@ assert.match(campaignLoader, /\.eq\('provider_id',providerId\)/, "partner invita
 assert.match(campaignLoader, /\.in\('id',campaignIds\.slice\(0,100\)\)/, "partner campaign reads must be restricted to ids from the owned invitations");
 assert.match(campaignLoader, /list_marketing_invitable_providers_backend/, "external partner picker must use its narrow security-definer RPC");
 assert.doesNotMatch(campaignLoader, /from\('marketing_provider_profiles'\)/, "campaign loader must not read cross-business provider base rows directly");
-assert.match(campaignLoader, /if\(!businessId&&!providerId\)[\s\S]{0,250}NO_ACTIVE_BUSINESS/, "only an account with neither manager nor provider scope should show the no-scope state");
+assert.match(campaignLoader, /!businessId&&!providerId\?'NO_ACTIVE_BUSINESS'/, "only an account with neither manager nor provider scope should show the no-scope state");
 assert.match(app, /marketingCampaignUnavailableReason==='NO_ACTIVE_BUSINESS'/, "missing access scope must show a truthful fallback notice");
 assert.match(app, /ownInvitationCampaignIds\.has\(String\(c\.id\)\)/, "an invited provider must retain access to their campaign when it belongs to another business");
 assert.match(app, /String\(p\.provider_id\|\|''\)===myProviderId/, "partner invitation cards must remain limited to the owned provider profile");
