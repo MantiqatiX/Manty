@@ -7,7 +7,8 @@ import { useApp } from '../context/AppContext';
 import { Business, Product } from '../types';
 import { resolveDefaultImage } from '../utils/defaultImages';
 import { supabase } from '../lib/production';
-import { getPublicGovernorateAdCode, isSafeHttpsUrl, loadTargetedAdvertisements, TargetedAdvertisement } from '../utils/targetedAdvertisements';
+import { getPublicCenterAdCode, getPublicGovernorateAdCode, isSafeHttpsUrl, loadTargetedAdvertisements, TargetedAdvertisement } from '../utils/targetedAdvertisements';
+import { EGYPT_GEO_DISTRICTS } from '../data/egyptGeoDiscovery';
 
 const currency = (value: number): string =>
   Number(value || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' ج.م';
@@ -37,19 +38,35 @@ const applyImageFallback = (image: HTMLImageElement, preferred: string, lastReso
   image.style.visibility = 'hidden';
 };
 
-const readHomeAdGovernorate = (): string | null => {
-  if (typeof window === 'undefined') return null;
-  const routeGovernorate = new URLSearchParams(window.location.search).get('governorate');
-  if (routeGovernorate && getPublicGovernorateAdCode(routeGovernorate)) return routeGovernorate;
+type HomeAdGeography = { governorate: string | null; centerCode: string | null };
+
+const readHomeAdGeography = (): HomeAdGeography => {
+  const empty: HomeAdGeography = { governorate: null, centerCode: null };
+  if (typeof window === 'undefined') return empty;
+  const params = new URLSearchParams(window.location.search);
+  const routeGovernorate = params.get('governorate');
+  const routeMarkaz = params.get('markaz');
+  let governorate = routeGovernorate && getPublicGovernorateAdCode(routeGovernorate) ? routeGovernorate : null;
+  let markaz = routeMarkaz;
   try {
     const stored = window.localStorage.getItem(HOME_GEO_DISCOVERY_STORAGE_KEY);
-    if (!stored) return null;
-    const preference = JSON.parse(stored) as { completed?: unknown; governorate?: unknown };
-    if (preference.completed !== true || typeof preference.governorate !== 'string') return null;
-    return getPublicGovernorateAdCode(preference.governorate) ? preference.governorate : null;
+    if (stored) {
+      const preference = JSON.parse(stored) as {
+        completed?: unknown; governorate?: unknown; markaz?: unknown;
+      };
+      if (preference.completed === true) {
+        if (!governorate && typeof preference.governorate === 'string' &&
+            getPublicGovernorateAdCode(preference.governorate)) governorate = preference.governorate;
+        if (!markaz && typeof preference.markaz === 'string') markaz = preference.markaz;
+      }
+    }
   } catch {
-    return null;
+    // A blocked or malformed preference keeps country-wide targeting.
   }
+  return {
+    governorate,
+    centerCode: getPublicCenterAdCode(markaz, governorate, EGYPT_GEO_DISTRICTS),
+  };
 };
 
 const BusinessCard: React.FC<{ business: Business; onOpen: (business: Business) => void }> = ({ business, onOpen }) => {
@@ -185,12 +202,13 @@ export const MarketplaceHome: React.FC = () => {
   } = useApp();
   const [advertisements, setAdvertisements] = useState<TargetedAdvertisement[]>([]);
   const [adsLoading, setAdsLoading] = useState(true);
-  const [adGovernorate, setAdGovernorate] = useState<string | null>(() => readHomeAdGovernorate());
+  const [adGeography, setAdGeography] = useState<HomeAdGeography>(() => readHomeAdGeography());
+  const adGovernorate = adGeography.governorate;
   const [adCoordinates, setAdCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [adLocationStatus, setAdLocationStatus] = useState<'idle' | 'requesting' | 'ready' | 'unavailable'>('idle');
 
   useEffect(() => {
-    const refreshGovernorate = () => setAdGovernorate(readHomeAdGovernorate());
+    const refreshGovernorate = () => setAdGeography(readHomeAdGeography());
     window.addEventListener('mantiqatix:routechange', refreshGovernorate);
     window.addEventListener('mantiqatix:geo-preference-change', refreshGovernorate);
     window.addEventListener('storage', refreshGovernorate);
@@ -274,7 +292,7 @@ export const MarketplaceHome: React.FC = () => {
       try {
         const rows = await loadTargetedAdvertisements((functionName, args) =>
           supabase.rpc(functionName, args),
-          { adSpaces: ['HOME_HERO', 'HOME_SPONSORED'], governorate: adGovernorate, latitude: adCoordinates?.latitude ?? null, longitude: adCoordinates?.longitude ?? null, limit: 8 }
+          { adSpaces: ['HOME_HERO', 'HOME_SPONSORED'], governorate: adGovernorate, centerCode: adGeography.centerCode, latitude: adCoordinates?.latitude ?? null, longitude: adCoordinates?.longitude ?? null, limit: 8 }
         );
         if (active) setAdvertisements(rows);
       } catch {
@@ -285,7 +303,7 @@ export const MarketplaceHome: React.FC = () => {
     };
     void loadAdvertisements();
     return () => { active = false; };
-  }, [adGovernorate, adCoordinates]);
+  }, [adGovernorate, adGeography.centerCode, adCoordinates]);
 
   const adminPhone = String(adminSettings.adminWhatsApp || '').replace(/\D/g, '');
   const joinUrl = adminPhone
