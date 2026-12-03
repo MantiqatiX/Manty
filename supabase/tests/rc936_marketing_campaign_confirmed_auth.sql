@@ -31,6 +31,8 @@ begin
   end;
   if not rejected then raise exception 'campaign creation accepted NULL is_anonymous claim'; end if;
 
+  -- Re-test the truly absent claim after the explicit NULL case.
+  perform set_config('request.jwt.claims', pg_catalog.jsonb_build_object('sub', actor::text)::text, false);
   rejected := false;
   begin
     perform public.create_marketing_campaign_backend(
