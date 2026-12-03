@@ -23,6 +23,16 @@ The generic RLS helper `public.is_platform_admin()` is still the legacy SECURITY
 
 The checked-in RC484 migration (`20261119040000_rc484_registry_backed_is_platform_admin.sql`) is the designed source correction. It forces RLS on the private registry and makes `is_platform_admin()` consult only the registry. RC484 source/isolated PostgreSQL 17 coverage is merged, but the RC484 migration version is not present in the current live migration ledger; Production behavior remains uncorrected and must not be declared fixed.
 
+## Additional P0 caller-path status
+
+The current `public.mnty_can_platform_admin()` is now registry-backed and uses an empty `search_path`. Four authenticated SECURITY DEFINER functions still call it with non-empty paths:
+- `admin_create_global_ad(...)` — `public, pg_temp`
+- `fulfill_digital_page_publish(...)` — `public, pg_temp`
+- `review_mantigo_captain_application(...)` — `public`
+- `set_mantigo_financial_config_backend(...)` — `public`
+
+For each, anon EXECUTE is denied and authenticated EXECUTE is retained. RC469 already contains the exact forward migration to set all four paths empty without changing function bodies or grants. RC471 contains additional MantiGO caller hardening. The live migration ledger has no exact entries for RC464, RC469, RC471 or RC484; do not apply any of them independently.
+
 ## SECURITY DEFINER triage
 
 The live public schema currently has 156 SECURITY DEFINER functions. Advisor visibility reports 69 authenticated-callable and one anon-callable. All 156 have an explicit function-level search_path in the current catalog snapshot. This is an inventory, not a finding that each function is exploitable. The one anonymous-callable routine is `get_mnty_targeted_advertisements(...)`, which exposes only active/approved advertisement fields under its current query contract; it requires an intentional public-API test, not a blanket revoke.
