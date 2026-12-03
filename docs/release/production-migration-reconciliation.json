@@ -5598,13 +5598,13 @@
   },
   "website_v1_unclaimed_directory_gate": {
     "status": "PASS_DISABLED_FOR_V1",
-    "checked_at": "2026-11-22",
+    "checked_at": "2026-12-03",
     "function_slug": "directory-listings",
-    "live_function_version": 18,
+    "live_function_version": 20,
     "function_status": "ACTIVE",
     "verify_jwt": false,
-    "source_exact_match": true,
-    "live_entrypoint_sha256": "bb65d74325f8bdf08f060f7ae2517bb30901630635d1de4f35523d7cef6afe48",
+    "source_exact_match": false,
+    "live_entrypoint_sha256": null,
     "endpoint_behavior": "GET_200_EMPTY_POST_503",
     "response_error": "DIRECTORY_LISTINGS_DISABLED_FOR_V1",
     "public_contact_data_returned": false,
@@ -5617,7 +5617,12 @@
       "source-rights-review",
       "contact-consent-http-tests"
     ],
-    "note": "The deployed v18 disabled stub returns an empty-success GET and a fixed 503 POST without database reads. Current main source uses a default-closed exact server flag plus consent-registry gate; do not enable the feature or deploy an isolated Edge bundle."
+    "note": "Production directory-listings v20 is an intentionally disabled, fail-closed stub. A CORS-only patch added the current GitHub Pages origin while preserving the previous origin; GET remains empty-success and POST remains 503. The deployed stub intentionally differs from the broader source entrypoint in this repository. Do not replace it or enable unclaimed listings until RC472/RC473, source-rights review and contact-consent tests are released.",
+    "live_bundle_sha256": "85bb9900c1e7946dc1516919d919e13083817a25cb9aeb30aa14e5f446ca09af",
+    "allowed_origins": [
+      "https://mantiqatix.github.io",
+      "https://islamnagy2022-eng.github.io"
+    ]
   },
   "latest_read_only_recheck_2026_11_23": {
     "status": "BLOCKED_NOT_CERTIFIED",
