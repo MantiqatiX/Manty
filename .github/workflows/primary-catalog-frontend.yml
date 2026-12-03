@@ -17,6 +17,7 @@ on:
       - "scripts/validate-activity-module-admin.mjs"
       - "scripts/test-activity-module-overrides.mjs"
       - "scripts/validate-catalog-geographic-search.mjs"
+      - "scripts/validate-p9-geographic-ad-targeting.mjs"
       - "scripts/validate-category-aware-default-catalog-images.mjs"
       - "scripts/validate-navbar-business-logo.mjs"
       - "scripts/validate-mantiqatix-profile-branding.mjs"
@@ -85,6 +86,7 @@ on:
       - "scripts/validate-facebook-page-import.mjs"
       - "scripts/validate-business-social-links.mjs"
       - "scripts/validate-catalog-geographic-search.mjs"
+      - "scripts/validate-p9-geographic-ad-targeting.mjs"
       - "scripts/validate-category-aware-default-catalog-images.mjs"
       - "scripts/validate-navbar-business-logo.mjs"
       - "scripts/validate-mantiqatix-profile-branding.mjs"
@@ -227,6 +229,8 @@ jobs:
         run: node scripts/test-activity-module-overrides.mjs
       - name: Validate geographic catalog search and GPS contract
         run: node scripts/validate-catalog-geographic-search.mjs
+      - name: Validate P9 homepage geotargeted ads and GPS privacy
+        run: node scripts/validate-p9-geographic-ad-targeting.mjs
       - name: Validate category-aware default catalog imagery
         run: node scripts/validate-category-aware-default-catalog-images.mjs
       - name: Validate MantiqatiX platform profile first-party branding

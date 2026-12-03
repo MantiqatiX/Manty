@@ -409,6 +409,20 @@ export const DirectoryView: React.FC = () => {
   const [selectedVillageFilter, setSelectedVillageFilter] = useState<string>(initialRouteGovernorate ? 'all' : initialGeoPreference?.village || 'all');
   const [selectedAreaFilter, setSelectedAreaFilter] = useState<string>(initialRouteGovernorate ? 'all' : initialGeoPreference?.area || 'all');
 
+  // Keep only the visitor's confirmed administrative choices for later ad
+  // targeting. Precise GPS coordinates are intentionally never persisted.
+  useEffect(() => {
+    if (!geoSetupCompleted) return;
+    writeStoredGeoPreference({
+      completed: true,
+      mode: geoPreferenceMode,
+      governorate: selectedGovFilter,
+      markaz: selectedMarkazFilter,
+      village: selectedVillageFilter,
+      area: selectedAreaFilter,
+    });
+  }, [geoSetupCompleted, geoPreferenceMode, selectedGovFilter, selectedMarkazFilter, selectedVillageFilter, selectedAreaFilter]);
+
   useEffect(() => {
     let active = true;
     setCoverAdvertisements([]);

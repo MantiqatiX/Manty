@@ -117,6 +117,8 @@ jobs:
         run: npx tsx ../../scripts/test-professional-dashboard-access.ts
       - name: Validate Smart Geo Discovery consent, privacy, and administrative selectors
         run: node scripts/validate-smart-geo-discovery.mjs
+      - name: Validate P9 geographic ad targeting and GPS privacy
+        run: node scripts/validate-p9-geographic-ad-targeting.mjs
       - name: Validate existing-section directory and unverified status behavior
         run: node scripts/validate-existing-sections-unverified-directory.mjs
       - name: Validate Egypt boundary GeoJSON structural gate

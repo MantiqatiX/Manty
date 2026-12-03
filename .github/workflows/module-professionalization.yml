@@ -48,6 +48,9 @@ jobs:
           node scripts/validate-rc481-legal-edge-acl.mjs
           node scripts/validate-rc479-health-db-probe.mjs
           node scripts/validate-rc451-forward-repair.mjs
+          node scripts/validate-p9-targeted-ad-scope-fix.mjs
+          node scripts/validate-marketing-campaign-backend.mjs
+          node scripts/validate-p9-marketing-campaign-confirmed-auth.mjs
           node scripts/validate-module-runtime-coverage.mjs
           node scripts/validate-restaurant-module-contract.mjs
           node scripts/validate-erp-purchase-receive-contract.mjs
@@ -120,6 +123,88 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d mantiqatix_rc451_test -v ON_ERROR_STOP=1 -c "ALTER FUNCTION public.get_mnty_targeted_advertisements(character varying, character varying, character varying, double precision, double precision, character varying, integer) SET search_path = public, pg_temp;"
           docker exec "$pg_container" psql -U postgres -d mantiqatix_rc451_test -v ON_ERROR_STOP=1 -f /tmp/rc451_forward_repair.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_rc451_test -v ON_ERROR_STOP=1 -f /tmp/rc451_test.sql
+
+  p9-targeted-ad-scope-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mantiqatix_p9_targeted_ads_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mantiqatix_p9_targeted_ads_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate P9 targeted-ad forward-repair contract
+        run: node scripts/validate-p9-targeted-ad-scope-fix.mjs
+      - name: Apply disposable fixtures and test no-false-global behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc451_targeted_ads_search_path_fixture.sql "$pg_container:/tmp/p9_fixture.sql"
+          docker cp supabase/migrations/20261010200000_rc451_targeted_ads_empty_search_path.sql "$pg_container:/tmp/rc451.sql"
+          docker cp supabase/migrations/20261204010000_p9_targeted_ad_no_global_fallback.sql "$pg_container:/tmp/p9_geo_01.sql"
+          docker cp supabase/tests/rc451_targeted_ads_search_path_integration.sql "$pg_container:/tmp/rc451_test.sql"
+          docker cp supabase/tests/p9_targeted_ad_no_global_fallback_integration.sql "$pg_container:/tmp/p9_geo_01_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_targeted_ads_test -v ON_ERROR_STOP=1 -f /tmp/p9_fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_targeted_ads_test -v ON_ERROR_STOP=1 -f /tmp/rc451.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_targeted_ads_test -v ON_ERROR_STOP=1 -f /tmp/rc451_test.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_targeted_ads_test -v ON_ERROR_STOP=1 -f /tmp/p9_geo_01.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_targeted_ads_test -v ON_ERROR_STOP=1 -f /tmp/p9_geo_01_test.sql
+
+  p9-marketing-campaign-confirmed-auth-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mantiqatix_p9_marketing_campaign_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mantiqatix_p9_marketing_campaign_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate RC453 and P9-AUTH-01 marketing campaign contracts
+        run: |
+          node scripts/validate-marketing-campaign-backend.mjs
+          node scripts/validate-p9-marketing-campaign-confirmed-auth.mjs
+      - name: Apply RC453 baseline and P9-AUTH-01 confirmed-auth hardening in disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc453_marketing_campaign_fixture.sql "$pg_container:/tmp/rc453_fixture.sql"
+          docker cp supabase/migrations/20261010220000_rc453_marketing_campaign_backend.sql "$pg_container:/tmp/rc453_migration.sql"
+          docker cp supabase/tests/rc453_marketing_campaign_integration.sql "$pg_container:/tmp/rc453_test.sql"
+          docker cp supabase/migrations/20261204020000_p9_marketing_campaign_confirmed_auth.sql "$pg_container:/tmp/p9_auth_01_migration.sql"
+          docker cp supabase/tests/p9_marketing_campaign_confirmed_auth_integration.sql "$pg_container:/tmp/p9_auth_01_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_marketing_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc453_fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_marketing_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc453_migration.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_marketing_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc453_test.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_marketing_campaign_test -v ON_ERROR_STOP=1 -f /tmp/p9_auth_01_migration.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_p9_marketing_campaign_test -v ON_ERROR_STOP=1 -f /tmp/p9_auth_01_test.sql
 
   rc471-platform-admin-postgres:
     runs-on: ubuntu-latest
