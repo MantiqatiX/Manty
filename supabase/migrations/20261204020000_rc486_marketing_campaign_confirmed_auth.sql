@@ -415,7 +415,11 @@ begin
       raise exception 'RC486_EMPTY_SEARCH_PATH_REQUIRED:%:%',v_signature,v_config;
     end if;
     select pg_catalog.pg_get_functiondef(v_oid) into v_definition;
-    if v_definition not ilike '%is_anonymous%is distinct from%false%' then
+    if v_signature='public.mnty_can_manage_marketing_business(uuid)' then
+      if v_definition not ilike '%is_anonymous%is not distinct from%false%' then
+        raise exception 'RC486_CONFIRMED_AUTH_REQUIRED:%',v_signature;
+      end if;
+    elsif v_definition not ilike '%is_anonymous%is distinct from%false%' then
       raise exception 'RC486_CONFIRMED_AUTH_REQUIRED:%',v_signature;
     end if;
     if has_function_privilege('anon',v_oid,'EXECUTE')
