@@ -3,8 +3,6 @@
 -- customer cancellation, paid-order cancellation protection, reason bound and audit history.
 -- This is a source-only forward repair; do not apply to Production before coordinated release approval.
 
-BEGIN;
-
 DO $preflight$
 BEGIN
   IF pg_catalog.to_regprocedure(
@@ -238,4 +236,3 @@ COMMENT ON FUNCTION public.update_order_status_backend(
 ) IS
   'Order status changes require a confirmed authenticated JWT, exact actor binding, active tenant/business/branch membership with explicit ORDERS write permission, allowlisted transitions, pending-only customer cancellation and unpaid-order protection.';
 
-COMMIT;
