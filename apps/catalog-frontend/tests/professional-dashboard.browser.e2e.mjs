@@ -1501,6 +1501,22 @@ try {
       const overviewTab = platformAdminTabs.getByTestId('platform-admin-overview-tab');
       assert.equal(await overviewTab.getAttribute('aria-pressed'), 'true', 'the default Super Admin route must select the overview tab');
       assert.equal(await page.getByTestId('admin-overview-metric').count(), 4, 'the overview must show four operational summary metrics');
+      await page.getByTestId('admin-operational-reports').waitFor({ state: 'visible', timeout: 10000 });
+      for (const reportId of ['admin-report-subscriptions', 'admin-report-catalog', 'admin-report-governorates', 'admin-report-activities', 'admin-report-specialties']) {
+        await page.getByTestId(reportId).waitFor({ state: 'visible', timeout: 10000 });
+      }
+      const [reportDownload] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'تصدير ملخص CSV', exact: true }).click(),
+      ]);
+      assert.match(reportDownload.suggestedFilename(), /^mantiqatix-operational-report-\\d{4}-\\d{2}-\\d{2}\\.csv$/);
+      const reportDownloadPath = await reportDownload.path();
+      assert.ok(reportDownloadPath, 'aggregate operational CSV must be written by the browser');
+      const reportCsv = readFileSync(reportDownloadPath, 'utf8');
+      assert.ok(reportCsv.startsWith('\\uFEFF'), 'Arabic operational CSV must include a UTF-8 BOM');
+      assert.ok(reportCsv.includes('\\r\\n'), 'operational CSV must use CRLF line endings');
+      assert.ok(reportCsv.includes('التقرير'), 'operational CSV must include the Arabic report header');
+      assert.ok(!reportCsv.includes(roles.platformAdmin.email), 'operational CSV must not export platform-admin email or account-level PII');
       assert.equal(await page.locator('[data-testid^="admin-overview-shortcut-"]').count(), 9, 'all nine existing admin destinations must be reachable');
       await page.getByTestId('admin-overview-shortcut-businesses').click();
       assert.equal(await platformAdminTabs.getByRole('button', { name: /الأنشطة التجارية/ }).getAttribute('aria-pressed'), 'true', 'an overview shortcut must navigate to the requested admin section');
