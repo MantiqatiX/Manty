@@ -8,6 +8,20 @@ BEGIN
   IF has_table_privilege('anon','public.marketing_provider_profiles','MAINTAIN') THEN
     RAISE EXCEPTION 'RC940_ANON_MAINTAIN_STILL_GRANTED';
   END IF;
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns c
+    WHERE c.table_schema='public'
+      AND c.table_name='marketing_provider_profiles'
+      AND (
+        has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'SELECT')
+        OR has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'INSERT')
+        OR has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'UPDATE')
+        OR has_column_privilege('anon','public.marketing_provider_profiles',c.column_name,'REFERENCES')
+      )
+  ) THEN
+    RAISE EXCEPTION 'RC940_ANON_COLUMN_PRIVILEGE_STILL_GRANTED';
+  END IF;
   IF NOT has_table_privilege('authenticated','public.marketing_provider_profiles','SELECT') THEN
     RAISE EXCEPTION 'RC940_AUTHENTICATED_SELECT_WAS_REMOVED';
   END IF;
