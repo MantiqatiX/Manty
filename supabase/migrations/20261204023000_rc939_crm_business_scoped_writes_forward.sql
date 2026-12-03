@@ -41,6 +41,9 @@ drop policy if exists "Owners manage their marketing provider profile" on public
 -- retain owner-only branding access. Their business_id cannot be changed because it
 -- is not included in the authenticated UPDATE column grants below. A bound profile
 -- still requires an exact ACTIVE membership for that business and tenant.
+drop policy if exists "Owners view own marketing provider profile" on public.marketing_provider_profiles;
+drop policy if exists "Owners update own provider profile branding" on public.marketing_provider_profiles;
+
 create policy "Owners view own marketing provider profile"
   on public.marketing_provider_profiles
   for select
