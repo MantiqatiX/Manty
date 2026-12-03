@@ -15,6 +15,7 @@ on:
       - "scripts/validate-facebook-page-import.mjs"
       - "scripts/validate-business-social-links.mjs"
       - "scripts/validate-activity-module-admin.mjs"
+      - "scripts/validate-p4-preview-cors-allowlist.mjs"
       - "scripts/test-activity-module-overrides.mjs"
       - "scripts/validate-catalog-geographic-search.mjs"
       - "scripts/validate-category-aware-default-catalog-images.mjs"
@@ -95,6 +96,7 @@ on:
       - "scripts/validate-directory-listings-origin-allowlist.mjs"
       - "scripts/production/verify-catalog-pilot.mjs"
       - "scripts/validate-production-catalog-real-state.mjs"
+      - "scripts/validate-p4-preview-cors-allowlist.mjs"
       - "scripts/validate-catalog-media-library-retention.mjs"
       - "supabase/functions/ai-gemini-proxy/**"
       - "supabase/functions/cleanup-catalog-media/**"
@@ -219,6 +221,8 @@ jobs:
         run: node scripts/validate-production-migration-chain-gate.mjs
       - name: Validate explicit public Edge JWT boundaries and handler authentication
         run: node scripts/validate-edge-jwt-config.mjs
+      - name: Validate exact DEMO Preview CORS origins
+        run: node scripts/validate-p4-preview-cors-allowlist.mjs
       - name: Validate canonical activity/profession taxonomy
         run: node scripts/validate-canonical-activity-taxonomy.mjs
       - name: Validate per-activity admin settings and audit contract
