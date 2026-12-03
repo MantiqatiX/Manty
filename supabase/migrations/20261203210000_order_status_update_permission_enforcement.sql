@@ -91,14 +91,14 @@ BEGIN
     FROM public.user_memberships AS m
     WHERE m.user_id = p_user_id
       AND m.tenant_id = p_tenant_id
-      AND pg_catalog.coalesce(m.status, 'ACTIVE') = 'ACTIVE'
+      AND COALESCE(m.status, 'ACTIVE') = 'ACTIVE'
       -- Explicit module-level and legacy flags are all fail-closed.
-      AND pg_catalog.coalesce(pg_catalog.lower(m.permissions ->> 'orders_update'), 'true') <> 'false'
-      AND pg_catalog.coalesce(pg_catalog.lower(m.permissions ->> 'orders'), 'true') <> 'false'
-      AND pg_catalog.coalesce(pg_catalog.lower(m.permissions ->> 'orders_read_only'), 'false') <> 'true'
-      AND pg_catalog.coalesce(pg_catalog.lower(m.permissions #>> '{modules,ORDERS}'), 'true') <> 'false'
-      AND pg_catalog.coalesce(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,update}'), 'true') <> 'false'
-      AND pg_catalog.coalesce(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,write}'), 'true') <> 'false'
+      AND COALESCE(pg_catalog.lower(m.permissions ->> 'orders_update'), 'true') <> 'false'
+      AND COALESCE(pg_catalog.lower(m.permissions ->> 'orders'), 'true') <> 'false'
+      AND COALESCE(pg_catalog.lower(m.permissions ->> 'orders_read_only'), 'false') <> 'true'
+      AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS}'), 'true') <> 'false'
+      AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,update}'), 'true') <> 'false'
+      AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,write}'), 'true') <> 'false'
       -- Array grants must explicitly contain an update/write/manage capability.
       AND (
         pg_catalog.jsonb_typeof(m.permissions #> '{modules,ORDERS}') IS DISTINCT FROM 'array'
@@ -118,9 +118,9 @@ BEGIN
             OR (m.permissions #> '{modules,ORDERS}') ? 'write'
             OR (m.permissions #> '{modules,ORDERS}') ? 'manage'
           )
-          AND pg_catalog.coalesce(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,update}'), 'true') <> 'false'
-          AND pg_catalog.coalesce(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,write}'), 'true') <> 'false'
-          AND pg_catalog.coalesce(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,manage}'), 'true') <> 'false'
+          AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,update}'), 'true') <> 'false'
+          AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,write}'), 'true') <> 'false'
+          AND COALESCE(pg_catalog.lower(m.permissions #>> '{modules,ORDERS,manage}'), 'true') <> 'false'
         )
       )
       AND (
@@ -204,7 +204,7 @@ BEGIN
     v_order.status,
     pg_catalog.upper(p_new_status),
     p_user_id,
-    pg_catalog.nullif(pg_catalog.btrim(pg_catalog.coalesce(p_reason, '')), ''),
+    NULLIF(pg_catalog.btrim(COALESCE(p_reason, '')), ''),
     pg_catalog.now()
   );
 
