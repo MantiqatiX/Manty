@@ -44,11 +44,11 @@ assert.ok(contract.includes('"20261126020000"'), "live release contract must inc
 assert.ok(productionVerifier.includes("20261126020000_preserve_marketing_service_image_provenance.sql"));
 assert.ok(migrationGate.includes("20261126020000_preserve_marketing_service_image_provenance.sql"));
 assert.match(migrationGate, /required\.length,\s*91/);
-assert.equal(ledger.expected_migration_versions, 93);
+assert.equal(ledger.expected_migration_versions, 94);
 assert.ok(ledger.required_versions.includes("20261126020000"));
 assert.ok(ledger.missing_versions.includes("20261126020000"));
 assert.equal(ledger.found_in_live_ledger, 0, "never manufacture a Production ledger entry");
-assert.ok(backupValidator.includes("CURRENT_RELEASE_MIGRATION_COUNT=93"));
+assert.ok(backupValidator.includes("CURRENT_RELEASE_MIGRATION_COUNT=94"));
 assert.ok(forwardReplay.includes("node scripts/validate-rc117-image-provenance-forward-repair.mjs"));
 assert.ok(forwardReplay.includes("supabase/tests/rc117_marketing_service_image_provenance_forward_repair.sql"));
 assert.ok(forwardReplay.includes('psql "$db_url" -v ON_ERROR_STOP=1 -v mantiqati_disposable=on -f supabase/tests/rc117_marketing_service_image_provenance_forward_repair.sql'));
