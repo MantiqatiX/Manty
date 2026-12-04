@@ -230,9 +230,11 @@ export function isLiveReconciliationVerified(reconciliation) {
   const historicalRecovery = reconciliation.recovered_historical_migrations;
   const historicalEntries = Array.isArray(historicalRecovery?.entries) ? historicalRecovery.entries : [];
   const historicalRecoveryPassed =
-    historicalRecovery?.status === "EXACT_18_OF_18" &&
+    historicalRecovery?.status === "EXACT_STORED_STATEMENTS_18_OF_18" &&
     historicalRecovery.expected_count === REQUIRED_PHASE30_LEGAL_MIGRATIONS.length &&
-    historicalRecovery.exact_source_matches === REQUIRED_PHASE30_LEGAL_MIGRATIONS.length &&
+    historicalRecovery.exact_statement_recoveries === REQUIRED_PHASE30_LEGAL_MIGRATIONS.length &&
+    historicalRecovery.source_files_matching_stored_statements === REQUIRED_PHASE30_LEGAL_MIGRATIONS.length &&
+    historicalRecovery.original_migration_file_byte_parity_verified === false &&
     historicalRecovery.production_history_rewritten === false &&
     historicalRecovery.production_migrations_replayed === false &&
     historicalEntries.length === REQUIRED_PHASE30_LEGAL_MIGRATIONS.length &&
