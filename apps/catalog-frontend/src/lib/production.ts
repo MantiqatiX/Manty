@@ -12,9 +12,10 @@ const isVercelDemoPreview = import.meta.env.PROD
 const isDemoRuntime = isViteDevelopment || isVercelDemoPreview;
 
 function isSafeDemoBrowserKey(value: unknown): boolean {
+  // Opaque publishable keys cannot be bound to a Supabase project from browser code.
+  // Preview accepts only a project-identifying anon JWT until a DEMO key fingerprint
+  // can be verified at build time.
   const key = String(value || '').trim();
-  if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return true;
-
   const parts = key.split('.');
   if (parts.length !== 3 || !parts[1]) return false;
   try {
