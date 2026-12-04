@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const registry = readFileSync("supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql", "utf8");
 const compatibility = readFileSync("supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql", "utf8");
+const strictClaimRepair = readFileSync("supabase/migrations/20261204050000_rc945_platform_admin_explicit_confirmed_auth_claim.sql", "utf8");
 const fixture = readFileSync("supabase/tests/platform_admin_registry_live_parity_fixture.sql", "utf8");
 const integration = readFileSync("supabase/tests/platform_admin_registry_live_parity_integration.sql", "utf8");
 const workflow = readFileSync(".github/workflows/platform-admin-rls-helper.yml", "utf8");
@@ -28,6 +29,17 @@ assert.match(compatibility, /SELECT public\.mnty_is_registered_platform_admin\(\
 assert.match(compatibility, /SET search_path = ''/);
 assert.match(compatibility, /REVOKE ALL ON FUNCTION public\.mnty_can_platform_admin\(\) FROM anon/);
 assert.match(compatibility, /GRANT EXECUTE ON FUNCTION public\.mnty_can_platform_admin\(\) TO authenticated/);
+
+assert.match(strictClaimRepair, /CREATE OR REPLACE FUNCTION public\\.mnty_is_registered_platform_admin\\(\\)/);
+assert.match(strictClaimRepair, /auth\\.uid\\(\\) IS NOT NULL/);
+assert.match(strictClaimRepair, /auth\\.jwt\\(\\) ->> 'is_anonymous'\\) = 'false'/,
+  "RC945 must require the explicit confirmed-auth JWT claim");
+assert.doesNotMatch(strictClaimRepair, /COALESCE/,
+  "RC945 must not treat a missing anonymous claim as confirmed");
+assert.ok(integration.includes("P0_MISSING_ANONYMOUS_CLAIM_GRANTED_PLATFORM_ROOT"),
+  "integration must reject a registry-listed identity with a missing anonymous claim");
+assert.ok(integration.includes("P0_CONFIRMED_PLATFORM_ROOT_DENIED_AFTER_STRICT_CLAIM_REPAIR"),
+  "integration must preserve confirmed registered platform-root access");
 
 for (const token of [
   "P0_REGISTERED_PLATFORM_ROOT_DENIED",
@@ -64,5 +76,6 @@ assert.ok(fixtureApply >= 0 && fixtureApply < registryApply && registryApply < c
   "PostgreSQL execution must apply fixture, registry helper, compatibility helper, then integration");
 
 console.log("PASS: exact live migration source parity (2/2)");
+console.log("PASS: RC945 explicit confirmed-auth claim guard and missing-claim denial");
 console.log("PASS: registry-only authorization and execution ACL source contracts");
 console.log("PASS: disposable PostgreSQL 17 behavioral coverage wired in dependency order");
