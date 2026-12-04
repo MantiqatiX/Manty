@@ -42,7 +42,7 @@ test('only the exact DEMO project and an anon/publishable key are accepted for P
 });
 
 test('Vercel Production and unknown runtime do not silently fall back', () => {
-  assert.throws(() => resolveVercelPreviewRuntime({ VERCEL_ENV: 'production', ...demoEnv }), /Production deployment is disabled/);
+  assert.throws(() => resolveVercelPreviewRuntime({ ...demoEnv, VERCEL_ENV: 'production' }), /Production deployment is disabled/);
   assert.equal(resolveVercelPreviewRuntime({ VERCEL_ENV: 'development', ...demoEnv }), null);
 });
 
