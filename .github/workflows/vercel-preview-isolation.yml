@@ -1,0 +1,71 @@
+name: Vercel Preview DEMO Isolation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/catalog-frontend/scripts/vercel-preview-runtime.mjs"
+      - "apps/catalog-frontend/scripts/vercel-preview-runtime.test.mjs"
+      - "apps/catalog-frontend/scripts/verify-vercel-preview-build.mjs"
+      - "apps/catalog-frontend/src/lib/production.ts"
+      - "apps/catalog-frontend/vite.config.ts"
+      - "apps/catalog-frontend/public/manifest.webmanifest"
+      - ".github/workflows/vercel-preview-isolation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/catalog-frontend/scripts/vercel-preview-runtime.mjs"
+      - "apps/catalog-frontend/scripts/vercel-preview-runtime.test.mjs"
+      - "apps/catalog-frontend/scripts/verify-vercel-preview-build.mjs"
+      - "apps/catalog-frontend/src/lib/production.ts"
+      - "apps/catalog-frontend/vite.config.ts"
+      - "apps/catalog-frontend/public/manifest.webmanifest"
+      - ".github/workflows/vercel-preview-isolation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preview-demo-isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/catalog-frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: apps/catalog-frontend
+        run: npm ci --no-audit --no-fund
+      - name: Verify patched WebSocket dependency
+        working-directory: apps/catalog-frontend
+        run: node -e "const v=require('./node_modules/ws/package.json').version;if(v!=='8.23.0')throw new Error('Expected patched ws 8.23.0, found '+v);console.log('WS_PATCHED_VERSION='+v)"
+      - name: Report dependency advisories and block high-risk runtime dependencies
+        working-directory: apps/catalog-frontend
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > "$RUNNER_TEMP/mantiqatix-npm-audit.json"
+          audit_exit=$?
+          set -e
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const report = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const counts = report.metadata?.vulnerabilities || {};
+            console.log("NPM_AUDIT_COUNTS=" + JSON.stringify(counts));
+            for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+              console.log("NPM_AUDIT_PACKAGE=" + name + "; severity=" + item.severity + "; direct=" + item.isDirect + "; fixAvailable=" + JSON.stringify(item.fixAvailable));
+            }
+            if ((counts.high || 0) > 0 || (counts.critical || 0) > 0) {
+              throw new Error("High or critical advisories remain in the full dependency graph.");
+            }
+          ' "$RUNNER_TEMP/mantiqatix-npm-audit.json"
+          npm audit --omit=dev --audit-level=high
+      - name: Test Vercel preview runtime isolation
+        working-directory: apps/catalog-frontend
+        run: node --test scripts/vercel-preview-runtime.test.mjs
+      - name: Build and verify isolated DEMO preview artifact
+        working-directory: apps/catalog-frontend
+        run: node scripts/verify-vercel-preview-build.mjs

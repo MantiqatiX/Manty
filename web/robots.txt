@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://MantiqatiX.github.io/MantiqatiX/sitemap.xml
+Sitemap: https://mantiqatix.github.io/MantiqatiX/sitemap.xml

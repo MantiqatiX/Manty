@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
-const siteConfigUrl = "https://MantiqatiX.github.io/MantiqatiX/config.js";
-const siteOrigin = "https://MantiqatiX.github.io";
+const siteConfigUrl = "https://mantiqatix.github.io/MantiqatiX/config.js";
+const siteOrigin = "https://mantiqatix.github.io";
 const responseTimeoutMs = 15000;
 
 const configResponse = await fetch(siteConfigUrl, {

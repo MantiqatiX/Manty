@@ -27,6 +27,7 @@ on:
       - "scripts/validate-catalog-membership-bootstrap.mjs"
       - "scripts/validate-catalog-business-identity-contract.mjs"
       - "scripts/validate-directory-listings-origin-allowlist.mjs"
+      - "scripts/validate-pages-cors-origin-contract.mjs"
       - "scripts/validate-production-catalog-real-state.mjs"
       - "scripts/validate-catalog-media-library-retention.mjs"
       - "supabase/functions/ai-gemini-proxy/**"
@@ -93,6 +94,7 @@ on:
       - "scripts/validate-business-create-inflight-guard.mjs"
       - "scripts/validate-catalog-membership-bootstrap.mjs"
       - "scripts/validate-directory-listings-origin-allowlist.mjs"
+      - "scripts/validate-pages-cors-origin-contract.mjs"
       - "scripts/production/verify-catalog-pilot.mjs"
       - "scripts/validate-production-catalog-real-state.mjs"
       - "scripts/validate-catalog-media-library-retention.mjs"
@@ -253,6 +255,8 @@ jobs:
         run: node scripts/validate-catalog-media-library-retention.mjs
       - name: Verify directory CORS origins exclude retired domain
         run: node scripts/validate-directory-listings-origin-allowlist.mjs
+      - name: Verify browser-normalized Pages CORS origin across Edge Functions
+        run: node scripts/validate-pages-cors-origin-contract.mjs
       - name: Verify scoped catalog pilot release prerequisites
         run: node scripts/production/verify-catalog-pilot.mjs
       - name: Validate that the platform root is preserved

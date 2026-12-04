@@ -11,7 +11,7 @@ const PAYMOB_PUBLIC_KEY=Deno.env.get("PAYMOB_PUBLIC_KEY")??"";
 const PAYMOB_BASE_URL=Deno.env.get("PAYMOB_BASE_URL")??"https://accept.paymob.com";
 const CALLBACK=Deno.env.get("PAYMOB_CALLBACK_URL")??(URL+"/functions/v1/paymob-webhook");
 const admin=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-const origin="https://MantiqatiX.github.io";
+const origin="https://mantiqatix.github.io";
 const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization,x-client-info,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin"};
 const json=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...headers,"Content-Type":"application/json","Cache-Control":"no-store"}});
 

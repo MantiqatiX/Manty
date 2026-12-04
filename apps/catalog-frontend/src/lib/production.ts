@@ -7,6 +7,26 @@ import { normalizePromotionalImageLines } from '../utils/promotionalImages';
 
 const isViteDevelopment = import.meta.env.DEV === true;
 const DEVELOPMENT_SUPABASE_URL = 'https://lkijdgqanbqjudiducjt.supabase.co';
+const isVercelDemoPreview = import.meta.env.PROD
+  && String(import.meta.env.VITE_MANTIQATIX_RUNTIME || '').trim().toLowerCase() === 'demo';
+const isDemoRuntime = isViteDevelopment || isVercelDemoPreview;
+
+function isSafeDemoBrowserKey(value: unknown): boolean {
+  // Opaque publishable keys cannot be bound to a Supabase project from browser code.
+  // Preview accepts only a project-identifying anon JWT until a DEMO key fingerprint
+  // can be verified at build time.
+  const key = String(value || '').trim();
+  const parts = key.split('.');
+  if (parts.length !== 3 || !parts[1]) return false;
+  try {
+    const normalized = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+    const claims = JSON.parse(atob(padded));
+    return claims?.role === 'anon' && claims?.ref === 'lkijdgqanbqjudiducjt';
+  } catch {
+    return false;
+  }
+}
 
 const runtime = (() => {
   if (isViteDevelopment) {
@@ -37,6 +57,21 @@ const runtime = (() => {
   if (!browserRuntime?.supabaseUrl || !browserRuntime?.supabaseKey) {
     throw new Error('تعذر تحميل إعدادات الاتصال الإنتاجي لمنصة MantiqatiX');
   }
+
+  if (isVercelDemoPreview) {
+    if (
+      browserRuntime.supabaseUrl !== DEVELOPMENT_SUPABASE_URL ||
+      !isSafeDemoBrowserKey(browserRuntime.supabaseKey)
+    ) {
+      throw new Error('معاينة Vercel يجب أن تتصل بمشروع MantiqatiX-DEMO فقط. تم إيقاف الاتصال قبل استخدام أي إعداد إنتاجي.');
+    }
+    const demoPreviewRuntime = { ...browserRuntime, referralSharingEnabled: false };
+    (window as any).MANTIQATIX_CONFIG = demoPreviewRuntime;
+    (window as any).MNTY_CONFIG = demoPreviewRuntime;
+    (window as any).MNTY_DATA_SOURCE = 'DEMO_SUPABASE';
+    return demoPreviewRuntime;
+  }
+
   return browserRuntime;
 })();
 
@@ -80,7 +115,7 @@ export const supabase = createClient(runtime.supabaseUrl, runtime.supabaseKey, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: isViteDevelopment ? 'mantiqatix.demo.auth' : 'mantiqatix.production.auth',
+    storageKey: isDemoRuntime ? 'mantiqatix.demo.auth' : 'mantiqatix.production.auth',
   },
 });
 

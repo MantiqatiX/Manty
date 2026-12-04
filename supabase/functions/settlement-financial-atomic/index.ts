@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders as supabaseCorsHeaders } from "https://esm.sh/@supabase/supabase-js@2/cors";
 import { hasSettlementAuthority } from "./authorization.mjs";
 
-const allowedOrigin = "https://MantiqatiX.github.io";
+const allowedOrigin = "https://mantiqatix.github.io";
 const corsHeaders = {
   ...supabaseCorsHeaders,
   "Access-Control-Allow-Origin": allowedOrigin,

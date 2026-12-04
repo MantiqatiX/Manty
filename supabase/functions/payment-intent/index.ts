@@ -11,7 +11,7 @@ const PAYMOB_CALLBACK_URL = Deno.env.get("PAYMOB_CALLBACK_URL") ?? `${SUPABASE_U
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE, { auth: { persistSession: false, autoRefreshToken: false } });
 
-const allowedOrigin = "https://MantiqatiX.github.io";
+const allowedOrigin = "https://mantiqatix.github.io";
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

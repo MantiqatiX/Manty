@@ -12,7 +12,7 @@ const VAPID_PUBLIC_KEY = "BPLMpu7NvGMROu3CfsZdieVBgKrXI3u8o6m1COq24RHigGlZN60Mak
 const supabaseAdmin = createClient(SUPABASE_URL, SERVICE_KEY);
 
 const cors = {
-  "Access-Control-Allow-Origin": "https://MantiqatiX.github.io",
+  "Access-Control-Allow-Origin": "https://mantiqatix.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-mnty-push-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",

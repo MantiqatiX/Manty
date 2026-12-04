@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 const source = fs.readFileSync("supabase/functions/catalog-admin/index.ts", "utf8");
 
-assert.match(source, /const allowedOrigin = "https:\/\/MantiqatiX\.github\.io"/, "only the production GitHub Pages origin should be allowed");
+assert.match(source, /const allowedOrigin = "https:\/\/mantiqatix\.github\.io"/, "only the production GitHub Pages origin should be allowed");
 assert.doesNotMatch(source, /["']Access-Control-Allow-Origin["']\s*:\s*["']\*["']/, "wildcard CORS must not return");
 assert.match(source, /["']Access-Control-Allow-Origin["']\s*:\s*allowedOrigin/, "CORS must use the exact allowlisted origin");
 assert.match(source, /["']Access-Control-Allow-Headers["']\s*:\s*["']authorization, x-client-info, apikey, content-type["']/, "required Supabase request headers must remain allowed");

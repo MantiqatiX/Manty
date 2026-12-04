@@ -73,7 +73,7 @@ The authoritative focused recovery work is [Manty PR #1245](https://github.com/M
 - Vercel Preview must use only the DEMO project, must fail closed for Production/unclassified Vercel environments, and must remain SSO-protected.
 - The Vercel project build settings were updated to root `apps/catalog-frontend`, install `npm ci --no-audit --no-fund`, build `npm run build`, output `dist`. A fresh build has not verified those settings because Vercel returned HTTP 402 `api-deployments-free-per-day` with a 24-hour retry window.
 - The previous failed Vercel deployment predates that settings update. Do not treat it as a test of the repaired build.
-- The Pages workflow in Manty main last failed its V6 CORS preflight. PR #1258 normalizes the workflow's Origin host to lowercase `https://mantiqatix.github.io`, matching the exact-origin allowlists in the current Production `api` and `public-catalog-directory` Edge Function sources. Exact-head Pages CI remains pending.
+- The Pages workflow's V6 CORS audit exposed source drift: browser Origin serialization uses lowercase `https://mantiqatix.github.io`, while 27 current-main Edge Function source files used mixed-case host text. Read-only inspection of Production Edge Functions confirmed the critical deployed versions already use the lowercase origin (`api` v20, `public-catalog-directory` v26, `directory-listings` v20, `catalog-admin` v34). Production `api` v20 also contains registry-only platform-admin authorization not present in current main, proving additional source drift. No Edge Function deployment is required solely for this casing reconciliation; never deploy the older mainline function sources until P0/P1 reconciliation is complete. PR #1262 aligns the repository sources and adds a static source-contract validator; live Production CORS probes remain enabled on PRs and main.
 - The separate issue [mantiqatiX #142](https://github.com/MantiQatiX/mantiqatiX/issues/142) records a GitHub Pages source-setting problem for that repository. Verify the Pages source setting on the actual repository that owns the public site; no Pages setting was changed during this inventory.
 
 ## 4.1 2026-12-04 follow-up — Pages ownership and canonical path remain unresolved
@@ -81,12 +81,12 @@ The authoritative focused recovery work is [Manty PR #1245](https://github.com/M
 A second read-only check found three distinct GitHub Pages paths that must not be conflated:
 
 - GitHub repository metadata for the deployment-connected `MantiQatiX/Manty` repository advertises `https://mantiqatix.github.io/Manty/`.
-- The current `Manty` Pages workflow builds with `VITE_BASE_PATH=/MantiqatiX/`. No successful `Deploy MantiqatiX Web` run appears in the latest 100 main-branch workflow runs; the latest main run `46998935849` failed validation before the deploy job.
+- The `Manty` Pages workflow defines the catalog project path as `/MantiqatiX/` and validates the composed root plus `/legacy/` rollback alias. The actual GitHub Pages source setting has not been independently read through the available repository metadata; do not treat a successful build as proof of a live deployment.
 - The separate `MantiQatiX/mantiqatiX` repository owns the old public path `https://mantiqatix.github.io/mantiqatiX/`. Its open P0 issue #142 reports that the public URL serves branch-root TSX HTML while a custom Vite artifact is built, and that the automatic Pages/Jekyll workflow also runs. The custom workflow run `47223129223` and dynamic Pages run `47223126340` both reported success; that does not prove the public response is serving the Vite artifact.
 
 The paths `/Manty/`, `/MantiqatiX/`, and `/mantiqatiX/` are not interchangeable. The parallel `mantiqatiX` repository contains the historical R7 app and is not the Vercel-connected source. Do not switch its Pages source to GitHub Actions while its workflow still builds the R7 root package. If that repository is selected as the public deployment target, its workflow must first build `Manty/apps/catalog-frontend` and publish only the built artifact. The Pages source setting itself requires an owner/admin change and was not changed.
 
-**Release blocker:** the owner must confirm the canonical public URL and the repository that will own its Pages deployment before the Pages path, OAuth redirect, canonical metadata, and deployment workflow are finalized. PR #1258 remains Draft until this is resolved.
+**Release blocker:** the Pages workflow and OAuth smoke tests currently target `https://mantiqatix.github.io/MantiqatiX/`, but the repository's live Pages source setting has not been independently verified. Keep Production deployment blocked until the actual Pages source and deployed URL are confirmed.
 
 ## 5. Current engineering work and release gates
 
@@ -94,7 +94,7 @@ The paths `/Manty/`, `/MantiqatiX/`, and `/mantiqatiX/` are not interchangeable.
 |---|---|---|
 | Migration reconciliation and order RPC actor security | Manty PR #1245; read-only live checks, 11 exact SQL recoveries, PostgreSQL behavioral workflows still pending | **Blocked** |
 | Vercel Preview isolation | Manty PR #1249 restores DEMO-only build/runtime guards and adds tests; fresh deployment unavailable due Vercel API quota | **Unverified** |
-| Pages origin/config-path and canonical URL repair | Manty PR #1258; lower-case CORS host, Vite base-aware config path, canonical-host normalization and root/legacy asset assertions | **Draft; exact-head CI and canonical Pages target unresolved** |
+| Pages origin/config-path and canonical URL repair | Manty PR #1262; lower-case browser origin across Edge Function source, Vite base-aware config path, canonical-host normalization and root/legacy asset assertions | **Draft; exact-head CI pending; live Edge deployment and Pages source verification required** |
 | Catalogue RPC and business/branch RLS proposals | Parallel `MantiQatiX/mantiqatiX` PRs #169/#176 and associated proposal SQL | **Review-only; not Production migrations** |
 | MantiGO settlement accounting | Separate issue in the parallel repository documents a static commission reconciliation mismatch; Production currently has no MantiGO ledger rows in the inspected table | **Do not change financial behavior without finance approval** |
 | SECURITY DEFINER inventory | Production advisor reports 69 authenticated-executable SECURITY DEFINER functions and one anon-executable function; review is required, not blanket revocation | **P1 audit open** |
