@@ -1,3 +1,44 @@
+# Latest verified continuation — 2026-12-04
+
+## Current source and PR
+- Canonical source repository: MantiQatiX/Manty; current main: 4e9befeae315d751ea330d0f15a5ae66e9b72441.
+- Active source-only branch: security/p0-rc933-platform-admin-anon-guard-20261204.
+- PR #1251 is OPEN / DRAFT / unmerged; exact head b8d3906b06e06df60ee43d4c87632a2b905025c6; mergeable true; no review approval recorded.
+- Exact-head checks: 61 total, 59 queued, 1 in progress, 0 success, 0 failure. Vercel status is rate-limited (retry in 24 hours); this is a deployment gate, not a test pass. Do not claim exact-head CI success.
+
+## Work completed in this continuation
+- RC933/RC934/RC935 remain forward-only source candidates. RC934 live inventory was reconciled to 91 public SECURITY DEFINER functions at search_path=public; the migration, fixture, integration test, validator, audit note and release manifest now agree on 91.
+- RC935 preserves the four global MantiGO admin RPC bodies from RC471 and captain earnings from RC476, with explicit confirmed-Auth guards. Normalized source-parity checks passed in the current session.
+- Added rollback-only RC935 PostgreSQL 17 integration for unregistered-user denial, registry-admin dashboard/report/expiration preconditions, canonical financial report and captain-earnings outputs, ACLs and empty search_path. Test identities are generated randomly.
+- Added RC116 PostgreSQL 17 write-boundary integration. It checks owner-only branding-column updates, denies status/ownership/business/verification/ranking changes, denies direct insert/delete, and denies business-manager and anonymous-Auth writes. The RC115/RC116 workflow now applies the migrations in order and runs the rollback-only test.
+- Expanded the canonical Production migration release contract from 94 to 96 required versions because RC115/RC116 are release-required CRM provider-profile boundaries. Static cross-check confirms the contract and migration filename arrays match exactly: 96 versions; the live ledger contains 2 exact IDs and is missing 94.
+- Updated issues #93, #104, #115, #599, #924 and #928 with current evidence and release dependencies.
+
+## Current live Production evidence (read-only)
+- Supabase project MANTIQATIX FINAL / moyhiluyhjsujhwlyeuu: ACTIVE_HEALTHY, PostgreSQL 17.6.1.155. Migration ledger: 328 rows, latest 20261203195847.
+- 96 required source migration IDs: 2 exact live matches (20261203195838, 20261203195847); 94 exact IDs absent. Two absent effects (RC928/RC929) have exact statement aliases at alternate ledger versions; 92 IDs have no exact statement metadata match. This is an identity/effect reconciliation blocker, not proof that all physical effects are absent. Never fabricate ledger rows or replay aliases.
+- RC933, RC934 and RC935 are not applied to Production. RC479/RC115/RC116 provider-profile boundary migrations are also absent from the live ledger.
+- Current live marketing_provider_profiles has 19 columns, direct SELECT grants to anon and authenticated, a permissive public-active SELECT policy, and a broad CRM-manager policy. Curated public catalog Edge code uses service-role reads and selects nine display-safe fields, but the direct base-table boundary remains a release blocker.
+- The live is_platform_admin() helper still trusts broad ACTIVE tenant ADMIN/SUPER_ADMIN memberships; 57 RLS policies across 24 tables depend on it. RC933 remains unmerged/unapplied.
+- Security Advisor: 0 critical findings; warnings include 92 anonymous-Auth policy relations, 69 authenticated-callable SECURITY DEFINER functions, one reviewed intended public ad-read RPC, and leaked-password protection disabled. Current Auth catalog has 0 anonymous users, but anonymous sign-ins remain enabled and future-session risk remains.
+- Supabase organization plan is Free. Current Supabase docs state Free projects do not receive automatic daily backups; manual off-site database exports and separate Storage object backups are required. Leaked-password protection is Pro+ only. No billing or Auth setting was changed.
+- Production marketing_provider_profiles, Auth, RLS, grants, migration ledger, Storage, Edge Functions, payments and business/customer data were not changed.
+
+## Release decision
+FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED.
+
+## Next dependency-ordered actions
+1. Obtain exact-head PostgreSQL 17 CI and full chronological forward replay results; fix every failure before changing PR status.
+2. Complete source/live migration and physical-effect reconciliation for all 96 required IDs without rewriting Production history.
+3. Prepare a new forward-only migration (using Supabase CLI when available) to close direct confirmed-auth public reads of provider-profile base-table columns while preserving owner/CRM workflows and curated Edge discovery; test it on PostgreSQL 17.
+4. Obtain owner decision on Supabase Pro upgrade; then enable leaked-password protection and arrange automated backups, or complete encrypted off-site DB + Storage exports and independent restore/rollback with measured RPO/RTO.
+5. Reconcile deployed payment/finance Edge Function parity and run Paymob sandbox-to-ledger E2E.
+6. Only after all evidence passes, schedule a coordinated Production release with explicit approval. Do not merge/deploy RC933–RC935 or apply any Production migration before that gate.
+
+Production remained read-only during this continuation.
+
+---
+
 # Latest verified continuation — 2026-11-30
 
 - [x] Current main at inspection: 0abbc90f282b86aafed504c9b9f4a116355ef135, after PR #1226 merged. The RC425 concurrent Paymob replay regression passed on disposable PostgreSQL 17.
