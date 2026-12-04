@@ -3,8 +3,8 @@
 ## Current source and PR
 - Canonical source repository: MantiQatiX/Manty; current main: 4e9befeae315d751ea330d0f15a5ae66e9b72441.
 - Active source-only branch: security/p0-rc933-platform-admin-anon-guard-20261204.
-- PR #1251 is OPEN / DRAFT / unmerged; exact head 6d724441053a9fb5dc01e005d29f53ef44127528; mergeable true; no review approval recorded.
-- Exact-head checks: 19 total, 19 queued, 0 success, 0 failure. Vercel status is rate-limited (retry in 24 hours); this is a deployment gate, not a test pass. Do not claim exact-head CI success.
+- PR #1251 is OPEN / DRAFT / unmerged; latest branch tip (see live PR #1251 for exact SHA); mergeable state is unstable while checks are pending; no review approval recorded.
+- At the time of this checkpoint, exact-head checks: 19 total, 19 queued, 0 success, 0 failure; consult PR #1251 for live status. Vercel status is rate-limited (retry in 24 hours); this is a deployment gate, not a test pass. Do not claim exact-head CI success.
 
 ## Work completed in this continuation
 - RC933/RC934/RC935 remain forward-only source candidates. RC934 live inventory was reconciled to 91 public SECURITY DEFINER functions at search_path=public; the migration, fixture, integration test, validator, audit note and release manifest now agree on 91.
