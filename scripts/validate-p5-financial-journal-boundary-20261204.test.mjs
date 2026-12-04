@@ -5,6 +5,18 @@ import { validateFinancialJournalBoundary } from "./validate-p5-financial-journa
 
 const source = await readFile("supabase/functions/financial-journal/index.ts", "utf8");
 
+test("financial journal streams and bounds request bodies before parsing", () => {
+  assert.deepEqual(validateFinancialJournalBoundary(source), []);
+  assert.ok(source.includes("req.body?.getReader()"));
+  assert.ok(source.includes("totalBytes += value.byteLength"));
+  assert.ok(source.includes("readBoundedBody(req, 65536)"));
+});
+
+test("rejects unbounded req.json parsing", () => {
+  const candidate = source.replace("JSON.parse(boundedBody.text)", "req.json()");
+  assert.ok(validateFinancialJournalBoundary(candidate).some((error) => error.includes("unbounded request body")));
+});
+
 test("journal endpoint uses canonical origin and verified actor-bound backend RPC", () => {
   assert.deepEqual(validateFinancialJournalBoundary(source), []);
 });
