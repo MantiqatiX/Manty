@@ -15,6 +15,15 @@ BEGIN
 
   PERFORM pg_catalog.set_config(
     'request.jwt.claims',
+    '{"sub":"10000000-0000-4000-8000-000000000003"}',
+    true
+  );
+  IF public.is_platform_admin() THEN
+    RAISE EXCEPTION 'RC933_MISSING_ANONYMOUS_CLAIM_PLATFORM_ROOT_BYPASS';
+  END IF;
+
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
     '{"sub":"10000000-0000-4000-8000-000000000003","is_anonymous":false}',
     true
   );
