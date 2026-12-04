@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 
 export function validateErpPurchaseReceiveContract(source) {
   const errors = [];
@@ -41,7 +42,7 @@ export function validateErpPurchaseReceiveContract(source) {
   return errors;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const source = await readFile("supabase/functions/erp-purchase-receive/index.ts", "utf8");
   const errors = validateErpPurchaseReceiveContract(source);
   if (errors.length) {
