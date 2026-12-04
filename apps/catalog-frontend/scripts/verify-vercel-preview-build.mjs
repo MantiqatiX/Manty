@@ -28,6 +28,7 @@ assert.equal(build.status, 0, 'Vercel Preview build must succeed with the DEMO-o
 const dist = path.join(projectRoot, 'dist');
 const config = readFileSync(path.join(dist, 'config.js'), 'utf8');
 const html = readFileSync(path.join(dist, 'index.html'), 'utf8');
+const manifest = JSON.parse(readFileSync(path.join(dist, 'manifest.webmanifest'), 'utf8'));
 
 assert.match(config, /https:\/\/lkijdgqanbqjudiducjt\.supabase\.co/);
 assert.match(config, /sb_publishable_demo_preview_build_test_only/);
