@@ -4654,6 +4654,11 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 
 ## 2026-12-04 — exact Phase 30 legal migration recovery
 
-Read-only Production ledger recovery completed for 18 September 2026 Phase 30 legal migrations. Original SQL was read from `supabase_migrations.schema_migrations.statements[1]`, restored to `supabase/migrations/`, and compared character-for-character with the stored statement (18/18). Added manifest evidence, a source validator, and release-gate checks. No SQL was replayed and no Production/DEMO state was changed.
+Read-only Production ledger recovery completed for 18 September 2026 Phase 30 legal migration statements. Original SQL was read from `supabase_migrations.schema_migrations.statements[1]`, restored to `supabase/migrations/`, and compared character-for-character with the stored statement (18/18). Added manifest evidence, a source validator, and release-gate checks. No SQL was replayed and no Production/DEMO state was changed.
 
 The post-RC424 migration gate remains blocked: JSON declares 96 required versions, static contract and validator declare 89, and 94/96 are absent from the live ledger. This discrepancy is recorded for reconciliation; no IDs or filenames were guessed.
+
+
+## 2026-12-04 — broader migration provenance inventory
+
+A read-only comparison of all 328 Production migration ledger rows against 290 files in the deployment repository found 67 exact version+name matches, 3 same-version/different-name alias candidates, and 258 live rows with no source file for their version (247 single stored statements, 11 multi-statement arrays). Another 220 tracked migration files have version IDs absent from the current Production ledger. The 18 Phase 30 files recovered earlier are exact copies of stored SQL statement text, not proof of original developer-authored comments/formatting. Full source provenance remains blocked.
