@@ -5,6 +5,7 @@ const fixture = fs.readFileSync("supabase/tests/rc452_marketing_crm_scope_fixtur
 const integration = fs.readFileSync("supabase/tests/rc452_marketing_crm_scope_integration.sql", "utf8");
 const writeMigration = fs.readFileSync("supabase/migrations/20261125140000_rc116_crm_business_scoped_writes.sql", "utf8");
 const writeIntegration = fs.readFileSync("supabase/tests/rc452_marketing_crm_scope_writes_integration.sql", "utf8");
+const workflow = fs.readFileSync(".github/workflows/marketing-crm-tenant-scope.yml", "utf8");
 assert.match(migration, /drop policy if exists "CRM managers view marketing leads"/);
 assert.match(migration, /drop policy if exists "Users view own marketing leads"/);
 assert.equal((migration.match(/auth\.jwt\(\)->>'is_anonymous'/g) || []).length, 3);
@@ -53,4 +54,8 @@ assert.match(writeIntegration, /RC116_OWNER_CREATED_PROVIDER_PROFILE_DIRECTLY/);
 assert.match(writeIntegration, /RC116_OWNER_DELETED_PROVIDER_PROFILE/);
 assert.match(writeIntegration, /RC116_BUSINESS_MANAGER_CHANGED_OWNER_BRANDING/);
 assert.match(writeIntegration, /RC116_ANONYMOUS_AUTH_CHANGED_OWNER_BRANDING/);
+assert.match(workflow, /20261125140000_rc116_crm_business_scoped_writes\.sql/);
+assert.match(workflow, /rc452_marketing_crm_scope_writes_integration\.sql/);
+assert.ok(workflow.indexOf("/tmp/rc452_test.sql") < workflow.indexOf("/tmp/rc116_migration.sql"));
+assert.ok(workflow.indexOf("/tmp/rc116_migration.sql") < workflow.indexOf("/tmp/rc116_test.sql"));
 console.log("RC115 CRM business scope and pending-profile contract: PASS");
