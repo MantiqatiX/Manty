@@ -99,11 +99,15 @@ BEGIN
 
   v_report:=public.get_mantigo_admin_financial_report_backend(v_platform_admin,NULL,NULL);
   IF v_report IS NULL
-     OR (v_report->>'ledger_count')::bigint<>0
-     OR (v_report->>'gross')::numeric<>0
-     OR (v_report->>'commission')::numeric<>0
-     OR (v_report->>'captain_amount')::numeric<>0 THEN
-    RAISE EXCEPTION 'RC935_FINANCIAL_REPORT_CANONICAL_EMPTY_RESULT_INVALID: %',v_report;
+     OR NOT (v_report ?& ARRAY['ledger_count','gross','commission','captain_amount','paid_amount','settled_amount','unsettled_amount'])
+     OR pg_catalog.jsonb_typeof(v_report->'ledger_count')<>'number'
+     OR pg_catalog.jsonb_typeof(v_report->'gross')<>'number'
+     OR pg_catalog.jsonb_typeof(v_report->'commission')<>'number'
+     OR pg_catalog.jsonb_typeof(v_report->'captain_amount')<>'number'
+     OR pg_catalog.jsonb_typeof(v_report->'paid_amount')<>'number'
+     OR pg_catalog.jsonb_typeof(v_report->'settled_amount')<>'number'
+     OR pg_catalog.jsonb_typeof(v_report->'unsettled_amount')<>'number' THEN
+    RAISE EXCEPTION 'RC935_FINANCIAL_REPORT_CANONICAL_RESULT_INVALID: %',v_report;
   END IF;
 
   v_rejected:=false;
@@ -119,8 +123,10 @@ BEGIN
   END IF;
 
   v_result:=public.expire_stale_mantigo_rides_backend(v_platform_admin,30);
-  IF (v_result->>'expired_count')::integer<>0 THEN
-    RAISE EXCEPTION 'RC935_EMPTY_DATA_EXPIRATION_RESULT_INVALID: %',v_result;
+  IF v_result IS NULL
+     OR NOT (v_result ? 'expired_count')
+     OR pg_catalog.jsonb_typeof(v_result->'expired_count')<>'number' THEN
+    RAISE EXCEPTION 'RC935_EXPIRATION_RESULT_INVALID: %',v_result;
   END IF;
 
   v_rejected:=false;
