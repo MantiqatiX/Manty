@@ -51,6 +51,17 @@ The membership authority table `public.user_memberships` currently has only a `S
 
 Targeted policy read-back found 54 tables without a restrictive confirmed-Auth guard. This includes mixed contracts: `digital_pages_public_read`, active public marketing/provider listings, and `smm_services_public_read` are intentionally public; `deny_direct_access_authenticated` policies are already deny-all; other rows are actor-bound owner/self reads or active-membership finance policies. Higher-priority review targets include `commission_rules`, `journal_entries`, `payment_events`, `payment_intents`, `medical_appointments`, `indrive_requests`, and `indrive_bids`. Platform root policies on `digital_pages`, `mantigo_financial_config`, and `mantigo_rate_limit_config` depend on the registry-backed `mnty_can_platform_admin()`; RC945/RC946 provide the strict wrapper source repair. Do not apply a blanket policy rewrite: preserve the separate public `digital_pages_public_read` policy and other intended public contracts.
 
+## Trigger-only default-owner function
+
+Read-only inspection of `public.assign_default_owner_to_unowned_business()` found:
+- It is a SECURITY DEFINER trigger function attached to an enabled deferred AFTER INSERT trigger on `public.businesses`.
+- Direct EXECUTE is currently denied to anon, authenticated, and service_role; `public.businesses` also denies direct INSERT to anon/authenticated. It is not an ordinary client-callable RPC.
+- Its current `search_path` is `public, auth`, not empty. The exact RC463 source migration exists in the repository and sets an empty search_path plus revokes direct API-role EXECUTE while preserving the attached trigger. RC463 is absent from the live migration ledger and remains part of the forward-replay gap.
+- The trigger intentionally assigns a configured default BUSINESS_OWNER only when the inserted business has no active OWNER/BUSINESS_OWNER membership; otherwise it leaves the transaction's owner link unchanged. The business-approval atomic RPC separately adds the requester as BUSINESS_OWNER when approving.
+- The configured fallback account currently has four active BUSINESS_OWNER memberships across four businesses in one tenant and is not in `private.platform_admins`. Those rows do not match the trigger's generated `AUTO-BIZ-OWNER-` ID / permissions shape, so they are not evidence that this trigger created those four memberships. No cross-tenant access was established.
+
+Treat the fallback as an explicit product-governance decision, not as a proven privilege exploit. Preserve the trigger behavior until the owner-transfer/approval contract is reviewed. Apply RC463 only through the complete migration chain and its trigger regression test; do not replace the default owner or delete memberships ad hoc.
+
 ## Auth configuration
 
 Supabase Security Advisor confirms leaked-password protection is disabled. Supabase's current Password Security guide places this control in the project's Auth settings under Authentication → Providers (Email). It is available on Pro plans and above. The connected Supabase action set available in this execution supports database, migration, Edge Function, project and branch operations, but does not expose the Auth password-security setting. No database workaround was attempted because this is an Auth project configuration, not a safe SQL substitute. See https://supabase.com/docs/guides/auth/password-security.
