@@ -16,6 +16,7 @@ on:
       - "supabase/migrations/20261203211000_require_confirmed_auth_for_create_order_backend.sql"
       - "supabase/tests/create_order_confirmed_auth_fixture.sql"
       - "supabase/tests/create_order_confirmed_auth_integration.sql"
+      - "supabase/functions/order-create/index.ts"
       - "scripts/validate-create-order-confirmed-auth.mjs"
       - ".github/workflows/create-order-confirmed-auth-boundary.yml"
 
