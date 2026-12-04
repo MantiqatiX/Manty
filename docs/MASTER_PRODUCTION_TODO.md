@@ -5610,3 +5610,24 @@ Safety: documentation/source inventory only. No Production DB/Auth/RLS/GRANT/Sto
 - [x] Opened documentation-only PR #1231 to refresh audit/continuity/runbook evidence. No Production mutation or Edge deployment was performed.
 
 **Release disposition:** public catalog deployment verified; full Enterprise Platform remains **BLOCKED / NOT CERTIFIED**. Do not deploy payment/financial Edge functions individually or replay migrations against Production.
+
+
+## P5 — Commercial systems kickoff (2026-12-04)
+
+**Status: IN PROGRESS / NOT VERIFIED. Production remains read-only.**
+
+- [ ] **Orders — source/runtime parity:** Draft PR [#1253](https://github.com/MantiqatiX/Manty/pull/1253) preserves the verified customer's JWT when invoking `create_order_backend` and aligns the CORS host. Production `order-create` v12 already carries this user-scoped contract; current-main source had drifted. Exact-head CI is queued.
+- [ ] **Financial journal — source boundary:** Draft PR [#1256](https://github.com/MantiqatiX/Manty/pull/1256) aligns CORS with the canonical host and adds actor-bound RPC/no-wildcard regression checks. Production `financial-journal` v4 still uses wildcard CORS; RC449A → RC450 schema/RPC/ACL prerequisites remain blocking. Exact-head CI is queued.
+- [ ] **Inventory — purchase receiving:** Draft PR [#1254](https://github.com/MantiqatiX/Manty/pull/1254) keeps the current source on the fail-closed line-aware atomic RPC and aligns the CORS host. Production `erp-purchase-receive` v4 still performs separate writes; `receive_purchase_stock_with_order_line_backend(...)` is absent from the live catalog and the legacy RPC has no API-role EXECUTE grants. Exact-head CI is pending.
+- [ ] Reconcile RC434 → RC437 → RC438 and every live migration alias/physical effect before considering any ERP Edge deployment.
+- [ ] Complete authenticated order-creation and inventory receipt integration tests on a disposable PostgreSQL/Supabase environment, including replay, quantity limits, branch isolation and rollback.
+- [ ] Continue with financial journal/commission, wallet, Paymob/webhook, settlement and reconciliation only after their exact DB/Edge contracts and release dependencies are proven.
+- [ ] Keep payment activation and all live financial/inventory mutations disabled until coordinated release approval.
+
+**Evidence:** read-only Production catalog/ACL/RLS checks; source parity review; audit notes in `docs/audits/P5_ORDER_CREATE_USER_JWT_FIX_20261204.md` and `docs/audits/P5_ERP_PURCHASE_RECEIVING_RECONCILIATION_20261204.md`.
+
+**Safety:** no Production SQL, migrations, grants, RLS/Auth settings, Edge deployment, payment, wallet, journal, commission, settlement, purchase order, receipt or stock balance was changed.
+
+- **Fresh commercial ledger check (2026-12-04):** Production migration ledger contains 328 rows through `20261203195847`. Exact versions RC434 (`20261009200000`), RC437 (`20261009230000`), RC438 (`20261009240000`), RC449A (`20261010175000`) and RC450 (`20261010180000`) are absent. This is an exact-ID finding, not proof every physical effect is absent; do not replay or synthesize ledger rows. The RC449A/RC450 source/runbook exists and requires ordered application after preflight.
+- **Financial activity snapshot:** `wallet_accounts`, `wallet_transactions`, `commission_rules`, `commission_transactions`, `payment_intents`, `payment_provider_events`, `financial_obligations`, `journal_entries`, `settlement_attempts` and `settlement_transactions` each returned zero rows in the read-only count. This is a data-activity snapshot, not proof the domain is implemented or safe. No test transactions were inserted.
+- **API boundary:** generic wallet/commission mutation RPCs are not executable by anon/authenticated/service_role in the current live ACL snapshot; the intended backend-only boundary must be reconciled with Edge callers before enabling them. Do not grant broad client EXECUTE as a shortcut.
