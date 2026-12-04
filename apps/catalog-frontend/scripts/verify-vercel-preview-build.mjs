@@ -39,6 +39,12 @@ assert.doesNotMatch(html, /src=\"\/MantiqatiX\/config\.js\"/);
 assert.match(html, /name=\"robots\" content=\"noindex,nofollow\"/);
 assert.match(html, /\/assets\//);
 
+assert.equal(manifest.id, './');
+assert.equal(manifest.start_url, './');
+assert.equal(manifest.scope, './');
+assert.ok(manifest.icons.every((icon) => icon.src.startsWith('./')));
+assert.doesNotMatch(JSON.stringify(manifest), /MantiqatiX/);
+
 const assetsDirectory = path.join(dist, 'assets');
 const jsAssets = readdirSync(assetsDirectory).filter((name) => name.endsWith('.js'));
 assert.ok(jsAssets.length > 0, 'Vite must emit JavaScript assets');
