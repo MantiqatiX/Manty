@@ -24,11 +24,11 @@ AS $function$
 $function$;
 GRANT EXECUTE ON FUNCTION public.rc934_read_secret() TO authenticated;
 
--- Add 89 more exposed SECURITY DEFINER functions to reproduce the post-RC933 90-function public-only set.
+-- Add 90 more exposed SECURITY DEFINER functions to reproduce the post-RC933 90-function public-only set.
 DO $functions$
 DECLARE i integer;
 BEGIN
-  FOR i IN 1..89 LOOP
+  FOR i IN 1..90 LOOP
     EXECUTE pg_catalog.format(
       'CREATE FUNCTION public.rc934_dummy_%s() RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path TO ''public'' AS %L',
       lpad(i::text,2,'0'),
