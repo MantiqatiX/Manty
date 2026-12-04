@@ -114,6 +114,21 @@ The 2026-12-03 read-only Production checkpoint recorded in [PR #1245](https://gi
 
 These findings are release blockers even if frontend CI becomes green. Resolve them through the coordinated migration recovery, verified restore rehearsal, exact Edge/database parity, payment sandbox E2E, and Auth security settings before any Production promotion.
 
+## 6.1 2026-12-04 live Production preflight — read-only
+
+A fresh catalog/Advisor read against the connected Production project confirmed:
+
+- `public.is_platform_admin()` remains SECURITY INVOKER with `search_path=public` and currently derives admin status from ACTIVE `public.user_memberships` ADMIN/SUPER_ADMIN rows. RC933 remains a source-only candidate; it has not been applied.
+- The live policy catalog contains 57 policy references to `is_platform_admin()` across 24 tables.
+- `private.platform_admins` currently contains one registry row, has RLS enabled but FORCE RLS disabled, and has no anon/authenticated table privileges (including TRUNCATE, REFERENCES, TRIGGER, and MAINTAIN). The `anon` role also has no `private` schema USAGE. RC933's planned FORCE RLS and registry-backed helper still require isolated migration tests and exact-head CI.
+- The public schema currently has 156 SECURITY DEFINER functions: one is executable by `anon`, 69 by `authenticated`. These are inventory counts, not a blanket-revocation recommendation.
+- The Security Advisor reports 92 Anonymous Access Policy findings. Catalog review shows a mixture of explicit deny policies and intentional public SELECT-only active/published reads; classify each policy by predicate and data exposure rather than revoking all 92.
+- Ten public RLS-enabled tables have no policies and also have no anon/authenticated table grants in the checked ACLs. They are fail-closed at the current client boundary, but require an application-coverage review.
+- Auth leaked-password protection remains disabled. No authorized Auth-setting mutation tool is available in this connector; no setting was changed.
+- Migration ledger remains 328 rows through `20261203195847`.
+
+This was a read-only checkpoint. No Production database, Auth, Edge Function, Storage, payment, or business data was mutated.
+
 ## 7. Non-negotiable release guardrails
 
 1. Supabase Production remains the authority for identity, permissions, and business data.
