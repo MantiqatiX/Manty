@@ -46,7 +46,7 @@ test('only exact DEMO project and anon/publishable key are accepted for Preview'
 test('Vercel Production and unknown runtime do not silently fall back', () => {
   assert.throws(() => resolveVercelPreviewRuntime({ ...demoEnv, VERCEL_ENV: 'production' }), /Only isolated Vercel Preview deployments are allowed/);
   assert.throws(() => resolveVercelPreviewRuntime({ VERCEL: '1' }), /Only isolated Vercel Preview deployments are allowed/);
-  assert.equal(resolveVercelPreviewRuntime({ VERCEL_ENV: 'development', ...demoEnv }), null);
+  assert.equal(resolveVercelPreviewRuntime({ ...demoEnv, VERCEL_ENV: 'development' }), null);
 });
 
 test('public preview config can only be rendered for the DEMO project', () => {
