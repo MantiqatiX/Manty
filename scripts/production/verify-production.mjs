@@ -121,6 +121,30 @@ const reconciliationPath="docs/release/production-migration-reconciliation.json"
 let reconciliation=null, reconciliationParseError=null;
 try { reconciliation=JSON.parse(read(reconciliationPath)); } catch (error) { reconciliationParseError=String(error); }
 const liveReconciliationVerified = isLiveReconciliationVerified(reconciliation);
+const historicalLegalRecovery = reconciliation?.recovered_historical_migrations;
+const historicalLegalEntries = Array.isArray(historicalLegalRecovery?.entries) ? historicalLegalRecovery.entries : [];
+const historicalLegalSourceVerified =
+  historicalLegalRecovery?.status === "EXACT_18_OF_18" &&
+  historicalLegalRecovery.expected_count === 18 &&
+  historicalLegalRecovery.exact_source_matches === 18 &&
+  historicalLegalRecovery.production_history_rewritten === false &&
+  historicalLegalRecovery.production_migrations_replayed === false &&
+  historicalLegalEntries.length === 18 &&
+  historicalLegalEntries.every(entry =>
+    entry?.exact_statement_match === true &&
+    entry?.source_chars === entry?.live_statement_chars &&
+    exists(entry.source_file) &&
+    read(entry.source_file).length === entry.live_statement_chars
+  );
+add(
+  "DB-HISTORICAL-PHASE30-LEGAL-MIGRATIONS",
+  "DATABASE",
+  historicalLegalSourceVerified ? "PASS" : "FAIL",
+  historicalLegalSourceVerified
+    ? "18/18 historical Phase 30 legal migration files exist and retain their recorded exact-match source lengths; no Production replay was performed."
+    : "Historical Phase 30 legal migration source recovery is incomplete or source files differ from the exact-match manifest.",
+  "P0"
+);
 const migrationChainBlocked=missingReleaseMigrations.length>0||migrationTimestampOrderViolations.length>0||!liveReconciliationVerified;
 add("DB-RELEASE-MIGRATION-CHAIN","DATABASE",migrationChainBlocked?"BLOCKED":"PASS",
   migrationChainBlocked
