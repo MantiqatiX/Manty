@@ -7,6 +7,9 @@ import {defineConfig} from 'vite';
 import { renderVercelPreviewConfig, resolveCatalogBasePath, resolveVercelPreviewRuntime } from './scripts/vercel-preview-runtime.mjs';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const canonicalBasePath = String(
+  process.env.VITE_CANONICAL_BASE_PATH || resolveCatalogBasePath(process.env),
+).trim();
 
 const vercelPreviewRuntimePlugin = {
   name: 'mantiqatix-vercel-preview-demo-runtime',
@@ -14,8 +17,9 @@ const vercelPreviewRuntimePlugin = {
   enforce: 'post' as const,
   transformIndexHtml(html: string) {
     const vercelEnvironment = String(process.env.VERCEL_ENV || '').trim().toLowerCase();
-    if (!vercelEnvironment) return html;
-    let transformed = html.replace('src="/MantiqatiX/config.js"', 'src="/config.js"');
+    let transformed = html.replaceAll('%VITE_CANONICAL_BASE_PATH%', canonicalBasePath);
+    if (!vercelEnvironment) return transformed;
+    transformed = transformed.replace('src="/MantiqatiX/config.js"', 'src="/config.js"');
     if (vercelEnvironment === 'preview') {
       transformed = transformed.replace(
         '<meta name="robots" content="index,follow" />',
