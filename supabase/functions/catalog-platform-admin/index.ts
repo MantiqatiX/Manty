@@ -4,7 +4,7 @@ import { sanitizeActivityModuleOverrides } from "../_shared/activity-module-over
 import { deduplicateSubscriberMemberships } from "../_shared/subscriber-membership-dedupe.mjs";
 
 const allowedOrigins = new Set([
-  "https://MantiqatiX.github.io",
+  "https://mantiqatix.github.io",
   "http://localhost:3000",
   "http://localhost:8080",
   "http://127.0.0.1:3000",
@@ -12,7 +12,7 @@ const allowedOrigins = new Set([
 ]);
 const headersFor = (origin: string | null) => ({
   "Content-Type": "application/json",
-  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://MantiqatiX.github.io",
+  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://mantiqatix.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
