@@ -261,12 +261,12 @@ const missingObjectRows = requiredObjectAudit.match(/^\| `public\.[^`]+` \|/gm) 
 const missingObjectNames = missingObjectRows.map((line) => line.split("|")[1].trim().slice(1, -1));
 assert.equal(missingObjectRows.length, 42, "79-object read-back must itemize all 42 not-found exact contracts.");
 assert.equal(requiredObjectSnapshot20261203.expected_objects, 79, "Dec 3 object snapshot must include all 79 required contracts");
-assert.equal(requiredObjectSnapshot20261203.present_objects, 37, "Dec 3 object snapshot must retain the fresh 37 present count");
-assert.equal(requiredObjectSnapshot20261203.absent_objects, 42, "Dec 3 object snapshot must retain the fresh 42 absent count");
+assert.equal(requiredObjectSnapshot20261203.present, 37, "Dec 3 object snapshot must retain the fresh 37 present count");
+assert.equal(requiredObjectSnapshot20261203.missing, 42, "Dec 3 object snapshot must retain the fresh 42 absent count");
 assert.equal(requiredObjectSnapshot20261203.groups.core.present, 11, "Dec 3 core object presence must be 11/32");
 assert.equal(requiredObjectSnapshot20261203.groups.payment.present, 3, "Dec 3 payment object presence must be 3/14");
 assert.equal(requiredObjectSnapshot20261203.groups.control.present, 23, "Dec 3 control-center object presence must be 23/33");
-assert.equal(requiredObjectSnapshot20261203.objects.filter(row => !row.exists).length, 42, "Dec 3 object snapshot must enumerate all 42 missing entries");
+assert.equal(requiredObjectSnapshot20261203.objects.filter(row => !row.object_exists).length, 42, "Dec 3 object snapshot must enumerate all 42 missing entries");
 assert.ok(requiredObjectAudit20261203.includes("| **Total** | **79** | **37** | **42** |"), "Dec 3 current object audit must document the fresh 37/79 versus 42/79 read-back");
 assert.equal(new Set(missingObjectNames).size, 36, "42 grouped entries must represent 36 unique object/signature names with six documented Core/Payment overlaps.");
 for (const required of [
