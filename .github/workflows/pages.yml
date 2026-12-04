@@ -32,6 +32,9 @@ jobs:
           set -euo pipefail
           npm install --no-audit --no-fund
           npm run lint
+          grep -Fq "https://mantiqatix.github.io" src/App.tsx
+          grep -Fq "toLowerCase()" src/App.tsx
+          ! grep -Fq "https://MantiqatiX.github.io" src/App.tsx
           VITE_BASE_PATH=/MantiqatiX/ npm run build
           test -s dist/404.html
           test -s dist/config.js
