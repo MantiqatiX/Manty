@@ -26,9 +26,12 @@ Added source-only migration `20261204050000_rc945_platform_admin_explicit_confir
 
 The existing RC484 candidate separately hardens the legacy `is_platform_admin()` function used by the 57 remaining legacy policies. Both repair paths are needed.
 
+RC464 and RC471 historically recreate `mnty_can_platform_admin()` with a direct registry EXISTS check. Added RC946 (`20261204051000_rc946_registry_root_wrapper_strict_auth.sql`) after RC945 so the compatibility wrapper delegates to `mnty_is_registered_platform_admin()` and cannot reintroduce the weaker anonymous-claim behavior.
+
 ## Verification added
 
 - Extended disposable PostgreSQL 17 integration coverage for missing-claim denial and confirmed registered-root success through both helpers.
+- Added RC946 wrapper delegation checks and wired RC945 then RC946 before the behavioral integration step.
 - Extended the static source validator.
 - Extended `.github/workflows/platform-admin-rls-helper.yml` to apply the two exact Dec-3 live migrations, then RC945, then behavioral tests.
 
