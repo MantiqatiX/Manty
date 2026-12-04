@@ -13,7 +13,8 @@ Scope: read-only Production check and source-only correction on `fix/p5-financia
 ## Source change
 
 - Align the source CORS allowlist with the canonical lowercase host.
-- Add static tests requiring verified actor identity, the actor-bound backend RPC, no legacy RPC, and no wildcard CORS.
+- Add a 64 KiB streaming request-body limit with strict UTF-8/JSON handling before parsing.
+- Add static tests requiring bounded streaming input, verified actor identity, the actor-bound backend RPC, no legacy RPC, and no wildcard CORS.
 
 ## Safety
 
