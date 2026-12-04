@@ -30,4 +30,6 @@ assert.match(directoryView, /scopedDirectoryBusinesses === null && !scopedDirect
   'The global initial-load error must not mask a scoped directory request or its own error.');
 assert.match(directoryView, /إعادة المحاولة/,
   'The initial directory failure state must expose a retry action.');
+assert.match(directoryView, /onClick=\{\(\) => window\.location\.reload\(\)\}/,
+  'The retry action must reload the directory after an initial transport failure.');
 console.log('DIRECTORY_INITIAL_LOAD_ERROR_STATE=PASS');
