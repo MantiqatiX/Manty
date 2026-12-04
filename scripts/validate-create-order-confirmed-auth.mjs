@@ -40,4 +40,5 @@ assert.ok(edge.includes('const allowedOrigin = "https://mantiqatix.github.io";')
 assert.ok(edge.includes('Authorization: `Bearer ${token}`'), "Edge RPC client forwards the verified user JWT");
 assert.ok(edge.includes('userClient.rpc("create_order_backend"'), "create-order RPC uses the user JWT client");
 assert.ok(!edge.includes('serviceClient.rpc("create_order_backend"'), "service role must not call the user-bound create-order RPC");
+assert.ok(workflow.includes("supabase/functions/order-create/index.ts"), "workflow must rerun when the Edge caller changes");
 console.log("Create-order confirmed-auth boundary static contract: PASS");
