@@ -57,6 +57,8 @@ export const REQUIRED_RELEASE_MIGRATION_VERSIONS = [
   "20261124150000", // RC925 — deny catalog RPC calls unless is_anonymous is explicitly false
   "20261125110000", // RC926 — require explicitly confirmed identity for provider-profile SELECT
   "20261125120000", // RC927 — isolate public digital-page reads from anonymous Auth sessions
+  "20261125130000", // RC115 — scope CRM provider/lead reads to business and platform authority
+  "20261125140000", // RC116 — restrict provider-profile writes to owner branding columns
   "20261126010000", // RC928 — atomically persist promotional gallery and catalog-profile metadata
   "20261126020000", // RC117 forward repair — preserve existing marketing-service image URLs and provenance
   "20261126030000", // RC929 — require explicit confirmed Auth identity for orders and order history
