@@ -14,6 +14,13 @@ BEGIN
       AND p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
   ) THEN RAISE EXCEPTION 'P0_COMPAT_HELPER_SECURITY_CONTRACT_FAILED'; END IF;
 
+  IF pg_catalog.pg_get_functiondef('public.mnty_can_platform_admin()'::regprocedure)
+       NOT ILIKE '%SELECT public.mnty_is_registered_platform_admin()%'
+     OR pg_catalog.pg_get_functiondef('public.mnty_can_platform_admin()'::regprocedure)
+       ILIKE '%FROM private.platform_admins%' THEN
+    RAISE EXCEPTION 'P0_COMPAT_HELPER_MUST_DELEGATE_TO_STRICT_REGISTRY_HELPER';
+  END IF;
+
   IF has_table_privilege('anon','private.platform_admins','SELECT')
      OR has_table_privilege('authenticated','private.platform_admins','SELECT')
      OR has_table_privilege('anon','private.platform_admins','INSERT')
@@ -50,6 +57,16 @@ BEGIN
   PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","is_anonymous":false}',true);
   IF NOT public.mnty_is_registered_platform_admin() OR NOT public.mnty_can_platform_admin() THEN
     RAISE EXCEPTION 'P0_REGISTERED_PLATFORM_ROOT_DENIED';
+  END IF;
+
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001"}',true);
+  IF public.mnty_is_registered_platform_admin() OR public.mnty_can_platform_admin() THEN
+    RAISE EXCEPTION 'P0_MISSING_ANONYMOUS_CLAIM_GRANTED_PLATFORM_ROOT';
+  END IF;
+
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","is_anonymous":false}',true);
+  IF NOT public.mnty_is_registered_platform_admin() OR NOT public.mnty_can_platform_admin() THEN
+    RAISE EXCEPTION 'P0_CONFIRMED_PLATFORM_ROOT_DENIED_AFTER_STRICT_CLAIM_REPAIR';
   END IF;
 
   PERFORM set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
