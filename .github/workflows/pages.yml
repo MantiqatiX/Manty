@@ -156,7 +156,6 @@ jobs:
           grep -Eiq '^location: https://accounts\.google\.com/' /tmp/catalog-oauth-smoke.headers
           echo "PRODUCTION_GOOGLE_OAUTH_HANDSHAKE=PASS"
       - name: Verify live V6 Preview CORS on the existing GitHub Pages origin
-        if: github.event_name != 'pull_request'
         working-directory: apps/catalog-frontend
         run: |
           set -euo pipefail
@@ -267,7 +266,6 @@ jobs:
           console.log('VERIFIED_BUSINESS_PUBLIC_DIRECTORY_SMOKE=PASS');
           NODE
       - name: Verify legacy unclaimed directory listings stay disabled for V1
-        if: github.event_name != 'pull_request'
         run: node scripts/production/smoke-directory-listings-disabled.mjs
       - name: Install web runtime dependency
         run: npm install --ignore-scripts --no-audit --no-fund
