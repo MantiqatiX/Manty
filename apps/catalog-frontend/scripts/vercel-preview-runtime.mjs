@@ -24,9 +24,10 @@ function decodeJwtPayload(token) {
 }
 
 export function isSafeDemoPublicKey(value) {
-  const key = String(value || '').trim();
-  if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return true;
-  const payload = decodeJwtPayload(key);
+  // Opaque sb_publishable_* keys do not expose a verifiable project ref.
+  // Until an exact DEMO key fingerprint is configured, accept only a legacy anon JWT
+  // whose claims identify this exact project. Fail closed rather than trust the URL alone.
+  const payload = decodeJwtPayload(String(value || '').trim());
   return payload?.role === 'anon' && payload?.ref === DEMO_SUPABASE_REF;
 }
 
