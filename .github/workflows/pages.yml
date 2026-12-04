@@ -34,17 +34,24 @@ jobs:
           npm run lint
           VITE_BASE_PATH=/MantiqatiX/ npm run build
           test -s dist/404.html
+          test -s dist/config.js
+          grep -Fq '<script src="/MantiqatiX/config.js"></script>' dist/index.html
           node ../../scripts/test-pages-case-redirect.mjs
           mkdir -p "${RUNNER_TEMP}/mantiqatix-catalog-root-build"
           cp -a dist/. "${RUNNER_TEMP}/mantiqatix-catalog-root-build/"
           test -s "${RUNNER_TEMP}/mantiqatix-catalog-root-build/index.html"
           grep -q '/MantiqatiX/assets/' "${RUNNER_TEMP}/mantiqatix-catalog-root-build/index.html"
+          # Vercel serves this same app at the domain root; the public config must follow Vite's base path.
+          VITE_BASE_PATH=/ npm run build
+          test -s dist/config.js
+          grep -Fq '<script src="/config.js"></script>' dist/index.html
+          ! grep -Fq '<script src="/MantiqatiX/config.js"></script>' dist/index.html
           VITE_BASE_PATH=/MantiqatiX/legacy/ npm run build
           test -s dist/index.html
           test -s dist/config.js
           test -d dist/assets
           grep -q '/MantiqatiX/legacy/assets/' dist/index.html
-          grep -Fq '/MantiqatiX/config.js' dist/index.html
+          grep -Fq '<script src="/MantiqatiX/legacy/config.js"></script>' dist/index.html
       - name: Test referral attribution and invite-link contract
         working-directory: apps/catalog-frontend
         run: npx tsx tests/referrals.test.ts
@@ -440,7 +447,7 @@ jobs:
           test -s "${SITE_DIR}/legacy/index.html"
           grep -Fq 'منصة إدارة الأنشطة والكتالوجات' "${SITE_DIR}/legacy/index.html"
           grep -Fq '/MantiqatiX/legacy/assets/' "${SITE_DIR}/legacy/index.html"
-          grep -Fq '/MantiqatiX/config.js' "${SITE_DIR}/legacy/index.html"
+          grep -Fq '/MantiqatiX/legacy/config.js' "${SITE_DIR}/legacy/index.html"
           test -s "${SITE_DIR}/v6-preview/index.html"
           grep -Fq '/MantiqatiX/v6-preview/' "${SITE_DIR}/v6-preview/index.html"
           test -d "${SITE_DIR}/assets"
@@ -628,7 +635,7 @@ jobs:
           LEGACY_HTML="$(curl --fail --silent --show-error --location --retry 5 --retry-delay 3 "${LEGACY_URL}")"
           grep -Fq 'MantiqatiX | منصة إدارة الأنشطة والكتالوجات' <<<"${LEGACY_HTML}"
           grep -Fq '/MantiqatiX/legacy/assets/' <<<"${LEGACY_HTML}"
-          grep -Fq '/MantiqatiX/config.js' <<<"${LEGACY_HTML}"
+          grep -Fq '/MantiqatiX/legacy/config.js' <<<"${LEGACY_HTML}"
           LEGACY_JS="$(grep -oE '/MantiqatiX/legacy/assets/[^" ]+\.js' <<<"${LEGACY_HTML}" | head -n 1)"
           LEGACY_CSS="$(grep -oE '/MantiqatiX/legacy/assets/[^" ]+\.css' <<<"${LEGACY_HTML}" | head -n 1)"
           test -n "${LEGACY_JS}"
