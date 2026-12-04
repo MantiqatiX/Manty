@@ -17,7 +17,7 @@ assert.match(migration, /has_table_privilege\('anon', 'public\.branches', 'SELEC
 assert.match(migration, /um\.business_id = businesses\.id/, "business-scoped members must match their business");
 assert.match(migration, /upper\(um\.role\) = ANY \(ARRAY\['OWNER','ADMIN','MANAGER'\]\)/, "tenant-wide access must be restricted to tenant managers");
 assert.match(migration, /RC466_CANONICAL_PLATFORM_ADMIN_GUARD_MISSING/, "migration must preflight the canonical platform-root helper");
-assert.ok((migration.match(/\\(SELECT auth\\.uid\\(\\)\\) IS NOT NULL AND \\(SELECT auth\\.jwt\\(\\) ->> 'is_anonymous'\\) = 'false'/g) || []).length >= 20,
+assert.ok(migration.split("(SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'").length - 1 >= 20,
   "all authenticated business/branch/inventory policies must require an explicit confirmed Auth claim");
 assert.ok(fixture.includes("(SELECT auth.jwt() ->> 'is_anonymous') = 'false'"),
   "fixture platform-root helper must fail closed on missing anonymous claim");
