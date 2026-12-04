@@ -23,9 +23,9 @@ const runbookRequirements = [
   "UNKNOWN / NOT EVIDENCED",
   "Restore to a new project",
   "Storage object bytes",
-  "94 exact migration versions",
-  "2/94 exact required version identifiers",
-  "92 exact required IDs remain missing",
+  "96 exact migration versions",
+  "2/96 exact required version identifiers",
+  "94 exact required IDs remain missing",
   "20261203195838",
   "20261203195847",
   "20261204010000",
@@ -69,7 +69,7 @@ for (const required of [
   "RC935",
   "20261204030000",
   "94 chronologically ordered migration IDs",
-  "2/94 exact IDs present",
+  "2/96 exact IDs present",
   "92/94 missing",
   "PRODUCTION_SCHEMA_CHECKPOINT_20261203.json",
   "PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
@@ -180,8 +180,8 @@ assert.ok(runbook.includes("94 chronologically ordered migration IDs"), "Product
 
 
 const backlogRequirements = [
-  "94 required migration IDs",
-  "2/94 exact required identifiers",
+  "96 required migration IDs",
+  "2/96 exact required identifiers",
   "20261203195838",
   "20261203195847",
   "20261204010000",
@@ -204,7 +204,7 @@ const backlogRequirements = [
   "RC927 is merged source-only",
 ];
 for (const required of backlogRequirements) {
-  assert.ok(backlog.includes(required), "Release backlog is missing current 94-version gate text: " + required);
+  assert.ok(backlog.includes(required), "Release backlog is missing current 96-version gate text: " + required);
 }
 assert.ok(!backlog.includes("76 required migration IDs"), "Release backlog still describes 76 as the current required migration count.");
 assert.ok(!backlog.includes("0/76 present") && !backlog.includes("0/78 exact required identifiers"), "Release backlog still uses a superseded migration status.");
