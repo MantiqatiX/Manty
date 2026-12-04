@@ -15,6 +15,7 @@ export const MobileBottomNav: React.FC = () => {
     setCurrentView,
     cartItems,
     setIsCartOpen,
+    isCartOpen,
     authSession,
     currentBusiness,
     authLoading,
@@ -76,7 +77,8 @@ export const MobileBottomNav: React.FC = () => {
           type="button"
           data-testid="mobile-nav-cart"
           onClick={() => setIsCartOpen(true)}
-          className={itemClass(false)}
+          className={itemClass(isCartOpen)}
+          aria-current={isCartOpen ? 'true' : undefined}
           aria-label={`فتح السلة، عدد المنتجات ${cartCount}`}
         >
           <span className="relative">
