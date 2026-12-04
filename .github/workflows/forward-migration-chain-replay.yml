@@ -31,6 +31,7 @@ on:
       - "supabase/migrations/20261204030000_rc935_mantigo_confirmed_auth_rpc_guard.sql"
       - "supabase/tests/rc935_confirmed_auth_rpc_fixture.sql"
       - "supabase/tests/rc935_confirmed_auth_rpc_integration.sql"
+      - "supabase/tests/rc935_mantigo_admin_registry_finance_integration.sql"
       - "scripts/validate-rc935-confirmed-auth-rpc-guard.mjs"
       - "supabase/tests/platform_admin_registry_live_parity_fixture.sql"
       - "supabase/tests/platform_admin_registry_live_parity_integration.sql"
@@ -526,6 +527,9 @@ jobs:
 
           echo "RC932_MANTIGO_OPEN_RIDE_EXPLICIT_CONFIRMED_AUTH_INTEGRATION"
           psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc932_mantigo_open_ride_explicit_confirmed_auth_integration.sql
+
+          echo "RC935_MANTIGO_REGISTRY_AND_CANONICAL_FINANCE_INTEGRATION"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc935_mantigo_admin_registry_finance_integration.sql
 
           echo "RC926_PROVIDER_PROFILE_CONFIRMED_IDENTITY_STRICT_INTEGRATION"
           psql "$db_url" -v ON_ERROR_STOP=1 -f supabase/tests/rc926_provider_profile_confirmed_identity_strict_integration.sql
