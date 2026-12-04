@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const siteOrigin = "https://MantiqatiX.github.io";
+const siteOrigin = "https://mantiqatix.github.io";
 const siteConfigUrl = siteOrigin + "/MantiqatiX/config.js";
 const responseTimeoutMs = 15000;
 
