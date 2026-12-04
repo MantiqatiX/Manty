@@ -3,8 +3,8 @@
 ## Current source and PR
 - Canonical source repository: MantiQatiX/Manty; current main: 4e9befeae315d751ea330d0f15a5ae66e9b72441.
 - Active source-only branch: security/p0-rc933-platform-admin-anon-guard-20261204.
-- PR #1251 is OPEN / DRAFT / unmerged; exact head b8d3906b06e06df60ee43d4c87632a2b905025c6; mergeable true; no review approval recorded.
-- Exact-head checks: 61 total, 59 queued, 1 in progress, 0 success, 0 failure. Vercel status is rate-limited (retry in 24 hours); this is a deployment gate, not a test pass. Do not claim exact-head CI success.
+- PR #1251 is OPEN / DRAFT / unmerged; exact head 6d724441053a9fb5dc01e005d29f53ef44127528; mergeable true; no review approval recorded.
+- Exact-head checks: 19 total, 19 queued, 0 success, 0 failure. Vercel status is rate-limited (retry in 24 hours); this is a deployment gate, not a test pass. Do not claim exact-head CI success.
 
 ## Work completed in this continuation
 - RC933/RC934/RC935 remain forward-only source candidates. RC934 live inventory was reconciled to 91 public SECURITY DEFINER functions at search_path=public; the migration, fixture, integration test, validator, audit note and release manifest now agree on 91.
@@ -13,6 +13,8 @@
 - Added RC116 PostgreSQL 17 write-boundary integration. It checks owner-only branding-column updates, denies status/ownership/business/verification/ranking changes, denies direct insert/delete, and denies business-manager and anonymous-Auth writes. The RC115/RC116 workflow now applies the migrations in order and runs the rollback-only test.
 - Expanded the canonical Production migration release contract from 94 to 96 required versions because RC115/RC116 are release-required CRM provider-profile boundaries. Static cross-check confirms the contract and migration filename arrays match exactly: 96 versions; the live ledger contains 2 exact IDs and is missing 94.
 - Updated issues #93, #104, #115, #599, #924 and #928 with current evidence and release dependencies.
+
+- In-session static validator logic passed for RC933, RC934, RC935, RC115/RC116, and the backup/runbook release gate. These are source-level checks only; they are not GitHub Actions or PostgreSQL 17 replay results.
 
 ## Current live Production evidence (read-only)
 - Supabase project MANTIQATIX FINAL / moyhiluyhjsujhwlyeuu: ACTIVE_HEALTHY, PostgreSQL 17.6.1.155. Migration ledger: 328 rows, latest 20261203195847.
