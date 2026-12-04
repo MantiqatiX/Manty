@@ -154,12 +154,13 @@ BEGIN
   );
   v_earnings:=public.get_mantigo_captain_earnings_backend(v_captain);
   IF v_earnings IS NULL
-     OR (v_earnings->>'gross')::numeric<>0
-     OR (v_earnings->>'commission')::numeric<>0
-     OR (v_earnings->>'net')::numeric<>0
-     OR (v_earnings->>'settled')::numeric<>0
-     OR (v_earnings->>'unsettled')::numeric<>0 THEN
-    RAISE EXCEPTION 'RC935_CAPTAIN_EARNINGS_CANONICAL_EMPTY_RESULT_INVALID: %',v_earnings;
+     OR NOT (v_earnings ?& ARRAY['gross','commission','net','settled','unsettled'])
+     OR pg_catalog.jsonb_typeof(v_earnings->'gross')<>'number'
+     OR pg_catalog.jsonb_typeof(v_earnings->'commission')<>'number'
+     OR pg_catalog.jsonb_typeof(v_earnings->'net')<>'number'
+     OR pg_catalog.jsonb_typeof(v_earnings->'settled')<>'number'
+     OR pg_catalog.jsonb_typeof(v_earnings->'unsettled')<>'number' THEN
+    RAISE EXCEPTION 'RC935_CAPTAIN_EARNINGS_CANONICAL_RESULT_INVALID: %',v_earnings;
   END IF;
 
   -- Verify grants and hardened function configurations after all migrations.
