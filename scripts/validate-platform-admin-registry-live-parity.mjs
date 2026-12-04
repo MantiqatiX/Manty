@@ -67,20 +67,26 @@ const parityJob = workflow.slice(jobStart);
 assert.match(workflow, /image: postgres:17/, "registry parity must use disposable PostgreSQL 17");
 assert.ok(workflow.includes("supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql"));
 assert.ok(workflow.includes("supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql"));
+assert.ok(workflow.includes("supabase/migrations/20261204050000_rc945_platform_admin_explicit_confirmed_auth_claim.sql"));
+assert.ok(workflow.includes("supabase/migrations/20261204051000_rc946_registry_root_wrapper_strict_auth.sql"));
 assert.ok(workflow.includes("supabase/tests/platform_admin_registry_live_parity_fixture.sql"));
 assert.ok(workflow.includes("supabase/tests/platform_admin_registry_live_parity_integration.sql"));
 assert.ok(parityJob.includes("node scripts/validate-platform-admin-registry-live-parity.mjs"));
 const fixtureCopy = parityJob.indexOf("docker cp supabase/tests/platform_admin_registry_live_parity_fixture.sql");
 const registryCopy = parityJob.indexOf("docker cp supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql");
 const compatibilityCopy = parityJob.indexOf("docker cp supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql");
+const strictClaimCopy = parityJob.indexOf("docker cp supabase/migrations/20261204050000_rc945_platform_admin_explicit_confirmed_auth_claim.sql");
+const strictWrapperCopy = parityJob.indexOf("docker cp supabase/migrations/20261204051000_rc946_registry_root_wrapper_strict_auth.sql");
 const integrationCopy = parityJob.indexOf("docker cp supabase/tests/platform_admin_registry_live_parity_integration.sql");
-assert.ok(fixtureCopy >= 0 && fixtureCopy < registryCopy && registryCopy < compatibilityCopy && compatibilityCopy < integrationCopy,
+assert.ok(fixtureCopy >= 0 && fixtureCopy < registryCopy && registryCopy < compatibilityCopy && compatibilityCopy < strictClaimCopy && strictClaimCopy < strictWrapperCopy && strictWrapperCopy < integrationCopy,
   "fixture and migrations must be copied in dependency order before integration");
 const fixtureApply = parityJob.indexOf("-f /tmp/fixture.sql");
 const registryApply = parityJob.indexOf("-f /tmp/registry.sql");
 const compatibilityApply = parityJob.indexOf("-f /tmp/compatibility.sql");
+const strictClaimApply = parityJob.indexOf("-f /tmp/strict-claim.sql");
+const strictWrapperApply = parityJob.indexOf("-f /tmp/strict-wrapper.sql");
 const integrationApply = parityJob.indexOf("-f /tmp/integration.sql");
-assert.ok(fixtureApply >= 0 && fixtureApply < registryApply && registryApply < compatibilityApply && compatibilityApply < integrationApply,
+assert.ok(fixtureApply >= 0 && fixtureApply < registryApply && registryApply < compatibilityApply && compatibilityApply < strictClaimApply && strictClaimApply < strictWrapperApply && strictWrapperApply < integrationApply,
   "PostgreSQL execution must apply fixture, registry helper, compatibility helper, then integration");
 
 console.log("PASS: exact live migration source parity (2/2)");
