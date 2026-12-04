@@ -27,6 +27,7 @@ on:
       - "scripts/validate-catalog-membership-bootstrap.mjs"
       - "scripts/validate-catalog-business-identity-contract.mjs"
       - "scripts/validate-directory-listings-origin-allowlist.mjs"
+      - "scripts/validate-pages-cors-origin-contract.mjs"
       - "scripts/validate-production-catalog-real-state.mjs"
       - "scripts/validate-catalog-media-library-retention.mjs"
       - "supabase/functions/ai-gemini-proxy/**"
@@ -93,6 +94,7 @@ on:
       - "scripts/validate-business-create-inflight-guard.mjs"
       - "scripts/validate-catalog-membership-bootstrap.mjs"
       - "scripts/validate-directory-listings-origin-allowlist.mjs"
+      - "scripts/validate-pages-cors-origin-contract.mjs"
       - "scripts/production/verify-catalog-pilot.mjs"
       - "scripts/validate-production-catalog-real-state.mjs"
       - "scripts/validate-catalog-media-library-retention.mjs"
@@ -253,6 +255,8 @@ jobs:
         run: node scripts/validate-catalog-media-library-retention.mjs
       - name: Verify directory CORS origins exclude retired domain
         run: node scripts/validate-directory-listings-origin-allowlist.mjs
+      - name: Verify browser-normalized Pages CORS origin across Edge Functions
+        run: node scripts/validate-pages-cors-origin-contract.mjs
       - name: Verify scoped catalog pilot release prerequisites
         run: node scripts/production/verify-catalog-pilot.mjs
       - name: Validate that the platform root is preserved
@@ -293,6 +297,7 @@ jobs:
           test "${HTTP_CODE}" = "200"
           node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/catalog-directory-smoke.json','utf8'));if(!Array.isArray(d.businesses)||d.accessMode!=='PUBLIC_DIRECTORY_READ_ONLY')process.exit(1);const q=d.businesses.find(b=>b.slug==='qadam-alsaad-homewares');if(!q||!Array.isArray(q.items)||q.items.length===0||q.accessMode!=='PUBLIC_READ_ONLY'||q.paymentsEnabled!==false)process.exit(3);const m=d.businesses.find(b=>String(b.code||'').trim().toUpperCase()==='MNTY-MARKETING');if(!m||!/^[0-9a-f-]{36}$/i.test(String(m.id||''))||m.isOfficialShowcase!==true)process.exit(4);const s=JSON.stringify(d).toUpperCase();if(s.includes('MNTY-TEST-B')||s.includes('ISOLATION TEST'))process.exit(2);console.log('PUBLIC_DIRECTORY_SMOKE=PASS; businesses='+d.businesses.length+'; qadam_items='+q.items.length+'; marketing_business='+m.id)"
       - name: Verify live public catalog price-disclosure contract
+        if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
           export SUPABASE_URL="$(node -e "const s=require('fs').readFileSync('apps/catalog-frontend/public/config.js','utf8');const m=s.match(/supabaseUrl:\\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
