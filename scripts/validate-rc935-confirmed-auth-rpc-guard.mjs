@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const migration=readFileSync("supabase/migrations/20261204030000_rc935_mantigo_confirmed_auth_rpc_guard.sql","utf8");
 const fixture=readFileSync("supabase/tests/rc935_confirmed_auth_rpc_fixture.sql","utf8");
 const integration=readFileSync("supabase/tests/rc935_confirmed_auth_rpc_integration.sql","utf8");
+const mantigoPostMigrationIntegration=readFileSync("supabase/tests/rc935_mantigo_admin_registry_finance_integration.sql","utf8");
 const workflow=readFileSync(".github/workflows/module-professionalization.yml","utf8");
 
 const expectedOriginalFunctionMd5 = {
@@ -114,6 +115,10 @@ const checks=[
  [ "all four global MantiGO RPCs use registry authorization rather than generic memberships",registryAdminFunctions.every(n=>{const b=functionBody(migration,n);return b.includes("public.mnty_can_platform_admin()")&&!b.includes("public.user_memberships");})],
  [ "admin financial report uses canonical ledger columns only",(()=>{const b=functionBody(migration,"get_mantigo_admin_financial_report_backend");return /l\.gross_amount/.test(b)&&/l\.captain_net_amount/.test(b)&&!/l\.(?:amount|captain_amount)\b/.test(b)&&b.includes("INVALID_FINANCIAL_REPORT_RANGE");})()],
  [ "captain earnings uses canonical ledger columns only",(()=>{const b=functionBody(migration,"get_mantigo_captain_earnings_backend");return /l\.gross_amount/.test(b)&&/l\.captain_net_amount/.test(b)&&!/l\.(?:amount|captain_amount)\b/.test(b);})()],
+ [ "post-RC935 MantiGO integration exercises all four registry-only global RPCs and captain earnings", ["get_mantigo_admin_dashboard_backend","get_mantigo_admin_financial_report_backend","expire_stale_mantigo_rides_backend","settle_mantigo_captain_backend","get_mantigo_captain_earnings_backend"].every(n=>mantigoPostMigrationIntegration.includes("public."+n))],
+ [ "post-RC935 MantiGO integration verifies unregistered identity denial and registry-admin success",mantigoPostMigrationIntegration.includes("RC935_UNREGISTERED_USER_READ_GLOBAL_DASHBOARD")&&mantigoPostMigrationIntegration.includes("RC935_UNREGISTERED_USER_REACHED_GLOBAL_SETTLEMENT")&&mantigoPostMigrationIntegration.includes("v_platform_admin")],
+ [ "post-RC935 MantiGO integration asserts canonical ledger output, invalid date range and empty search_path",mantigoPostMigrationIntegration.includes("RC935_FINANCIAL_REPORT_CANONICAL_EMPTY_RESULT_INVALID")&&mantigoPostMigrationIntegration.includes("RC935_CAPTAIN_EARNINGS_CANONICAL_EMPTY_RESULT_INVALID")&&mantigoPostMigrationIntegration.includes("INVALID_FINANCIAL_REPORT_RANGE")&&mantigoPostMigrationIntegration.includes("RC935_MANTIGO_SECURITY_DEFINER_SEARCH_PATH_NOT_EMPTY")],
+ [ "full forward replay runs the MantiGO RC935 integration after the migration chain",workflow.includes("RC935_MANTIGO_REGISTRY_AND_CANONICAL_FINANCE_INTEGRATION")&&workflow.includes("supabase/tests/rc935_mantigo_admin_registry_finance_integration.sql")],,
  ["RC935 is transactional",migration.startsWith("-- RC935") && /BEGIN;[\s\S]*COMMIT;\s*$/.test(migration)],
  ["RC935 requires RC933 and RC934",migration.includes("RC935_REQUIRES_RC933") && migration.includes("RC935_REQUIRES_RC934")],
  ["RC935 defines an invoker helper with empty search_path",/CREATE OR REPLACE FUNCTION public\.mnty_require_confirmed_auth\(\)[\s\S]*SECURITY INVOKER[\s\S]*SET search_path TO ''/.test(migration)],
