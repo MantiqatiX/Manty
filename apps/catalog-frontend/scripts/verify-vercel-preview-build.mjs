@@ -31,7 +31,7 @@ const html = readFileSync(path.join(dist, 'index.html'), 'utf8');
 const manifest = JSON.parse(readFileSync(path.join(dist, 'manifest.webmanifest'), 'utf8'));
 
 assert.match(config, /https:\/\/lkijdgqanbqjudiducjt\.supabase\.co/);
-assert.match(config, /sb_publishable_demo_preview_build_test_only/);
+assert.ok(config.includes(demoKey), 'Preview config must contain the project-bound DEMO anon JWT supplied to this build');
 assert.match(config, /DEMO_SUPABASE/);
 assert.doesNotMatch(config, /moyhiluyhjsujhwlyeuu/);
 assert.match(html, /src=\"\/config\.js\"/);
