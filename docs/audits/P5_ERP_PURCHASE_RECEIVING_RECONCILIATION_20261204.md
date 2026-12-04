@@ -14,7 +14,8 @@ Scope: read-only Production audit and source-only hardening on `fix/p5-erp-recei
 ## Source change
 
 - Align the ERP receiving Edge CORS allowlist to the canonical host.
-- Add regression checks requiring the verified user actor, the line-aware atomic RPC and fail-closed behavior when the database dependency is absent.
+- Replace post-buffer size checks with a 64 KiB streaming reader that counts chunked bodies, validates Content-Length, and rejects invalid UTF-8/JSON.
+- Add regression checks requiring bounded streaming input, the verified user actor, the line-aware atomic RPC and fail-closed behavior when the database dependency is absent.
 - Explicitly reject reintroduction of multi-request direct writes to stock balances, receipts or inventory ledger rows.
 
 ## Release boundary
