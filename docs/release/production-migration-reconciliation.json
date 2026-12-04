@@ -24,7 +24,7 @@
   "backup_restore_rehearsal": "NOT VERIFIED — no actual Production database/Storage export, off-site upload/retrieval, Vault recovery, separate-project PostgreSQL 17 restore, measured RPO/RTO or rollback rehearsal occurred. The 2026-11-30 schema checkpoint is metadata-only and not a backup. CI schema-only replay is not restore evidence.",
   "evidence_ref": "docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
   "checked_at": "2026-12-04",
-  "reason": "BLOCKED / NOT CERTIFIED as of 2026-12-04. Production has 328 migration rows through 20261203195847. The current 94-version source contract has 2 exact version IDs present and 92 exact IDs absent. Of the 91 source files with absent IDs, two additional effects are confirmed byte-for-byte under alternate Production ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The remaining 90 missing-ID source statements (87 from the prior source set plus the three new Dec-4 forward migrations) had no exact (character count + MD5) match in the 328-row metadata snapshot; this does not exclude partial or semantically equivalent physical effects. All five known source aliases are confirmed; formal history repair is 0/5 and must not be attempted without the owner-controlled backup/restore and release gate. The 2026-11-30 79-object probe, payment/finance object contracts, Edge bundle parity and backup/restore evidence remain to be refreshed or completed. Do not replay aliases, fabricate ledger rows, or apply migrations independently. A fresh Dec-3 read-only 79-object probe found 37/79 object names/signatures present and 42/79 absent (Core 11/32, Payment 3/14, Control Center 23/33). Presence is not functional parity; exact RPC signatures, bodies, paths, ACLs and runtime behavior remain separate release blockers. Additionally, 18 earlier phase30 legal migrations (20260921114304–20260921152646) were recovered from the live statements[1] column and verified character-for-character against source files (18/18); these historical baseline versions are tracked separately and do not alter the 96-version post-RC424 release gate. The release-gate inventory itself also needs reconciliation: JSON lists 96 post-RC424 versions, while the static contract and chain validator list 89; two of the seven extra IDs are in the live ledger and five are not. This count mismatch is explicitly blocked pending source/provenance confirmation.",
+  "reason": "BLOCKED / NOT CERTIFIED as of 2026-12-04. Production has 328 migration rows through 20261203195847. The current 94-version source contract has 2 exact version IDs present and 92 exact IDs absent. Of the 91 source files with absent IDs, two additional effects are confirmed byte-for-byte under alternate Production ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The remaining 90 missing-ID source statements (87 from the prior source set plus the three new Dec-4 forward migrations) had no exact (character count + MD5) match in the 328-row metadata snapshot; this does not exclude partial or semantically equivalent physical effects. All five known source aliases are confirmed; formal history repair is 0/5 and must not be attempted without the owner-controlled backup/restore and release gate. The 2026-11-30 79-object probe, payment/finance object contracts, Edge bundle parity and backup/restore evidence remain to be refreshed or completed. Do not replay aliases, fabricate ledger rows, or apply migrations independently. A fresh Dec-3 read-only 79-object probe found 37/79 object names/signatures present and 42/79 absent (Core 11/32, Payment 3/14, Control Center 23/33). Presence is not functional parity; exact RPC signatures, bodies, paths, ACLs and runtime behavior remain separate release blockers. Additionally, 18 earlier phase30 legal migrations (20260921114304–20260921152646) were recovered from the live statements[1] column and verified character-for-character against source files (18/18); these historical baseline versions are tracked separately and do not alter the 96-version post-RC424 release gate. The release-gate inventory itself also needs reconciliation: JSON lists 96 post-RC424 versions, while the static contract and chain validator list 89; two of the seven extra IDs are in the live ledger and five are not. This count mismatch is explicitly blocked pending source/provenance confirmation. Full ledger/source comparison is broader than the post-RC424 gate: 328 live ledger rows versus 290 source migration files yielded 67 exact version/name matches, 3 same-version suffix aliases, and 258 live rows with no source file for their version (247 have one stored SQL statement; 11 have multiple). A further 220 source files have versions absent from the live ledger. The 18 Phase 30 legal files are exact recoveries of stored statements, not proof of original developer-file formatting.",
   "edge_function_contracts": "PARTIAL — 13 high-impact deployed Edge entrypoints were compared byte-for-byte with current main. Nine matched exactly (public-catalog, public-catalog-directory, payment-webhook, mantigo-payment-intent, api, order-status-update, post-financial-journal, settlement-create, subscription-start-trial). Material drift remains in paymob-webhook v10, payment-intent v8, subscription-payment-intent v4, digital-page-payment-intent v5, settlement-financial-atomic v4, financial-journal v3, order-create v8, catalog-admin v20, mnty-push-dispatch v4, health v3 and erp-purchase-receive v3. directory-listings v18 is intentionally fail-closed and must remain so until RC472/RC473 consent gates are live. Do not deploy individual mismatched functions; coordinate exact DB contracts, migrations and Edge bundles.",
   "smm_gateway_parity": "PARTIAL — live SMM gateway remains ACTIVE v13, verify_jwt=true, and source matches main with SMM_INITIAL_LAUNCH_DEFERRED=true. Anonymous/authenticated negative runtime tests still unverified; keep deferred.",
   "auth_security_settings": "NOT VERIFIED — leaked-password protection remains disabled per live Supabase Security Advisor on 2026-11-30. No connector exposes an authorized Auth-setting mutation path; no Auth settings were changed.",
@@ -8638,20 +8638,19 @@
     "safety": "Live Edge source was retrieved read-only. No Edge deployment, order, payment, or database write was performed."
   },
   "recovered_historical_migrations": {
-    "status": "EXACT_18_OF_18",
+    "status": "EXACT_STORED_STATEMENTS_18_OF_18",
     "checked_at": "2026-12-04",
     "source_project": "moyhiluyhjsujhwlyeuu",
     "source_table": "supabase_migrations.schema_migrations",
     "source_column": "statements[1]",
     "recovery_method": "Read-only SELECT of the stored applied migration statement followed by exact character-for-character comparison with each recovered Git source file.",
     "expected_count": 18,
-    "exact_source_matches": 18,
     "missing": 0,
     "production_history_rewritten": false,
     "production_migrations_replayed": false,
     "required_for_full_history_replay": true,
     "included_in_post_rc424_release_gate": false,
-    "note": "These 18 September 2026 phase30 legal migrations are an earlier historical baseline, separate from the current post-RC424 release migration contract. They must remain in chronological order and must not be replayed against the already-migrated Production database.",
+    "note": "The 18 Git files contain the exact SQL text stored in Production statements[1]. This is exact applied-statement recovery, not proof that the original developer files had identical comments, whitespace, or formatting.",
     "entries": [
       {
         "version": "20260921114304",
@@ -8815,7 +8814,11 @@
         "source_chars": 4813,
         "exact_statement_match": true
       }
-    ]
+    ],
+    "exact_statement_recoveries": 18,
+    "source_files_matching_stored_statements": 18,
+    "original_migration_file_byte_parity_verified": false,
+    "original_comments_and_formatting_verified": false
   },
   "release_gate_contract_mismatch": {
     "status": "BLOCKED_RECONCILIATION",
@@ -8844,5 +8847,20 @@
       "20261204030000"
     ],
     "note": "The JSON release manifest currently enumerates 96 post-RC424 required versions, while the static release contract and migration-chain validator each enumerate 89. Two of the seven additional versions are present in the live migration ledger and have source files; five are absent from the live ledger and have no corresponding source files on this branch. Do not silently normalize the counts or invent filenames. Resolve the release scope and provenance before allowing the gate to pass."
+  },
+  "full_ledger_source_parity": {
+    "status": "BLOCKED",
+    "checked_at": "2026-12-04",
+    "live_ledger_rows": 328,
+    "tracked_migration_files": 290,
+    "exact_version_and_name_matches": 67,
+    "same_version_different_name_alias_candidates": 3,
+    "live_rows_without_any_source_file_for_version": 258,
+    "missing_rows_with_one_stored_statement": 247,
+    "missing_rows_with_multiple_stored_statements": 11,
+    "source_files_with_versions_absent_from_live_ledger": 220,
+    "recovered_phase30_legal_stored_statements": 18,
+    "note": "Counts are based on a read-only comparison of Production supabase_migrations.schema_migrations(version,name,cardinality(statements)) with the current supabase/migrations directory. Exact version/name match means the filename version and suffix both match. Three rows have a same-version file with a different suffix and require statement comparison. The 18 Phase 30 legal files are recovered from statements[1] and match that stored statement text; original file comments/formatting are not proven.",
+    "next_step": "Archive the 247 missing single-statement SQL records and 11 multi-statement arrays with explicit provenance and secret/PII scanning; resolve the three same-version aliases; then classify the 220 source-only migration files before any full-chain replay."
   }
 }
