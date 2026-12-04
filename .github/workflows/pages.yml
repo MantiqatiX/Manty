@@ -132,6 +132,8 @@ jobs:
         run: node scripts/validate-smart-geo-discovery.mjs
       - name: Validate existing-section directory and unverified status behavior
         run: node scripts/validate-existing-sections-unverified-directory.mjs
+      - name: Validate browser-normalized Pages CORS origin in Edge Function source
+        run: node scripts/validate-pages-cors-origin-contract.mjs
       - name: Validate Egypt boundary GeoJSON structural gate
         run: node scripts/validate-egypt-geo-boundaries.mjs --self-test
       - name: Validate Facebook page import ownership and token handling
@@ -154,6 +156,7 @@ jobs:
           grep -Eiq '^location: https://accounts\.google\.com/' /tmp/catalog-oauth-smoke.headers
           echo "PRODUCTION_GOOGLE_OAUTH_HANDSHAKE=PASS"
       - name: Verify live V6 Preview CORS on the existing GitHub Pages origin
+        if: github.event_name != 'pull_request'
         working-directory: apps/catalog-frontend
         run: |
           set -euo pipefail
@@ -264,6 +267,7 @@ jobs:
           console.log('VERIFIED_BUSINESS_PUBLIC_DIRECTORY_SMOKE=PASS');
           NODE
       - name: Verify legacy unclaimed directory listings stay disabled for V1
+        if: github.event_name != 'pull_request'
         run: node scripts/production/smoke-directory-listings-disabled.mjs
       - name: Install web runtime dependency
         run: npm install --ignore-scripts --no-audit --no-fund
