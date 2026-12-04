@@ -4,7 +4,7 @@ This dated overlay supersedes older checkpoints below it. Historical entries rem
 
 - **Request intake:** user asked to continue MantiqatiX production completion. Request ID: 2026-12-04-continue-02. Workstream: P0 security/migration/DR plus P1 CRM provider-profile privacy.
 - **Current source main:** 4e9befeae315d751ea330d0f15a5ae66e9b72441.
-- **Active candidate:** PR #1251, branch security/p0-rc933-platform-admin-anon-guard-20261204, head 6d724441053a9fb5dc01e005d29f53ef44127528. OPEN / DRAFT / unmerged. Exact-head CI: 19 checks, 19 queued, 0 pass, 0 fail. Vercel is rate-limited for 24 hours. No review approval.
+- **Active candidate:** PR #1251, branch security/p0-rc933-platform-admin-anon-guard-20261204, latest branch tip (see live PR #1251 for exact SHA). OPEN / DRAFT / unmerged. At this checkpoint, exact-head CI: 19 checks, 19 queued, 0 pass, 0 fail; consult PR #1251 for live status. Vercel is rate-limited for 24 hours. No review approval.
 - In-session static validators passed for RC933, RC934, RC935, RC115/RC116, and the backup/runbook gate; these do not replace GitHub Actions or full PostgreSQL 17 chronological replay.
 - **RC933–RC935:** source-only forward migrations, not applied to Production. RC934 now targets the 91 live public SECURITY DEFINER functions with search_path=public. RC935 preserves RC471/RC476 registry and ledger logic, adds confirmed-Auth guards, and has a rollback-only PostgreSQL 17 integration test.
 - **RC115/RC116:** included in the required release migration contract; RC116 now has a PostgreSQL 17 write-boundary test and workflow. Neither migration is applied to Production.
