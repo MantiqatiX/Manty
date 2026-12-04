@@ -1,3 +1,91 @@
+## 2026-12-03 — Vercel Production fail-closed guard
+
+- [x] The Vercel project is `mnti-demo` and its deployment protection has SSO enabled. Its role is Preview only; the approved production publisher remains GitHub Pages.
+- [x] Updated the Vercel runtime/base-path resolver to reject **all** `VERCEL_ENV=production` builds for this project before emitting a bundle. This prevents a future Vercel Production deployment from silently falling back to the committed Production Supabase config.
+- [x] Added negative tests for both production runtime selection and the production base-path resolver; retained DEMO-only Preview generation and GitHub Pages root/legacy subpaths.
+- [ ] Re-run exact-head CI after this source guard. No Vercel deployment or alias promotion was created by this change.
+
+---
+
+## 2026-12-03 — MantiqatiX integration and exact-head validation closeout
+
+- [x] Kept `New-production-code` as an independent reusable library; no source-library write or bulk import was performed. Added compatibility/adoption mapping only.
+- [x] Added safe employee onboarding disclosure: `INVITED` creates a pending record only; it does not send an email. Employee activation requires Google sign-in with the matching email and confirmed Supabase account.
+- [x] Normalized the browser-canonical Pages host and `/MantiqatiX/` repository-path casing in catalog SEO metadata, Edge CORS source, validators and smoke checks.
+- [x] Added fail-closed Vercel build/runtime separation. Vercel Preview emits a DEMO-only `config.js`, uses the DEMO auth storage key, builds its assets/config from `/`, and sets `noindex,nofollow`; Vercel Production uses root-relative asset paths with the committed runtime config; GitHub Pages keeps `/MantiqatiX/` and `/legacy/` paths.
+- [x] GitHub Actions exact-head build exercised the Vercel-like Preview using synthetic DEMO anon credentials and emitted `VERCEL_PREVIEW_ROOT_BUILD=PASS assets=root config=DEMO_ONLY robots=noindex`. The 14-scenario helper also verifies Preview/Production root paths and Pages/legacy subpaths, rejects Production URL/JWT and service-role material.
+- [x] Updated Pages composition checks: `PAGES_COMPOSITION=PASS`; catalog root, `/legacy/` rollback and `/v6-preview/` assets are composed independently. V6 browser test passed on desktop and mobile and screenshots were uploaded.
+- [x] Fixed the catalog-pilot verifier to reconcile current live Edge versions and disclose deployed-source drift rather than using November version assumptions. Updated the live directory gate to v20 and marked the intentionally disabled deployed stub as source-different.
+- [x] Production Edge CORS-only updates, based on read-back of deployed bundles: `api` v19, `public-catalog` v14, `directory-listings` v20. Current Pages origin added while retaining legacy origin and previous behavior. `directory-listings` GET remains empty and POST 503; listings are not enabled.
+- [x] Exact-head Pages validation run [47040860023](https://github.com/MantiqatiX/Manty/actions/runs/47040860023) completed **SUCCESS: 47/47 steps**. It includes live OAuth/CORS/public ads RPC/public catalog/Qadam smoke, disabled-directory contract, scoped Catalog Pilot gate, Vercel-like root build, V6 build and browser checks, and Pages artifact composition. The PR deploy job was skipped, as expected for a non-main branch.
+- [x] Exact-head Primary Catalog run [47040860223](https://github.com/MantiqatiX/Manty/actions/runs/47040860223): build **56/56**, employee RBAC PostgreSQL **7/7**, dashboard browser E2E **9/9** — all SUCCESS.
+- [x] Forward migration chain replay [47040860517](https://github.com/MantiqatiX/Manty/actions/runs/47040860517): restore checkpoint and apply later migrations in timestamp order **36/36 SUCCESS** on isolated PostgreSQL. Medical appointment state-machine tests **11/11 SUCCESS**. No Production migration was applied.
+- [x] Module Professionalization Validation [47040860035] completed all jobs successfully, including RC471, RC479–483. Backend-only module boundary/RC450, RC425, directory consent/pagination, Catalog Admin CORS, Doctor Import, RC919/RC924, SMM, flexible commission, public privacy and other exact-head validations also passed.
+- [x] Live Vercel Preview deployment `dpl_7T5Pp3mJX8QoQ1yz2WubcFAbXNoX` is **READY** on commit `5e6a8e4c156fa4a7884c4fe5c3a367b4e598af87`, with the DEMO-only build marker. It predates the latest documentation/verifier commits; Vercel SSO protection is enabled, so its readiness is not a public anonymous browser E2E certification.
+- [x] Production migration/object inventory and current Edge version evidence were refreshed. Live migration ledger remains 326 rows through `20261203040253`; the 89-ID source ledger mismatch and 41 missing/non-matching physical contracts remain disclosed, not repaired by blind replay.
+- **Release decision:** `CATALOG_PILOT_GATE=PASS`; `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. PR #1244 remains Draft, 48 commits ahead / 0 behind main. No GitHub Pages publication or Production database migration occurred. Full release still needs production migration/object reconciliation, registry-backed platform-admin RLS, complete Edge bundle/secret/schema parity, verified backup/restore and RPO/RTO, plus payment/finance sandbox evidence.
+
+---
+
+## 2026-12-03 — GitHub Pages composition gate repair
+
+- [x] The new package-local disabled-directory smoke no longer fetches the previous live site's `config.js`; it reads the exact public config copied into the Pages artifact, then exercises only the live disabled `directory-listings` contract.
+- [x] The pre-deploy redirect probe now skips on PRs because the deployed Pages site necessarily predates the branch's redirect change. The authoritative browser redirect check remains in the actual main deploy job after the new `404.html` is published.
+- [x] The first Pages composition run exposed a canonical path-case mismatch: the built catalog HTML declared `/mantiqatiX/`, while the canonical GitHub Pages repository path and deployment gate require `/MantiqatiX/`. Updated canonical, Open Graph and structured-data URLs in `apps/catalog-frontend/index.html` to the exact canonical path.
+- [ ] Re-run exact-head Pages composition and deployment validation; no GitHub Pages deployment is claimed until the full job and post-deploy browser checks pass.
+
+---
+
+## 2026-12-03 — Preserve directory fail-closed behavior while extending CORS
+
+- [x] The post-release CORS smoke reached `directory-listings` and showed its intentionally disabled deployed stub still allowed only the retired Pages origin.
+- [x] Deployed `directory-listings` v20 by preserving its exact 2 KB deployed stub and adding only `https://mantiqatix.github.io` to its allowlist. The previous origin and localhost origins remain.
+- [x] Read back v20 ACTIVE: GET remains an empty `directoryDisabled: true` response; POST remains `DIRECTORY_LISTINGS_DISABLED_FOR_V1` / 503; no listing records or claims were enabled.
+- [ ] Re-run live CORS checks after v20 deployment. This verifies CORS only; it does not authorize enabling the directory.
+- **Scope:** no database, Auth, membership, consent, RLS, listings, or customer data was changed.
+
+---
+
+## 2026-12-03 — Production Edge CORS origin extension
+
+- [x] Retrieved the live Supabase Edge bundles for `api` v18 and `public-catalog` v13 before editing; preserved each deployed bundle rather than replacing it with potentially drifted repository source.
+- [x] Deployed `api` v19 with an additive origin allowlist for `https://mantiqatix.github.io`, retaining `https://islamnagy2022-eng.github.io`, existing headers/methods, request authentication logic and the existing `verify_jwt=false` configuration.
+- [x] Deployed `public-catalog` v14 with the same additive current-origin allowlist; retained the legacy hostname, localhost origins, all four deployed files, all local helper modules, public pricing/contact visibility behavior and its existing `verify_jwt=false` configuration.
+- [x] Read back both deployed bundles: versions are ACTIVE; each contains both old and current Pages origins. The public-catalog helper files remain present.
+- [ ] Re-run exact-head GitHub Actions live CORS and public-catalog smoke tests after this deployment; no live HTTP success is claimed until those checks pass.
+- **Scope:** only the two origin allowlists / API response-origin selection were changed. No database, migrations, Auth, RLS/GRANT, Storage, other Edge Functions, payment, wallet, settlement, or customer/business data were changed.
+- **Release gate:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED` remains unchanged; Pages stays gated until its live redirect and CORS checks pass.
+
+---
+
+## 2026-12-03 — Canonical Pages origin and Supabase CORS repair
+
+- [x] Reproduced the exact-head SEO validation failure: browser URL serialization canonicalizes the GitHub Pages hostname to lowercase, while the app's default canonical origin used mixed case. This also made the live-origin equality check reject the actual site origin. Normalized the default origin and SEO test fixtures to `https://mantiqatix.github.io`.
+- [x] Normalized the canonical origin in the R6 `api`, `public-catalog`, `public-catalog-directory`, `directory-listings`, `catalog-admin`, and `catalog-platform-admin` Edge Function source, plus the directory-origin validator, disclosure smoke test and Pages CORS check. These remain source-only changes on this PR branch.
+- [x] Confirmed the live Supabase preflight still returns HTTP 403 and the response advertises the retired `https://islamnagy2022-eng.github.io` origin. This proves deployed Edge configuration is stale relative to the current source; do not claim this is fixed until a coordinated Edge release and live preflight pass.
+- [ ] Re-run exact-head CI and deployed-origin checks after these source changes. Keep PR #1244 Draft until all required checks pass.
+- **Production boundary:** no Supabase Edge Function was deployed; no database, Auth, RLS/GRANT, Storage, payment, wallet, settlement, or customer/business data was changed.
+- **Release gate:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED` remains unchanged.
+
+---
+
+# 2026-12-03 — New-production-code compatibility and merchant onboarding clarity
+
+- [x] Preserved `MantiqatiX/New-production-code` as an independent reusable source library; no changes or merge were made to it.
+- [x] Created PR #1244 on branch `integration/new-production-foundation-adaptation-20261203`, currently 6 commits ahead and 0 behind `main` at the last comparison.
+- [x] Added `docs/architecture/NEW_PRODUCTION_CODE_ADOPTION_PLAN.md` and `docs/integration/NEW_PRODUCTION_COMPONENT_COMPATIBILITY_20261203.md` mapping Mkdirs, Supabase SaaS Auth and Mercur to current MantiqatiX components/contracts.
+- [x] Confirmed the existing directory already has 20-item progressive display, cursor pagination, Arabic/geographic filters and optional GPS consent. Do not rebuild these or enable the intentionally disabled public unclaimed directory.
+- [x] Confirmed the merchant employee manager uses existing scoped Supabase RPCs. Its `INVITED` state only creates a pending employee record; it does not send email. The starter's invite endpoint is not a safe drop-in: it uses a separate organization/Auth.js/Resend stack and calls an acceptance RPC missing from the pinned migration set.
+- [x] Updated `BusinessEmployeeManager.tsx` to clearly disclose that no email is sent and that employees must sign in with Google using the same email and confirm their Supabase account before activation.
+- [x] Added source-contract assertions in `scripts/validate-professional-dashboard.mjs` for this disclosure.
+- [x] Investigated the Vercel `mnti-demo` preview failure. Its root build installs only the root package and then runs `vite build`, so Vite is unavailable (exit 127). The nested app's public config points to Production Supabase; do not simply fix preview build until it is guaranteed to use a separate DEMO-only config.
+- [ ] Exact-head GitHub Actions results were not returned by the GitHub connector at the latest check; do not claim CI pass.
+- [ ] Vercel preview for the latest commit was still BUILDING at the last read. The previous preview attempts failed with `vite: command not found`; this is not a GitHub Pages deployment result.
+- **Production boundary:** no Production database, migration, Auth, RLS/GRANT, Storage, Edge Function, payment, wallet, settlement or customer/business data was changed.
+- **Release gate:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED` remains unchanged. PR #1244 stays Draft pending exact-head build/type-check and required browser/contract checks.
+
+---
+
 ## 2026-11-30 — Branding image-save PR checkpoint
 
 - Read-only review of [PR #1229](https://github.com/MantiqatiX/MantiqatiX/pull/1229): latest head `de1160a04c17316e2753d73dd168e8420de475c9` has successful workflow runs, including catalog build/browser tests, chronological PostgreSQL 17 replay, and deployed-origin route checks.

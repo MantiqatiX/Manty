@@ -1,0 +1,5 @@
+{
+  "installCommand": "npm --prefix apps/catalog-frontend ci --no-audit --no-fund",
+  "buildCommand": "npm --prefix apps/catalog-frontend run build",
+  "outputDirectory": "apps/catalog-frontend/dist"
+}

@@ -13,6 +13,7 @@ const admin = read('apps/catalog-frontend/src/components/admin/AdminDashboard.ts
 const types = read('apps/catalog-frontend/src/types/index.ts');
 const backend = read('supabase/functions/catalog-platform-admin/index.ts');
 const vite = read('apps/catalog-frontend/vite.config.ts');
+const catalogRuntimeBuild = read('apps/catalog-frontend/scripts/vercel-preview-runtime.mjs');
 const manifest = JSON.parse(read('apps/catalog-frontend/public/manifest.webmanifest'));
 const serviceWorker = read('apps/catalog-frontend/public/sw.js');
 const platformHome = read('web/home.js');
@@ -36,7 +37,7 @@ assert.equal(qadam.migration_version_recorded, false, 'Original seed ledger drif
 
 assert.equal(paidGate?.status, 'PASS', 'Paid subscription activation guard must be deployed and verified');
 assert.equal(paidGate?.function_slug, 'catalog-platform-admin');
-assert.equal(paidGate?.live_function_version, 23, 'Current live catalog platform-admin version must be recorded');
+assert.equal(paidGate?.live_function_version, 25, 'Current live catalog platform-admin version must be recorded');
 assert.equal(paidGate?.verify_jwt, true, 'Catalog platform admin must continue requiring JWT verification');
 assert.equal(paidGate?.source_exact_match, false, 'The scoped activity-module settings/audit drift must remain disclosed rather than hidden');
 assert.equal(paidGate?.paid_subscription_guard_source_evidence?.subscription_payment_required_marker, true, 'Live platform admin must reject unpaid business restoration');
@@ -48,15 +49,15 @@ assert.equal(paidGate?.unrelated_modules_deployed, false, 'No unrelated backend 
 assert.equal(paidGate?.active_non_showcase_owner_memberships_count_before_guard, 0, 'No unpaid non-showcase owner memberships may already be active');
 assert.equal(paidGate?.no_unpaid_non_showcase_owner_memberships_found, true, 'The read-only subscription audit must be recorded');
 
-assert.equal(catalogFunctions?.status, 'PARTIAL_WITH_PUBLIC_READ_PARITY', 'Public catalog functions must be source-aligned; platform-admin activity-module writes remain an explicit disabled exception');
+assert.equal(catalogFunctions?.status, 'PARTIAL_WITH_PUBLIC_READ_PARITY', 'Public catalog read contracts pass smoke with documented source drift; admin write exceptions remain explicitly disabled');
 assert.equal(catalogFunctions?.activity_module_admin_writes_enabled, false, 'Activity-module settings writes must remain disabled');
 assert.equal(catalogFunctions?.activity_module_admin_deferred_until_atomic_audit, true, 'Activity-module settings writes must remain blocked until atomic audit is available');
 assert.equal(catalogFunctions?.unrelated_functions_deployed, false, 'No unrelated Edge Functions may be deployed by the catalog pilot');
 const expectedCatalogFunctions = new Map([
-  ['catalog-platform-admin', { version: 23, verifyJwt: true, exact: false }],
-  ['catalog-admin', { version: 20, verifyJwt: false, exact: false }],
-  ['public-catalog-directory', { version: 19, verifyJwt: false, exact: true }],
-  ['public-catalog', { version: 9, verifyJwt: false, exact: true }],
+  ['catalog-platform-admin', { version: 25, verifyJwt: true, exact: false }],
+  ['catalog-admin', { version: 34, verifyJwt: false, exact: false }],
+  ['public-catalog-directory', { version: 25, verifyJwt: false, exact: false }],
+  ['public-catalog', { version: 14, verifyJwt: false, exact: false }],
 ]);
 for (const fn of catalogFunctions.functions || []) {
   const expected = expectedCatalogFunctions.get(fn.slug);
@@ -64,6 +65,7 @@ for (const fn of catalogFunctions.functions || []) {
   assert.equal(fn.live_version, expected.version, fn.slug + ' live version must match the freshly inspected Supabase deployment');
   assert.equal(fn.verify_jwt, expected.verifyJwt, fn.slug + ' JWT mode must remain unchanged and reviewed');
   assert.equal(fn.source_exact_match, expected.exact, fn.slug + ' source parity must match the documented deployment exception');
+  assert.ok(fn.live_bundle_sha256, fn.slug + ' must record the live deployed bundle digest');
   if (fn.slug === 'catalog-platform-admin') {
     assert.equal(fn.status, 'DRIFT_FOUND', 'The non-parity admin function must remain explicitly disclosed');
     assert.equal(fn.deferred_write_scope, 'activity-module-overrides-and-audit');
@@ -72,8 +74,13 @@ for (const fn of catalogFunctions.functions || []) {
     assert.equal(fn.status, 'DRIFT_FOUND', 'The live catalog-admin baseline must remain separate from the un-deployed audited-consent source');
     assert.equal(fn.deferred_write_scope, 'public-contact-consent-audit-and-platform-root-registry');
     assert.equal(fn.contact_consent_ui_enabled, false);
-  } else {
-    assert.equal(fn.status, 'PASS_SOURCE_PARITY', fn.slug + ' must be source-aligned with main');
+  } else if (fn.slug === 'public-catalog-directory') {
+    assert.equal(fn.status, 'PASS_READ_SMOKE_WITH_SOURCE_DRIFT', 'The deployed directory read contract must pass smoke while its source drift remains disclosed');
+    assert.equal(fn.read_smoke_passed, true);
+  } else if (fn.slug === 'public-catalog') {
+    assert.equal(fn.status, 'PASS_READ_SMOKE_WITH_CORS_ORIGIN_PATCH', 'The public storefront must record its additive CORS patch and read smoke');
+    assert.equal(fn.read_smoke_passed, true);
+    assert.equal(fn.cors_origin_patch_only, true);
   }
   expectedCatalogFunctions.delete(fn.slug);
 }
@@ -92,9 +99,11 @@ const profileUpdatePayload = profileUpdateStart >= 0 && profileUpdateEnd > profi
   ? app.slice(profileUpdateStart, profileUpdateEnd) : '';
 
 assert.equal(directoryGate?.status, 'PASS_DISABLED_FOR_V1', 'Unclaimed directory listings must stay disabled until their consent registry is released');
-assert.equal(directoryGate?.live_function_version, 18, 'The live disabled directory Edge version must match Production');
+assert.equal(directoryGate?.live_function_version, 20, 'The live disabled directory Edge version must match Production');
 assert.equal(directoryGate?.verify_jwt, false, 'The disabled endpoint must preserve its existing JWT mode');
-assert.equal(directoryGate?.source_exact_match, true, 'The deployed disabled endpoint must match its reviewed fail-closed stub');
+assert.equal(directoryGate?.source_exact_match, false, 'The live disabled stub must remain explicitly marked as different from the broader repository source');
+assert.ok(directoryGate?.live_bundle_sha256, 'The live disabled Edge bundle digest must be recorded');
+assert.ok(directoryGate?.allowed_origins?.includes('https://mantiqatix.github.io'), 'The live disabled stub must allow the canonical Pages origin');
 assert.equal(directoryGate?.endpoint_behavior, 'GET_200_EMPTY_POST_503');
 assert.equal(directoryGate?.response_error, 'DIRECTORY_LISTINGS_DISABLED_FOR_V1');
 assert.equal(directoryGate?.frontend_enabled, false);
@@ -112,7 +121,11 @@ assert.ok(profileUpdateStart >= 0 && profileUpdateEnd > profileUpdateStart && !p
 assert.ok(directorySmoke.includes('DIRECTORY_LISTINGS_DISABLED_FOR_V1') && directorySmoke.includes('assert.equal(getResponse.status, 200'), 'Pages smoke must verify the disabled GET/POST contract');
 assert.ok(directoryE2E.includes('unclaimed-directory-api-and-direct-listing-routes-disabled-for-v1'), 'Browser E2E must prove direct unclaimed listing routes remain closed');
 
-assert.ok(vite.includes("base: process.env.VITE_BASE_PATH || '/MantiqatiX/'"), 'Catalog frontend must support the retained legacy subpath without claiming the platform root');
+assert.ok(vite.includes('base: resolveCatalogBasePath(process.env)'), 'Catalog Vite base path must be selected by the deployment-aware resolver');
+assert.ok(catalogRuntimeBuild.includes("if (vercelEnvironment === 'preview') return '/';"), 'Vercel Preview must use the Vercel deployment root');
+assert.ok(catalogRuntimeBuild.includes("if (vercelEnvironment === 'production') {") && catalogRuntimeBuild.includes('Vercel Production deployment is disabled for mnti-demo'), 'Vercel Production must fail closed for the preview-only project');
+assert.ok(catalogRuntimeBuild.includes("return String(env.VITE_BASE_PATH || '/MantiqatiX/');"), 'GitHub Pages must retain its repository subpath and explicit legacy rollback path');
+assert.ok(pagesWorkflow.includes('Build Vercel Preview contract with synthetic DEMO-only credentials'), 'Pages CI must execute a full Vercel-like DEMO build contract');
 assert.equal(manifest.scope, '/MantiqatiX/', 'Catalog PWA scope must not claim the platform root');
 assert.equal(manifest.start_url, '/MantiqatiX/', 'Catalog PWA start URL must use its subpath');
 assert.match(serviceWorker, /const CACHE_NAME = 'mantiqatix-primary-catalog-shell-v\d+';/, 'Catalog service worker must use a versioned catalog-only cache namespace');

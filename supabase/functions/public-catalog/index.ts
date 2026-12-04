@@ -5,13 +5,13 @@ import { getExplicitPublicContact } from "../_shared/public-contact-visibility.m
 import { sanitizePublicPromotionalImages } from "../_shared/promotional-images.mjs";
 
 const allowedOrigins = new Set([
-  "https://MantiqatiX.github.io",
+  "https://mantiqatix.github.io",
   "http://localhost:8080",
   "http://127.0.0.1:8080",
 ]);
 const headersFor = (origin: string | null) => ({
   "Content-Type": "application/json",
-  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://MantiqatiX.github.io",
+  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://mantiqatix.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Vary": "Origin",

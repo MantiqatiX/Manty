@@ -3213,23 +3213,23 @@
   },
   "catalog_platform_admin_paid_subscription_gate": {
     "status": "PASS",
-    "checked_at": "2026-11-04",
+    "checked_at": "2026-12-03",
     "function_slug": "catalog-platform-admin",
-    "live_function_version": 23,
+    "live_function_version": 25,
     "verify_jwt": true,
     "source_exact_match": false,
-    "source_blob_sha": "adb7a0e8ac227fbe852bc70506756675593d26a1",
+    "source_blob_sha": "f36f589598d30336108396dd48bd3bd6760f5c8d",
     "deployed_at_utc": "2026-10-27T21:24:16Z",
-    "verified_by": "Read-only Supabase get_edge_function retrieval; current v23 entrypoint inspected directly",
+    "verified_by": "Read-only Supabase get_edge_function retrieval and direct inspection of the current v25 entrypoint. No payment, membership, or financial write was performed.",
     "behavior_contract": "New business-owner memberships are INACTIVE/PENDING_PAYMENT by default. The server rejects activation unless the business payment status is paid and admin-confirmed, and payment confirmation activates only memberships explicitly marked PENDING_PAYMENT. Official platform showcase businesses are exempt from commercial billing gate.",
     "unrelated_modules_deployed": false,
-    "notes": "Only catalog-platform-admin was deployed for the paid-subscription activation guard. No payment-intent, webhook, order, finance, SMM, or MantiGO functions were deployed. This scoped verification does not certify the full platform release.",
+    "notes": "Live v25 retains the subscription-payment-required and paid-subscription-activation-failed markers. This source readback does not certify every authorization path or a live payment transaction. Activity-module override writes remain disabled until the atomic settings+audit contract is verified.",
     "active_owner_memberships_count_before_guard": 24,
     "active_official_showcase_memberships_count_before_guard": 24,
     "active_non_showcase_owner_memberships_count_before_guard": 0,
     "paid_subscription_activation_guard_verified_by_read_only_query": true,
     "no_unpaid_non_showcase_owner_memberships_found": true,
-    "live_entrypoint_sha256": "4f0d4432c134b51848038a5c3344b1e15c95875619b8b1c17f21ab6f097508c5",
+    "live_entrypoint_sha256": null,
     "paid_subscription_guard_source_evidence": {
       "subscription_payment_required_marker": true,
       "paid_subscription_activation_failed_marker": true,
@@ -3237,61 +3237,82 @@
       "unauthenticated_jwt_required": true
     },
     "activity_module_admin_writes_enabled": false,
-    "activity_module_admin_write_deferred_reason": "Live catalog-platform-admin v23 lacks main's sanitized activityModuleOverrides settings write and its audit result contract. The UI's ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false and browser E2E proves no settings write is sent. Do not overwrite the live function until settings and audit are atomic in one backend transaction.",
-    "scope_exception": "Only the activity-module settings write/audit contract differs; paid subscription activation guard remains verified in live v23. Full platform gate remains BLOCKED."
+    "activity_module_admin_write_deferred_reason": "Live catalog-platform-admin v25 remains source-different from current main and does not expose the current sanitized activityModuleOverrides settings write plus atomic audit result contract. The UI keeps ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false. Do not enable writes until settings and audit are atomic in one backend transaction.",
+    "scope_exception": "Paid-subscription guard markers remain present in live v25; activity-module settings writes remain deferred. Full platform gate remains BLOCKED.",
+    "live_bundle_sha256": "b9ad8d7e2f0f92566ee0ffdfa8fb51b4fe4e47e8ba8e822f341ebdf37ec430cf",
+    "membership_counts_checked_at": "2026-11-04"
   },
   "catalog_pilot_edge_function_parity_check": {
     "status": "PARTIAL_WITH_PUBLIC_READ_PARITY",
-    "checked_at": "2026-11-22",
-    "checked_via": "Fresh read-only Supabase function retrieval; exact byte comparison of all entrypoint and shared dependency files against current main.",
+    "checked_at": "2026-12-03",
+    "checked_via": "Fresh read-only Supabase function metadata and bundle retrieval for four catalog Edge Functions, plus exact-head GitHub Actions live CORS and public read smoke results. No functions were replaced during this readback; only the separately recorded CORS-only patches were applied.",
     "functions": [
       {
         "slug": "catalog-platform-admin",
-        "live_version": 23,
+        "live_version": 25,
         "verify_jwt": true,
         "source_exact_match": false,
-        "source_blob_sha": "adb7a0e8ac227fbe852bc70506756675593d26a1",
+        "source_blob_sha": "f36f589598d30336108396dd48bd3bd6760f5c8d",
         "scope": "platform admin settings and controls",
         "status": "DRIFT_FOUND",
-        "observed_difference": "Live v23 retains the paid subscription activation guard but lacks the current main activityModuleOverrides sanitizer/write and audit result contract. The frontend keeps ACTIVITY_MODULE_ADMIN_WRITE_ENABLED=false and browser E2E asserts no SAVE_SETTINGS request. Do not overwrite live v23 until write plus audit are atomic.",
-        "live_entrypoint_sha256": "4f0d4432c134b51848038a5c3344b1e15c95875619b8b1c17f21ab6f097508c5",
+        "observed_difference": "Live v25 is active and retains subscription-payment-required / paid-subscription-activation-failed markers, but remains different from current repository source. Activity-module settings writes stay disabled in the frontend until their audited write path is verified atomically.",
+        "live_entrypoint_sha256": null,
+        "live_bundle_sha256": "b9ad8d7e2f0f92566ee0ffdfa8fb51b4fe4e47e8ba8e822f341ebdf37ec430cf",
         "deferred_write_scope": "activity-module-overrides-and-audit",
         "write_disabled_in_frontend": true
       },
       {
         "slug": "catalog-admin",
-        "live_version": 20,
+        "live_version": 34,
         "verify_jwt": false,
         "source_exact_match": false,
-        "source_blob_sha": "e07917748d4f710895ed43f99c35ddc64be470ac",
+        "source_blob_sha": "98dca26f09cc6cbe9e983d388216f3b0deaca4a1",
         "scope": "catalog owner/admin operations",
         "status": "DRIFT_FOUND",
+        "observed_difference": "Live v34 exposes public-contact-enabled and contact-consent-audit-verified profile fields and contains promotional-image handlers, but is not byte-identical to the current repository source. The current owner UI remains fail-closed with contact consent hidden pending end-to-end audit and authorization verification.",
+        "live_entrypoint_sha256": null,
+        "live_bundle_sha256": "74ba366c6402658fc3421a21994b9280af3791959b161b5ea4c573b1b2f97150",
         "deferred_write_scope": "public-contact-consent-audit-and-platform-root-registry",
-        "contact_consent_ui_enabled": false,
-        "observed_difference": "Live v20 does not include the current main public-contact consent audit writer; keep the owner consent UI hidden and routine profile saves free of consent fields."
+        "contact_consent_ui_enabled": false
       },
       {
         "slug": "public-catalog-directory",
-        "live_version": 19,
+        "live_version": 25,
         "verify_jwt": false,
-        "source_exact_match": true,
-        "source_blob_sha": "8176081d24b7c1e93017ddcdf982d73d755f4ea8",
+        "source_exact_match": false,
+        "source_blob_sha": "869b17dac630c5c98618acf54ba64ba1befceb22",
         "scope": "sanitized read-only public directory and catalog items",
         "dependency_files": [
-          "supabase/functions/_shared/activity-module-overrides.mjs"
+          "_shared/activity-module-overrides.mjs",
+          "_shared/public-price-visibility.mjs",
+          "_shared/public-contact-visibility.mjs",
+          "_shared/promotional-images.mjs",
+          "_shared/public-text-visibility.mjs"
         ],
-        "status": "PASS_SOURCE_PARITY",
-        "live_entrypoint_sha256": "9eec1b65e5f85f0ac640ee44ace2e50abb7106da97bbfe52b8a2fb5ee449b9c6"
+        "status": "PASS_READ_SMOKE_WITH_SOURCE_DRIFT",
+        "read_smoke_passed": true,
+        "live_entrypoint_sha256": null,
+        "live_bundle_sha256": "bfccd8d770355b4b7385d6fa1bdbb30ae791ad045cf14887f669e712024c7f4b",
+        "observed_difference": "Live v25 returns the reviewed read-only public directory and passed the Pages live smoke, but its deployed bundle differs from the current repository source and helper-file set. Do not infer source parity from the read smoke."
       },
       {
         "slug": "public-catalog",
-        "live_version": 9,
+        "live_version": 14,
         "verify_jwt": false,
-        "source_exact_match": true,
-        "source_blob_sha": "207c1669b3897a5d1c718a527781609c798b575b",
+        "source_exact_match": false,
+        "source_blob_sha": "d0505d0c486310b3588c7929423be1849b8d6a94",
         "scope": "read-only public storefront",
-        "status": "PASS_SOURCE_PARITY",
-        "live_entrypoint_sha256": "e12cb7794c4083617924ccf6fb8aae5e572985c2e111e7df7e898dd4be824800"
+        "dependency_files": [
+          "_shared/public-price-visibility.mjs",
+          "_shared/public-contact-visibility.mjs",
+          "_shared/promotional-images.mjs"
+        ],
+        "status": "PASS_READ_SMOKE_WITH_CORS_ORIGIN_PATCH",
+        "read_smoke_passed": true,
+        "cors_origin_patch_only": true,
+        "live_entrypoint_sha256": null,
+        "live_bundle_sha256": "652272d7b91a9afc012fa9eb385e327721625e0560712e4cf6d345c251d35712",
+        "observed_difference": "Live v14 is the previously deployed public read bundle with an additive two-origin CORS allowlist; its helper files were preserved. Public read/disclosure smoke passed, but byte-identical source parity is not claimed."
       }
     ],
     "unrelated_functions_deployed": false,
@@ -3305,7 +3326,7 @@
       "SMM",
       "MantiGO"
     ],
-    "note": "The public read-only functions and catalog-admin are exact source-parity aligned. catalog-platform-admin has one explicitly deferred settings/audit scope; paid-subscription enforcement is present in the live function. This limited exception does not alter FULL_PLATFORM_GATE=BLOCKED.",
+    "note": "Current live versions are recorded below. Public read-only catalog and directory smoke checks pass, but source parity is not claimed for the deployed bundles. catalog-admin and platform-admin writes remain constrained; the unclaimed directory remains disabled. This partial catalog read evidence does not alter FULL_PLATFORM_GATE=BLOCKED.",
     "activity_module_admin_writes_enabled": false,
     "activity_module_admin_deferred_until_atomic_audit": true
   },
@@ -5598,13 +5619,13 @@
   },
   "website_v1_unclaimed_directory_gate": {
     "status": "PASS_DISABLED_FOR_V1",
-    "checked_at": "2026-11-22",
+    "checked_at": "2026-12-03",
     "function_slug": "directory-listings",
-    "live_function_version": 18,
+    "live_function_version": 20,
     "function_status": "ACTIVE",
     "verify_jwt": false,
-    "source_exact_match": true,
-    "live_entrypoint_sha256": "bb65d74325f8bdf08f060f7ae2517bb30901630635d1de4f35523d7cef6afe48",
+    "source_exact_match": false,
+    "live_entrypoint_sha256": null,
     "endpoint_behavior": "GET_200_EMPTY_POST_503",
     "response_error": "DIRECTORY_LISTINGS_DISABLED_FOR_V1",
     "public_contact_data_returned": false,
@@ -5617,7 +5638,12 @@
       "source-rights-review",
       "contact-consent-http-tests"
     ],
-    "note": "The deployed v18 disabled stub returns an empty-success GET and a fixed 503 POST without database reads. Current main source uses a default-closed exact server flag plus consent-registry gate; do not enable the feature or deploy an isolated Edge bundle."
+    "note": "Production directory-listings v20 is an intentionally disabled, fail-closed stub. A CORS-only patch added the current GitHub Pages origin while preserving the previous origin; GET remains empty-success and POST remains 503. The deployed stub intentionally differs from the broader source entrypoint in this repository. Do not replace it or enable unclaimed listings until RC472/RC473, source-rights review and contact-consent tests are released.",
+    "live_bundle_sha256": "85bb9900c1e7946dc1516919d919e13083817a25cb9aeb30aa14e5f446ca09af",
+    "allowed_origins": [
+      "https://mantiqatix.github.io",
+      "https://islamnagy2022-eng.github.io"
+    ]
   },
   "latest_read_only_recheck_2026_11_23": {
     "status": "BLOCKED_NOT_CERTIFIED",

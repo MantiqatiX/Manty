@@ -26,6 +26,8 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Test fail-closed Vercel preview runtime isolation
+        run: node scripts/test-vercel-preview-runtime.mjs
       - name: Build and type-check catalog module
         working-directory: apps/catalog-frontend
         run: |
@@ -45,6 +47,29 @@ jobs:
           test -d dist/assets
           grep -q '/MantiqatiX/legacy/assets/' dist/index.html
           grep -Fq '/MantiqatiX/config.js' dist/index.html
+      - name: Build Vercel Preview contract with synthetic DEMO-only credentials
+        working-directory: apps/catalog-frontend
+        run: |
+          set -euo pipefail
+          export VERCEL_ENV=preview
+          export VITE_MANTIQATIX_RUNTIME=demo
+          export VITE_SUPABASE_URL=https://lkijdgqanbqjudiducjt.supabase.co
+          DEMO_JWT_PAYLOAD="$(node -e "process.stdout.write(Buffer.from(JSON.stringify({role:'anon',ref:'lkijdgqanbqjudiducjt'})).toString('base64url'))")"
+          export VITE_SUPABASE_ANON_KEY="eyJhbGciOiJub25lIn0.${DEMO_JWT_PAYLOAD}.signature"
+          OUTPUT_DIR="${RUNNER_TEMP}/mantiqatix-vercel-preview-build"
+          rm -rf "${OUTPUT_DIR}"
+          npm run build -- --outDir "${OUTPUT_DIR}"
+          test -s "${OUTPUT_DIR}/index.html"
+          test -s "${OUTPUT_DIR}/config.js"
+          test -d "${OUTPUT_DIR}/assets"
+          grep -Fq 'src="/config.js"' "${OUTPUT_DIR}/index.html"
+          grep -Fq 'href="/assets/' "${OUTPUT_DIR}/index.html"
+          grep -Fq 'noindex,nofollow' "${OUTPUT_DIR}/index.html"
+          grep -Fq 'lkijdgqanbqjudiducjt' "${OUTPUT_DIR}/config.js"
+          grep -Fq 'DEMO_SUPABASE' "${OUTPUT_DIR}/config.js"
+          ! grep -Fq 'moyhiluyhjsujhwlyeuu' "${OUTPUT_DIR}/config.js"
+          ! grep -Fq '/MantiqatiX/assets/' "${OUTPUT_DIR}/index.html"
+          echo "VERCEL_PREVIEW_ROOT_BUILD=PASS assets=root config=DEMO_ONLY robots=noindex"
       - name: Test referral attribution and invite-link contract
         working-directory: apps/catalog-frontend
         run: npx tsx tests/referrals.test.ts
@@ -131,7 +156,7 @@ jobs:
           set -euo pipefail
           SUPABASE_URL="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseUrl:\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
           SUPABASE_ANON_KEY="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseKey:\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
-          REDIRECT_URL="https://MantiqatiX.github.io/MantiqatiX/"
+          REDIRECT_URL="https://mantiqatix.github.io/MantiqatiX/"
           HTTP_CODE="$(curl --silent --show-error --output /tmp/catalog-oauth-smoke.json --dump-header /tmp/catalog-oauth-smoke.headers --write-out '%{http_code}' --get --data-urlencode 'provider=google' --data-urlencode "redirect_to=${REDIRECT_URL}" --header "apikey: ${SUPABASE_ANON_KEY}" "${SUPABASE_URL}/auth/v1/authorize")"
           if [ "${HTTP_CODE}" != "302" ] && [ "${HTTP_CODE}" != "303" ]; then
             echo "Google OAuth initiation failed with HTTP ${HTTP_CODE}"
@@ -145,7 +170,7 @@ jobs:
         run: |
           set -euo pipefail
           SUPABASE_URL="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseUrl:\\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
-          ORIGIN="https://MantiqatiX.github.io"
+          ORIGIN="https://mantiqatix.github.io"
           for endpoint in "api/api/v1/me" "public-catalog-directory" "directory-listings"; do
             header_file="/tmp/v6-cors-$(printf '%s' "${endpoint}" | tr '/' '-').headers"
             HTTP_CODE="$(curl --silent --show-error --max-time 20 --output /dev/null --dump-header "${header_file}" --write-out '%{http_code}' -X OPTIONS "${SUPABASE_URL}/functions/v1/${endpoint}" -H "Origin: ${ORIGIN}" -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization, apikey, content-type')"
@@ -165,7 +190,7 @@ jobs:
           set -euo pipefail
           SUPABASE_URL="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseUrl:\\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
           SUPABASE_PUBLISHABLE_KEY="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseKey:\\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
-          ORIGIN="https://MantiqatiX.github.io"
+          ORIGIN="https://mantiqatix.github.io"
           RPC_URL="${SUPABASE_URL}/rest/v1/rpc/get_mnty_targeted_advertisements"
           PREFLIGHT_HEADERS="/tmp/v6-sponsored-rpc-preflight.headers"
           PREFLIGHT_CODE="$(curl --silent --show-error --max-time 20 --output /dev/null --dump-header "${PREFLIGHT_HEADERS}" --write-out '%{http_code}' -X OPTIONS "${RPC_URL}" -H "Origin: ${ORIGIN}" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: apikey,authorization,content-type')"
@@ -434,7 +459,7 @@ jobs:
           test -s "${SITE_DIR}/index.html"
           test -s "${SITE_DIR}/config.js"
           grep -Fq 'منصة إدارة الأنشطة والكتالوجات' "${SITE_DIR}/index.html"
-          grep -Fq 'rel="canonical" href="https://MantiqatiX.github.io/MantiqatiX/"' "${SITE_DIR}/index.html"
+          grep -Fq 'rel="canonical" href="https://mantiqatix.github.io/MantiqatiX/"' "${SITE_DIR}/index.html"
           grep -Fq '/MantiqatiX/assets/' "${SITE_DIR}/index.html"
           grep -Fq '/MantiqatiX/config.js' "${SITE_DIR}/index.html"
           test -s "${SITE_DIR}/legacy/index.html"
@@ -455,6 +480,24 @@ jobs:
           set -euo pipefail
           npm install --prefix /tmp/v6-preview-playwright --no-audit --no-fund playwright@1.64.1 axe-core@4.10.3
           /tmp/v6-preview-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser smoke-test Vercel Preview root using DEMO build
+        working-directory: apps/catalog-frontend
+        env:
+          PLAYWRIGHT_MODULE: /tmp/v6-preview-playwright/node_modules/playwright/index.mjs
+          VERCEL_PREVIEW_ROOT_URL: http://127.0.0.1:4174/
+        run: |
+          set -euo pipefail
+          OUTPUT_DIR="${RUNNER_TEMP}/mantiqatix-vercel-preview-build"
+          ./node_modules/.bin/vite preview --outDir "${OUTPUT_DIR}" --host 127.0.0.1 --port 4174 --strictPort > /tmp/mantiqatix-vercel-preview-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --silent --fail "http://127.0.0.1:4174/config.js" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --show-error "http://127.0.0.1:4174/" >/dev/null
+          node ../../scripts/test-vercel-preview-root-browser.mjs
+
       - name: Test V6 Preview alias on desktop and mobile
         env:
           PLAYWRIGHT_PACKAGE: /tmp/v6-preview-playwright/node_modules/playwright
@@ -620,8 +663,8 @@ jobs:
           ROOT_CSS="$(grep -oE '/MantiqatiX/legacy/assets/[^" ]+\.css' <<<"${LEGACY_HTML}" | head -n 1)"
           test -n "${ROOT_JS}"
           test -n "${ROOT_CSS}"
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${ROOT_JS}" >/dev/null
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${ROOT_CSS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${ROOT_JS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${ROOT_CSS}" >/dev/null
           echo "MANTIQATIX_LEGACY_PRIMARY_ROOT_DEPLOY=PASS: ${ROOT_URL}"
 
           LEGACY_URL="${SITE_ROOT}/legacy/"
@@ -633,8 +676,8 @@ jobs:
           LEGACY_CSS="$(grep -oE '/MantiqatiX/legacy/assets/[^" ]+\.css' <<<"${LEGACY_HTML}" | head -n 1)"
           test -n "${LEGACY_JS}"
           test -n "${LEGACY_CSS}"
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${LEGACY_JS}" >/dev/null
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${LEGACY_CSS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${LEGACY_JS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${LEGACY_CSS}" >/dev/null
           echo "MANTIQATIX_LEGACY_CATALOG_DEPLOY=PASS: ${LEGACY_URL}"
 
           PREVIEW_URL="${SITE_ROOT}/v6-preview/"
@@ -644,8 +687,8 @@ jobs:
           PREVIEW_CSS="$(grep -oE '/MantiqatiX/v6-preview/assets/[^" ]+\.css' <<<"${PREVIEW_HTML}" | head -n 1)"
           test -n "${PREVIEW_JS}"
           test -n "${PREVIEW_CSS}"
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${PREVIEW_JS}" >/dev/null
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${PREVIEW_CSS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${PREVIEW_JS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${PREVIEW_CSS}" >/dev/null
           echo "MANTIQATIX_V6_PREVIEW_ALIAS_DEPLOY=PASS: ${PREVIEW_URL}"
 
           for route in "preview/" "smm.html"; do
@@ -696,10 +739,10 @@ jobs:
           MANTIQUATIX_E2E_BASE_URL="${ROOT_URL}" \
           node apps/catalog-frontend/tests/activity-share-dialog.browser.e2e.mjs
 
-  # This PR-only smoke test validates the changed browser harness against the
-  # already deployed public origin without deploying or modifying Production.
+  # Manual diagnostic for a non-production ref only. The production deploy job
+  # performs the authoritative browser redirect check after publishing the new 404.html.
   deployed-origin-redirect-regression:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -714,6 +757,6 @@ jobs:
         run: /tmp/pages-redirect-playwright/node_modules/.bin/playwright install --with-deps chromium
       - name: Verify redirects on the currently deployed GitHub Pages site
         env:
-          PAGE_URL: https://MantiqatiX.github.io/MantiqatiX/
+          PAGE_URL: https://mantiqatix.github.io/MantiqatiX/
           PLAYWRIGHT_MODULE: /tmp/pages-redirect-playwright/node_modules/playwright/index.mjs
         run: node scripts/test-pages-deployed-case-redirect.mjs

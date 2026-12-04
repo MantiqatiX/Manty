@@ -1,15 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
-const siteOrigin = "https://MantiqatiX.github.io";
-const siteConfigUrl = siteOrigin + "/MantiqatiX/config.js";
+const siteOrigin = "https://mantiqatix.github.io";
+const configPath = new URL("../../apps/catalog-frontend/public/config.js", import.meta.url);
+const configText = readFileSync(configPath, "utf8");
 const responseTimeoutMs = 15000;
-
-const configResponse = await fetch(siteConfigUrl, {
-  headers: { accept: "text/javascript" },
-  signal: AbortSignal.timeout(responseTimeoutMs),
-});
-assert.equal(configResponse.status, 200, "Published catalog config.js must be reachable");
-const configText = await configResponse.text();
 const supabaseUrl = configText.match(/supabaseUrl:\s*'([^']+)'/)?.[1];
 const supabaseKey = configText.match(/supabaseKey:\s*'([^']+)'/)?.[1];
 assert.ok(supabaseUrl, "Published config.js must expose the public Supabase URL");

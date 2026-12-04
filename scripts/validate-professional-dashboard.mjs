@@ -125,6 +125,8 @@ assert.match(navbar, /canAccessProfessionalDashboard\(authSession\)/);
 assert.match(navbar, /setCurrentView\('professional_dashboard'\)/);
 
 assert.match(employeeManager, /readOnly\?: boolean/);
+assert.match(employeeManager, /حفظ حالة «دعوة» يسجل الموظف داخل النشاط فقط ولا يرسل بريدًا تلقائيًا/);
+assert.match(employeeManager, /لم يتم إرسال بريد دعوة تلقائي/);
 assert.match(employeeManager, /readOnly && <p className="rounded-xl border border-sky-200/);
 assert.match(merchantDashboard, /get\('merchantTab'\)/);
 assert.match(merchantDashboard, /'employees'/);
