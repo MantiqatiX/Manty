@@ -3,6 +3,18 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { isLiveReconciliationVerified, REQUIRED_RELEASE_MIGRATION_VERSIONS, REQUIRED_CORE_OBJECTS, REQUIRED_PAYMENT_CONTRACT_OBJECTS, REQUIRED_CONTROL_CENTER_OBJECTS, REQUIRED_MIGRATION_ALIASES } from "./production/live-reconciliation-contract.mjs";
 
+const recoveredLegalMigrationValidation = spawnSync(
+  process.execPath,
+  ["scripts/validate-recovered-phase30-legal-migrations.mjs"],
+  { encoding: "utf8" }
+);
+assert.equal(
+  recoveredLegalMigrationValidation.status,
+  0,
+  "recovered historical Phase 30 legal migrations must remain exact and present: " +
+    recoveredLegalMigrationValidation.stdout + recoveredLegalMigrationValidation.stderr
+);
+
 const source = fs.readFileSync("scripts/production/verify-production.mjs", "utf8");
 const rc117ImageRepairValidator = fs.readFileSync("scripts/validate-rc117-image-provenance-forward-repair.mjs", "utf8");
 const rc932Validator = fs.readFileSync("scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs", "utf8");
