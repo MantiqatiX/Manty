@@ -29,8 +29,8 @@ const dependentReleaseCountValidators = [
 ];
 for (const validatorPath of dependentReleaseCountValidators) {
   const validatorSource = fs.readFileSync(validatorPath, "utf8");
-  assert.ok(!validatorSource.includes("expected_migration_versions, 93"),
-    validatorPath + " must use the current 94-version migration manifest");
+  assert.ok(!validatorSource.includes("expected_migration_versions, 95"),
+    validatorPath + " must use the current 96-version migration manifest");
   assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=93"),
     validatorPath + " must not pin the superseded 91-version backup contract");
   assert.ok(!validatorSource.includes("93-version contract") && !validatorSource.includes("93 exact source migrations"),
@@ -137,6 +137,8 @@ const required = [
   "20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql",
   "20261125110000_rc926_provider_profile_confirmed_identity_strict_guard.sql",
   "20261125120000_rc927_digital_page_authenticated_identity_scope.sql",
+  "20261125130000_rc115_crm_business_scoped_reads.sql",
+  "20261125140000_rc116_crm_business_scoped_writes.sql",
   "20261126010000_rc928_catalog_profile_promotional_gallery_atomic_write.sql",
   "20261126020000_preserve_marketing_service_image_provenance.sql",
   "20261126030000_rc929_orders_confirmed_auth_claim_guard.sql",
@@ -148,7 +150,7 @@ const required = [
   "20261204020000_rc934_security_definer_search_path_pg_temp.sql",
   "20261204030000_rc935_mantigo_confirmed_auth_rpc_guard.sql"
 ];
-assert.equal(required.length, 94, "release gate must track all distinct required post-RC424 migration effects, including RC464B, both RC479 migrations, RC476–RC496, RC921–RC932, the RC117 image-provenance repair, and both Dec 3 registry-helper migrations and RC933/RC934 P0 forward repairs");
+assert.equal(required.length, 96, "release gate must track all distinct required post-RC424 migration effects, including RC115/RC116 CRM provider boundaries, RC464B, both RC479 migrations, RC476–RC496, RC921–RC932, the RC117 image-provenance repair, both Dec 3 registry-helper migrations and RC933/RC934/RC935 P0 forward repairs");
 const requiredTimestamps = required.map(name => name.slice(0, 14));
 assert.deepEqual(requiredTimestamps, [...requiredTimestamps].sort(), "required migration list must be ordered by immutable timestamp, not RC number");
 assert.deepEqual(requiredTimestamps, REQUIRED_RELEASE_MIGRATION_VERSIONS, "live ledger contract must cover the exact migration versions enforced by the verifier");
@@ -169,7 +171,7 @@ assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc933-platform-a
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc934-security-definer-search-path.mjs"), "full forward replay must execute RC934 source validation");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc935-confirmed-auth-rpc-guard.mjs"), "full forward replay must execute RC935 confirmed-Auth source validation");
 assert.ok(rc935Validator.includes("all 23 original function bodies") && rc935Validator.includes("CONFIRMED_AUTH_REQUIRED"), "RC935 must pin all 23 function bodies and the confirmed-Auth guard contract");
-assert.ok(backupRunbookValidator.includes("94 exact migration versions") && backupRunbookValidator.includes("92 exact required IDs remain missing"), "backup/runbook validator must enforce the current 94-version contract");
+assert.ok(backupRunbookValidator.includes("96 exact migration versions") && backupRunbookValidator.includes("94 exact required IDs remain missing"), "backup/runbook validator must enforce the current 96-version contract");
 assert.ok(rc935Validator.includes("RC935_REQUIRES_RC933") && rc935Validator.includes("all 23 original function bodies"), "RC935 validator must pin confirmed-auth RPC source changes");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-production-backup-runbook-current.mjs"), "full forward replay must execute the current backup/runbook release gate");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs"), "full forward replay must run the RC932 source validator");
