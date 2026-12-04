@@ -5,14 +5,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const demoKey = 'sb_publishable_demo_preview_build_test_only';
+const demoKey = `e30.${Buffer.from(JSON.stringify({ role: 'anon', ref: 'lkijdgqanbqjudiducjt' })).toString('base64url')}.test-signature`;
 const env = {
   ...process.env,
   VERCEL_ENV: 'preview',
   VITE_BASE_PATH: '/',
   VITE_MANTIQATIX_RUNTIME: 'demo',
   VITE_SUPABASE_URL: 'https://lkijdgqanbqjudiducjt.supabase.co',
-  VITE_SUPABASE_PUBLISHABLE_KEY: demoKey,
+  VITE_SUPABASE_ANON_KEY: demoKey,
 };
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
