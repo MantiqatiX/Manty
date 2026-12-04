@@ -28,6 +28,27 @@ export function validateFinancialJournalBoundary(source) {
     "Financial journal actor must come from the verified Auth user.",
   );
 
+  requireMatch(
+    /async function readBoundedBody[\s\S]*?req\.body\?\.getReader\(\)/,
+    "Financial journal must stream the request body instead of buffering it unbounded.",
+  );
+  requireMatch(
+    /totalBytes \+= value\.byteLength[\s\S]*?totalBytes > maxBytes/,
+    "Financial journal must enforce the byte limit while streaming, including chunked bodies.",
+  );
+  requireMatch(
+    /readBoundedBody\(req, 65536\)/,
+    "Financial journal must apply the 64 KiB request-body limit before JSON parsing.",
+  );
+  requireMatch(
+    /TextDecoder\("utf-8", \{ fatal: true \}\)/,
+    "Financial journal must reject invalid UTF-8.",
+  );
+  if (/req\.json\(\)/.test(source)) {
+    errors.push("Financial journal must not parse an unbounded request body with req.json().");
+  }
+
+
   if (/Access-Control-Allow-Origin["']?\s*:\s*["']\*["']/.test(source)) {
     errors.push("Financial journal must not use wildcard CORS.");
   }
