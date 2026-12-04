@@ -1,5 +1,5 @@
 -- Behavioral acceptance for the exact live Dec-3 helper migrations.
--- Run only after the disposable fixture and both migrations.
+-- Run only after the disposable fixture, both exact live migrations, and the RC945 strict-claim repair.
 DO $metadata$
 BEGIN
   IF NOT EXISTS (
@@ -80,6 +80,19 @@ BEGIN
   PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000004","is_anonymous":true}',true);
   IF public.mnty_is_registered_platform_admin() OR public.mnty_can_platform_admin() THEN
     RAISE EXCEPTION 'P0_ANONYMOUS_AUTH_USER_GRANTED_PLATFORM_ROOT';
+  END IF;
+
+  -- A registry-listed identity without an explicit is_anonymous=false claim fails closed.
+  PERFORM set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001"}',true);
+  IF public.mnty_is_registered_platform_admin() OR public.mnty_can_platform_admin() THEN
+    RAISE EXCEPTION 'P0_MISSING_ANONYMOUS_CLAIM_GRANTED_PLATFORM_ROOT';
+  END IF;
+
+  -- Explicit confirmed Auth identity remains authorized when registry-listed.
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","is_anonymous":false}',true);
+  IF NOT public.mnty_is_registered_platform_admin() OR NOT public.mnty_can_platform_admin() THEN
+    RAISE EXCEPTION 'P0_CONFIRMED_PLATFORM_ROOT_DENIED_AFTER_STRICT_CLAIM_REPAIR';
   END IF;
 
   -- Missing identity fails closed.
