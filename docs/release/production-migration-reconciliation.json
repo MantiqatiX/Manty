@@ -8601,5 +8601,39 @@
     "hard_rule": "Do not enable Paymob or display successful payment until provider authorization, webhook settlement and refund lifecycle are verified.",
     "issue": "https://github.com/MantiQatiX/Manty/issues/1260",
     "safety": "Read-only source review only; no orders, payments, Edge deployment or Production database writes."
+  },
+  "order_create_edge_source_parity_20261204": {
+    "checked_at": "2026-12-04",
+    "production": {
+      "function": "order-create",
+      "status": "ACTIVE",
+      "version": 12,
+      "verify_jwt": true,
+      "source_sha256": "621789411afaa2e4d71e0880cdb13b416c1118a2cd17960f61804d3b1302ec20",
+      "source_bytes": 12800,
+      "allowed_origin": "https://mantiqatix.github.io"
+    },
+    "branch_candidate": {
+      "branch": "audit/p1-backend-live-recheck-20261203",
+      "path": "supabase/functions/order-create/index.ts",
+      "blob_sha": "0973876b5bb0199ea7549ac96c181ec601688d86",
+      "source_bytes": 14579,
+      "allowed_origin": "https://mantiqatix.github.io",
+      "forwards_verified_bearer_to_user_client": true,
+      "service_role_used_for_rpc": false
+    },
+    "comparison": {
+      "exact_byte_parity": false,
+      "origin_aligned": true,
+      "known_candidate_hardening": [
+        "bounded streaming request body",
+        "strict JSON and metadata validation",
+        "branch-scoped membership check",
+        "user-JWT RPC call"
+      ],
+      "semantic_parity": "PENDING",
+      "production_deployment": "NOT_AUTHORIZED"
+    },
+    "safety": "Live Edge source was retrieved read-only. No Edge deployment, order, payment, or database write was performed."
   }
 }
