@@ -31,6 +31,18 @@ This appears to be an intentional public ad-discovery contract. Do not revoke it
 - Three non-empty-search_path functions without direct Auth references were identified for targeted review: `mnty_can(...)`, `preview_commission_backend(...)`, and `upsert_catalog_item_and_price_backend(...)`. Their delegated routines were inspected: `mnty_active_membership` binds membership to `auth.uid()`; `assert_financial_membership` binds to `auth.uid()` and active tenant finance roles but does not itself bind business/branch scope; catalog item and price upserts independently bind actor identity and tenant/business/branch membership.
 - `preview_commission_backend` remains a known branch-scope blocker; RC467 is the source-side candidate and is not certified deployed.
 
+## RLS anonymous-session policy census
+
+A second read-only catalog query counted **487 public-schema policies**:
+- 485 target the `authenticated` role.
+- 19 target `anon` or `public` (some policies overlap with authenticated).
+- 285 authenticated policies contain an `is_anonymous` predicate in `qual` or `with_check`.
+- 200 authenticated policies contain no direct `is_anonymous` predicate.
+
+This is a syntax census, not an exploit count. A policy may still be actor-bound through `auth.uid()`, active membership, owner identity, or a delegated registry helper. Conversely, anonymous Auth users receive an `auth.uid()`, so an owner/membership predicate alone is not a confirmed-user check. Public-read policies must remain intact where intentional.
+
+Targeted policy read-back found missing-claim guards on private/order/finance families including `fashion_orders`, `restaurant_orders`, `restaurant_inventory`, `commission_rules`, `journal_entries`, `payment_events`, and `payment_intents`. Platform root policies on `digital_pages`, `mantigo_financial_config`, and `mantigo_rate_limit_config` depend on the registry-backed `mnty_can_platform_admin()`; RC945/RC946 provide the strict wrapper source repair. Do not apply a blanket policy rewrite: preserve the separate public `digital_pages_public_read` policy and other intended public contracts.
+
 ## Auth configuration
 
 Supabase Security Advisor confirms leaked-password protection is disabled. The connected Supabase action set available in this execution supports database, migration, Edge Function, project and branch operations, but does not expose the Auth password-security setting. No database workaround was attempted because this is an Auth project configuration, not a safe SQL substitute.
