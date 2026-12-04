@@ -80,6 +80,16 @@ export const REQUIRED_MIGRATION_ALIASES = [
     target_ledger_version: "20261101140105",
     evidence_type: "EXACT_STATEMENT_ALIAS",
   },
+  {
+    source_version: "20261126010000",
+    target_ledger_version: "20261130214332",
+    evidence_type: "EXACT_STATEMENT_ALIAS",
+  },
+  {
+    source_version: "20261126030000",
+    target_ledger_version: "20261130214439",
+    evidence_type: "EXACT_STATEMENT_ALIAS",
+  },
 ];
 
 export const REQUIRED_CORE_OBJECTS = [
@@ -192,11 +202,50 @@ const RC450_VERSION = "20261010180000_rc450_financial_journal_service_role_bound
 const FINANCIAL_JOURNAL_BACKEND_SIGNATURE = "post_financial_journal_backend(uuid,jsonb,jsonb)";
 const RC451_VERSION = "20261010200000";
 const RC463_VERSION = "20261031100000";
+const REQUIRED_PHASE30_LEGAL_MIGRATIONS = [
+  { version: "20260921114304", name: "phase30_legal_agreements_engine" },
+  { version: "20260921114319", name: "phase30_legal_publish_and_gates" },
+  { version: "20260921114713", name: "phase30_legal_business_gate" },
+  { version: "20260921114719", name: "phase30_legal_commission_referral_gates" },
+  { version: "20260921114727", name: "phase30_legal_audit_bridge" },
+  { version: "20260921114819", name: "phase30_legal_cms_grants" },
+  { version: "20260921114827", name: "phase30_legal_auto_enforcement" },
+  { version: "20260921114906", name: "phase30_legal_consent_backend" },
+  { version: "20260921114950", name: "phase30_legal_function_acl_hardening" },
+  { version: "20260921115022", name: "phase30_legal_advisor_hardening" },
+  { version: "20260921115043", name: "phase30_legal_function_search_path" },
+  { version: "20260921141517", name: "phase30_legal_private_rbac_helper" },
+  { version: "20260921141524", name: "phase30_legal_assert_private_admin" },
+  { version: "20260921141547", name: "phase30_legal_rpc_edge_only" },
+  { version: "20260921141641", name: "phase30_legal_edge_actor_hardening" },
+  { version: "20260921141809", name: "phase30_legal_assert_explicit_admin" },
+  { version: "20260921152539", name: "phase30_1_legal_cms_hardening" },
+  { version: "20260921152646", name: "phase30_2_legal_anonymous_boundary" },
+];
 
 export function isLiveReconciliationVerified(reconciliation) {
   if (!reconciliation || typeof reconciliation !== "object") return false;
 
   const ledger = reconciliation.required_release_migration_ledger_check;
+  const historicalRecovery = reconciliation.recovered_historical_migrations;
+  const historicalEntries = Array.isArray(historicalRecovery?.entries) ? historicalRecovery.entries : [];
+  const historicalRecoveryPassed =
+    historicalRecovery?.status === "EXACT_STORED_STATEMENTS_18_OF_18" &&
+    historicalRecovery.expected_count === REQUIRED_PHASE30_LEGAL_MIGRATIONS.length &&
+    historicalRecovery.exact_statement_recoveries === REQUIRED_PHASE30_LEGAL_MIGRATIONS.length &&
+    historicalRecovery.source_files_matching_stored_statements === REQUIRED_PHASE30_LEGAL_MIGRATIONS.length &&
+    historicalRecovery.original_migration_file_byte_parity_verified === false &&
+    historicalRecovery.production_history_rewritten === false &&
+    historicalRecovery.production_migrations_replayed === false &&
+    historicalEntries.length === REQUIRED_PHASE30_LEGAL_MIGRATIONS.length &&
+    REQUIRED_PHASE30_LEGAL_MIGRATIONS.every(required =>
+      historicalEntries.some(entry =>
+        entry?.version === required.version &&
+        entry?.name === required.name &&
+        entry?.source_file === `supabase/migrations/${required.version}_${required.name}.sql` &&
+        entry?.exact_statement_match === true
+      )
+    );
   const objects = reconciliation.required_release_object_presence_check;
   const edgeParity = reconciliation.critical_edge_function_source_parity_check;
   const finance = reconciliation.financial_journal_runtime_prerequisite_check;
@@ -313,6 +362,7 @@ export function isLiveReconciliationVerified(reconciliation) {
     missingVersions !== null &&
     missingVersions.length === 0 &&
     requiredMigrationAliasesResolved &&
+    historicalRecoveryPassed &&
     qadamCatalogFollowupPassed &&
 
     // RC451 must leave the intentionally public discovery boundary intact while hardening search_path.

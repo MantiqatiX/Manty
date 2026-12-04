@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const allowedOrigin = "https://MantiqatiX.github.io";
+const allowedOrigin = "https://mantiqatix.github.io";
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -277,7 +277,16 @@ Deno.serve(async (req: Request) => {
   const totalAmount = subtotal + tax;
   if (!Number.isFinite(totalAmount)) return json({ error: "INVALID_SERVER_TOTAL" }, 500);
 
-  const { data, error } = await admin.rpc("create_order_backend", {
+  // The database RPC binds p_customer_id to auth.uid(). Keep privileged
+  // catalog/business reads on the service client, but invoke the mutation with
+  // the verified end-user JWT so PostgreSQL sees the real authenticated actor.
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  if (!anonKey) return json({ error: "SERVER_AUTH_CONFIGURATION_MISSING" }, 500);
+  const userClient = createClient(url, anonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data, error } = await userClient.rpc("create_order_backend", {
     p_order_id: body.orderId,
     p_tenant_id: body.tenantId,
     p_business_id: body.businessId,

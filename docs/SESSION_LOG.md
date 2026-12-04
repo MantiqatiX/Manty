@@ -4601,3 +4601,64 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Read-only deployed Edge source inspection found the live `health` function is ACTIVE v3 and returns unauthenticated runtime-only status. Main source is DB-aware and token-protected; deploy parity remains outstanding.
 - **Next owner dependency:** configure the same high-entropy token in GitHub Actions and Supabase Edge Function Secrets; deploy the reviewed health source; verify the authenticated service-role database result; rerun the monitor.
 - **Safety:** no Production DB/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement, or business/customer-data mutation occurred. Full platform remains BLOCKED / NOT CERTIFIED.
+
+---
+
+## 2026-12-03 — P1 backend live recheck
+
+- [x] Reconnected read-only to active Production and isolated DEMO Supabase projects. Production ledger: 328 rows through `20261203195847`; DEMO ledger: 17 rows through `20261203193922`.
+- [x] Intersected the canonical 89 required source migration IDs against all 328 Production rows: 0/89 exact IDs found. This is an identity mismatch, not proof that all physical effects are absent; alias and object-effect reconciliation remains open.
+- [x] Verified registry-backed platform-admin helper definitions in both environments (SECURITY DEFINER, empty search_path, explicit non-anonymous identity and private registry membership).
+- [x] Compared current-main and deployed catalog Edge entrypoints; `catalog-admin`, `catalog-platform-admin`, `public-catalog`, and `public-catalog-directory` are all byte-different.
+- [x] Compared additional Production Edge functions: `order-create` v12, `order-status-update` v7, `financial-journal` v4 and `paymob-webhook` v11; all are byte-different from current main. Semantic diff and coordinated release review remain open.
+- [x] Traced priced catalog writes: frontend calls `ITEM_PRICE_UPSERT`; deployed Production/DEMO catalog-admin returns 503 for that action. Separate `ITEM_DETAILS_UPDATE`/`PRICE_UPSERT` handlers are not wired to the current frontend. Keep writes fail-closed until a reviewed atomic metadata-preserving item+price contract and tests exist.
+- [x] Confirmed five Realtime publication tables in both environments. `sync_logs` exists, but no dedicated offline/outbox/replay RPC or outbox table was found in the inspected public schema/function inventory.
+- [x] Captured Security Advisor counts and reviewed the DEMO private bootstrap ledger's direct grants; no broad grant/policy change was made.
+- [x] Rechecked RC486 physical effects in Production: unique scope/version index is present as `catalog_item_prices_scope_version_uidx`; no NULL versions or duplicate groups; advisory lock precedes MAX(version). The live function nevertheless remains `search_path=public` with legacy admin predicate and no strict anonymous-session guard, so the full RC923/RC925 source contract is not live.
+- [x] Reconciled uploaded AI Studio R7 ZIP: wrong Supabase project ref, local JSON authority, unauthenticated sync/pull handlers using a service-role-capable key path, predictable default secrets and 7-table SQL vs 11/24-table docs. Rejected R7 backend/migration for production reuse; selective UI/assets comparison only.
+- [ ] Complete exact migration alias/physical-effect crosswalk, semantic Edge diffs, PostgreSQL 17 order/catalog contract tests, function-by-function ACL review, and offline outbox design.
+- [ ] PR #1245 is open and now contains recovered SQL source artifacts plus a candidate forward migration and PostgreSQL 17 tests; exact-head checks are not green yet. Do not merge until the new security workflow, migration uniqueness/collision checks and migration replay pass.
+- **Safety:** live database inspection remained read-only. Candidate migration source was authored only in the PR branch; no Production SQL writes, migrations, grants/RLS, Auth settings, Storage, Edge deployment, payments, wallet, settlement, or application-data mutation occurred.
+- [x] Aligned the current-main `order-status-update` Edge entrypoint with deployed Production v7: `auth.getUser` validates the token, input is bounded/allowlisted, and RPC uses the user's Bearer JWT through the anon/publishable client. Static validator and dedicated PG17 workflow now pin this caller contract. No Edge deployment performed. Production remains BLOCKED / NOT CERTIFIED.
+
+### P1 follow-up — live migration source recovery and order-status authorization (2026-12-03)
+
+- [x] Recovered 11 later Production migration statements missing from current main into exact versioned `supabase/migrations/` source paths. Each of the 11 restored SQL files was re-fetched and compared character-for-character with the corresponding live `supabase_migrations.schema_migrations.statements` value (11/11 exact).
+- [x] Confirmed two further live ledger rows are exact aliases of already-existing sources: RC928 `20261126010000` → live `20261130214332`; RC929 `20261126030000` → live `20261130214439`. Do not replay or synthesize duplicate rows for these aliases.
+- [x] Recorded the source-comment dependency mismatch in the final registry helper migration: `20261203195847` comments on a dependency version `20261203153000` that is not in the live ledger; the immediately preceding live guard row is `20261203195838`. Preserve exact recovered SQL and resolve the dependency documentation during a reviewed follow-up, not by rewriting applied history.
+- [x] Recovered migration source statements are outside the existing 89-ID release contract; exact required migration intersection remains 0/89. This does not change the physical-effect reconciliation requirement.
+- [x] Added candidate forward repair `20261203210000_order_status_update_permission_enforcement.sql` plus disposable PostgreSQL 17 fixture, adversarial integration tests, static validator and dedicated workflow. It restores top-level and nested ORDERS write/read-only checks lost by the later live status RPC replacement, strict confirmed-user JWT binding, exact business/branch scope, pending-only customer cancellation, paid-order guard, reason length and status-history insert.
+- [x] Tightened scoped OWNER/ADMIN checks: only fully unscoped memberships (both business_id and branch_id NULL) remain tenant-wide; any partially/business-scoped OWNER/ADMIN and operational membership must match both order business and exact branch. Added a negative test for a branch-only OWNER trying to cross into another business, and a positive test for an exact business+branch OWNER.
+- [ ] Dedicated PostgreSQL 17 behavioral workflow must pass before source acceptance; static source checks alone are insufficient. Do not apply the candidate migration to Production or deploy Edge functions from this PR.
+- **Safety:** 11 source artifacts were reconstructed from read-only live SQL statements and added to the candidate branch; candidate forward migration/test source only. No live Production migration, SQL write, GRANT/RLS/Auth change, Edge deployment, payment or business-data mutation occurred.
+
+### P1 follow-up — deployed order-status source parity correction (2026-12-03)
+
+- [x] The current-main order-status Edge source initially differed from Production v7 (1,979 vs 3,190 bytes) and called the RPC through the service-role client. Replaced the branch source with the exact deployed v7 caller contract: validate user token with `auth.getUser`, validate body size/UUID/tenant/status/reason, and invoke the RPC using the user's JWT through the anon/publishable client.
+- [x] Added static assertions and a workflow path trigger for the Edge caller. The order-status entrypoint is byte-aligned in this branch with Production v7; no Edge deployment was performed.
+- [ ] Seven other Production catalog/order/payment/finance entrypoints remain byte-different from current main and need semantic review.
+- [x] Hardened the candidate Orders permission parser against malformed JSON shapes and non-Boolean object write flags; the array parser is now type-safe. Added a malformed-scalar fixture and denial test. PostgreSQL 17 workflow remains queued; no runtime pass is claimed.
+
+- [x] Corrected `order-create` RPC actor binding: verified user's Bearer JWT now reaches `create_order_backend` through the anon/publishable-key client. The service-role client is retained for server-side verification and read-only catalog/pricing queries. Live Production RPC ACL confirms authenticated EXECUTE, anon denied and `auth.uid() = p_customer_id` guard. Added static assertions and workflow trigger for the Edge source.
+- [ ] Dedicated PostgreSQL 17 and exact-head CI remain queued; no test or deployment pass is claimed.
+
+
+
+### P1 follow-up — create-order direct RPC confirmed identity (2026-12-03)
+
+- [x] Re-read Production `create_order_backend`: SECURITY DEFINER, `search_path=public`, authenticated/service_role EXECUTE, anon denied, `auth.uid() = p_customer_id`; explicit `is_anonymous=false` was not present in the RPC body.
+- [x] Added forward-only source candidate `20261203211000_require_confirmed_auth_for_create_order_backend.sql`, setting empty search_path, requiring an explicit confirmed Auth claim and qualifying `extensions.digest`.
+- [x] Added disposable PostgreSQL 17 fixture/integration suite, static validator and dedicated CI workflow. Static source checks passed; PostgreSQL 17 behavioral CI remains pending.
+- [ ] Do not apply to Production until exact-head CI, chronological replay, encrypted backup/restore and coordinated release gates pass. No Production mutation or Edge deployment occurred.
+
+
+## 2026-12-04 — exact Phase 30 legal migration recovery
+
+Read-only Production ledger recovery completed for 18 September 2026 Phase 30 legal migration statements. Original SQL was read from `supabase_migrations.schema_migrations.statements[1]`, restored to `supabase/migrations/`, and compared character-for-character with the stored statement (18/18). Added manifest evidence, a source validator, and release-gate checks. No SQL was replayed and no Production/DEMO state was changed.
+
+The post-RC424 migration gate remains blocked: JSON declares 96 required versions, static contract and validator declare 89, and 94/96 are absent from the live ledger. This discrepancy is recorded for reconciliation; no IDs or filenames were guessed.
+
+
+## 2026-12-04 — broader migration provenance inventory
+
+A read-only comparison of all 328 Production migration ledger rows against 290 files in the deployment repository found 67 exact version+name matches, 3 same-version/different-name alias candidates, and 258 live rows with no source file for their version (247 single stored statements, 11 multi-statement arrays). Another 220 tracked migration files have version IDs absent from the current Production ledger. The 18 Phase 30 files recovered earlier are exact copies of stored SQL statement text, not proof of original developer-authored comments/formatting. Full source provenance remains blocked.

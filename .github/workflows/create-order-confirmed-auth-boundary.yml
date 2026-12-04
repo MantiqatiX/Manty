@@ -1,0 +1,61 @@
+name: Create Order Confirmed Auth Boundary
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "supabase/migrations/20261203211000_require_confirmed_auth_for_create_order_backend.sql"
+      - "supabase/tests/create_order_confirmed_auth_fixture.sql"
+      - "supabase/tests/create_order_confirmed_auth_integration.sql"
+      - "supabase/functions/order-create/index.ts"
+      - "scripts/validate-create-order-confirmed-auth.mjs"
+      - ".github/workflows/create-order-confirmed-auth-boundary.yml"
+  push:
+    branches: ["main", "audit/p1-backend-live-recheck-20261203"]
+    paths:
+      - "supabase/migrations/20261203211000_require_confirmed_auth_for_create_order_backend.sql"
+      - "supabase/tests/create_order_confirmed_auth_fixture.sql"
+      - "supabase/tests/create_order_confirmed_auth_integration.sql"
+      - "supabase/functions/order-create/index.ts"
+      - "scripts/validate-create-order-confirmed-auth.mjs"
+      - ".github/workflows/create-order-confirmed-auth-boundary.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  create-order-confirmed-auth-boundary-postgres17:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mantiqatix_create_order_auth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mantiqatix_create_order_auth_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate static confirmed-auth contract
+        run: node scripts/validate-create-order-confirmed-auth.mjs
+      - name: Apply disposable PostgreSQL fixture, forward migration and behavioral checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/create_order_confirmed_auth_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261203211000_require_confirmed_auth_for_create_order_backend.sql "$pg_container:/tmp/migration.sql"
+          docker cp supabase/tests/create_order_confirmed_auth_integration.sql "$pg_container:/tmp/integration.sql"
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_create_order_auth_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_create_order_auth_test -v ON_ERROR_STOP=1 -f /tmp/migration.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_create_order_auth_test -v ON_ERROR_STOP=1 -f /tmp/integration.sql

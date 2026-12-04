@@ -1,29 +1,43 @@
-name: Financial Journal Schema Prerequisites
+name: Financial Journal RC449A and RC450 Boundary
 
 on:
   pull_request:
+    branches: ["main"]
     paths:
       - "supabase/migrations/20261010175000_rc449a_financial_journal_schema_prerequisites.sql"
+      - "supabase/migrations/20261010180000_rc450_financial_journal_service_role_boundary.sql"
       - "supabase/tests/rc449a_financial_journal_schema_fixture.sql"
       - "supabase/tests/rc449a_financial_journal_schema_integration.sql"
+      - "supabase/tests/rc450_financial_journal_fixture.sql"
+      - "supabase/tests/rc450_financial_journal_integration.sql"
+      - "supabase/functions/financial-journal/index.ts"
       - "scripts/validate-financial-journal-schema-prerequisites.mjs"
+      - "scripts/validate-financial-journal-service-role.mjs"
       - ".github/workflows/financial-journal-schema-prerequisites.yml"
   push:
-    branches: [main]
+    branches: ["main", "audit/p1-backend-live-recheck-20261203"]
     paths:
       - "supabase/migrations/20261010175000_rc449a_financial_journal_schema_prerequisites.sql"
+      - "supabase/migrations/20261010180000_rc450_financial_journal_service_role_boundary.sql"
       - "supabase/tests/rc449a_financial_journal_schema_fixture.sql"
       - "supabase/tests/rc449a_financial_journal_schema_integration.sql"
+      - "supabase/tests/rc450_financial_journal_fixture.sql"
+      - "supabase/tests/rc450_financial_journal_integration.sql"
+      - "supabase/functions/financial-journal/index.ts"
       - "scripts/validate-financial-journal-schema-prerequisites.mjs"
+      - "scripts/validate-financial-journal-service-role.mjs"
       - ".github/workflows/financial-journal-schema-prerequisites.yml"
 
+permissions:
+  contents: read
+
 jobs:
-  schema-prerequisites-postgres:
+  financial-journal-boundary-postgres17:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: mantiqatix_rc449a_schema_test
@@ -35,21 +49,36 @@ jobs:
           --health-timeout 5s
           --health-retries 12
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Static schema prerequisite contract
-        run: node scripts/validate-financial-journal-schema-prerequisites.mjs
-      - name: Apply legacy fixture, forward migration, and backfill tests
+      - name: Validate RC449A schema and RC450 service-role contracts
+        run: |
+          node scripts/validate-financial-journal-schema-prerequisites.mjs
+          node scripts/validate-financial-journal-service-role.mjs
+      - name: Apply RC449A on a disposable legacy-schema database
         shell: bash
         run: |
           set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           test -n "$pg_container"
-          docker cp supabase/tests/rc449a_financial_journal_schema_fixture.sql "$pg_container:/tmp/fixture.sql"
-          docker cp supabase/migrations/20261010175000_rc449a_financial_journal_schema_prerequisites.sql "$pg_container:/tmp/migration.sql"
-          docker cp supabase/tests/rc449a_financial_journal_schema_integration.sql "$pg_container:/tmp/test.sql"
-          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc449a_schema_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
-          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc449a_schema_test -v ON_ERROR_STOP=1 -f /tmp/migration.sql
-          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc449a_schema_test -v ON_ERROR_STOP=1 -f /tmp/test.sql
+          docker cp supabase/tests/rc449a_financial_journal_schema_fixture.sql "$pg_container:/tmp/rc449a-fixture.sql"
+          docker cp supabase/migrations/20261010175000_rc449a_financial_journal_schema_prerequisites.sql "$pg_container:/tmp/rc449a-migration.sql"
+          docker cp supabase/tests/rc449a_financial_journal_schema_integration.sql "$pg_container:/tmp/rc449a-integration.sql"
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc449a_schema_test -v ON_ERROR_STOP=1 -f /tmp/rc449a-fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc449a_schema_test -v ON_ERROR_STOP=1 -f /tmp/rc449a-migration.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc449a_schema_test -v ON_ERROR_STOP=1 -f /tmp/rc449a-integration.sql
+      - name: Apply RC450 and run financial journal authorization and ledger integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker exec "$pg_container" createdb -U postgres mantiqatix_rc450_service_role_test
+          docker cp supabase/tests/rc450_financial_journal_fixture.sql "$pg_container:/tmp/rc450-fixture.sql"
+          docker cp supabase/migrations/20261010180000_rc450_financial_journal_service_role_boundary.sql "$pg_container:/tmp/rc450-migration.sql"
+          docker cp supabase/tests/rc450_financial_journal_integration.sql "$pg_container:/tmp/rc450-integration.sql"
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc450_service_role_test -v ON_ERROR_STOP=1 -f /tmp/rc450-fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc450_service_role_test -v ON_ERROR_STOP=1 -f /tmp/rc450-migration.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc450_service_role_test -v ON_ERROR_STOP=1 -f /tmp/rc450-integration.sql
