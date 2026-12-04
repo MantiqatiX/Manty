@@ -39,6 +39,23 @@ jobs:
       - name: Install frontend dependencies
         working-directory: apps/catalog-frontend
         run: npm ci --no-audit --no-fund
+      - name: Report dependency advisories and block high-risk runtime dependencies
+        working-directory: apps/catalog-frontend
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > "$RUNNER_TEMP/mantiqatix-npm-audit.json"
+          audit_exit=$?
+          set -e
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const report = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            console.log("NPM_AUDIT_COUNTS=" + JSON.stringify(report.metadata?.vulnerabilities || {}));
+            for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+              console.log("NPM_AUDIT_PACKAGE=" + name + "; severity=" + item.severity + "; direct=" + item.isDirect + "; fixAvailable=" + JSON.stringify(item.fixAvailable));
+            }
+          ' "$RUNNER_TEMP/mantiqatix-npm-audit.json"
+          npm audit --omit=dev --audit-level=high
       - name: Test Vercel preview runtime isolation
         working-directory: apps/catalog-frontend
         run: node --test scripts/vercel-preview-runtime.test.mjs
