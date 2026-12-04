@@ -35,7 +35,7 @@ jobs:
           grep -Fq "https://mantiqatix.github.io" src/App.tsx
           grep -Fq "toLowerCase()" src/App.tsx
           ! grep -Fq "https://MantiqatiX.github.io" src/App.tsx
-          VITE_BASE_PATH=/MantiqatiX/ npm run build
+          VITE_BASE_PATH=/MantiqatiX/ VITE_CANONICAL_BASE_PATH=/MantiqatiX/ npm run build
           test -s dist/404.html
           test -s dist/config.js
           grep -Fq '<script src="/MantiqatiX/config.js"></script>' dist/index.html
@@ -45,11 +45,11 @@ jobs:
           test -s "${RUNNER_TEMP}/mantiqatix-catalog-root-build/index.html"
           grep -q '/MantiqatiX/assets/' "${RUNNER_TEMP}/mantiqatix-catalog-root-build/index.html"
           # Vercel serves this same app at the domain root; the public config must follow Vite's base path.
-          VITE_BASE_PATH=/ npm run build
+          VITE_BASE_PATH=/ VITE_CANONICAL_BASE_PATH=/ npm run build
           test -s dist/config.js
           grep -Fq '<script src="/config.js"></script>' dist/index.html
           ! grep -Fq '<script src="/MantiqatiX/config.js"></script>' dist/index.html
-          VITE_BASE_PATH=/MantiqatiX/legacy/ npm run build
+          VITE_BASE_PATH=/MantiqatiX/legacy/ VITE_CANONICAL_BASE_PATH=/MantiqatiX/ npm run build
           test -s dist/index.html
           test -s dist/config.js
           test -d dist/assets
