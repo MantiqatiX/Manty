@@ -78,10 +78,12 @@ const expected = [
   }
 ];
 
-assert.equal(recovery?.status, "EXACT_18_OF_18");
+assert.equal(recovery?.status, "EXACT_STORED_STATEMENTS_18_OF_18");
 assert.equal(recovery?.expected_count, expected.length);
-assert.equal(recovery?.exact_source_matches, expected.length);
+assert.equal(recovery?.exact_statement_recoveries, expected.length);
 assert.equal(recovery?.missing, 0);
+assert.equal(recovery?.source_files_matching_stored_statements, expected.length);
+assert.equal(recovery?.original_migration_file_byte_parity_verified, false);
 assert.equal(recovery?.production_history_rewritten, false);
 assert.equal(recovery?.production_migrations_replayed, false);
 assert.equal(recovery?.included_in_post_rc424_release_gate, false);
@@ -109,4 +111,4 @@ assert.ok(
   "September 2026 historical baseline must remain separate from the post-RC424 release migration list"
 );
 
-console.log("PASS recovered historical phase30 legal migrations: 18/18 source files present with exact-match evidence");
+console.log("PASS recovered historical phase30 legal migrations: 18/18 stored SQL statements preserved exactly; original file formatting parity not claimed");
