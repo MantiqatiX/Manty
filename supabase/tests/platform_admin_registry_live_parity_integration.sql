@@ -20,6 +20,13 @@ BEGIN
     RAISE EXCEPTION 'P0_COMPAT_HELPER_MUST_BE_SECURITY_DEFINER_WITH_EMPTY_SEARCH_PATH';
   END IF;
 
+  IF pg_catalog.pg_get_functiondef('public.mnty_can_platform_admin()'::regprocedure)
+       NOT ILIKE '%SELECT public.mnty_is_registered_platform_admin()%'
+     OR pg_catalog.pg_get_functiondef('public.mnty_can_platform_admin()'::regprocedure)
+       ILIKE '%FROM private.platform_admins%' THEN
+    RAISE EXCEPTION 'P0_COMPAT_HELPER_MUST_DELEGATE_TO_STRICT_REGISTRY_HELPER';
+  END IF;
+
   IF has_table_privilege('anon','private.platform_admins','SELECT')
      OR has_table_privilege('authenticated','private.platform_admins','SELECT')
      OR has_table_privilege('anon','private.platform_admins','INSERT')
