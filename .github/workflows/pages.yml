@@ -39,6 +39,7 @@ jobs:
           test -s dist/404.html
           test -s dist/config.js
           grep -Fq '<script src="/MantiqatiX/config.js"></script>' dist/index.html
+          grep -Fq 'href="https://mantiqatix.github.io/MantiqatiX/"' dist/index.html
           node ../../scripts/test-pages-case-redirect.mjs
           mkdir -p "${RUNNER_TEMP}/mantiqatix-catalog-root-build"
           cp -a dist/. "${RUNNER_TEMP}/mantiqatix-catalog-root-build/"
@@ -48,6 +49,7 @@ jobs:
           VITE_BASE_PATH=/ VITE_CANONICAL_BASE_PATH=/ npm run build
           test -s dist/config.js
           grep -Fq '<script src="/config.js"></script>' dist/index.html
+          grep -Fq 'href="https://mantiqatix.github.io/"' dist/index.html
           ! grep -Fq '<script src="/MantiqatiX/config.js"></script>' dist/index.html
           VITE_BASE_PATH=/MantiqatiX/legacy/ VITE_CANONICAL_BASE_PATH=/MantiqatiX/ npm run build
           test -s dist/index.html
@@ -55,6 +57,7 @@ jobs:
           test -d dist/assets
           grep -q '/MantiqatiX/legacy/assets/' dist/index.html
           grep -Fq '<script src="/MantiqatiX/legacy/config.js"></script>' dist/index.html
+          grep -Fq 'href="https://mantiqatix.github.io/MantiqatiX/"' dist/index.html
       - name: Test referral attribution and invite-link contract
         working-directory: apps/catalog-frontend
         run: npx tsx tests/referrals.test.ts
