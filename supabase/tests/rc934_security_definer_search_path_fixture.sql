@@ -24,7 +24,7 @@ AS $function$
 $function$;
 GRANT EXECUTE ON FUNCTION public.rc934_read_secret() TO authenticated;
 
--- Add 90 more exposed SECURITY DEFINER functions to reproduce the post-RC933 90-function public-only set.
+-- Add 90 more exposed SECURITY DEFINER functions to reproduce the post-RC933 91-function public-only set.
 DO $functions$
 DECLARE i integer;
 BEGIN
