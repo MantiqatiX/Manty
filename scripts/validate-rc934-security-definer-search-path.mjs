@@ -15,7 +15,7 @@ const checks=[
  ["RC934 explicitly appends pg_temp after public",migration.includes("ALTER FUNCTION %s SET search_path = public, pg_temp")],
  ["RC934 verifies no unsafe exposed public-only search_path remains",migration.includes("RC934_UNSAFE_EXPOSED_SEARCH_PATH_REMAINS")],
  ["fixture reproduces RC933 empty-path prerequisite",fixture.includes("public.is_platform_admin()") && fixture.includes("SET search_path TO ''")],
- ["fixture contains 90 exposed SECURITY DEFINER functions",fixture.includes("rc934_read_secret") && fixture.includes("FOR i IN 1..90 LOOP")],
+ ["fixture contains 91 exposed SECURITY DEFINER functions",fixture.includes("rc934_read_secret") && fixture.includes("FOR i IN 1..90 LOOP")],
  ["integration verifies all 91 functions hardened",integration.includes("RC934_HARDENED_FUNCTION_COUNT_MISMATCH")],
  ["integration attempts temporary table shadowing",integration.includes("ATTACKER_TEMP_SECRET") && integration.includes("RC934_TEMP_SCHEMA_SHADOWING_SUCCEEDED")],
  ["existing always-on CI runs static and PostgreSQL 17 checks",workflow.includes("validate-rc934-security-definer-search-path.mjs") && workflow.includes("rc934-security-definer-search-path-postgres")],
