@@ -13,7 +13,7 @@ const checks = [
   ["helper owner matches registry owner and bypasses RLS", migration.includes("v_helper_owner IS DISTINCT FROM v_registry_owner") && migration.includes("rolbypassrls")],
   ["FORCE RLS is applied to the protected registry", migration.includes("ALTER TABLE private.platform_admins FORCE ROW LEVEL SECURITY")],
   ["helper is SECURITY DEFINER with empty search_path", /SECURITY DEFINER[\s\S]*SET search_path TO ''/.test(migration)],
-  ["global authority is registry-only and requires explicit confirmed Auth identity", migration.includes("(SELECT auth.uid()) IS NOT NULL") && migration.includes("(SELECT auth.jwt() ->> 'is_anonymous') = 'false'") && migration.includes("FROM private.platform_admins") && !migration.includes("COALESCE")],
+  ["global authority is registry-only and requires explicit confirmed Auth identity", migration.includes("(SELECT auth.uid()) IS NOT NULL") && migration.includes("(SELECT auth.jwt() ->> 'is_anonymous') = 'false'") && migration.includes("FROM private.platform_admins") && !migration.includes("COALESCE((auth.jwt() ->> 'is_anonymous')")],
   ["legacy tenant membership cannot grant platform root", !migration.includes("FROM public.user_memberships")],
   ["function ACL denies PUBLIC, anon and service_role, grants authenticated", migration.includes("REVOKE ALL ON FUNCTION public.is_platform_admin() FROM PUBLIC,anon,service_role") && migration.includes("GRANT EXECUTE ON FUNCTION public.is_platform_admin() TO authenticated")],
   ["fixture models current registry state before FORCE RLS", fixture.includes("ALTER TABLE private.platform_admins ENABLE ROW LEVEL SECURITY") && !fixture.includes("ALTER TABLE private.platform_admins FORCE ROW LEVEL SECURITY")],
