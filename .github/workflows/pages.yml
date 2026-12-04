@@ -32,19 +32,32 @@ jobs:
           set -euo pipefail
           npm install --no-audit --no-fund
           npm run lint
-          VITE_BASE_PATH=/MantiqatiX/ npm run build
+          grep -Fq "https://mantiqatix.github.io" src/App.tsx
+          grep -Fq "toLowerCase()" src/App.tsx
+          ! grep -Fq "https://MantiqatiX.github.io" src/App.tsx
+          VITE_BASE_PATH=/MantiqatiX/ VITE_CANONICAL_BASE_PATH=/MantiqatiX/ npm run build
           test -s dist/404.html
+          test -s dist/config.js
+          grep -Fq '<script src="/MantiqatiX/config.js"></script>' dist/index.html
+          grep -Fq 'href="https://mantiqatix.github.io/MantiqatiX/"' dist/index.html
           node ../../scripts/test-pages-case-redirect.mjs
           mkdir -p "${RUNNER_TEMP}/mantiqatix-catalog-root-build"
           cp -a dist/. "${RUNNER_TEMP}/mantiqatix-catalog-root-build/"
           test -s "${RUNNER_TEMP}/mantiqatix-catalog-root-build/index.html"
           grep -q '/MantiqatiX/assets/' "${RUNNER_TEMP}/mantiqatix-catalog-root-build/index.html"
-          VITE_BASE_PATH=/MantiqatiX/legacy/ npm run build
+          # Vercel serves this same app at the domain root; the public config must follow Vite's base path.
+          VITE_BASE_PATH=/ VITE_CANONICAL_BASE_PATH=/ npm run build
+          test -s dist/config.js
+          grep -Fq '<script src="/config.js"></script>' dist/index.html
+          grep -Fq 'href="https://mantiqatix.github.io/"' dist/index.html
+          ! grep -Fq '<script src="/MantiqatiX/config.js"></script>' dist/index.html
+          VITE_BASE_PATH=/MantiqatiX/legacy/ VITE_CANONICAL_BASE_PATH=/MantiqatiX/ npm run build
           test -s dist/index.html
           test -s dist/config.js
           test -d dist/assets
           grep -q '/MantiqatiX/legacy/assets/' dist/index.html
-          grep -Fq '/MantiqatiX/config.js' dist/index.html
+          grep -Fq '<script src="/MantiqatiX/legacy/config.js"></script>' dist/index.html
+          grep -Fq 'href="https://mantiqatix.github.io/MantiqatiX/"' dist/index.html
       - name: Test referral attribution and invite-link contract
         working-directory: apps/catalog-frontend
         run: npx tsx tests/referrals.test.ts
@@ -131,7 +144,7 @@ jobs:
           set -euo pipefail
           SUPABASE_URL="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseUrl:\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
           SUPABASE_ANON_KEY="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseKey:\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
-          REDIRECT_URL="https://MantiqatiX.github.io/MantiqatiX/"
+          REDIRECT_URL="https://mantiqatix.github.io/MantiqatiX/"
           HTTP_CODE="$(curl --silent --show-error --output /tmp/catalog-oauth-smoke.json --dump-header /tmp/catalog-oauth-smoke.headers --write-out '%{http_code}' --get --data-urlencode 'provider=google' --data-urlencode "redirect_to=${REDIRECT_URL}" --header "apikey: ${SUPABASE_ANON_KEY}" "${SUPABASE_URL}/auth/v1/authorize")"
           if [ "${HTTP_CODE}" != "302" ] && [ "${HTTP_CODE}" != "303" ]; then
             echo "Google OAuth initiation failed with HTTP ${HTTP_CODE}"
@@ -145,7 +158,7 @@ jobs:
         run: |
           set -euo pipefail
           SUPABASE_URL="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseUrl:\\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
-          ORIGIN="https://MantiqatiX.github.io"
+          ORIGIN="https://mantiqatix.github.io"
           for endpoint in "api/api/v1/me" "public-catalog-directory" "directory-listings"; do
             header_file="/tmp/v6-cors-$(printf '%s' "${endpoint}" | tr '/' '-').headers"
             HTTP_CODE="$(curl --silent --show-error --max-time 20 --output /dev/null --dump-header "${header_file}" --write-out '%{http_code}' -X OPTIONS "${SUPABASE_URL}/functions/v1/${endpoint}" -H "Origin: ${ORIGIN}" -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization, apikey, content-type')"
@@ -165,7 +178,7 @@ jobs:
           set -euo pipefail
           SUPABASE_URL="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseUrl:\\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
           SUPABASE_PUBLISHABLE_KEY="$(node -e "const s=require('fs').readFileSync('public/config.js','utf8');const m=s.match(/supabaseKey:\\s*'([^']+)'/);if(!m)process.exit(1);process.stdout.write(m[1])")"
-          ORIGIN="https://MantiqatiX.github.io"
+          ORIGIN="https://mantiqatix.github.io"
           RPC_URL="${SUPABASE_URL}/rest/v1/rpc/get_mnty_targeted_advertisements"
           PREFLIGHT_HEADERS="/tmp/v6-sponsored-rpc-preflight.headers"
           PREFLIGHT_CODE="$(curl --silent --show-error --max-time 20 --output /dev/null --dump-header "${PREFLIGHT_HEADERS}" --write-out '%{http_code}' -X OPTIONS "${RPC_URL}" -H "Origin: ${ORIGIN}" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: apikey,authorization,content-type')"
@@ -434,13 +447,13 @@ jobs:
           test -s "${SITE_DIR}/index.html"
           test -s "${SITE_DIR}/config.js"
           grep -Fq 'منصة إدارة الأنشطة والكتالوجات' "${SITE_DIR}/index.html"
-          grep -Fq 'rel="canonical" href="https://MantiqatiX.github.io/MantiqatiX/"' "${SITE_DIR}/index.html"
+          grep -Fq 'rel="canonical" href="https://mantiqatix.github.io/MantiqatiX/"' "${SITE_DIR}/index.html"
           grep -Fq '/MantiqatiX/assets/' "${SITE_DIR}/index.html"
           grep -Fq '/MantiqatiX/config.js' "${SITE_DIR}/index.html"
           test -s "${SITE_DIR}/legacy/index.html"
           grep -Fq 'منصة إدارة الأنشطة والكتالوجات' "${SITE_DIR}/legacy/index.html"
           grep -Fq '/MantiqatiX/legacy/assets/' "${SITE_DIR}/legacy/index.html"
-          grep -Fq '/MantiqatiX/config.js' "${SITE_DIR}/legacy/index.html"
+          grep -Fq '/MantiqatiX/legacy/config.js' "${SITE_DIR}/legacy/index.html"
           test -s "${SITE_DIR}/v6-preview/index.html"
           grep -Fq '/MantiqatiX/v6-preview/' "${SITE_DIR}/v6-preview/index.html"
           test -d "${SITE_DIR}/assets"
@@ -620,21 +633,21 @@ jobs:
           ROOT_CSS="$(grep -oE '/MantiqatiX/legacy/assets/[^" ]+\.css' <<<"${LEGACY_HTML}" | head -n 1)"
           test -n "${ROOT_JS}"
           test -n "${ROOT_CSS}"
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${ROOT_JS}" >/dev/null
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${ROOT_CSS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${ROOT_JS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${ROOT_CSS}" >/dev/null
           echo "MANTIQATIX_LEGACY_PRIMARY_ROOT_DEPLOY=PASS: ${ROOT_URL}"
 
           LEGACY_URL="${SITE_ROOT}/legacy/"
           LEGACY_HTML="$(curl --fail --silent --show-error --location --retry 5 --retry-delay 3 "${LEGACY_URL}")"
           grep -Fq 'MantiqatiX | منصة إدارة الأنشطة والكتالوجات' <<<"${LEGACY_HTML}"
           grep -Fq '/MantiqatiX/legacy/assets/' <<<"${LEGACY_HTML}"
-          grep -Fq '/MantiqatiX/config.js' <<<"${LEGACY_HTML}"
+          grep -Fq '/MantiqatiX/legacy/config.js' <<<"${LEGACY_HTML}"
           LEGACY_JS="$(grep -oE '/MantiqatiX/legacy/assets/[^" ]+\.js' <<<"${LEGACY_HTML}" | head -n 1)"
           LEGACY_CSS="$(grep -oE '/MantiqatiX/legacy/assets/[^" ]+\.css' <<<"${LEGACY_HTML}" | head -n 1)"
           test -n "${LEGACY_JS}"
           test -n "${LEGACY_CSS}"
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${LEGACY_JS}" >/dev/null
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${LEGACY_CSS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${LEGACY_JS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${LEGACY_CSS}" >/dev/null
           echo "MANTIQATIX_LEGACY_CATALOG_DEPLOY=PASS: ${LEGACY_URL}"
 
           PREVIEW_URL="${SITE_ROOT}/v6-preview/"
@@ -644,8 +657,8 @@ jobs:
           PREVIEW_CSS="$(grep -oE '/MantiqatiX/v6-preview/assets/[^" ]+\.css' <<<"${PREVIEW_HTML}" | head -n 1)"
           test -n "${PREVIEW_JS}"
           test -n "${PREVIEW_CSS}"
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${PREVIEW_JS}" >/dev/null
-          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://MantiqatiX.github.io${PREVIEW_CSS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${PREVIEW_JS}" >/dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 3 --head "https://mantiqatix.github.io${PREVIEW_CSS}" >/dev/null
           echo "MANTIQATIX_V6_PREVIEW_ALIAS_DEPLOY=PASS: ${PREVIEW_URL}"
 
           for route in "preview/" "smm.html"; do
@@ -714,6 +727,6 @@ jobs:
         run: /tmp/pages-redirect-playwright/node_modules/.bin/playwright install --with-deps chromium
       - name: Verify redirects on the currently deployed GitHub Pages site
         env:
-          PAGE_URL: https://MantiqatiX.github.io/MantiqatiX/
+          PAGE_URL: https://mantiqatix.github.io/MantiqatiX/
           PLAYWRIGHT_MODULE: /tmp/pages-redirect-playwright/node_modules/playwright/index.mjs
         run: node scripts/test-pages-deployed-case-redirect.mjs
