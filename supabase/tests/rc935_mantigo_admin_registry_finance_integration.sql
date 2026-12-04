@@ -23,10 +23,10 @@ BEGIN
 
   INSERT INTO private.platform_admins(user_id) VALUES(v_platform_admin);
 
-  INSERT INTO public.mantigo_captain_profiles(captain_id)
-  VALUES(v_captain);
+  INSERT INTO public.mantigo_captain_profiles(captain_id,vehicle_category)
+  VALUES(v_captain,'MOTORCYCLE');
 
-  -- The tenant administrator is deliberately not inserted into the private
+  -- This authenticated identity is deliberately absent from the private
   -- platform registry. RC449/RC471 separately test the broad tenant-role matrix.
   PERFORM pg_catalog.set_config(
     'request.jwt.claim.sub',v_tenant_admin::text,true
