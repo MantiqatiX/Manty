@@ -53,9 +53,13 @@ jobs:
           node --input-type=module -e '
             import fs from "node:fs";
             const report = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-            console.log("NPM_AUDIT_COUNTS=" + JSON.stringify(report.metadata?.vulnerabilities || {}));
+            const counts = report.metadata?.vulnerabilities || {};
+            console.log("NPM_AUDIT_COUNTS=" + JSON.stringify(counts));
             for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
               console.log("NPM_AUDIT_PACKAGE=" + name + "; severity=" + item.severity + "; direct=" + item.isDirect + "; fixAvailable=" + JSON.stringify(item.fixAvailable));
+            }
+            if ((counts.high || 0) > 0 || (counts.critical || 0) > 0) {
+              throw new Error("High or critical advisories remain in the full dependency graph.");
             }
           ' "$RUNNER_TEMP/mantiqatix-npm-audit.json"
           npm audit --omit=dev --audit-level=high
