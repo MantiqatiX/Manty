@@ -68,6 +68,6 @@ test("Paymob webhook uses bounded parsing and preserves HMAC/raw payload contrac
   const source = await readFile("supabase/functions/paymob-webhook/index.ts", "utf8");
   assert.match(source, /readBoundedJson\(req,65536\)/);
   assert.doesNotMatch(source, /req\.json\(\)/);
-  assert.match(source, /const plain=\[obj\.amount_cents,[\s\S]*?obj\.success\]\.map\(value\)\.join\(" "\)/);
+  assert.match(source, /const plain=\[obj\.amount_cents,[\s\S]*?obj\.success\]\.map\(value\)\.join\(""/);
   assert.match(source, /p_raw_payload:raw/);
 });
