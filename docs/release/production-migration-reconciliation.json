@@ -24,7 +24,7 @@
   "backup_restore_rehearsal": "NOT VERIFIED — no actual Production database/Storage export, off-site upload/retrieval, Vault recovery, separate-project PostgreSQL 17 restore, measured RPO/RTO or rollback rehearsal occurred. The 2026-11-30 schema checkpoint is metadata-only and not a backup. CI schema-only replay is not restore evidence.",
   "evidence_ref": "docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md",
   "checked_at": "2026-12-04",
-  "reason": "BLOCKED / NOT CERTIFIED as of 2026-12-04. Production has 328 migration rows through 20261203195847. The current 94-version source contract has 2 exact version IDs present and 92 exact IDs absent. Of the 91 source files with absent IDs, two additional effects are confirmed byte-for-byte under alternate Production ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The remaining 90 missing-ID source statements (87 from the prior source set plus the three new Dec-4 forward migrations) had no exact (character count + MD5) match in the 328-row metadata snapshot; this does not exclude partial or semantically equivalent physical effects. All five known source aliases are confirmed; formal history repair is 0/5 and must not be attempted without the owner-controlled backup/restore and release gate. The 2026-11-30 79-object probe, payment/finance object contracts, Edge bundle parity and backup/restore evidence remain to be refreshed or completed. Do not replay aliases, fabricate ledger rows, or apply migrations independently. A fresh Dec-3 read-only 79-object probe found 37/79 object names/signatures present and 42/79 absent (Core 11/32, Payment 3/14, Control Center 23/33). Presence is not functional parity; exact RPC signatures, bodies, paths, ACLs and runtime behavior remain separate release blockers.",
+  "reason": "BLOCKED / NOT CERTIFIED as of 2026-12-04. Production has 328 migration rows through 20261203195847. The current 94-version source contract has 2 exact version IDs present and 92 exact IDs absent. Of the 91 source files with absent IDs, two additional effects are confirmed byte-for-byte under alternate Production ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The remaining 90 missing-ID source statements (87 from the prior source set plus the three new Dec-4 forward migrations) had no exact (character count + MD5) match in the 328-row metadata snapshot; this does not exclude partial or semantically equivalent physical effects. All five known source aliases are confirmed; formal history repair is 0/5 and must not be attempted without the owner-controlled backup/restore and release gate. The 2026-11-30 79-object probe, payment/finance object contracts, Edge bundle parity and backup/restore evidence remain to be refreshed or completed. Do not replay aliases, fabricate ledger rows, or apply migrations independently. A fresh Dec-3 read-only 79-object probe found 37/79 object names/signatures present and 42/79 absent (Core 11/32, Payment 3/14, Control Center 23/33). Presence is not functional parity; exact RPC signatures, bodies, paths, ACLs and runtime behavior remain separate release blockers. Additionally, 18 earlier phase30 legal migrations (20260921114304–20260921152646) were recovered from the live statements[1] column and verified character-for-character against source files (18/18); these historical baseline versions are tracked separately and do not alter the 96-version post-RC424 release gate.",
   "edge_function_contracts": "PARTIAL — 13 high-impact deployed Edge entrypoints were compared byte-for-byte with current main. Nine matched exactly (public-catalog, public-catalog-directory, payment-webhook, mantigo-payment-intent, api, order-status-update, post-financial-journal, settlement-create, subscription-start-trial). Material drift remains in paymob-webhook v10, payment-intent v8, subscription-payment-intent v4, digital-page-payment-intent v5, settlement-financial-atomic v4, financial-journal v3, order-create v8, catalog-admin v20, mnty-push-dispatch v4, health v3 and erp-purchase-receive v3. directory-listings v18 is intentionally fail-closed and must remain so until RC472/RC473 consent gates are live. Do not deploy individual mismatched functions; coordinate exact DB contracts, migrations and Edge bundles.",
   "smm_gateway_parity": "PARTIAL — live SMM gateway remains ACTIVE v13, verify_jwt=true, and source matches main with SMM_INITIAL_LAUNCH_DEFERRED=true. Anonymous/authenticated negative runtime tests still unverified; keep deferred.",
   "auth_security_settings": "NOT VERIFIED — leaked-password protection remains disabled per live Supabase Security Advisor on 2026-11-30. No connector exposes an authorized Auth-setting mutation path; no Auth settings were changed.",
@@ -97,7 +97,7 @@
       "latest_name": "platform_admin_helper_registry_only",
       "statement_body_parity_for_315_rows": "STATEMENT_MD5_CAPTURED; individual source-to-ledger equality still requires exact comparison",
       "note": "Full 328-entry live ledger metadata snapshot is docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json. It contains version/name/statement count/character count/MD5 for each row. Metadata only; not a database backup, full schema dump, or restore rehearsal.",
-      "statement_body_parity_for_328_rows": "Source-to-ledger statement comparison is complete for the 89 required source files with absent exact IDs: two have byte-for-byte aliases at existing ledger versions 20261130214332 (RC928) and 20261130214439 (RC929); the other 87 had no matching statement character-count + MD5 pair in the 328-row metadata snapshot. This does not prove physical effects are absent. All 328 rows have metadata captured; full stored statements were retrieved only for the two confirmed alias comparisons and the two Dec-3 exact source entries.",
+      "statement_body_parity_for_328_rows": "Source-to-ledger statement comparison is complete for the 89 required source files with absent exact IDs: two have byte-for-byte aliases at existing ledger versions 20261130214332 (RC928) and 20261130214439 (RC929); the other 87 had no matching statement character-count + MD5 pair in the 328-row metadata snapshot. This does not prove physical effects are absent. All 328 rows have metadata captured; full stored statements were retrieved only for the two confirmed alias comparisons and the two Dec-3 exact source entries. Additional read-only recovery on 2026-12-04 retrieved 18 historical phase30 legal migration statements from the live statements[1] column and verified each recovered source file exactly (18/18); these versions are tracked separately from the post-RC424 required release list.",
       "confirmed_alias_source_versions": [
         "20261009010000",
         "20261027100000",
@@ -8636,5 +8636,185 @@
       "production_deployment": "NOT_AUTHORIZED"
     },
     "safety": "Live Edge source was retrieved read-only. No Edge deployment, order, payment, or database write was performed."
+  },
+  "recovered_historical_migrations": {
+    "status": "EXACT_18_OF_18",
+    "checked_at": "2026-12-04",
+    "source_project": "moyhiluyhjsujhwlyeuu",
+    "source_table": "supabase_migrations.schema_migrations",
+    "source_column": "statements[1]",
+    "recovery_method": "Read-only SELECT of the stored applied migration statement followed by exact character-for-character comparison with each recovered Git source file.",
+    "expected_count": 18,
+    "exact_source_matches": 18,
+    "missing": 0,
+    "production_history_rewritten": false,
+    "production_migrations_replayed": false,
+    "required_for_full_history_replay": true,
+    "included_in_post_rc424_release_gate": false,
+    "note": "These 18 September 2026 phase30 legal migrations are an earlier historical baseline, separate from the current post-RC424 release migration contract. They must remain in chronological order and must not be replayed against the already-migrated Production database.",
+    "entries": [
+      {
+        "version": "20260921114304",
+        "name": "phase30_legal_agreements_engine",
+        "source_file": "supabase/migrations/20260921114304_phase30_legal_agreements_engine.sql",
+        "statement_count": 1,
+        "live_statement_chars": 18643,
+        "source_chars": 18643,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921114319",
+        "name": "phase30_legal_publish_and_gates",
+        "source_file": "supabase/migrations/20260921114319_phase30_legal_publish_and_gates.sql",
+        "statement_count": 1,
+        "live_statement_chars": 4107,
+        "source_chars": 4107,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921114713",
+        "name": "phase30_legal_business_gate",
+        "source_file": "supabase/migrations/20260921114713_phase30_legal_business_gate.sql",
+        "statement_count": 1,
+        "live_statement_chars": 919,
+        "source_chars": 919,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921114719",
+        "name": "phase30_legal_commission_referral_gates",
+        "source_file": "supabase/migrations/20260921114719_phase30_legal_commission_referral_gates.sql",
+        "statement_count": 1,
+        "live_statement_chars": 1314,
+        "source_chars": 1314,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921114727",
+        "name": "phase30_legal_audit_bridge",
+        "source_file": "supabase/migrations/20260921114727_phase30_legal_audit_bridge.sql",
+        "statement_count": 1,
+        "live_statement_chars": 1585,
+        "source_chars": 1585,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921114819",
+        "name": "phase30_legal_cms_grants",
+        "source_file": "supabase/migrations/20260921114819_phase30_legal_cms_grants.sql",
+        "statement_count": 1,
+        "live_statement_chars": 286,
+        "source_chars": 286,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921114827",
+        "name": "phase30_legal_auto_enforcement",
+        "source_file": "supabase/migrations/20260921114827_phase30_legal_auto_enforcement.sql",
+        "statement_count": 1,
+        "live_statement_chars": 1882,
+        "source_chars": 1882,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921114906",
+        "name": "phase30_legal_consent_backend",
+        "source_file": "supabase/migrations/20260921114906_phase30_legal_consent_backend.sql",
+        "statement_count": 1,
+        "live_statement_chars": 2994,
+        "source_chars": 2994,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921114950",
+        "name": "phase30_legal_function_acl_hardening",
+        "source_file": "supabase/migrations/20260921114950_phase30_legal_function_acl_hardening.sql",
+        "statement_count": 1,
+        "live_statement_chars": 893,
+        "source_chars": 893,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921115022",
+        "name": "phase30_legal_advisor_hardening",
+        "source_file": "supabase/migrations/20260921115022_phase30_legal_advisor_hardening.sql",
+        "statement_count": 1,
+        "live_statement_chars": 1867,
+        "source_chars": 1867,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921115043",
+        "name": "phase30_legal_function_search_path",
+        "source_file": "supabase/migrations/20260921115043_phase30_legal_function_search_path.sql",
+        "statement_count": 1,
+        "live_statement_chars": 442,
+        "source_chars": 442,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921141517",
+        "name": "phase30_legal_private_rbac_helper",
+        "source_file": "supabase/migrations/20260921141517_phase30_legal_private_rbac_helper.sql",
+        "statement_count": 1,
+        "live_statement_chars": 5481,
+        "source_chars": 5481,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921141524",
+        "name": "phase30_legal_assert_private_admin",
+        "source_file": "supabase/migrations/20260921141524_phase30_legal_assert_private_admin.sql",
+        "statement_count": 1,
+        "live_statement_chars": 1620,
+        "source_chars": 1620,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921141547",
+        "name": "phase30_legal_rpc_edge_only",
+        "source_file": "supabase/migrations/20260921141547_phase30_legal_rpc_edge_only.sql",
+        "statement_count": 1,
+        "live_statement_chars": 763,
+        "source_chars": 763,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921141641",
+        "name": "phase30_legal_edge_actor_hardening",
+        "source_file": "supabase/migrations/20260921141641_phase30_legal_edge_actor_hardening.sql",
+        "statement_count": 1,
+        "live_statement_chars": 2762,
+        "source_chars": 2762,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921141809",
+        "name": "phase30_legal_assert_explicit_admin",
+        "source_file": "supabase/migrations/20260921141809_phase30_legal_assert_explicit_admin.sql",
+        "statement_count": 1,
+        "live_statement_chars": 1629,
+        "source_chars": 1629,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921152539",
+        "name": "phase30_1_legal_cms_hardening",
+        "source_file": "supabase/migrations/20260921152539_phase30_1_legal_cms_hardening.sql",
+        "statement_count": 1,
+        "live_statement_chars": 4691,
+        "source_chars": 4691,
+        "exact_statement_match": true
+      },
+      {
+        "version": "20260921152646",
+        "name": "phase30_2_legal_anonymous_boundary",
+        "source_file": "supabase/migrations/20260921152646_phase30_2_legal_anonymous_boundary.sql",
+        "statement_count": 1,
+        "live_statement_chars": 4813,
+        "source_chars": 4813,
+        "exact_statement_match": true
+      }
+    ]
   }
 }
