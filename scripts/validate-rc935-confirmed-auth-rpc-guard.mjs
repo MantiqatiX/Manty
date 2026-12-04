@@ -79,7 +79,7 @@ function normalizeSql(source) {
   return source.replace(/\s+/g," ").trim().toLowerCase();
 }
 function stripConfirmedAuth(source) {
-  return source.replace(/(\bBEGIN\b\s*)PERFORM\s+public\.mnty_require_confirmed_auth\(\);\s*/i,"$1").trim();
+  return source.replace(/(\bBEGIN\b)[ \t]*\r?\n[ \t]*PERFORM\s+public\.mnty_require_confirmed_auth\(\);[ \t]*\r?\n([ \t]*)/i,"$1\n$2").trim();
 }
 const registryAdminFunctions=[
   "get_mantigo_admin_dashboard_backend",
