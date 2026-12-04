@@ -49,8 +49,8 @@ BEGIN
     AND p.proconfig @> ARRAY['search_path=public']
 ;
 
-  IF v_count<>90 THEN
-    RAISE EXCEPTION 'RC934_SECURITY_DEFINER_PATH_DRIFT: expected 90 exposed functions at search_path=public; found %',v_count;
+  IF v_count<>91 THEN
+    RAISE EXCEPTION 'RC934_SECURITY_DEFINER_PATH_DRIFT: expected 91 exposed functions at search_path=public; found %',v_count;
   END IF;
 
   IF EXISTS (
@@ -96,8 +96,8 @@ BEGIN
     v_updated:=v_updated+1;
   END LOOP;
 
-  IF v_updated<>90 THEN
-    RAISE EXCEPTION 'RC934_UPDATED_FUNCTION_COUNT_MISMATCH: expected 90, updated %',v_updated;
+  IF v_updated<>91 THEN
+    RAISE EXCEPTION 'RC934_UPDATED_FUNCTION_COUNT_MISMATCH: expected 91, updated %',v_updated;
   END IF;
 
   SELECT count(*) INTO v_remaining
