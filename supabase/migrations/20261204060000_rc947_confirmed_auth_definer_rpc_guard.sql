@@ -16,7 +16,9 @@ DECLARE
   v_acl aclitem[];
   v_config text[];
   v_old_count integer;
-  v_new_config text[];
+  v_after_owner oid;
+  v_after_acl aclitem[];
+  v_after_config text[];
 BEGIN
   FOR r IN
     SELECT signature
@@ -52,6 +54,11 @@ BEGIN
       RAISE EXCEPTION 'RC947_FUNCTION_ACL_CONTRACT_MISMATCH: %',r.signature;
     END IF;
 
+    IF v_config IS NULL OR pg_catalog.cardinality(v_config) <> 1
+       OR v_config[1] NOT IN ('search_path=""','search_path=public, pg_temp') THEN
+      RAISE EXCEPTION 'RC947_UNEXPECTED_FUNCTION_CONFIGURATION: % config=%',r.signature,v_config;
+    END IF;
+
     v_definition := pg_catalog.pg_get_functiondef(v_oid);
     v_old_count := (
       pg_catalog.length(v_definition)
@@ -68,12 +75,18 @@ BEGIN
     EXECUTE v_definition;
 
     SELECT p.proowner,p.proacl,p.proconfig
-      INTO v_new_config,v_acl,v_config
+      INTO v_after_owner,v_after_acl,v_after_config
     FROM pg_catalog.pg_proc p
     WHERE p.oid=v_oid;
 
-    IF v_new_config IS DISTINCT FROM v_owner THEN
+    IF v_after_owner IS DISTINCT FROM v_owner THEN
       RAISE EXCEPTION 'RC947_FUNCTION_OWNER_CHANGED: %',r.signature;
+    END IF;
+    IF v_after_acl IS DISTINCT FROM v_acl THEN
+      RAISE EXCEPTION 'RC947_FUNCTION_ACL_CHANGED: %',r.signature;
+    END IF;
+    IF v_after_config IS DISTINCT FROM ARRAY['search_path=""'] THEN
+      RAISE EXCEPTION 'RC947_FUNCTION_SEARCH_PATH_NOT_EMPTY: % config=%',r.signature,v_after_config;
     END IF;
 
     IF NOT EXISTS (
