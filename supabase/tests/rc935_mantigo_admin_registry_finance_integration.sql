@@ -5,9 +5,9 @@ BEGIN;
 
 DO $test$
 DECLARE
-  v_platform_admin uuid := '9f000000-0000-4000-8000-000000000001';
-  v_tenant_admin uuid := '9f000000-0000-4000-8000-000000000002';
-  v_captain uuid := '9f000000-0000-4000-8000-000000000003';
+  v_platform_admin uuid := pg_catalog.gen_random_uuid();
+  v_tenant_admin uuid := pg_catalog.gen_random_uuid();
+  v_captain uuid := pg_catalog.gen_random_uuid();
   v_dashboard jsonb;
   v_report jsonb;
   v_earnings jsonb;
