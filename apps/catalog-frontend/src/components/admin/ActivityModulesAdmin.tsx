@@ -20,10 +20,6 @@ const toLines = (value: string) => value.split(/\r?\n/).map((item) => item.trim(
 const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500';
 const labelClass = 'mb-1.5 block text-xs font-black text-slate-700';
 
-// Keep administrative writes disabled until the atomic settings+audit backend
-// contract is deployed and verified on the live Supabase project.
-const ACTIVITY_MODULE_ADMIN_WRITE_ENABLED = false;
-
 const toDraft = (category: ActivityCategory, overrides: ReturnType<typeof useApp>['adminSettings']['activityModuleOverrides']): EditorDraft => {
   const config = resolveActivityModuleConfig(category, overrides);
   return {
@@ -38,7 +34,7 @@ const toDraft = (category: ActivityCategory, overrides: ReturnType<typeof useApp
 };
 
 export const ActivityModulesAdmin: React.FC = () => {
-  const { categories, adminSettings, updateAdminSettings } = useApp();
+  const { categories, adminSettings, updateAdminSettings, platformSettingsWriteAvailable } = useApp();
   const activityCategories = useMemo(
     () => categories.filter((category) => Boolean(ACTIVITY_SPECIFIC_OVERRIDES[category.id]) && category.classificationType !== 'profession')
       .sort((a, b) => a.name.localeCompare(b.name, 'ar')),
@@ -145,14 +141,14 @@ export const ActivityModulesAdmin: React.FC = () => {
     }
   };
 
-  if (!ACTIVITY_MODULE_ADMIN_WRITE_ENABLED) {
+  if (!platformSettingsWriteAvailable) {
     return (
       <section dir="rtl" className="space-y-5">
         <header className="rounded-3xl bg-gradient-to-l from-slate-950 to-indigo-950 p-5 text-white shadow-lg">
           <span className="text-xs font-black text-indigo-200">Super Admin · Activity Modules</span>
           <h2 className="mt-2 text-2xl font-black">إعدادات وحدات الأنشطة</h2>
         </header>
-        <div role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm font-bold leading-7 text-amber-950">
+        <div role="status" data-testid="activity-module-write-disabled" className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm font-bold leading-7 text-amber-950">
           معاينة إعدادات الأنشطة متاحة، لكن الحفظ الإداري موقوف مؤقتًا حتى نشر واختبار خدمة الحفظ الذري مع سجل التدقيق على Supabase. لم يتم إرسال أي تعديل أو تغيير بيانات الإنتاج.
         </div>
       </section>
@@ -209,7 +205,7 @@ export const ActivityModulesAdmin: React.FC = () => {
             </article>
           </div>
 
-          {feedback && <div role="status" className={'rounded-xl border p-3 text-sm font-bold ' + (feedback.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800')}>{feedback.message}</div>}
+          {feedback && <div role="status" data-testid="activity-module-save-feedback" className={'rounded-xl border p-3 text-sm font-bold ' + (feedback.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800')}>{feedback.message}</div>}
           <div className="flex flex-wrap justify-between gap-3">
             <button type="button" disabled={saving || !overrides[selectedCategory.id]} onClick={() => void reset()} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-40"><RotateCcw className="h-4 w-4" />العودة للإعدادات الأساسية</button>
             <button type="button" disabled={saving} onClick={() => void save()} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-black text-white disabled:opacity-50"><Save className="h-4 w-4" />{saving ? 'جارٍ الحفظ...' : 'حفظ إعدادات النشاط'}</button>

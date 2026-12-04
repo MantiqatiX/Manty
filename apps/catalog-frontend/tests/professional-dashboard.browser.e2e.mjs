@@ -404,10 +404,10 @@ async function newScenario(browser, scenario = null, publicDirectoryBusinesses =
         settings: body.settings || null,
         authorization: request.headers().authorization || '',
       });
-      if (action === 'GET_SETTINGS') return json({ settings: platformSettingsState.settings });
+      if (action === 'GET_SETTINGS') return json({ settings: platformSettingsState.settings, capabilities: { atomicSettingsAudit: options.atomicSettingsAudit === true } });
       if (action === 'SAVE_SETTINGS') {
         platformSettingsState.settings = { ...platformSettingsState.settings, ...(body.settings || {}) };
-        return json({ success: true, settings: platformSettingsState.settings, auditLogged: true });
+        return json({ success: true, settings: platformSettingsState.settings, auditLogged: true, noChanges: false, changedKeys: Object.keys(body.settings || {}) });
       }
       if (action === 'LIST_SUBSCRIBERS') return json({ subscribers: [] });
       if (action === 'LIST_BUSINESSES') return json({
@@ -1501,10 +1501,33 @@ try {
       const overviewTab = platformAdminTabs.getByTestId('platform-admin-overview-tab');
       assert.equal(await overviewTab.getAttribute('aria-pressed'), 'true', 'the default Super Admin route must select the overview tab');
       assert.equal(await page.getByTestId('admin-overview-metric').count(), 4, 'the overview must show four operational summary metrics');
+      await page.getByTestId('admin-operational-reports').waitFor({ state: 'visible', timeout: 10000 });
+      for (const reportId of ['admin-report-subscriptions', 'admin-report-catalog', 'admin-report-governorates', 'admin-report-activities', 'admin-report-specialties']) {
+        await page.getByTestId(reportId).waitFor({ state: 'visible', timeout: 10000 });
+      }
+      const [reportDownload] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'تصدير ملخص CSV', exact: true }).click(),
+      ]);
+      assert.match(reportDownload.suggestedFilename(), /^mantiqatix-operational-report-\d{4}-\d{2}-\d{2}\.csv$/);
+      const reportDownloadPath = await reportDownload.path();
+      assert.ok(reportDownloadPath, 'aggregate operational CSV must be written by the browser');
+      const reportCsv = readFileSync(reportDownloadPath, 'utf8');
+      assert.ok(reportCsv.startsWith('\\uFEFF'), 'Arabic operational CSV must include a UTF-8 BOM');
+      assert.ok(reportCsv.includes('\\r\\n'), 'operational CSV must use CRLF line endings');
+      assert.ok(reportCsv.includes('التقرير'), 'operational CSV must include the Arabic report header');
+      assert.ok(!reportCsv.includes(roles.platformAdmin.email), 'operational CSV must not export platform-admin email or account-level PII');
       assert.equal(await page.locator('[data-testid^="admin-overview-shortcut-"]').count(), 9, 'all nine existing admin destinations must be reachable');
       await page.getByTestId('admin-overview-shortcut-businesses').click();
       assert.equal(await platformAdminTabs.getByRole('button', { name: /الأنشطة التجارية/ }).getAttribute('aria-pressed'), 'true', 'an overview shortcut must navigate to the requested admin section');
       assert.equal(new URL(page.url()).searchParams.get('tab'), 'businesses', 'shortcut navigation must preserve the selected admin tab in the URL');
+      assert.equal(await platformAdminTabs.locator('button').count(), 10, 'all ten platform-admin navigation entries must remain available');
+      const controlCenterTab = platformAdminTabs.getByTestId('platform-admin-control-center-tab');
+      await controlCenterTab.click();
+      await page.getByRole('heading', { name: 'مركز التحكم في المنصة', exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(new URL(page.url()).searchParams.get('tab'), 'control_center', 'the visible control-center tab must open the role-management workspace');
+      await platformAdminTabs.getByTestId('platform-admin-overview-tab').click();
+      await page.getByTestId('platform-admin-overview').waitFor({ state: 'visible', timeout: 10000 });
       for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
         await page.setViewportSize(viewport);
         await assertNoHorizontalOverflow(page, 'platform admin overview at ' + viewport.width + 'px');
@@ -1514,7 +1537,7 @@ try {
     } finally { await context.close(); }
   }
 
-    // Super Admin can edit one canonical activity and persist its marketing/capability copy through the guarded platform settings endpoint.
+  // Activity-module settings remain read-only until the atomic settings-and-audit backend contract is deployed and verified.
   {
     const { context, page, platformAdminRequests, platformSettingsState } = await newScenario(
       browser,
@@ -1527,7 +1550,7 @@ try {
       const platformAdminTabs = page.getByTestId('platform-admin-tabs');
       await platformAdminTabs.waitFor({ state: 'visible', timeout: 10000 });
       assert.equal(await platformAdminTabs.getAttribute('aria-label'), 'أقسام إدارة المنصة');
-      assert.equal(await platformAdminTabs.locator('button').count(), 9, 'all platform-admin navigation entries including the overview must remain available');
+      assert.equal(await platformAdminTabs.locator('button').count(), 10, 'all platform-admin navigation entries including the overview and control center must remain available');
       const activityModulesTab = platformAdminTabs.getByRole('button', { name: 'إعدادات وحدات الأنشطة', exact: true });
       assert.equal(await activityModulesTab.getAttribute('aria-pressed'), 'true', 'the direct activity-module admin route must select its tab');
       assert.ok((await activityModulesTab.getAttribute('class')).includes('mx-v4-admin-tab-active'));
@@ -1544,6 +1567,95 @@ try {
       assert.equal(await page.getByLabel('اختر النشاط').count(), 0, 'the unverified editor must not expose editable activity settings');
       assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'no settings write may be sent before atomic audit support is deployed');
       results.push('activity-module-admin-writes-disabled-until-atomic-audit-backend');
+    } finally { await context.close(); }
+  }
+
+  // Taxonomy and platform settings are read-only until database writes and audit entries share one transaction.
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=taxonomy' },
+    );
+    try {
+      await page.getByTestId('taxonomy-write-disabled').waitFor({ state: 'visible', timeout: 15000 });
+      assert.equal(await page.locator('button[title="حذف هذا التصنيف المخصص"]').count(), 0, 'custom taxonomy deletion must not be actionable before atomic audit support');
+      assert.equal(await page.getByRole('button', { name: /إضافة تصنيف تجاري جديد/ }).count(), 0, 'taxonomy creation must not be available until the audited write path is deployed');
+      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'opening taxonomy must not send a platform settings write');
+      results.push('platform-taxonomy-read-only-until-atomic-audit-backend');
+    } finally { await context.close(); }
+  }
+
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=settings' },
+    );
+    try {
+      await page.getByTestId('platform-settings-write-disabled').waitFor({ state: 'visible', timeout: 15000 });
+      assert.equal(await page.getByTestId('platform-settings-whatsapp-readonly').isDisabled(), true, 'platform WhatsApp settings must remain read-only');
+      assert.equal(await page.getByTestId('platform-settings-save-disabled').isDisabled(), true, 'platform settings save control must remain disabled');
+      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'platform settings screen must not issue SAVE_SETTINGS');
+      results.push('platform-settings-read-only-until-atomic-audit-backend');
+    } finally { await context.close(); }
+  }
+
+  // Server-reported atomic audit capability enables only the audited settings workflows.
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=settings', atomicSettingsAudit: true },
+    );
+    try {
+      await page.getByTestId('platform-settings-write-enabled').waitFor({ state: 'visible', timeout: 15000 });
+      const phone = page.getByTestId('platform-settings-whatsapp-editable');
+      assert.equal(await phone.isDisabled(), false, 'the verified atomic capability must enable platform settings input');
+      await phone.fill('+201234567890');
+      await page.getByTestId('platform-settings-save-enabled').click();
+      await page.getByText('تم حفظ الإعدادات وسجل التدقيق ذريًا.', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+      const save = platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').at(-1);
+      assert.equal(save?.settings?.adminWhatsApp, '+201234567890', 'the UI must send the edited setting only through the audited Edge action');
+      results.push('platform-settings-enable-only-after-server-atomic-audit-capability');
+    } finally { await context.close(); }
+  }
+
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=taxonomy', atomicSettingsAudit: true },
+    );
+    try {
+      await page.getByTestId('taxonomy-write-enabled').waitFor({ state: 'visible', timeout: 15000 });
+      const add = page.getByTestId('taxonomy-add-category');
+      await add.waitFor({ state: 'visible', timeout: 10000 });
+      await add.click();
+      await page.getByRole('heading', { name: 'إضافة تصنيف تجاري جديد', exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.equal(platformAdminRequests.filter((request) => request.action === 'SAVE_SETTINGS').length, 0, 'opening the taxonomy editor must not write until a user submits');
+      results.push('platform-taxonomy-editor-enabled-by-atomic-audit-capability');
+    } finally { await context.close(); }
+  }
+
+  {
+    const { context, page, platformAdminRequests } = await newScenario(
+      browser,
+      roles.platformAdmin,
+      [],
+      { initialRoute: '?view=super_admin&tab=activity_modules', atomicSettingsAudit: true },
+    );
+    try {
+      await page.getByLabel('اختر النشاط').waitFor({ state: 'visible', timeout: 15000 });
+      await page.getByRole('button', { name: 'حفظ إعدادات النشاط', exact: true }).click();
+      await page.getByTestId('activity-module-save-feedback').waitFor({ state: 'visible', timeout: 10000 });
+      assert.ok(platformAdminRequests.some((request) => request.action === 'SAVE_SETTINGS' && request.settings?.activityModuleOverrides),
+        'activity module editor must submit through the single atomic settings action');
+      results.push('activity-module-editor-enabled-through-atomic-audit-capability');
     } finally { await context.close(); }
   }
 

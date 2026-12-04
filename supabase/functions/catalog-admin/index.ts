@@ -46,11 +46,20 @@ function resolveDefaultActivityImages(input: Omit<DefaultImageInput, "kind">) {
   return { logoUrl: resolveDefaultImage({ ...input, kind: "activity" }), coverUrl: resolveDefaultImage({ ...input, kind: "cover" }) };
 }
 
-const allowedOrigin = "https://MantiqatiX.github.io";
+const allowedOrigins = new Set([
+  "https://mantiqatix.github.io",
+  "https://mnti-demo-qdwhvvvk5-islamnagy2022-6503.vercel.app",
+  "http://localhost:3000",
+  "http://localhost:5173",
+  "http://localhost:8080",
+  "http://127.0.0.1:3000",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:8080",
+]);
 
-const cors = (_origin: string | null) => ({
+const cors = (origin: string | null) => ({
   "Content-Type": "application/json",
-  "Access-Control-Allow-Origin": allowedOrigin,
+  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://mantiqatix.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -157,7 +166,7 @@ const catalogMetadataWithImage = (
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
-  if (origin && origin !== allowedOrigin) return out(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
+  if (origin && !allowedOrigins.has(origin)) return out(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: cors(origin) });
   if (req.method !== "POST") return out(origin, { error: "METHOD_NOT_ALLOWED" }, 405);
 

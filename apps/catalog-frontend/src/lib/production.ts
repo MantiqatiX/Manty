@@ -7,6 +7,25 @@ import { normalizePromotionalImageLines } from '../utils/promotionalImages';
 
 const isViteDevelopment = import.meta.env.DEV === true;
 const DEVELOPMENT_SUPABASE_URL = 'https://lkijdgqanbqjudiducjt.supabase.co';
+const isVercelDemoPreview = import.meta.env.PROD
+  && String(import.meta.env.VITE_MANTIQATIX_RUNTIME || '').trim().toLowerCase() === 'demo';
+const isDemoRuntime = isViteDevelopment || isVercelDemoPreview;
+
+function isSafeDemoBrowserKey(value: unknown): boolean {
+  const key = String(value || '').trim();
+  if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return true;
+
+  const parts = key.split('.');
+  if (parts.length !== 3 || !parts[1]) return false;
+  try {
+    const normalized = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+    const claims = JSON.parse(atob(padded));
+    return claims?.role === 'anon' && claims?.ref === 'lkijdgqanbqjudiducjt';
+  } catch {
+    return false;
+  }
+}
 
 const runtime = (() => {
   if (isViteDevelopment) {
@@ -37,6 +56,21 @@ const runtime = (() => {
   if (!browserRuntime?.supabaseUrl || !browserRuntime?.supabaseKey) {
     throw new Error('تعذر تحميل إعدادات الاتصال الإنتاجي لمنصة MantiqatiX');
   }
+
+  if (isVercelDemoPreview) {
+    if (
+      browserRuntime.supabaseUrl !== DEVELOPMENT_SUPABASE_URL ||
+      !isSafeDemoBrowserKey(browserRuntime.supabaseKey)
+    ) {
+      throw new Error('معاينة Vercel يجب أن تتصل بمشروع MantiqatiX-DEMO فقط. تم إيقاف الاتصال قبل استخدام أي إعداد إنتاجي.');
+    }
+    const demoPreviewRuntime = { ...browserRuntime, referralSharingEnabled: false };
+    (window as any).MANTIQATIX_CONFIG = demoPreviewRuntime;
+    (window as any).MNTY_CONFIG = demoPreviewRuntime;
+    (window as any).MNTY_DATA_SOURCE = 'DEMO_SUPABASE';
+    return demoPreviewRuntime;
+  }
+
   return browserRuntime;
 })();
 
@@ -80,7 +114,7 @@ export const supabase = createClient(runtime.supabaseUrl, runtime.supabaseKey, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: isViteDevelopment ? 'mantiqatix.demo.auth' : 'mantiqatix.production.auth',
+    storageKey: isDemoRuntime ? 'mantiqatix.demo.auth' : 'mantiqatix.production.auth',
   },
 });
 
@@ -714,7 +748,7 @@ async function mapWithConcurrency<T, R>(
 }
 
 export async function bootstrapProductionUser(user: User | null): Promise<{
-  authSession: AuthSession; businesses: Business[]; products: Product[]; subscribers: Subscriber[]; adminSettings: AdminSettings;
+  authSession: AuthSession; businesses: Business[]; products: Product[]; subscribers: Subscriber[]; adminSettings: AdminSettings; platformSettingsWriteAvailable: boolean;
 }> {
   const adminSettings: AdminSettings = { ...INITIAL_ADMIN_SETTINGS, adminPassword: '', platformName: 'MantiqatiX', currency: 'ج.م' };
   if (!user) {
@@ -725,6 +759,7 @@ export async function bootstrapProductionUser(user: User | null): Promise<{
       products: directory.products,
       subscribers: [],
       adminSettings,
+      platformSettingsWriteAvailable: false,
     };
   }
 
@@ -822,6 +857,7 @@ export async function bootstrapProductionUser(user: User | null): Promise<{
 
   let subscribers: Subscriber[] = [];
   const settingsResult: any = await platformSettingsPromise;
+  const platformSettingsWriteAvailable = platform && settingsResult?.capabilities?.atomicSettingsAudit === true;
   if (platform) {
     if (settingsResult?.settings) Object.assign(
       adminSettings,
@@ -867,7 +903,7 @@ export async function bootstrapProductionUser(user: User | null): Promise<{
         ? chosenMembership.permissions
         : undefined,
     },
-    businesses, products, subscribers, adminSettings,
+    businesses, products, subscribers, adminSettings, platformSettingsWriteAvailable,
   };
 }
 

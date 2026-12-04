@@ -1,0 +1,29 @@
+name: P4 Migration Filename Scaffold
+
+on:
+  push:
+    branches:
+      - feat/p4-operational-reports-20261203
+    paths:
+      - ".github/workflows/p4-migration-scaffold.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout P4 branch
+        uses: actions/checkout@v6
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: ^3.5.0
+      - name: Create migration filename through Supabase CLI
+        run: |
+          set -euo pipefail
+          supabase --version
+          supabase migration new p4_atomic_bizcatalog_settings_audit
+          find supabase/migrations -maxdepth 1 -type f -name '*_p4_atomic_bizcatalog_settings_audit.sql' -print

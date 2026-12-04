@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { findVisiblePerson, resolveVisiblePersonId } from '../src/components/admin/superAdminControlSelection';
+import { buildOperationalReportCsv, countByOperationalValue } from '../src/utils/adminOperationalReports';
 
 const people = [
   { id: 'person-a', email: 'a@example.test' },
@@ -84,3 +85,45 @@ assert.ok(businessSubscriberSource.includes('    setRoleEditorSupported(false);'
 assert.ok(businessSubscriberSource.includes('تغيير الدور متوقف مؤقتًا حتى تؤكد خدمة الإدارة دعم نطاق الفرع'), 'The UI must explain the deployment compatibility guard.');
 assert.ok(browserE2ESource.includes('omitScopedRoleCapabilities'), 'Browser E2E must exercise an older API response without the capability marker.');
 console.log('BUSINESS_SUBSCRIBER_ROLE_EDITOR_REQUIRES_SERVER_CAPABILITY=PASS');
+
+
+// P4 operational reports must use loaded business/catalog/membership data,
+// avoid exposing person-level identifiers, and never turn unavailable data into zero.
+const adminOverviewSource = readFileSync('src/components/admin/AdminOverview.tsx', 'utf8');
+assert.match(adminOverviewSource, /data-testid="admin-operational-reports"/);
+assert.match(adminOverviewSource, /mantiqatix-operational-report-/);
+assert.match(adminOverviewSource, /paymentStatus === 'overdue'/);
+assert.match(adminOverviewSource, /business\.governorate/);
+assert.match(adminOverviewSource, /product\.type === 'service'/);
+assert.match(adminOverviewSource, /subscriberDirectoryError/);
+assert.match(adminOverviewSource, /admin-report-subscribers-unavailable/);
+const operationalReportsSource = readFileSync('../src/utils/adminOperationalReports.ts', 'utf8');
+assert.ok(operationalReportsSource.includes('const safe = /^[\\t\\r ]*[=+@-]/.test(raw)'), 'CSV labels must be neutralized against spreadsheet formula injection.');
+assert.doesNotMatch(adminOverviewSource, /subscriber\.email|subscriber\.phone|actor_email|old_values|new_values/,
+  'Operational CSV reports must not export user PII or audit payloads.');
+console.log('P4_OPERATIONAL_REPORTS_PRIVACY_AND_DATA_AVAILABILITY=PASS');
+
+
+// P4 navigation must expose the control center as a first-class tab and preserve a route back.
+const adminDashboardSource = readFileSync('src/components/admin/AdminDashboard.tsx', 'utf8');
+assert.match(adminDashboardSource, /data-testid="platform-admin-control-center-tab"/);
+assert.match(adminDashboardSource, /onClick=\{\(\) => setActiveAdminTab\('control_center'\)\}/);
+assert.match(adminDashboardSource, /activeAdminTab === 'control_center'/);
+console.log('P4_ADMIN_CONTROL_CENTER_NAVIGATION=PASS');
+
+
+// P4 report aggregation keeps Activity and Specialty as separate dimensions.
+const p4Counts = countByOperationalValue(['مطاعم', 'مطاعم', 'عيادات', '']);
+assert.equal(p4Counts.find((item) => item.label === 'مطاعم')?.count, 2);
+assert.equal(p4Counts.find((item) => item.label === 'غير محدد')?.count, 1);
+const p4Csv = buildOperationalReportCsv([
+  ['التخصصات', '=1+1', 2],
+  ['الأنشطة', 'مطعم, حلويات "أ"', 3],
+]);
+assert.ok(p4Csv.startsWith('\uFEFF'), 'CSV must carry a UTF-8 BOM for Arabic spreadsheet imports.');
+assert.ok(p4Csv.includes('"\'=1+1"'), 'CSV must neutralize formula-like labels.');
+assert.ok(p4Csv.includes('"مطعم, حلويات ""أ"""'), 'CSV must quote commas and escape embedded quotes.');
+assert.ok(p4Csv.includes('\r\n'), 'CSV rows must use CRLF line endings.');
+assert.match(adminOverviewSource, /business\.activitySpecialty/);
+assert.match(adminOverviewSource, /admin-report-specialties/);
+console.log('P4_ACTIVITY_SPECIALTY_REPORT_AND_CSV_SERIALIZATION=PASS');

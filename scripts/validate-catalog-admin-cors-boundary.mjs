@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 
 const source = fs.readFileSync("supabase/functions/catalog-admin/index.ts", "utf8");
 
-assert.match(source, /const allowedOrigin = "https:\/\/MantiqatiX\.github\.io"/, "only the production GitHub Pages origin should be allowed");
+assert.match(source, /const allowedOrigins = new Set\(\[/, "CORS must use an explicit origin allowlist");
+assert.match(source, /"https:\/\/mantiqatix\.github\.io"/, "the canonical production GitHub Pages origin must remain allowed");
+assert.match(source, /"https:\/\/mnti-demo-qdwhvvvk5-islamnagy2022-6503\.vercel\.app"/, "only the exact DEMO Preview origin may be added");
 assert.doesNotMatch(source, /["']Access-Control-Allow-Origin["']\s*:\s*["']\*["']/, "wildcard CORS must not return");
-assert.match(source, /["']Access-Control-Allow-Origin["']\s*:\s*allowedOrigin/, "CORS must use the exact allowlisted origin");
+assert.match(source, /"Access-Control-Allow-Origin": origin && allowedOrigins\.has\(origin\) \? origin : "https:\/\/mantiqatix\.github\.io"/, "CORS must reflect only an explicitly allowlisted request origin");
 assert.match(source, /["']Access-Control-Allow-Headers["']\s*:\s*["']authorization, x-client-info, apikey, content-type["']/, "required Supabase request headers must remain allowed");
 assert.match(source, /["']Access-Control-Allow-Methods["']\s*:\s*["']POST, OPTIONS["']/, "only POST and preflight should be allowed");
 assert.match(source, /["']Vary["']\s*:\s*["']Origin["']/, "cache behavior must vary by origin");
-assert.match(source, /const origin = req\.headers\.get\("Origin"\);[\s\S]*?if \(origin && origin !== allowedOrigin\)[\s\S]*?ORIGIN_NOT_ALLOWED[\s\S]*?if \(req\.method === "OPTIONS"\)/, "reject disallowed browser origins before preflight or request routing");
+assert.match(source, /const origin = req\.headers\.get\("Origin"\);[\s\S]*?if \(origin && !allowedOrigins\.has\(origin\)\)[\s\S]*?ORIGIN_NOT_ALLOWED[\s\S]*?if \(req\.method === "OPTIONS"\)/, "reject disallowed browser origins before preflight or request routing");
 assert.match(source, /if \(req\.method !== "POST"\)/, "non-POST requests must remain rejected");
 assert.match(source, /await service\.auth\.getUser\(token\)/, "bearer token must still be verified");
 assert.match(source, /user\.is_anonymous/, "anonymous sessions must remain rejected");

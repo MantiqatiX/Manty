@@ -81,6 +81,7 @@ export const AdminDashboard: React.FC = () => {
     businesses,
     products,
     adminSettings,
+    platformSettingsWriteAvailable,
     categories,
     functionalGroups,
     addCategory,
@@ -384,6 +385,7 @@ export const AdminDashboard: React.FC = () => {
 
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!platformSettingsWriteAvailable) { window.alert('خدمة الحفظ الذري غير متاحة؛ لم يتم إنشاء التصنيف.'); return; }
     if (!newCatName.trim()) return;
 
     const specialties = newCatSpecialties.split(/[،,]/).map((item) => item.trim()).filter(Boolean);
@@ -706,6 +708,18 @@ export const AdminDashboard: React.FC = () => {
         >
           <Settings className="w-4 h-4" />
           <span>إعدادات الإدارة وواتساب الكتالوج</span>
+        </button>
+        
+        {/* Super Admin control center — keep a visible route back from the dedicated control workspace. */}
+        <button
+          type="button"
+          aria-pressed={activeAdminTab === 'control_center'}
+          onClick={() => setActiveAdminTab('control_center')}
+          className={adminTabClass('control_center')}
+          data-testid="platform-admin-control-center-tab"
+        >
+          <ShieldCheck className="w-4 h-4" />
+          <span>مركز التحكم والصلاحيات</span>
         </button>
 
       </nav>
@@ -1037,6 +1051,15 @@ export const AdminDashboard: React.FC = () => {
          ========================================================================= */}
       {activeAdminTab === 'taxonomy' && (
         <div className="space-y-6">
+          {!platformSettingsWriteAvailable ? (
+            <div role="status" data-testid="taxonomy-write-disabled" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-950">
+              <strong>معاينة التصنيفات للقراءة فقط:</strong> الإضافة والحذف متوقفان لأن هذه البيئة لم تؤكد خدمة الحفظ الذري وسجل التدقيق. لم يتم إرسال أي تعديل.
+            </div>
+          ) : (
+            <div role="status" data-testid="taxonomy-write-enabled" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs leading-6 text-emerald-900">
+              يمكن إدارة الأنشطة والتخصصات؛ كل تعديل يُحفظ مع سجل التدقيق في معاملة واحدة.
+            </div>
+          )}
           <div className="bg-gradient-to-r from-[#3a0000] via-[#7a0000] to-[#3a0000] border border-[#f6c04d]/25 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -1061,10 +1084,22 @@ export const AdminDashboard: React.FC = () => {
 
           {/* Functional Groups Grid with Capabilities */}
           <div>
-            <h3 className="font-extrabold text-base text-slate-900 mb-4 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-600" />
-              <span>المجموعات الوظيفية المعتمدة في MantiqatiX ({functionalGroups.length} مجموعات):</span>
-            </h3>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-emerald-600" />
+                <span>المجموعات الوظيفية المعتمدة في MantiqatiX ({functionalGroups.length} مجموعات):</span>
+              </h3>
+              {platformSettingsWriteAvailable && (
+                <button
+                  type="button"
+                  data-testid="taxonomy-add-category"
+                  onClick={() => setIsNewCatModalOpen(true)}
+                  className="rounded-xl bg-[#7a0000] px-4 py-2.5 text-xs font-black text-white hover:bg-[#5a0000]"
+                >
+                  إضافة نشاط رئيسي
+                </button>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {functionalGroups.map((group) => {
@@ -1224,17 +1259,23 @@ export const AdminDashboard: React.FC = () => {
                         </td>
                         <td className="py-3 px-4 text-center">
                           {cat.isCustom ? (
-                            <button
-                              onClick={() => {
-                                if (window.confirm(`هل أنت متأكد من حذف تصنيف (${cat.name})؟`)) {
-                                  void deleteCategory(cat.id).catch((error) => window.alert(error instanceof Error ? error.message : 'تعذر حذف التصنيف من إعدادات المنصة.'));
-                                }
-                              }}
-                              className="text-rose-500 hover:text-rose-700 font-bold p-1"
-                              title="حذف هذا التصنيف المخصص"
-                            >
-                              <Trash2 className="w-4 h-4 inline" />
-                            </button>
+                            platformSettingsWriteAvailable ? (
+                              <button
+                                type="button"
+                                data-testid="taxonomy-delete-category"
+                                onClick={() => {
+                                  if (window.confirm(`هل أنت متأكد من حذف تصنيف (${cat.name})؟`)) {
+                                    void deleteCategory(cat.id).catch((error) => window.alert(error instanceof Error ? error.message : 'تعذر حذف التصنيف من إعدادات المنصة.'));
+                                  }
+                                }}
+                                className="text-rose-500 hover:text-rose-700 font-bold p-1"
+                                title="حذف هذا التصنيف المخصص"
+                              >
+                                <Trash2 className="w-4 h-4 inline" />
+                              </button>
+                            ) : (
+                              <span data-testid="taxonomy-delete-disabled" className="text-amber-700 text-[10px] font-bold" title="الحذف متوقف حتى تأكيد الحفظ الذري مع سجل التدقيق">الحذف موقوف مؤقتًا</span>
+                            )
                           ) : (
                             <span className="text-slate-400 text-[10px]">نظام أساسي</span>
                           )}
@@ -1829,6 +1870,15 @@ export const AdminDashboard: React.FC = () => {
          ========================================================================= */}
       {activeAdminTab === 'settings' && (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6">
+          {!platformSettingsWriteAvailable ? (
+            <div role="status" data-testid="platform-settings-write-disabled" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-950">
+              إعدادات المنصة معروضة للمراجعة فقط. هذه البيئة لم تؤكد خدمة الحفظ الذري وسجل التدقيق؛ لا يمكن إرسال أي تعديل.
+            </div>
+          ) : (
+            <div role="status" data-testid="platform-settings-write-enabled" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs leading-6 text-emerald-900">
+              الحفظ متاح من خلال معاملة واحدة تحفظ الإعدادات وسجل التدقيق معًا.
+            </div>
+          )}
           <div>
             <h3 className="font-extrabold text-lg text-slate-900">
               إعدادات إدارة منصة MantiqatiX والواتساب الرسمي
@@ -1849,8 +1899,11 @@ export const AdminDashboard: React.FC = () => {
                   type="tel"
                   dir="ltr"
                   value={adminPhone}
-                  onChange={(e) => setAdminPhone(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-3 py-2.5 text-xs text-slate-900 text-right font-bold"
+                  onChange={(event) => setAdminPhone(event.target.value)}
+                  disabled={!platformSettingsWriteAvailable || settingsSaving}
+                  aria-disabled={!platformSettingsWriteAvailable || settingsSaving}
+                  data-testid={platformSettingsWriteAvailable ? 'platform-settings-whatsapp-editable' : 'platform-settings-whatsapp-readonly'}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-3 py-2.5 text-xs text-slate-900 text-right font-bold disabled:bg-slate-100 disabled:text-slate-500"
                 />
               </div>
               <p className="text-[11px] text-slate-400 mt-1">
@@ -1876,19 +1929,21 @@ export const AdminDashboard: React.FC = () => {
           </div>
 
           {settingsFeedback && (
-            <div role="status" className={`rounded-xl border px-4 py-3 text-xs font-bold ${settingsFeedback.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}>
+            <div role="status" data-testid="platform-settings-feedback" className={`rounded-xl border px-4 py-3 text-xs font-bold ${settingsFeedback.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}>
               {settingsFeedback.message}
             </div>
           )}
           <div className="pt-4 flex justify-end">
             <button
               type="button"
-              disabled={settingsSaving}
+              disabled={!platformSettingsWriteAvailable || settingsSaving}
+              aria-disabled={!platformSettingsWriteAvailable || settingsSaving}
+              data-testid={platformSettingsWriteAvailable ? 'platform-settings-save-enabled' : 'platform-settings-save-disabled'}
               onClick={async () => {
-                if (settingsSaving) return;
+                if (!platformSettingsWriteAvailable || settingsSaving) return;
                 setSettingsFeedback(null);
-                const phoneDigits = adminPhone.replace(/\D/g, '');
-                if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+                const digits = adminPhone.replace(/\D/g, '');
+                if (digits.length < 10 || digits.length > 15) {
                   setSettingsFeedback({ type: 'error', message: 'أدخل رقم واتساب صحيحًا من 10 إلى 15 رقمًا.' });
                   return;
                 }
@@ -1899,16 +1954,16 @@ export const AdminDashboard: React.FC = () => {
                     currency: 'ج.م',
                     platformName: 'MantiqatiX',
                   });
-                  setSettingsFeedback({ type: 'success', message: 'أكد الخادم حفظ إعدادات المنصة في قاعدة الإنتاج.' });
+                  setSettingsFeedback({ type: 'success', message: 'تم حفظ الإعدادات وسجل التدقيق ذريًا.' });
                 } catch (error) {
-                  setSettingsFeedback({ type: 'error', message: error instanceof Error ? error.message : 'تعذر حفظ الإعدادات لدى الخادم؛ لم يتم اعتماد التغيير.' });
+                  setSettingsFeedback({ type: 'error', message: error instanceof Error ? error.message : 'تعذر تأكيد الحفظ الذري.' });
                 } finally {
                   setSettingsSaving(false);
                 }
               }}
-              className="bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-black text-xs px-6 py-2.5 rounded-xl shadow-md cursor-pointer"
+              className="bg-slate-900 text-white font-black text-xs px-6 py-2.5 rounded-xl shadow-md cursor-pointer disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
             >
-              {settingsSaving ? 'جارٍ حفظ الإعدادات...' : 'حفظ إعدادات المنصة'}
+              {settingsSaving ? 'جارٍ الحفظ...' : platformSettingsWriteAvailable ? 'حفظ إعدادات المنصة' : 'الحفظ متوقف لحماية سجل التدقيق'}
             </button>
           </div>
         </div>
@@ -2255,7 +2310,7 @@ export const AdminDashboard: React.FC = () => {
       {/* =========================================================================
           MODAL: ADD NEW CATEGORY
          ========================================================================= */}
-      {isNewCatModalOpen && (
+      {isNewCatModalOpen && platformSettingsWriteAvailable && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">

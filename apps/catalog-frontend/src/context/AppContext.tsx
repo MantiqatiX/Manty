@@ -72,6 +72,7 @@ interface AppContextType {
   subscribersLoading: boolean;
   refreshPlatformSubscribers: () => Promise<void>;
   adminSettings: AdminSettings;
+  platformSettingsWriteAvailable: boolean;
   updateBusiness: (business: Business) => Promise<void>;
   addBusiness: (business: Omit<Business, 'id' | 'createdAt'>) => Promise<string>;
   deleteBusiness: (id: string) => Promise<void>;
@@ -152,6 +153,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [subscribersLoading, setSubscribersLoading] = useState(false);
   const [adminSettings, setAdminSettings] = useState<AdminSettings>({ ...INITIAL_ADMIN_SETTINGS, adminPassword: '', platformName: 'MantiqatiX', currency: 'ج.م' });
+  const [platformSettingsWriteAvailable, setPlatformSettingsWriteAvailable] = useState(false);
   const [authSession, setAuthSession] = useState<AuthSession>({ role: 'guest', isAuthenticated: false });
   const [authLoading, setAuthLoading] = useState(true);
   const [authBootstrapError, setAuthBootstrapError] = useState('');
@@ -276,6 +278,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSubscribers(boot.subscribers);
     setSubscribersLoading(boot.authSession.role === 'admin');
     setAdminSettings({ ...boot.adminSettings, adminPassword: '' });
+    setPlatformSettingsWriteAvailable(boot.platformSettingsWriteAvailable === true);
 
     // The complete platform subscriber directory can be large. It is not needed
     // to establish the Google session or authorize the user, so fetch it after
@@ -698,6 +701,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSubscribersLoading(false);
     void supabase.auth.signOut();
     setAuthSession({ role: 'guest', isAuthenticated: false }); setBusinesses([]); setProducts([]); setSubscribers([]);
+    setPlatformSettingsWriteAvailable(false);
     setSelectedBusinessIdState(''); setCurrentView('directory'); setCartItems([]);
   };
 
@@ -1199,12 +1203,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
   const updateAdminSettings = async (settings: Partial<AdminSettings>): Promise<void> => {
     if (authSession.role !== 'admin') throw new Error('حفظ إعدادات المنصة متاح لمالك المنصة بعد التحقق من Google فقط.');
+    if (!platformSettingsWriteAvailable) throw new Error('خدمة الحفظ الذري وسجل التدقيق غير متاحة في هذه البيئة. لم يتم إرسال أي تعديل.');
     const safe = { ...settings };
     delete (safe as any).adminPassword;
     const result: any = await callPlatformAdmin({ action: 'SAVE_SETTINGS', settings: safe });
     if (result?.success !== true) throw new Error('لم يؤكد الخادم حفظ إعدادات المنصة.');
     setAdminSettings((prev) => ({ ...prev, ...safe, adminPassword: '' }));
-    if (result?.auditLogged === false) throw new Error('تم حفظ إعدادات النشاط، لكن تعذر تسجيل التعديل في سجل التدقيق. لا تكرر الحفظ؛ راجع سجل العمليات قبل إجراء تعديل جديد.');
+    if (result?.auditLogged === false && result?.noChanges !== true) {
+      throw new Error('تم حفظ الإعدادات دون تأكيد سجل التدقيق. لا تكرر الحفظ؛ راجع سجل العمليات قبل إجراء تعديل جديد.');
+    }
   };
   const addBusinessCategory = (category: string) => { const name = category.trim(); if (!name || adminSettings.defaultCategories.includes(name)) return; setAdminSettings((prev) => ({ ...prev, defaultCategories: [...prev.defaultCategories, name] })); };
 
@@ -1233,7 +1240,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     currentView, setCurrentView, selectedBusinessId, setSelectedBusinessId, currentBusiness,
     functionalGroups, categories, addCategory, updateCategory, deleteCategory, selectedFunctionalGroupFilter, setSelectedFunctionalGroupFilter, selectedCategoryFilter, setSelectedCategoryFilter,
     authSession, authLoading, loginWithGoogle, registerWithEmail, loginAsSubscriber, loginAsAdmin, logout, isLoginModalOpen, setIsLoginModalOpen,
-    businesses, directoryBusinesses, directoryProducts, directoryLoading, directoryHasMore, directoryLoadingMore, directoryLoadMoreError, loadMoreDirectoryBusinesses, openPublicBusiness, products, subscribers, subscribersLoading, refreshPlatformSubscribers, adminSettings, updateBusiness, addBusiness, deleteBusiness, getStorePublicLink, updateBusinessLocation,
+    businesses, directoryBusinesses, directoryProducts, directoryLoading, directoryHasMore, directoryLoadingMore, directoryLoadMoreError, loadMoreDirectoryBusinesses, openPublicBusiness, products, subscribers, subscribersLoading, refreshPlatformSubscribers, adminSettings, platformSettingsWriteAvailable, updateBusiness, addBusiness, deleteBusiness, getStorePublicLink, updateBusinessLocation,
     confirmAdminPayment, updateBillingSetting, toggleBusinessFreeze,
     businessProducts, addProduct, updateProduct, deleteProduct, addSubscriber, saveSubscriberMembership, updateSubscriber, deleteSubscriber, sendGmailInvite, getSubscriberCredentialsText, updateAdminSettings, addBusinessCategory,
     cartItems, addToCart, removeFromCart, updateCartQuantity, clearCart, isCartOpen, setIsCartOpen, submitOrderViaWhatsApp, requestCatalogViaAdminWhatsApp,
