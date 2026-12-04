@@ -8233,7 +8233,7 @@
       {
         "version": "20261204020000",
         "name": "rc934_security_definer_search_path_pg_temp",
-        "purpose": "move all 90 remaining public-only SECURITY DEFINER functions to public, pg_temp after RC933"
+        "purpose": "move all 91 public-only SECURITY DEFINER functions to public, pg_temp after RC933"
       },
       {
         "version": "20261204030000",
