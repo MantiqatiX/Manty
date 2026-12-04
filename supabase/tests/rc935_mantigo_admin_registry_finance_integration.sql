@@ -8,6 +8,7 @@ DECLARE
   v_platform_admin uuid := pg_catalog.gen_random_uuid();
   v_tenant_admin uuid := pg_catalog.gen_random_uuid();
   v_captain uuid := pg_catalog.gen_random_uuid();
+  v_missing_ride_id text := 'RC935-NONEXISTENT-' || pg_catalog.gen_random_uuid()::text;
   v_dashboard jsonb;
   v_report jsonb;
   v_earnings jsonb;
@@ -71,7 +72,7 @@ BEGIN
 
   v_rejected:=false;
   BEGIN
-    PERFORM public.settle_mantigo_captain_backend(v_tenant_admin,'RC935-NONEXISTENT-RIDE','BANK_TRANSFER');
+    PERFORM public.settle_mantigo_captain_backend(v_tenant_admin,v_missing_ride_id,'BANK_TRANSFER');
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM='PLATFORM_ADMIN_REQUIRED' THEN v_rejected:=true; ELSE RAISE; END IF;
   END;
@@ -132,7 +133,7 @@ BEGIN
   v_rejected:=false;
   BEGIN
     PERFORM public.settle_mantigo_captain_backend(
-      v_platform_admin,'RC935-NONEXISTENT-RIDE','BANK_TRANSFER'
+      v_platform_admin,v_missing_ride_id,'BANK_TRANSFER'
     );
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM='RIDE_NOT_FOUND' THEN v_rejected:=true; ELSE RAISE; END IF;
