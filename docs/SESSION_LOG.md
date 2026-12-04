@@ -4650,3 +4650,10 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Added forward-only source candidate `20261203211000_require_confirmed_auth_for_create_order_backend.sql`, setting empty search_path, requiring an explicit confirmed Auth claim and qualifying `extensions.digest`.
 - [x] Added disposable PostgreSQL 17 fixture/integration suite, static validator and dedicated CI workflow. Static source checks passed; PostgreSQL 17 behavioral CI remains pending.
 - [ ] Do not apply to Production until exact-head CI, chronological replay, encrypted backup/restore and coordinated release gates pass. No Production mutation or Edge deployment occurred.
+
+
+## 2026-12-04 — exact Phase 30 legal migration recovery
+
+Read-only Production ledger recovery completed for 18 September 2026 Phase 30 legal migrations. Original SQL was read from `supabase_migrations.schema_migrations.statements[1]`, restored to `supabase/migrations/`, and compared character-for-character with the stored statement (18/18). Added manifest evidence, a source validator, and release-gate checks. No SQL was replayed and no Production/DEMO state was changed.
+
+The post-RC424 migration gate remains blocked: JSON declares 96 required versions, static contract and validator declare 89, and 94/96 are absent from the live ledger. This discrepancy is recorded for reconciliation; no IDs or filenames were guessed.
