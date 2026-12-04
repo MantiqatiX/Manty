@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const registry = readFileSync("supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql", "utf8");
 const compatibility = readFileSync("supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql", "utf8");
 const strictClaimRepair = readFileSync("supabase/migrations/20261204050000_rc945_platform_admin_explicit_confirmed_auth_claim.sql", "utf8");
+const wrapperRepair = readFileSync("supabase/migrations/20261204051000_rc946_registry_root_wrapper_strict_auth.sql", "utf8");
 const fixture = readFileSync("supabase/tests/platform_admin_registry_live_parity_fixture.sql", "utf8");
 const integration = readFileSync("supabase/tests/platform_admin_registry_live_parity_integration.sql", "utf8");
 const workflow = readFileSync(".github/workflows/platform-admin-rls-helper.yml", "utf8");
@@ -34,6 +35,13 @@ assert.ok(strictClaimRepair.includes("CREATE OR REPLACE FUNCTION public.mnty_is_
 assert.ok(strictClaimRepair.includes("(SELECT auth.uid()) IS NOT NULL"));
 assert.ok(strictClaimRepair.includes("(SELECT auth.jwt() ->> 'is_anonymous') = 'false'"),
   "RC945 must require the explicit confirmed-auth JWT claim");
+assert.ok(wrapperRepair.includes("CREATE OR REPLACE FUNCTION public.mnty_can_platform_admin()"));
+assert.ok(wrapperRepair.includes("SELECT public.mnty_is_registered_platform_admin()"));
+assert.ok(wrapperRepair.includes("SET search_path = ''"));
+assert.ok(wrapperRepair.includes("RC946_PLATFORM_ADMIN_REGISTRY_FORCE_RLS_REQUIRED"));
+assert.ok(integration.includes("P0_COMPAT_HELPER_MUST_DELEGATE_TO_STRICT_REGISTRY_HELPER"),
+  "integration must ensure the compatibility wrapper delegates to the strict registry helper");
+
 assert.doesNotMatch(strictClaimRepair, /COALESCE/,
   "RC945 must not treat a missing anonymous claim as confirmed");
 assert.ok(integration.includes("P0_MISSING_ANONYMOUS_CLAIM_GRANTED_PLATFORM_ROOT"),
