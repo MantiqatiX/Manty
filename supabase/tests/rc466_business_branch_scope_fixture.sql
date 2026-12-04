@@ -43,11 +43,14 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-  SELECT EXISTS (
-    SELECT 1
-    FROM private.platform_admins pa
-    WHERE pa.user_id = auth.uid()
-  )
+  SELECT
+    (SELECT auth.uid()) IS NOT NULL
+    AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
+    AND EXISTS (
+      SELECT 1
+      FROM private.platform_admins pa
+      WHERE pa.user_id = (SELECT auth.uid())
+    )
 $function$;
 REVOKE ALL ON FUNCTION public.mnty_can_platform_admin() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.mnty_can_platform_admin() TO authenticated;
