@@ -4,8 +4,8 @@ const PRODUCTION_SUPABASE_URL = 'https://moyhiluyhjsujhwlyeuu.supabase.co';
 
 export function resolveCatalogBasePath(env = process.env) {
   const vercelEnvironment = String(env.VERCEL_ENV || '').trim().toLowerCase();
-  if (vercelEnvironment === 'production') {
-    throw new Error('Vercel Production deployment is disabled for mnti-demo. The approved Production publisher is GitHub Pages.');
+  if (vercelEnvironment === 'production' || (env.VERCEL && vercelEnvironment !== 'preview')) {
+    throw new Error('Only isolated Vercel Preview deployments are allowed for mnti-demo. The approved Production publisher is GitHub Pages.');
   }
   // Vercel Preview deploys this Vite app at the deployment root; GitHub Pages
   // uses the repository subpath and passes VITE_BASE_PATH explicitly.
@@ -37,8 +37,8 @@ export function resolveVercelPreviewRuntime(env = process.env) {
   const vercelEnvironment = String(env.VERCEL_ENV || '').trim().toLowerCase();
   const selectedRuntime = String(env.VITE_MANTIQATIX_RUNTIME || '').trim().toLowerCase();
 
-  if (vercelEnvironment === 'production') {
-    throw new Error('Vercel Production deployment is disabled for mnti-demo. The approved Production publisher is GitHub Pages.');
+  if (vercelEnvironment === 'production' || (env.VERCEL && vercelEnvironment !== 'preview')) {
+    throw new Error('Only isolated Vercel Preview deployments are allowed for mnti-demo. The approved Production publisher is GitHub Pages.');
   }
   if (vercelEnvironment !== 'preview') return null;
 
