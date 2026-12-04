@@ -374,122 +374,127 @@ begin
   return jsonb_build_object('id',v_id,'status','OPEN','idempotent_replay',false);
 end $function$;
 
-CREATE OR REPLACE FUNCTION public.expire_stale_mantigo_rides_backend(p_admin_user_id uuid, p_age_minutes integer DEFAULT 30)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+CREATE OR REPLACE FUNCTION public.expire_stale_mantigo_rides_backend(
+  p_admin_user_id uuid,p_age_minutes integer DEFAULT 30
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
-declare v_count integer:=0; v_ride record;
-begin
-  perform public.mnty_require_confirmed_auth();
- if p_admin_user_id is null or p_admin_user_id<>auth.uid() then raise exception 'USER_CONTEXT_MISMATCH'; end if;
- if not exists(select 1 from public.user_memberships where user_id=p_admin_user_id and status='ACTIVE' and upper(role) in ('ADMIN','SUPER_ADMIN','OWNER','BUSINESS_OWNER','MANAGER','OPERATIONS','OPERATIONS_MANAGER')) then raise exception 'OPERATIONS_ROLE_REQUIRED'; end if;
- if p_age_minutes is null or p_age_minutes<1 or p_age_minutes>10080 then raise exception 'INVALID_EXPIRATION_WINDOW'; end if;
- for v_ride in
-   select id,customer_id,status,updated_at from public.mantigo_rides
-   where status in ('OPEN','OPEN_FOR_BIDS') and updated_at < now() - make_interval(mins=>p_age_minutes)
-   for update skip locked
- loop
-   update public.mantigo_rides set status='EXPIRED',updated_at=now() where id=v_ride.id and status=v_ride.status;
-   if found then
-     v_count:=v_count+1;
-     insert into public.audit_logs(id,tenant_id,actor_user_id,action,entity_type,entity_id,old_values,new_values,result)
-     values('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_admin_user_id,'MANTIGO_RIDE_EXPIRED','MANTIGO_RIDE',v_ride.id,jsonb_build_object('status',v_ride.status,'updated_at',v_ride.updated_at),jsonb_build_object('status','EXPIRED','reason','STALE_REQUEST'), 'SUCCESS');
-     begin
-       insert into public.notifications(id,tenant_id,user_id,type,title,body,entity_type,entity_id)
-       values('NTF-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',v_ride.customer_id,'MANTIGO_EXPIRED','انتهى طلب الرحلة','انتهت مدة طلب الرحلة لعدم اكتمال المطابقة. يمكنك إنشاء طلب جديد.','MANTIGO_RIDE',v_ride.id);
-     exception when others then
-       insert into public.audit_logs(id,tenant_id,actor_user_id,action,entity_type,entity_id,old_values,new_values,result)
-       values('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_admin_user_id,'MANTIGO_NOTIFICATION_FAILED','MANTIGO_RIDE',v_ride.id,'{}'::jsonb,jsonb_build_object('notification_type','MANTIGO_EXPIRED','error',sqlerrm),'PARTIAL');
-     end;
-   end if;
- end loop;
- return jsonb_build_object('expired_count',v_count,'age_minutes',p_age_minutes);
-end $function$;
+DECLARE v_count integer:=0; v_ride record;
+BEGIN
+  PERFORM public.mnty_require_confirmed_auth();
+  IF p_admin_user_id IS NULL OR p_admin_user_id IS DISTINCT FROM auth.uid() THEN RAISE EXCEPTION 'USER_CONTEXT_MISMATCH'; END IF;
+  IF NOT public.mnty_can_platform_admin() THEN RAISE EXCEPTION 'PLATFORM_ADMIN_REQUIRED'; END IF;
+  IF p_age_minutes IS NULL OR p_age_minutes<1 OR p_age_minutes>10080 THEN RAISE EXCEPTION 'INVALID_EXPIRATION_WINDOW'; END IF;
+  FOR v_ride IN
+    SELECT id,customer_id,status,updated_at FROM public.mantigo_rides
+     WHERE status IN ('OPEN','OPEN_FOR_BIDS') AND updated_at<now()-make_interval(mins=>p_age_minutes)
+     FOR UPDATE SKIP LOCKED
+  LOOP
+    UPDATE public.mantigo_rides SET status='EXPIRED',updated_at=now() WHERE id=v_ride.id AND status=v_ride.status;
+    IF FOUND THEN
+      v_count:=v_count+1;
+      INSERT INTO public.audit_logs(id,tenant_id,actor_user_id,action,entity_type,entity_id,old_values,new_values,result)
+      VALUES('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_admin_user_id,
+        'MANTIGO_RIDE_EXPIRED','MANTIGO_RIDE',v_ride.id,
+        jsonb_build_object('status',v_ride.status,'updated_at',v_ride.updated_at),
+        jsonb_build_object('status','EXPIRED','reason','STALE_REQUEST'),'SUCCESS');
+      BEGIN
+        INSERT INTO public.notifications(id,tenant_id,user_id,type,title,body,entity_type,entity_id)
+        VALUES('NTF-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',v_ride.customer_id,
+          'MANTIGO_EXPIRED','انتهى طلب الرحلة','انتهت مدة طلب الرحلة لعدم اكتمال المطابقة. يمكنك إنشاء طلب جديد.','MANTIGO_RIDE',v_ride.id);
+      EXCEPTION WHEN OTHERS THEN
+        INSERT INTO public.audit_logs(id,tenant_id,actor_user_id,action,entity_type,entity_id,old_values,new_values,result)
+        VALUES('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_admin_user_id,
+          'MANTIGO_NOTIFICATION_FAILED','MANTIGO_RIDE',v_ride.id,'{}'::jsonb,
+          jsonb_build_object('notification_type','MANTIGO_EXPIRED','error',SQLERRM),'PARTIAL');
+      END;
+    END IF;
+  END LOOP;
+  RETURN jsonb_build_object('expired_count',v_count,'age_minutes',p_age_minutes);
+END
+$function$;
+
+
+
 
 CREATE OR REPLACE FUNCTION public.get_mantigo_admin_dashboard_backend(p_admin_user_id uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
-declare v_user uuid:=auth.uid(); v_result jsonb;
-begin
-  perform public.mnty_require_confirmed_auth();
- if v_user is null or p_admin_user_id is null or v_user<>p_admin_user_id then raise exception 'USER_CONTEXT_MISMATCH'; end if;
- if not exists(select 1 from public.user_memberships where user_id=v_user and status='ACTIVE' and upper(role) in ('ADMIN','SUPER_ADMIN','OWNER','BUSINESS_OWNER','MANAGER','OPERATIONS','OPERATIONS_MANAGER')) then raise exception 'OPERATIONS_ROLE_REQUIRED'; end if;
- select jsonb_build_object(
-  'rides_total',count(*),
-  'open_requests',count(*) filter(where status in('OPEN','OPEN_FOR_BIDS','MATCHING')),
-  'accepted',count(*) filter(where status='ACCEPTED'),
-  'arrived',count(*) filter(where status='ARRIVED'),
-  'started',count(*) filter(where status='STARTED'),
-  'in_progress',count(*) filter(where status='IN_PROGRESS'),
-  'completed',count(*) filter(where status='COMPLETED'),
-  'cancelled',count(*) filter(where status='CANCELLED'),
-  'failed',count(*) filter(where status='FAILED'),
-  'show_no',count(*) filter(where status='SHOW_NO'),
-  'expired',count(*) filter(where status='EXPIRED'),
-  'revenue',coalesce((select sum(gross_amount) from public.mantigo_financial_ledger),0),
-  'commission',coalesce((select sum(commission_amount) from public.mantigo_financial_ledger),0),
-  'captain_earnings',coalesce((select sum(captain_net_amount) from public.mantigo_financial_ledger),0),
-  'paid',coalesce((select sum(gross_amount) from public.mantigo_financial_ledger where payment_status in('PAID','CASH_CONFIRMED')),0),
-  'unsettled',coalesce((select sum(captain_net_amount) from public.mantigo_financial_ledger where settlement_status in('READY','HELD')),0)
- ) into v_result from public.mantigo_rides;
- return v_result;
-end $function$;
+DECLARE v_user uuid:=auth.uid(); v_result jsonb;
+BEGIN
+  PERFORM public.mnty_require_confirmed_auth();
+  IF v_user IS NULL OR p_admin_user_id IS NULL OR v_user IS DISTINCT FROM p_admin_user_id THEN
+    RAISE EXCEPTION 'USER_CONTEXT_MISMATCH';
+  END IF;
+  IF NOT public.mnty_can_platform_admin() THEN RAISE EXCEPTION 'PLATFORM_ADMIN_REQUIRED'; END IF;
+  SELECT jsonb_build_object(
+    'rides_total',count(*),
+    'open_requests',count(*) FILTER (WHERE status IN ('OPEN','OPEN_FOR_BIDS','MATCHING')),
+    'accepted',count(*) FILTER (WHERE status='ACCEPTED'),
+    'arrived',count(*) FILTER (WHERE status='ARRIVED'),
+    'started',count(*) FILTER (WHERE status='STARTED'),
+    'in_progress',count(*) FILTER (WHERE status='IN_PROGRESS'),
+    'completed',count(*) FILTER (WHERE status='COMPLETED'),
+    'cancelled',count(*) FILTER (WHERE status='CANCELLED'),
+    'failed',count(*) FILTER (WHERE status='FAILED'),
+    'show_no',count(*) FILTER (WHERE status='SHOW_NO'),
+    'expired',count(*) FILTER (WHERE status='EXPIRED'),
+    'revenue',coalesce((SELECT sum(gross_amount) FROM public.mantigo_financial_ledger),0),
+    'commission',coalesce((SELECT sum(commission_amount) FROM public.mantigo_financial_ledger),0),
+    'captain_earnings',coalesce((SELECT sum(captain_net_amount) FROM public.mantigo_financial_ledger),0),
+    'paid',coalesce((SELECT sum(gross_amount) FROM public.mantigo_financial_ledger WHERE payment_status IN ('PAID','CASH_CONFIRMED')),0),
+    'unsettled',coalesce((SELECT sum(captain_net_amount) FROM public.mantigo_financial_ledger WHERE settlement_status IN ('READY','HELD')),0)
+  ) INTO v_result FROM public.mantigo_rides;
+  RETURN v_result;
+END
+$function$;
 
-CREATE OR REPLACE FUNCTION public.get_mantigo_admin_financial_report_backend(p_admin_user_id uuid, p_from timestamp with time zone DEFAULT NULL::timestamp with time zone, p_to timestamp with time zone DEFAULT NULL::timestamp with time zone)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+
+
+
+CREATE OR REPLACE FUNCTION public.get_mantigo_admin_financial_report_backend(
+  p_admin_user_id uuid,p_from timestamp with time zone DEFAULT NULL,p_to timestamp with time zone DEFAULT NULL
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
-declare
+DECLARE
   v_auth uuid:=auth.uid();
   v_from timestamptz:=coalesce(p_from,'epoch'::timestamptz);
   v_to timestamptz:=coalesce(p_to,'infinity'::timestamptz);
-  v_role text;
   v_ledger jsonb;
-begin
-  perform public.mnty_require_confirmed_auth();
-  if v_auth is null or v_auth<>p_admin_user_id then raise exception 'AUTH_REQUIRED'; end if;
-  select upper(role) into v_role from public.user_memberships
-   where user_id=v_auth and status='ACTIVE'
-   order by case when upper(role) in ('SUPER_ADMIN','OWNER','BUSINESS_OWNER','ADMIN','OPERATIONS','OPERATIONS_MANAGER') then 0 else 1 end, id
-   limit 1;
-  if v_role is null or v_role not in ('SUPER_ADMIN','OWNER','BUSINESS_OWNER','ADMIN','OPERATIONS','OPERATIONS_MANAGER') then
-    raise exception 'ADMIN_ROLE_REQUIRED';
-  end if;
-
-  select jsonb_build_object(
+BEGIN
+  PERFORM public.mnty_require_confirmed_auth();
+  IF v_auth IS NULL OR v_auth IS DISTINCT FROM p_admin_user_id THEN RAISE EXCEPTION 'AUTH_REQUIRED'; END IF;
+  IF NOT public.mnty_can_platform_admin() THEN RAISE EXCEPTION 'PLATFORM_ADMIN_REQUIRED'; END IF;
+  IF p_from IS NOT NULL AND p_to IS NOT NULL AND p_to<=p_from THEN RAISE EXCEPTION 'INVALID_FINANCIAL_REPORT_RANGE'; END IF;
+  SELECT jsonb_build_object(
     'ledger_count',count(*),
-    'gross',coalesce(sum(l.amount),0),
+    'gross',coalesce(sum(l.gross_amount),0),
     'commission',coalesce(sum(l.commission_amount),0),
-    'captain_amount',coalesce(sum(l.captain_amount),0),
-    'paid_count',count(*) filter(where l.payment_status in ('PAID','CASH_CONFIRMED')),
-    'paid_amount',coalesce(sum(l.amount) filter(where l.payment_status in ('PAID','CASH_CONFIRMED')),0),
-    'settled_count',count(*) filter(where l.settlement_status='SETTLED'),
-    'settled_amount',coalesce(sum(l.captain_amount) filter(where l.settlement_status='SETTLED'),0),
-    'unsettled_count',count(*) filter(where l.settlement_status is distinct from 'SETTLED'),
-    'unsettled_amount',coalesce(sum(l.captain_amount) filter(where l.settlement_status is distinct from 'SETTLED'),0),
+    'captain_amount',coalesce(sum(l.captain_net_amount),0),
+    'paid_count',count(*) FILTER (WHERE l.payment_status IN ('PAID','CASH_CONFIRMED')),
+    'paid_amount',coalesce(sum(l.gross_amount) FILTER (WHERE l.payment_status IN ('PAID','CASH_CONFIRMED')),0),
+    'settled_count',count(*) FILTER (WHERE l.settlement_status='SETTLED'),
+    'settled_amount',coalesce(sum(l.captain_net_amount) FILTER (WHERE l.settlement_status='SETTLED'),0),
+    'unsettled_count',count(*) FILTER (WHERE l.settlement_status IS DISTINCT FROM 'SETTLED'),
+    'unsettled_amount',coalesce(sum(l.captain_net_amount) FILTER (WHERE l.settlement_status IS DISTINCT FROM 'SETTLED'),0),
     'from',v_from,'to',v_to
-  ) into v_ledger
-  from public.mantigo_financial_ledger l
-  where l.created_at>=v_from and l.created_at<v_to;
-
-  return v_ledger;
-end;
+  ) INTO v_ledger FROM public.mantigo_financial_ledger l
+   WHERE l.created_at>=v_from AND l.created_at<v_to;
+  RETURN v_ledger;
+END
 $function$;
 
+
+
+
 CREATE OR REPLACE FUNCTION public.get_mantigo_captain_earnings_backend(p_user_id uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
 AS $function$
-declare
+DECLARE
   v_auth uuid := auth.uid();
   v_total bigint;
   v_completed bigint;
@@ -501,63 +506,75 @@ declare
   v_settled numeric := 0;
   v_unsettled numeric := 0;
   v_paid bigint := 0;
-begin
-  perform public.mnty_require_confirmed_auth();
-  if v_auth is null or v_auth <> p_user_id then
-    raise exception 'AUTH_REQUIRED';
-  end if;
-  if not exists (
-    select 1 from public.mantigo_captain_profiles
-    where captain_id=p_user_id
-  ) then
-    raise exception 'CAPTAIN_PROFILE_REQUIRED';
-  end if;
+BEGIN
+  PERFORM public.mnty_require_confirmed_auth();
+  IF v_auth IS NULL OR v_auth IS DISTINCT FROM p_user_id THEN
+    RAISE EXCEPTION 'AUTH_REQUIRED';
+  END IF;
 
-  select count(*) into v_total
-  from public.mantigo_rides r
-  where exists (
-    select 1 from public.mantigo_bids b
-    where b.ride_id=r.id and b.captain_id=p_user_id and b.status='ACCEPTED'
+  IF NOT EXISTS (
+    SELECT 1 FROM public.mantigo_captain_profiles
+    WHERE captain_id=p_user_id
+  ) THEN
+    RAISE EXCEPTION 'CAPTAIN_PROFILE_REQUIRED';
+  END IF;
+
+  SELECT count(*) INTO v_total
+  FROM public.mantigo_rides r
+  WHERE EXISTS (
+    SELECT 1 FROM public.mantigo_bids b
+    WHERE b.ride_id=r.id AND b.captain_id=p_user_id AND b.status='ACCEPTED'
   );
 
-  select count(*) into v_completed
-  from public.mantigo_rides r
-  where r.status='COMPLETED' and exists (
-    select 1 from public.mantigo_bids b
-    where b.ride_id=r.id and b.captain_id=p_user_id and b.status='ACCEPTED'
+  SELECT count(*) INTO v_completed
+  FROM public.mantigo_rides r
+  WHERE r.status='COMPLETED' AND EXISTS (
+    SELECT 1 FROM public.mantigo_bids b
+    WHERE b.ride_id=r.id AND b.captain_id=p_user_id AND b.status='ACCEPTED'
   );
 
-  select count(*) into v_cancelled
-  from public.mantigo_rides r
-  where r.status='CANCELLED' and exists (
-    select 1 from public.mantigo_bids b
-    where b.ride_id=r.id and b.captain_id=p_user_id and b.status='ACCEPTED'
+  SELECT count(*) INTO v_cancelled
+  FROM public.mantigo_rides r
+  WHERE r.status='CANCELLED' AND EXISTS (
+    SELECT 1 FROM public.mantigo_bids b
+    WHERE b.ride_id=r.id AND b.captain_id=p_user_id AND b.status='ACCEPTED'
   );
 
-  select count(*) into v_failed
-  from public.mantigo_rides r
-  where r.status in ('FAILED','SHOW_NO') and exists (
-    select 1 from public.mantigo_bids b
-    where b.ride_id=r.id and b.captain_id=p_user_id and b.status='ACCEPTED'
+  SELECT count(*) INTO v_failed
+  FROM public.mantigo_rides r
+  WHERE r.status IN ('FAILED','SHOW_NO') AND EXISTS (
+    SELECT 1 FROM public.mantigo_bids b
+    WHERE b.ride_id=r.id AND b.captain_id=p_user_id AND b.status='ACCEPTED'
   );
 
-  select coalesce(sum(l.amount),0),
-         coalesce(sum(l.commission_amount),0),
-         coalesce(sum(l.captain_amount),0),
-         coalesce(sum(case when l.settlement_status='SETTLED' then l.captain_amount else 0 end),0),
-         coalesce(sum(case when l.settlement_status is distinct from 'SETTLED' then l.captain_amount else 0 end),0),
-         count(*) filter (where l.payment_status in ('PAID','CASH_CONFIRMED'))
-  into v_gross,v_commission,v_net,v_settled,v_unsettled,v_paid
-  from public.mantigo_financial_ledger l
-  where l.captain_id=p_user_id;
+  SELECT
+    coalesce(sum(l.gross_amount),0),
+    coalesce(sum(l.commission_amount),0),
+    coalesce(sum(l.captain_net_amount),0),
+    coalesce(sum(l.captain_net_amount) FILTER (WHERE l.settlement_status='SETTLED'),0),
+    coalesce(sum(l.captain_net_amount) FILTER (WHERE l.settlement_status IS DISTINCT FROM 'SETTLED'),0),
+    count(*) FILTER (WHERE l.payment_status IN ('PAID','CASH_CONFIRMED'))
+  INTO v_gross,v_commission,v_net,v_settled,v_unsettled,v_paid
+  FROM public.mantigo_financial_ledger l
+  WHERE l.captain_id=p_user_id;
 
-  return jsonb_build_object(
-    'rides_total',v_total,'completed',v_completed,'cancelled',v_cancelled,'failed',v_failed,
-    'gross',v_gross,'commission',v_commission,'net',v_net,'settled',v_settled,
-    'unsettled',v_unsettled,'paid_rides',v_paid
+  RETURN pg_catalog.jsonb_build_object(
+    'rides_total',v_total,
+    'completed',v_completed,
+    'cancelled',v_cancelled,
+    'failed',v_failed,
+    'gross',v_gross,
+    'commission',v_commission,
+    'net',v_net,
+    'settled',v_settled,
+    'unsettled',v_unsettled,
+    'paid_rides',v_paid
   );
-end;
+END;
 $function$;
+
+
+
 
 CREATE OR REPLACE FUNCTION public.list_mantigo_captain_rides_backend(p_user_id uuid)
  RETURNS TABLE(id text, customer_name text, vehicle_category text, ride_type text, pickup_location text, destination_location text, proposed_price numeric, accepted_bid_id text, status text, updated_at timestamp with time zone)
@@ -988,10 +1005,11 @@ CREATE OR REPLACE FUNCTION public.review_mantigo_captain_application(p_admin_use
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO ''
 AS $function$
 declare v_status text; v_verification text;
 begin
+  PERFORM public.mnty_require_confirmed_auth();
   perform public.mnty_require_confirmed_auth();
   if p_admin_user_id is null or p_admin_user_id <> auth.uid() then raise exception 'USER_CONTEXT_MISMATCH'; end if;
   if not public.mnty_can_platform_admin() then raise exception 'PLATFORM_ADMIN_REQUIRED'; end if;
@@ -1031,13 +1049,17 @@ begin
 end
 $function$;
 
+
+
+
 CREATE OR REPLACE FUNCTION public.set_mantigo_financial_config_backend(p_admin_user_id uuid, p_commission_rate numeric, p_currency text DEFAULT 'EGP'::text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO ''
 AS $function$
 begin
+  PERFORM public.mnty_require_confirmed_auth();
   perform public.mnty_require_confirmed_auth();
   if p_admin_user_id is null or p_admin_user_id<>auth.uid() then raise exception 'USER_CONTEXT_MISMATCH'; end if;
   if not public.mnty_can_platform_admin() then raise exception 'PLATFORM_ADMIN_REQUIRED'; end if;
@@ -1053,38 +1075,59 @@ begin
 end
 $function$;
 
-CREATE OR REPLACE FUNCTION public.settle_mantigo_captain_backend(p_admin_user_id uuid, p_ride_id text, p_channel text DEFAULT 'BANK_TRANSFER'::text)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+
+
+
+CREATE OR REPLACE FUNCTION public.settle_mantigo_captain_backend(
+  p_admin_user_id uuid,p_ride_id text,p_channel text DEFAULT 'BANK_TRANSFER'
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
-declare v_f public.mantigo_financial_ledger%rowtype; v_ride_status text; v_result jsonb;
-begin
-  perform public.mnty_require_confirmed_auth();
-  if p_admin_user_id is null or p_admin_user_id<>auth.uid() then raise exception 'USER_CONTEXT_MISMATCH'; end if;
-  if not exists (select 1 from public.user_memberships where user_id=p_admin_user_id and status='ACTIVE' and upper(role) in ('ADMIN','SUPER_ADMIN','OWNER','BUSINESS_OWNER','ACCOUNTANT','FINANCE_MANAGER','FINANCE')) then raise exception 'FINANCE_ROLE_REQUIRED'; end if;
-  select status into v_ride_status from public.mantigo_rides where id=p_ride_id;
-  if v_ride_status is null then raise exception 'RIDE_NOT_FOUND'; end if;
-  if v_ride_status<>'COMPLETED' then raise exception 'RIDE_NOT_COMPLETED'; end if;
-  select * into v_f from public.mantigo_financial_ledger where ride_id=p_ride_id for update;
-  if not found then raise exception 'FINANCIAL_RECORD_NOT_FOUND'; end if;
-  if v_f.payment_status not in ('PAID','CASH_CONFIRMED') then raise exception 'PAYMENT_NOT_CONFIRMED'; end if;
-  if v_f.settlement_status='SETTLED' then return jsonb_build_object('ride_id',p_ride_id,'settlement_status','SETTLED','settlement_reference',v_f.settlement_reference,'idempotent',true); end if;
-  if v_f.commission_rate is null then raise exception 'COMMISSION_NOT_LOCKED'; end if;
-  v_result:=public.create_settlement_and_post_journal('MGO-SET-'||p_ride_id,'MNTY-PLATFORM','PARTNER',v_f.captain_id::text,v_f.gross_amount,v_f.commission_amount,v_f.captain_net_amount,0,coalesce(nullif(trim(p_channel),''),'BANK_TRANSFER'),p_ride_id,null,'MantiGO captain settlement for ride '||p_ride_id,p_admin_user_id);
-  update public.mantigo_financial_ledger set settlement_status='SETTLED',settlement_reference='MGO-SET-'||p_ride_id,updated_at=now() where ride_id=p_ride_id;
-  insert into public.audit_logs(id,tenant_id,actor_user_id,action,entity_type,entity_id,old_values,new_values,result)
-  values('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_admin_user_id,'MANTIGO_CAPTAIN_SETTLED','MANTIGO_FINANCIAL',v_f.id,jsonb_build_object('settlement_status',v_f.settlement_status),jsonb_build_object('settlement_status','SETTLED','settlement_reference','MGO-SET-'||p_ride_id,'provider_result',v_result),'SUCCESS');
-  begin
-    insert into public.notifications(id,tenant_id,user_id,type,title,body,entity_type,entity_id)
-    values('NTF-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',v_f.captain_id,'MANTIGO_SETTLEMENT','تمت التسوية','تمت تسوية مستحقاتك عن رحلة MantiGO بنجاح.','MANTIGO_RIDE',p_ride_id);
-  exception when others then
-    insert into public.audit_logs(id,tenant_id,actor_user_id,action,entity_type,entity_id,old_values,new_values,result)
-    values('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_admin_user_id,'MANTIGO_NOTIFICATION_FAILED','MANTIGO_RIDE',p_ride_id,'{}'::jsonb,jsonb_build_object('notification_type','MANTIGO_SETTLEMENT','error',sqlerrm),'PARTIAL');
-  end;
-  return jsonb_build_object('ride_id',p_ride_id,'settlement_status','SETTLED','settlement_reference','MGO-SET-'||p_ride_id,'provider_result',v_result,'idempotent',false);
-end $function$;
+DECLARE v_f public.mantigo_financial_ledger%rowtype; v_ride_status text; v_result jsonb;
+BEGIN
+  PERFORM public.mnty_require_confirmed_auth();
+  IF p_admin_user_id IS NULL OR p_admin_user_id IS DISTINCT FROM auth.uid() THEN RAISE EXCEPTION 'USER_CONTEXT_MISMATCH'; END IF;
+  IF NOT public.mnty_can_platform_admin() THEN RAISE EXCEPTION 'PLATFORM_ADMIN_REQUIRED'; END IF;
+  SELECT r.status INTO v_ride_status FROM public.mantigo_rides r WHERE r.id=p_ride_id;
+  IF v_ride_status IS NULL THEN RAISE EXCEPTION 'RIDE_NOT_FOUND'; END IF;
+  IF v_ride_status<>'COMPLETED' THEN RAISE EXCEPTION 'RIDE_NOT_COMPLETED'; END IF;
+  SELECT * INTO v_f FROM public.mantigo_financial_ledger f WHERE f.ride_id=p_ride_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'FINANCIAL_RECORD_NOT_FOUND'; END IF;
+  IF v_f.payment_status NOT IN ('PAID','CASH_CONFIRMED') THEN RAISE EXCEPTION 'PAYMENT_NOT_CONFIRMED'; END IF;
+  IF v_f.settlement_status='SETTLED' THEN
+    RETURN jsonb_build_object('ride_id',p_ride_id,'settlement_status','SETTLED',
+      'settlement_reference',v_f.settlement_reference,'idempotent',true);
+  END IF;
+  IF v_f.commission_rate IS NULL THEN RAISE EXCEPTION 'COMMISSION_NOT_LOCKED'; END IF;
+  v_result:=public.create_settlement_and_post_journal(
+    'MGO-SET-'||p_ride_id,'MNTY-PLATFORM','PARTNER',v_f.captain_id::text,
+    v_f.gross_amount,v_f.commission_amount,v_f.captain_net_amount,0,
+    coalesce(nullif(trim(p_channel),''),'BANK_TRANSFER'),p_ride_id,NULL,
+    'MantiGO captain settlement for ride '||p_ride_id,p_admin_user_id);
+  UPDATE public.mantigo_financial_ledger SET settlement_status='SETTLED',
+    settlement_reference='MGO-SET-'||p_ride_id,updated_at=now() WHERE ride_id=p_ride_id;
+  INSERT INTO public.audit_logs(id,tenant_id,actor_user_id,action,entity_type,entity_id,old_values,new_values,result)
+  VALUES('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_admin_user_id,
+    'MANTIGO_CAPTAIN_SETTLED','MANTIGO_FINANCIAL',v_f.id,
+    jsonb_build_object('settlement_status',v_f.settlement_status),
+    jsonb_build_object('settlement_status','SETTLED','settlement_reference','MGO-SET-'||p_ride_id,'provider_result',v_result),'SUCCESS');
+  BEGIN
+    INSERT INTO public.notifications(id,tenant_id,user_id,type,title,body,entity_type,entity_id)
+    VALUES('NTF-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',v_f.captain_id,
+      'MANTIGO_SETTLEMENT','تمت التسوية','تمت تسوية مستحقاتك عن رحلة MantiGO بنجاح.','MANTIGO_RIDE',p_ride_id);
+  EXCEPTION WHEN OTHERS THEN
+    INSERT INTO public.audit_logs(id,tenant_id,actor_user_id,action,entity_type,entity_id,old_values,new_values,result)
+    VALUES('AUD-MG-'||replace(gen_random_uuid()::text,'-',''),'MNTY-PLATFORM',p_admin_user_id,
+      'MANTIGO_NOTIFICATION_FAILED','MANTIGO_RIDE',p_ride_id,'{}'::jsonb,
+      jsonb_build_object('notification_type','MANTIGO_SETTLEMENT','error',SQLERRM),'PARTIAL');
+  END;
+  RETURN jsonb_build_object('ride_id',p_ride_id,'settlement_status','SETTLED',
+    'settlement_reference','MGO-SET-'||p_ride_id,'provider_result',v_result,'idempotent',false);
+END
+$function$;
+
+
+
 
 CREATE OR REPLACE FUNCTION public.submit_mantigo_captain_application(p_user_id uuid, p_vehicle_category text, p_vehicle_model text, p_vehicle_plate text, p_service_areas jsonb DEFAULT '[]'::jsonb)
  RETURNS jsonb
