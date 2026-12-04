@@ -1,6 +1,7 @@
 import React from 'react';
 import { Home, MessageCircle, ShoppingBag, UserRound } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { canAccessMerchantDashboard, canAccessProfessionalDashboard } from '../utils/dashboardAccess';
 
 /**
  * Small-screen navigation adapted from the R7 mobile experience.
@@ -15,6 +16,7 @@ export const MobileBottomNav: React.FC = () => {
     cartItems,
     setIsCartOpen,
     authSession,
+    currentBusiness,
     authLoading,
     setIsLoginModalOpen,
   } = useApp();
@@ -29,6 +31,18 @@ export const MobileBottomNav: React.FC = () => {
     if (authLoading) return;
     if (!authSession.isAuthenticated) {
       setIsLoginModalOpen(true);
+      return;
+    }
+    if (authSession.role === 'admin') {
+      setCurrentView('super_admin');
+      return;
+    }
+    if (canAccessMerchantDashboard(authSession) && currentBusiness) {
+      setCurrentView('merchant_admin');
+      return;
+    }
+    if (canAccessProfessionalDashboard(authSession)) {
+      setCurrentView('professional_dashboard');
       return;
     }
     setCurrentView('account_portal');
