@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const headers={"Content-Type":"application/json","Access-Control-Allow-Origin":"https://MantiqatiX.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Vary":"Origin"};
+const headers={"Content-Type":"application/json","Access-Control-Allow-Origin":"https://mantiqatix.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Vary":"Origin"};
 function response(body:Record<string,unknown>,status=200){return new Response(JSON.stringify(body),{status,headers});}
 function safeCode(name:string){const slug=name.trim().toUpperCase().replace(/[^A-Z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,24)||"BUSINESS";return slug+"-"+crypto.randomUUID().slice(0,8).toUpperCase();}
 Deno.serve(async(req)=>{
