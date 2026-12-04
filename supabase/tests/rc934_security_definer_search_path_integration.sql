@@ -16,8 +16,8 @@ BEGIN
   JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
   WHERE n.nspname='public' AND p.prosecdef
     AND p.proconfig @> ARRAY['search_path=public, pg_temp'];
-  IF v_hardened<>90 THEN
-    RAISE EXCEPTION 'RC934_HARDENED_FUNCTION_COUNT_MISMATCH: expected 90, found %',v_hardened;
+  IF v_hardened<>91 THEN
+    RAISE EXCEPTION 'RC934_HARDENED_FUNCTION_COUNT_MISMATCH: expected 91, found %',v_hardened;
   END IF;
 
   IF NOT EXISTS (
