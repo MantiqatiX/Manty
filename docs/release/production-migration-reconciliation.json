@@ -8270,5 +8270,312 @@
     "missing_from_live_ledger": 4,
     "status": "BLOCKED_NOT_APPLIED",
     "note": "Production still grants anon and authenticated SELECT on marketing_provider_profiles and retains the broad public-active SELECT policy. The RC479/RC115/RC116 sources are required for the provider-profile/CRM release boundary; RC115/RC116 have now been added to the 96-version required release migration contract. RC116 PostgreSQL 17 owner-write integration is wired in PR #1251 but has not passed CI yet."
+  },
+  "current_production_readback_20261203": {
+    "checked_at": "2026-12-03",
+    "method": "Read-only Supabase migration inventory and targeted catalog/Edge/RPC/Realtime/Advisor inspection.",
+    "live_ledger_count": 328,
+    "latest_live_version": "20261203195847",
+    "latest_live_name": "platform_admin_helper_registry_only",
+    "required_source_versions": 89,
+    "required_exact_versions_found": 0,
+    "required_exact_versions_missing": 89,
+    "production_edge_functions_compared": [
+      "catalog-admin",
+      "catalog-platform-admin",
+      "public-catalog",
+      "public-catalog-directory",
+      "order-create",
+      "financial-journal",
+      "paymob-webhook",
+      "order-status-update"
+    ],
+    "production_edge_entrypoints_byte_identical_to_current_main": 1,
+    "realtime_publication_tables": [
+      "approval_requests",
+      "mantigo_bids",
+      "mantigo_rides",
+      "notifications",
+      "order_status_history"
+    ],
+    "offline_sync": "sync_logs exists; no dedicated offline/outbox/replay RPC or outbox table found in inspected public schema/function inventory.",
+    "safety": "Read-only only; no Production writes, migrations, grants, RLS/Auth changes, Storage changes, Edge deployments or financial actions.",
+    "evidence_ref": "docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md",
+    "additional_production_edge_entrypoints": {
+      "order-create": {
+        "version": 12,
+        "main_bytes_after_rpc_caller_fix": 14579,
+        "production_bytes": 12800,
+        "byte_identical": false,
+        "rpc_caller_contract_aligned": true,
+        "rpc_caller_authentication": "verified user JWT through anon/publishable-key client",
+        "service_role_scope": "auth verification and server-side reads only; not used for create_order_backend RPC",
+        "disposition": "Remain in semantic Edge parity review; no deployment."
+      },
+      "order-status-update": {
+        "version": 7,
+        "main_bytes_after_branch_change": 3190,
+        "production_bytes": 3190,
+        "byte_identical": true,
+        "status": "SOURCE_ALIGNED_TO_LIVE_V7_IN_BRANCH_NOT_DEPLOYED"
+      },
+      "financial-journal": {
+        "version": 4,
+        "main_bytes": 3380,
+        "production_bytes": 1591,
+        "byte_identical": false
+      },
+      "paymob-webhook": {
+        "version": 11,
+        "main_bytes": 12400,
+        "production_bytes": 11538,
+        "byte_identical": false
+      }
+    },
+    "rc486_physical_effect_check": {
+      "checked_at": "2026-12-03",
+      "live_ledger_version": "20261202232634",
+      "live_ledger_name": "catalog_price_scope_version_lock",
+      "live_ledger_statement_count": 1,
+      "unique_index_name": "catalog_item_prices_scope_version_uidx",
+      "unique_index_definition": "(catalog_item_id, COALESCE(branch_id, ''::character varying), version)",
+      "index_key_equivalent_to_rc486_source": true,
+      "null_version_rows": 0,
+      "duplicate_item_branch_version_groups": 0,
+      "advisory_lock_before_max_version": true,
+      "live_lock_function": "pg_advisory_xact_lock(hashtextextended(p_catalog_item_id::text || '|' || coalesce(p_branch_id, ''), 0))",
+      "live_function_search_path": "public",
+      "live_function_registry_root_guard": false,
+      "live_function_strict_anonymous_claim_guard": false,
+      "disposition": "Concurrency/uniqueness physical effects are present via a later forward-repair record, but the live function is not the full RC486/RC923/RC925 source contract. Keep price writes fail-closed."
+    },
+    "remaining_production_edge_entrypoints_byte_mismatched_to_main": 7
+  },
+  "uploaded_ai_studio_r7_source_reconciliation_20261203": {
+    "checked_at": "2026-12-03",
+    "archive_name": "bizcatalog-manager (11).zip",
+    "sha256": "210da1638eb9b1f02c9db9d27ff5ef14d22bd497fec8b2fc8d9ada0f98df2d8b",
+    "zip_integrity": "PASS",
+    "files": 233,
+    "directory_entries": 37,
+    "embedded_app_id": "e1f944a4-772e-480a-b554-0777f7e9bc47",
+    "release_manifest_version": "R7-v7.0.0",
+    "build_timestamp": "2026-11-10T19:20:00.000Z",
+    "disposition": "DO_NOT_DEPLOY_OR_MERGE_R7_BACKEND_OR_MIGRATION; selective UI/assets comparison only",
+    "blockers": [
+      "Supabase project ref moyhiluyhjsujhwlyweuu differs from live Production moyhiluyhjsujhwlyeuu",
+      "local .data/production-live-db.json described as authoritative, conflicting with Supabase-authoritative source of truth",
+      "POST /api/supabase/sync and /api/supabase/pull have no caller identity check in handlers; they can use SUPABASE_SERVICE_ROLE_KEY",
+      "fixed fallback values for PAYMOB_HMAC_SECRET, SESSION_JWT_SECRET and BACKUP_ENCRYPTION_SALT",
+      "schema SQL creates 7 tables/7 RLS-enabled tables/7 policies while accompanying docs claim 11 or 24 tables",
+      "99/99 historical TEST_REPORT not reproducible from supplied archive: no test script or node_modules included"
+    ],
+    "evidence_ref": "docs/audits/P1_R7_SOURCE_AND_RC486_RECONCILIATION_20261203.md"
+  },
+  "live_migration_source_recovery_20261203": {
+    "checked_at": "2026-12-03",
+    "production_live_rows": 328,
+    "latest_live_version": "20261203195847",
+    "latest_main_migration_version": "20261128081000",
+    "live_rows_after_latest_main_source": 13,
+    "exact_aliases": [
+      {
+        "source_version": "20261126010000",
+        "source_name": "rc928_catalog_profile_promotional_gallery_atomic_write",
+        "live_ledger_version": "20261130214332",
+        "live_ledger_name": "rc928_catalog_profile_promotional_gallery_atomic_write",
+        "statement_exact_match": true
+      },
+      {
+        "source_version": "20261126030000",
+        "source_name": "rc929_orders_confirmed_auth_claim_guard",
+        "live_ledger_version": "20261130214439",
+        "live_ledger_name": "rc929_orders_confirmed_auth_claim_guard",
+        "statement_exact_match": true
+      }
+    ],
+    "restored_missing_main_sources": [
+      {
+        "version": "20261202232634",
+        "name": "catalog_price_scope_version_lock",
+        "file": "supabase/migrations/20261202232634_catalog_price_scope_version_lock.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203032811",
+        "name": "grant_authenticated_order_backend_rpcs",
+        "file": "supabase/migrations/20261203032811_grant_authenticated_order_backend_rpcs.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203033659",
+        "name": "enforce_branch_scope_on_order_status_updates",
+        "file": "supabase/migrations/20261203033659_enforce_branch_scope_on_order_status_updates.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203033921",
+        "name": "honor_order_update_membership_permissions",
+        "file": "supabase/migrations/20261203033921_honor_order_update_membership_permissions.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203034849",
+        "name": "honor_read_only_order_membership_permissions",
+        "file": "supabase/migrations/20261203034849_honor_read_only_order_membership_permissions.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203034936",
+        "name": "enforce_array_order_module_write_permissions",
+        "file": "supabase/migrations/20261203034936_enforce_array_order_module_write_permissions.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203035112",
+        "name": "require_explicit_order_module_write_permission",
+        "file": "supabase/migrations/20261203035112_require_explicit_order_module_write_permission.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203035132",
+        "name": "restrict_customer_order_cancellation_to_pending",
+        "file": "supabase/migrations/20261203035132_restrict_customer_order_cancellation_to_pending.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203040253",
+        "name": "harden_authenticated_order_rpc_public_catalog_guards",
+        "file": "supabase/migrations/20261203040253_harden_authenticated_order_rpc_public_catalog_guards.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203195838",
+        "name": "platform_admin_registry_boolean_guard",
+        "file": "supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql",
+        "exact_live_statement_match": true
+      },
+      {
+        "version": "20261203195847",
+        "name": "platform_admin_helper_registry_only",
+        "file": "supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql",
+        "exact_live_statement_match": true
+      }
+    ],
+    "restored_source_file_count": 11,
+    "restored_sources_exact_statement_matches": 11,
+    "exact_required_release_ids_found": 0,
+    "exact_required_release_ids_expected": 89,
+    "note": "Recovered source artifacts are later live ledger records and are not members of the existing 89-version exact-ID release contract. Two separate exact aliases were mapped; no migration history rows were synthesized."
+  },
+  "order_status_permission_boundary_repair_20261203": {
+    "migration_version": "20261203210000",
+    "migration_file": "supabase/migrations/20261203210000_order_status_update_permission_enforcement.sql",
+    "status": "SOURCE_ONLY_PENDING_POSTGRES17_CI",
+    "migration_source_created": true,
+    "integration_fixture": "supabase/tests/order_status_permission_boundary_fixture.sql",
+    "integration_tests": "supabase/tests/order_status_permission_boundary_integration.sql",
+    "static_validator": "scripts/validate-order-status-permission-boundary.mjs",
+    "workflow": ".github/workflows/order-status-permission-boundary.yml",
+    "key_guards": [
+      "confirmed non-anonymous JWT claim and auth.uid() equals p_user_id",
+      "legacy orders_update/orders flags and orders_read_only",
+      "modules.ORDERS scalar/object/array write permission handling",
+      "only fully unscoped OWNER/ADMIN (business_id NULL and branch_id NULL) has tenant-wide scope",
+      "all scoped OWNER/ADMIN and operational memberships match exact business_id and branch_id",
+      "pending-only customer cancellation and succeeded-payment cancellation denial",
+      "status history insert and maximum reason length",
+      "PUBLIC/anon EXECUTE revoked; authenticated and service_role ACL preserved",
+      "unsupported modules.ORDERS JSON types fail closed",
+      "array expansion is type-safe for malformed values",
+      "declared update/write/manage object keys must be JSON Boolean true"
+    ],
+    "production_applied": false,
+    "edge_deployed": false,
+    "pg17_ci_status": "QUEUED_AT_LAST_CHECK",
+    "safety": "Source-only candidate; do not apply to Production until dedicated PostgreSQL 17 and chronological forward replay checks pass.",
+    "edge_caller_aligned_to_live_v7": true,
+    "edge_caller_rpc_authentication": "user JWT through anon/publishable client; no service-role RPC call",
+    "edge_source_status": "ALIGNED_IN_BRANCH_NOT_DEPLOYED",
+    "behavioral_tests": [
+      "malformed string modules.ORDERS permission denied"
+    ],
+    "order_write_authorization_semantics": "Allowed operational roles retain role-based default access only within exact business/branch scope; explicit legacy or nested ORDERS read-only/deny flags override the role grant; malformed nested module shapes fail closed."
+  },
+  "order_create_rpc_actor_binding_20261203": {
+    "checked_at": "2026-12-03",
+    "edge_source": "supabase/functions/order-create/index.ts",
+    "source_rpc_client": "userClient",
+    "source_rpc_method": "create_order_backend",
+    "authorization_header": "Bearer <verified user token>",
+    "anon_or_publishable_key_required": true,
+    "service_role_used_for_rpc": false,
+    "service_role_read_scope": "auth.getUser and server-side business/catalog/branch/pricing/options reads",
+    "production_rpc_security_definer": true,
+    "production_rpc_authenticated_execute": true,
+    "production_rpc_anon_execute": false,
+    "production_rpc_service_role_execute": true,
+    "production_rpc_auth_uid_customer_match": true,
+    "branch_required": true,
+    "public_catalog_published_guard": true,
+    "business_operational_guard": true,
+    "source_byte_identical_to_live_v12": false,
+    "semantic_parity_review_pending": true,
+    "edge_deployed": false,
+    "verification": "Read-only live RPC body and ACL readback; source-level caller path assertions; dedicated PostgreSQL 17 CI queued."
+  },
+  "create_order_confirmed_auth_boundary_20261203": {
+    "checked_at": "2026-12-03",
+    "production_live_rpc": {
+      "signature": "public.create_order_backend(uuid,character varying,uuid,character varying,uuid,character varying,numeric,numeric,numeric,numeric,numeric,character varying,text,text,text,jsonb,text,jsonb)",
+      "security_definer": true,
+      "search_path": "public",
+      "authenticated_execute": true,
+      "service_role_execute": true,
+      "anon_execute": false,
+      "actor_binding": "auth.uid() = p_customer_id",
+      "explicit_confirmed_auth_claim_required": false,
+      "other_guards": [
+        "active customer membership",
+        "active matching branch",
+        "published catalog",
+        "operational business",
+        "server-authoritative catalog price snapshot"
+      ]
+    },
+    "candidate": {
+      "migration": "supabase/migrations/20261203211000_require_confirmed_auth_for_create_order_backend.sql",
+      "fixture": "supabase/tests/create_order_confirmed_auth_fixture.sql",
+      "integration": "supabase/tests/create_order_confirmed_auth_integration.sql",
+      "static_validator": "scripts/validate-create-order-confirmed-auth.mjs",
+      "workflow": ".github/workflows/create-order-confirmed-auth-boundary.yml",
+      "explicit_confirmed_auth_claim": "(auth.jwt() ->> 'is_anonymous') IS DISTINCT FROM 'false'",
+      "search_path": "",
+      "digest_function": "extensions.digest(text,text)",
+      "acl": "authenticated and service_role EXECUTE preserved; anon denied",
+      "edge_origin_allowlist": "https://mantiqatix.github.io",
+      "edge_origin_case": "lowercase canonical GitHub Pages origin; exact-origin CORS comparison",
+      "edge_user_jwt_rpc_client": "userClient forwards the verified Bearer token to create_order_backend",
+      "edge_static_validator_checks_origin_and_rpc_client": true,
+      "edge_workflow_watches_edge_source": true
+    },
+    "status": "SOURCE_ONLY_PENDING_POSTGRES17_CI",
+    "production_applied": false,
+    "edge_deployed": false,
+    "static_source_checks": "PASS_DURING_AUTHORING",
+    "behavioral_postgres17": "PENDING",
+    "safety": "Do not apply to Production until exact-head PostgreSQL 17 tests, chronological replay, backup/restore and coordinated release approval pass.",
+    "edge_source_updated": true,
+    "edge_source_status": "SOURCE_ALIGNED_IN_BRANCH_NOT_DEPLOYED"
+  },
+  "merge_coordination_20261204": {
+    "status": "MERGE_RECONCILIATION_REQUIRED",
+    "canonical_manifest": "This merged file preserves the 96-version Dec-4 ledger contract and incorporates the P1 Dec-3 readback, R7 archive rejection, 11 exact live migration-source recoveries, order-status permission repair, and create-order actor/confirmed-auth boundary.",
+    "shared_prs": [
+      1245,
+      1247,
+      1251
+    ],
+    "note": "The two registry-helper migrations are identical across PRs. Keep this manifest identical across these branches and reconcile any remaining overlapping files before merge."
   }
 }
