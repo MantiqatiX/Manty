@@ -30,9 +30,9 @@ assert.match(compatibility, /SET search_path = ''/);
 assert.match(compatibility, /REVOKE ALL ON FUNCTION public\.mnty_can_platform_admin\(\) FROM anon/);
 assert.match(compatibility, /GRANT EXECUTE ON FUNCTION public\.mnty_can_platform_admin\(\) TO authenticated/);
 
-assert.match(strictClaimRepair, /CREATE OR REPLACE FUNCTION public\\.mnty_is_registered_platform_admin\\(\\)/);
-assert.match(strictClaimRepair, /auth\\.uid\\(\\) IS NOT NULL/);
-assert.match(strictClaimRepair, /auth\\.jwt\\(\\) ->> 'is_anonymous'\\) = 'false'/,
+assert.ok(strictClaimRepair.includes("CREATE OR REPLACE FUNCTION public.mnty_is_registered_platform_admin()"));
+assert.ok(strictClaimRepair.includes("(SELECT auth.uid()) IS NOT NULL"));
+assert.ok(strictClaimRepair.includes("(SELECT auth.jwt() ->> 'is_anonymous') = 'false'"),
   "RC945 must require the explicit confirmed-auth JWT claim");
 assert.doesNotMatch(strictClaimRepair, /COALESCE/,
   "RC945 must not treat a missing anonymous claim as confirmed");
