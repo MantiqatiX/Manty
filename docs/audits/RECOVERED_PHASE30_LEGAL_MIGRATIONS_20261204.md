@@ -2,7 +2,7 @@
 
 ## Result
 
-**18/18 exact source recoveries.**
+**18/18 exact applied-statement recoveries.**
 
 The applied Production migration ledger retains the original SQL in `supabase_migrations.schema_migrations.statements[1]`. Each stored statement was retrieved read-only, written to its exact timestamp/name path in `MantiQatiX/Manty`, and compared character-for-character against the GitHub file.
 
@@ -33,7 +33,7 @@ The applied Production migration ledger retains the original SQL in `supabase_mi
 - Source table: `supabase_migrations.schema_migrations`.
 - Source field: `statements[1]`.
 - File path: `supabase/migrations/{version}_{name}.sql`.
-- Result: 18 stored statements, 18 recovered files, 18 exact string comparisons.
+- Result: 18 stored statements, 18 archived files, 18 exact string comparisons against the live stored statement text.
 - The recovery did not execute any statement, alter the migration ledger, or mutate Production.
 
 ## Release-gate treatment
@@ -41,3 +41,12 @@ The applied Production migration ledger retains the original SQL in `supabase_mi
 These September 2026 Phase 30 legal migrations are part of the historical baseline. They predate the current post-RC424 release migration contract and are tracked separately from that 96-version gate. They must be included in a future full chronological replay from an empty disposable PostgreSQL database, but must never be replayed against the already-migrated Production database.
 
 The current release remains BLOCKED: the 96-version post-RC424 gate still has 94 missing exact source version IDs, and the 18 historical recoveries do not resolve those later missing versions or establish full object parity.
+
+
+## Important provenance limitation
+
+This is an exact recovery of the SQL text stored in Production's migration ledger. It is **not proof of byte-for-byte parity with the original developer-authored migration files**; original comments and formatting may not be retained in the ledger's parsed statement array. The files are therefore archived as recovered applied SQL snapshots, not independently authenticated originals.
+
+## Broader ledger/source comparison
+
+The full Production ledger contains 328 rows; the current source directory contains 290 migration files. Exact version+name matches: 67. Same-version/different-name alias candidates: 3. Live ledger rows with no source file for their version: 258 (247 have one stored SQL statement; 11 have multiple). A further 220 source files have versions absent from the current live ledger. Full source provenance remains BLOCKED.
