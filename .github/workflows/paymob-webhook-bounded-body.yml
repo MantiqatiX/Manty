@@ -1,0 +1,36 @@
+name: Paymob webhook bounded-body contract
+
+on:
+  push:
+    branches:
+      - main
+      - fix/paymob-webhook-bounded-body-20261204
+  pull_request:
+    paths:
+      - "supabase/functions/paymob-webhook/**"
+      - "supabase/functions/_shared/http.ts"
+      - "supabase/functions/_shared/http.test.ts"
+      - ".github/workflows/paymob-webhook-bounded-body.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paymob-webhook-bounded-body-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bounded-body:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test bounded JSON reader and Paymob source contract
+        run: node --experimental-strip-types --test supabase/functions/_shared/http.test.ts
