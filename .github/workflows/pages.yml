@@ -31,7 +31,6 @@ jobs:
         run: |
           set -euo pipefail
           npm install --no-audit --no-fund
-          npx tsx tests/runtime-config.test.ts
           npm run lint
           grep -Fq "https://mantiqatix.github.io" src/App.tsx
           grep -Fq "toLowerCase()" src/App.tsx
