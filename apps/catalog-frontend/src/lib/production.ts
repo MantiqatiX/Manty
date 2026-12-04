@@ -6,20 +6,37 @@ import { resolvePublicCatalogAvailability } from './catalogPricing';
 import { normalizePromotionalImageLines } from '../utils/promotionalImages';
 
 const isViteDevelopment = import.meta.env.DEV === true;
+const isVercelPreviewDemo = String(import.meta.env.VITE_MANTIQATIX_RUNTIME || '').trim().toLowerCase() === 'demo';
 const DEVELOPMENT_SUPABASE_URL = 'https://lkijdgqanbqjudiducjt.supabase.co';
 
-const runtime = (() => {
-  if (isViteDevelopment) {
-    const configuredUrl = String(import.meta.env.VITE_SUPABASE_URL || '').trim();
-    const configuredKey = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim();
+function isAllowedDemoPublicKey(value: string): boolean {
+  if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(value)) return true;
+  const parts = value.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload?.role === 'anon' && payload?.ref === 'lkijdgqanbqjudiducjt';
+  } catch {
+    return false;
+  }
+}
 
-    // Local Vite sessions are pinned to the isolated Free DEMO project.
-    // Missing or mismatched values must never fall back to Production.
+const runtime = (() => {
+  if (isViteDevelopment || isVercelPreviewDemo) {
+    const configuredUrl = String(import.meta.env.VITE_SUPABASE_URL || '').trim();
+    const configuredKey = String(
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+      import.meta.env.VITE_SUPABASE_ANON_KEY ||
+      '',
+    ).trim();
+
+    // Local development and Vercel Preview are pinned to the isolated DEMO project.
+    // Missing or mismatched values must never fall back to the Production browser config.
     if (configuredUrl !== DEVELOPMENT_SUPABASE_URL) {
-      throw new Error('بيئة التطوير يجب أن تستخدم مشروع MantiqatiX-DEMO فقط.');
+      throw new Error('بيئة التطوير والمعاينة يجب أن تستخدم مشروع MantiqatiX-DEMO فقط.');
     }
-    if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(configuredKey)) {
-      throw new Error('أضف مفتاح Supabase Publishable الخاص بمشروع MantiqatiX-DEMO إلى .env.development.local.');
+    if (!isAllowedDemoPublicKey(configuredKey)) {
+      throw new Error('مفتاح Supabase العام غير صالح لمشروع MantiqatiX-DEMO.');
     }
 
     const demoRuntime = {
@@ -29,7 +46,7 @@ const runtime = (() => {
     };
     (window as any).MANTIQATIX_CONFIG = demoRuntime;
     (window as any).MNTY_CONFIG = demoRuntime;
-    (window as any).MNTY_DATA_SOURCE = 'DEMO_SUPABASE';
+    (window as any).MNTY_DATA_SOURCE = isViteDevelopment ? 'DEMO_SUPABASE' : 'VERCEL_PREVIEW_DEMO';
     return demoRuntime;
   }
 
