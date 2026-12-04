@@ -6,6 +6,11 @@ import { isLiveReconciliationVerified, REQUIRED_RELEASE_MIGRATION_VERSIONS, REQU
 const source = fs.readFileSync("scripts/production/verify-production.mjs", "utf8");
 const rc117ImageRepairValidator = fs.readFileSync("scripts/validate-rc117-image-provenance-forward-repair.mjs", "utf8");
 const rc932Validator = fs.readFileSync("scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs", "utf8");
+const rc933Validator = fs.readFileSync("scripts/validate-rc933-platform-admin-forward-repair.mjs", "utf8");
+const rc934Validator = fs.readFileSync("scripts/validate-rc934-security-definer-search-path.mjs", "utf8");
+const rc935Validator = fs.readFileSync("scripts/validate-rc935-confirmed-auth-rpc-guard.mjs", "utf8");
+const platformAdminRegistryParityValidator = fs.readFileSync("scripts/validate-platform-admin-registry-live-parity.mjs", "utf8");
+const backupRunbookValidator = fs.readFileSync("scripts/validate-production-backup-runbook-current.mjs", "utf8");
 const mediaCleanupVaultFixture = fs.readFileSync("supabase/tests/baselines/production_replay_catalog_media_cleanup_vault_fixture.sql", "utf8");
 const mediaRetentionIntegration = fs.readFileSync("supabase/tests/catalog_media_unreferenced_five_day_window_integration.sql", "utf8");
 const mediaRetentionResumeMigration = fs.readFileSync("supabase/migrations/20261128081000_resume_catalog_media_cleanup_after_safe_retention.sql", "utf8");
@@ -23,8 +28,14 @@ const dependentReleaseCountValidators = [
 ];
 for (const validatorPath of dependentReleaseCountValidators) {
   const validatorSource = fs.readFileSync(validatorPath, "utf8");
+  assert.ok(!validatorSource.includes("expected_migration_versions, 95"),
+    validatorPath + " must use the current 96-version migration manifest");
+  assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=93"),
+    validatorPath + " must not pin the superseded 93-version backup contract");
+  assert.ok(!validatorSource.includes("93-version contract") && !validatorSource.includes("93 exact source migrations"),
+    validatorPath + " must not assert the superseded 93-version release count");
   assert.ok(!validatorSource.includes("expected_migration_versions, 88"),
-    validatorPath + " must use the current 89-version migration manifest");
+    validatorPath + " must use the current 96-version migration manifest");
   assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=88"),
     validatorPath + " must not pin the superseded 88-version backup contract");
   assert.ok(!validatorSource.includes("88-version contract") && !validatorSource.includes("88 exact source migrations"),
@@ -125,13 +136,20 @@ const required = [
   "20261124150000_rc925_catalog_rpc_missing_anonymous_claim_guard.sql",
   "20261125110000_rc926_provider_profile_confirmed_identity_strict_guard.sql",
   "20261125120000_rc927_digital_page_authenticated_identity_scope.sql",
+  "20261125130000_rc115_crm_business_scoped_reads.sql",
+  "20261125140000_rc116_crm_business_scoped_writes.sql",
   "20261126010000_rc928_catalog_profile_promotional_gallery_atomic_write.sql",
   "20261126020000_preserve_marketing_service_image_provenance.sql",
   "20261126030000_rc929_orders_confirmed_auth_claim_guard.sql",
   "20261127010000_rc930_serialize_job_deactivation_and_application.sql",
-  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql"
+  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql",
+  "20261203195838_platform_admin_registry_boolean_guard.sql",
+  "20261203195847_platform_admin_helper_registry_only.sql",
+  "20261204010000_rc933_platform_admin_registry_root_forward_repair.sql",
+  "20261204020000_rc934_security_definer_search_path_pg_temp.sql",
+  "20261204030000_rc935_mantigo_confirmed_auth_rpc_guard.sql"
 ];
-assert.equal(required.length, 89, "release gate must track all distinct required post-RC424 migration effects, including RC464B, both RC479 migrations, RC476–RC496, RC921–RC932 and the RC117 image-provenance forward repair");
+assert.equal(required.length, 96, "release gate must track all distinct required post-RC424 migration effects, including RC115/RC116 CRM provider boundaries, RC464B, both RC479 migrations, RC476–RC496, RC921–RC932, the RC117 image-provenance repair, both Dec 3 registry-helper migrations and RC933/RC934/RC935 P0 forward repairs");
 const requiredTimestamps = required.map(name => name.slice(0, 14));
 assert.deepEqual(requiredTimestamps, [...requiredTimestamps].sort(), "required migration list must be ordered by immutable timestamp, not RC number");
 assert.deepEqual(requiredTimestamps, REQUIRED_RELEASE_MIGRATION_VERSIONS, "live ledger contract must cover the exact migration versions enforced by the verifier");
@@ -144,6 +162,17 @@ assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc117-image-prov
 assert.ok(forwardReplayWorkflow.includes("supabase/tests/rc117_marketing_service_image_provenance_forward_repair.sql"), "forward replay must execute the RC117 image-provenance integration test");
 assert.ok(rc117ImageRepairValidator.includes("20261126020000_preserve_marketing_service_image_provenance.sql"), "RC117 repair validator must be present and bound to the exact migration");
 assert.ok(rc932Validator.includes("(auth.jwt()->>'is_anonymous') IS DISTINCT FROM 'false'"), "RC932 must strictly reject missing/null/anonymous JWT claims");
+assert.ok(rc933Validator.includes("RC933_HELPER_OWNER_MUST_MATCH_BYPASS_RLS_REGISTRY_OWNER") && rc933Validator.includes("RC933_ANONYMOUS_AUTH_PLATFORM_ROOT_BYPASS"), "RC933 source validator must cover owner/RLS and anonymous-identity denial");
+assert.ok(rc934Validator.includes("RC934_TEMP_SCHEMA_SHADOWING_SUCCEEDED") && rc934Validator.includes("RC934_UNSAFE_EXPOSED_SEARCH_PATH_REMAINS"), "RC934 source validator must cover temp-schema shadowing and all public-only paths");
+assert.ok(platformAdminRegistryParityValidator.includes("exact Production migration parity"), "Dec-3 helper source-parity validator must be present");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-platform-admin-registry-live-parity.mjs"), "full forward replay must execute Dec-3 helper source-parity validation");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc933-platform-admin-forward-repair.mjs"), "full forward replay must execute RC933 source validation");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc934-security-definer-search-path.mjs"), "full forward replay must execute RC934 source validation");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc935-confirmed-auth-rpc-guard.mjs"), "full forward replay must execute RC935 confirmed-Auth source validation");
+assert.ok(rc935Validator.includes("all 23 original function bodies") && rc935Validator.includes("CONFIRMED_AUTH_REQUIRED"), "RC935 must pin all 23 function bodies and the confirmed-Auth guard contract");
+assert.ok(backupRunbookValidator.includes("96 exact migration versions") && backupRunbookValidator.includes("94 exact required IDs remain missing"), "backup/runbook validator must enforce the current 96-version contract");
+assert.ok(rc935Validator.includes("RC935_REQUIRES_RC933") && rc935Validator.includes("all 23 original function bodies"), "RC935 validator must pin confirmed-auth RPC source changes");
+assert.ok(forwardReplayWorkflow.includes("node scripts/validate-production-backup-runbook-current.mjs"), "full forward replay must execute the current backup/runbook release gate");
 assert.ok(forwardReplayWorkflow.includes("node scripts/validate-rc932-mantigo-open-ride-explicit-confirmed-auth.mjs"), "full forward replay must run the RC932 source validator");
 assert.ok(forwardReplayWorkflow.includes("supabase/tests/rc932_mantigo_open_ride_explicit_confirmed_auth_integration.sql"), "full forward replay must execute RC932 missing/null-claim regression tests");
 assert.ok(forwardReplayWorkflow.includes("RESTORE_TEST_ONLY_CATALOG_MEDIA_CLEANUP_VAULT_PLACEHOLDERS") &&
@@ -190,7 +219,7 @@ assert.ok(REQUIRED_PAYMENT_CONTRACT_OBJECTS.includes("public.claim_subscription_
 assert.ok(REQUIRED_PAYMENT_CONTRACT_OBJECTS.includes("public.subscription_payment_intents.client_secret_ciphertext"));
 assert.ok(REQUIRED_PAYMENT_CONTRACT_OBJECTS.includes("public.subscription_payment_intents.client_secret_key_version"));
 assert.match(liveContract, /REQUIRED_PAYMENT_CONTRACT_OBJECTS/, "live release contract must require exact payment/subscription runtime objects");
-assert.equal(REQUIRED_MIGRATION_ALIASES.length, 3, "release gate must reconcile all three confirmed source-to-ledger aliases through controlled migration repair");
+assert.equal(REQUIRED_MIGRATION_ALIASES.length, 5, "release gate must reconcile all three confirmed source-to-ledger aliases through controlled migration repair");
 assert.equal(REQUIRED_CONTROL_CENTER_OBJECTS.length, 33, "release gate must require every RC113–RC117 feature object");
 assert.match(liveContract, /REQUIRED_CONTROL_CENTER_OBJECTS/, "control-center, hiring, subscriber-admin and default-image objects must be required");
 assert.match(liveContract, /required_release_migration_ledger_check/, "exact live ledger version verification must be required");

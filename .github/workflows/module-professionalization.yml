@@ -53,6 +53,11 @@ jobs:
           node scripts/validate-erp-purchase-receive-contract.mjs
           node scripts/validate-restaurant-rbac-contract.mjs
           node scripts/validate-membership-refresh-contract.mjs
+          node scripts/validate-rc933-platform-admin-forward-repair.mjs
+          node scripts/validate-rc934-security-definer-search-path.mjs
+          node scripts/validate-rc935-confirmed-auth-rpc-guard.mjs
+          node scripts/validate-platform-admin-registry-live-parity.mjs
+          node scripts/validate-production-backup-runbook-current.mjs
 
   matrimony-privacy-postgres:
     runs-on: ubuntu-latest
@@ -342,3 +347,153 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d mantiqatix_rc483_test -v ON_ERROR_STOP=1 -f /tmp/rc482_migration.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_rc483_test -v ON_ERROR_STOP=1 -f /tmp/rc483_migration.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_rc483_test -v ON_ERROR_STOP=1 -f /tmp/rc483_test.sql
+
+  rc933-platform-admin-forward-repair-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rc933_platform_admin_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rc933_platform_admin_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate RC933 forward-repair source contract
+        run: node scripts/validate-rc933-platform-admin-forward-repair.mjs
+      - name: Apply current Production-shape fixture, RC933 and adversarial tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc933_platform_admin_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261204010000_rc933_platform_admin_registry_root_forward_repair.sql "$pg_container:/tmp/rc933.sql"
+          docker cp supabase/tests/rc484_platform_admin_integration.sql "$pg_container:/tmp/rc484-integration.sql"
+          docker cp supabase/tests/rc933_anonymous_auth_platform_admin_integration.sql "$pg_container:/tmp/rc933-anonymous.sql"
+          docker exec "$pg_container" psql -U postgres -d rc933_platform_admin_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d rc933_platform_admin_test -v ON_ERROR_STOP=1 -f /tmp/rc933.sql
+          docker exec "$pg_container" psql -U postgres -d rc933_platform_admin_test -v ON_ERROR_STOP=1 -f /tmp/rc484-integration.sql
+          docker exec "$pg_container" psql -U postgres -d rc933_platform_admin_test -v ON_ERROR_STOP=1 -f /tmp/rc933-anonymous.sql
+
+  rc934-security-definer-search-path-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rc934_search_path_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rc934_search_path_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate RC934 source contract
+        run: node scripts/validate-rc934-security-definer-search-path.mjs
+      - name: Apply fixture, forward migration, and temp-shadow regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc934_security_definer_search_path_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261204020000_rc934_security_definer_search_path_pg_temp.sql "$pg_container:/tmp/rc934.sql"
+          docker cp supabase/tests/rc934_security_definer_search_path_integration.sql "$pg_container:/tmp/integration.sql"
+          docker exec "$pg_container" psql -U postgres -d rc934_search_path_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d rc934_search_path_test -v ON_ERROR_STOP=1 -f /tmp/rc934.sql
+          docker exec "$pg_container" psql -U postgres -d rc934_search_path_test -v ON_ERROR_STOP=1 -f /tmp/integration.sql
+
+  platform-admin-registry-live-parity-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: platform_admin_registry_parity
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d platform_admin_registry_parity"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate exact live migration source parity
+        run: node scripts/validate-platform-admin-registry-live-parity.mjs
+      - name: Apply disposable fixture and exact live migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/platform_admin_registry_live_parity_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261203195838_platform_admin_registry_boolean_guard.sql "$pg_container:/tmp/registry.sql"
+          docker cp supabase/migrations/20261203195847_platform_admin_helper_registry_only.sql "$pg_container:/tmp/compatibility.sql"
+          docker cp supabase/migrations/20261204050000_rc945_platform_admin_explicit_confirmed_auth_claim.sql "$pg_container:/tmp/strict-claim.sql"
+          docker cp supabase/migrations/20261204051000_rc946_registry_root_wrapper_strict_auth.sql "$pg_container:/tmp/strict-wrapper.sql"
+          docker cp supabase/tests/platform_admin_registry_live_parity_integration.sql "$pg_container:/tmp/integration.sql"
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/registry.sql
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/compatibility.sql
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/strict-claim.sql
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/strict-wrapper.sql
+          docker exec "$pg_container" psql -U postgres -d platform_admin_registry_parity -v ON_ERROR_STOP=1 -f /tmp/integration.sql
+
+  rc935-confirmed-auth-rpc-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rc935_confirmed_auth
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rc935_confirmed_auth"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Validate RC935 migration and source-body hashes
+        run: node scripts/validate-rc935-confirmed-auth-rpc-guard.mjs
+      - name: Apply disposable fixture and behavioral integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc935_confirmed_auth_rpc_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/tests/rc935_confirmed_auth_rpc_integration.sql "$pg_container:/tmp/integration.sql"
+          docker exec "$pg_container" psql -U postgres -d rc935_confirmed_auth -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d rc935_confirmed_auth -v ON_ERROR_STOP=1 -f /tmp/integration.sql

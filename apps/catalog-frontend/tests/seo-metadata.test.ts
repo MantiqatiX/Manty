@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { resolveRouteSeoMetadata } from '../src/utils/seoMetadata';
 
 const base = {
-  origin: 'https://MantiqatiX.github.io',
+  origin: 'https://mantiqatix.github.io',
   basePath: '/MantiqatiX/',
   allowIndexing: true,
 };
@@ -20,14 +20,14 @@ test('private account and dashboard routes remain noindex', () => {
 test('public root uses the canonical project URL', () => {
   const result = resolveRouteSeoMetadata({ ...base, view: 'directory' });
   assert.equal(result.robots, 'index,follow');
-  assert.equal(result.canonicalUrl, 'https://MantiqatiX.github.io/MantiqatiX/');
+  assert.equal(result.canonicalUrl, 'https://mantiqatix.github.io/MantiqatiX/');
 });
 
 test('public contact and site-map views have distinct canonical routes', () => {
   const contact = resolveRouteSeoMetadata({ ...base, view: 'contact_us' });
   const siteMap = resolveRouteSeoMetadata({ ...base, view: 'site_map' });
-  assert.equal(contact.canonicalUrl, 'https://MantiqatiX.github.io/MantiqatiX/?view=contact_us');
-  assert.equal(siteMap.canonicalUrl, 'https://MantiqatiX.github.io/MantiqatiX/?view=site_map');
+  assert.equal(contact.canonicalUrl, 'https://mantiqatix.github.io/MantiqatiX/?view=contact_us');
+  assert.equal(siteMap.canonicalUrl, 'https://mantiqatix.github.io/MantiqatiX/?view=site_map');
 });
 
 test('verified and explicitly public storefront gets a stable canonical URL', () => {
@@ -48,7 +48,7 @@ test('verified and explicitly public storefront gets a stable canonical URL', ()
     },
   });
   assert.equal(result.robots, 'index,follow');
-  assert.equal(result.canonicalUrl, 'https://MantiqatiX.github.io/MantiqatiX/?store=business-123');
+  assert.equal(result.canonicalUrl, 'https://mantiqatix.github.io/MantiqatiX/?store=business-123');
   assert.match(result.title, /نشاط موثق/);
 });
 
@@ -59,7 +59,7 @@ test('verified official platform showcase may be indexed without a commercial ca
     business: { id: 'official-1', name: 'MantiqatiX', isVerified: true, isOfficialShowcase: true },
   });
   assert.equal(result.robots, 'index,follow');
-  assert.equal(result.canonicalUrl, 'https://MantiqatiX.github.io/MantiqatiX/?store=official-1');
+  assert.equal(result.canonicalUrl, 'https://mantiqatix.github.io/MantiqatiX/?store=official-1');
 });
 
 test('unverified, unpublished, frozen, inactive and private storefronts remain noindex', () => {
@@ -86,7 +86,7 @@ test('directory activity and specialty routes use stable canonical query URLs', 
     specialtyName: 'طب الأطفال',
   });
   assert.equal(result.robots, 'index,follow');
-  assert.equal(result.canonicalUrl, 'https://MantiqatiX.github.io/MantiqatiX/?activity=medical-health&specialty=%D8%B7%D8%A8+%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84');
+  assert.equal(result.canonicalUrl, 'https://mantiqatix.github.io/MantiqatiX/?activity=medical-health&specialty=%D8%B7%D8%A8+%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84');
   assert.match(result.title, /طب الأطفال/);
 });
 

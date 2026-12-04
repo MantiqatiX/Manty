@@ -165,6 +165,12 @@ jobs:
       - name: Install dependencies
         working-directory: apps/catalog-frontend
         run: npm ci --no-audit --no-fund
+      - name: Test Vercel Preview runtime allowlist and fail-closed guards
+        working-directory: apps/catalog-frontend
+        run: node --test scripts/vercel-preview-runtime.test.mjs
+      - name: Build and verify isolated Vercel Preview output
+        working-directory: apps/catalog-frontend
+        run: node scripts/verify-vercel-preview-build.mjs
       - name: TypeScript check
         working-directory: apps/catalog-frontend
         run: npm run lint

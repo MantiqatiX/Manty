@@ -1,3 +1,29 @@
+# Current verified checkpoint — 2026-12-04
+
+This dated overlay supersedes older checkpoints below it. Historical entries remain evidence and are not current instructions.
+
+- **Request intake:** user asked to continue MantiqatiX production completion. Request ID: 2026-12-04-continue-02. Workstream: P0 security/migration/DR plus P1 CRM provider-profile privacy.
+- **Current source main:** 4e9befeae315d751ea330d0f15a5ae66e9b72441.
+- **Active candidate:** PR #1251, branch security/p0-rc933-platform-admin-anon-guard-20261204, latest branch tip (see live PR #1251 for exact SHA). OPEN / DRAFT / unmerged. At this checkpoint, exact-head CI: 19 checks, 19 queued, 0 pass, 0 fail; consult PR #1251 for live status. Vercel is rate-limited for 24 hours. No review approval.
+- In-session static validators passed for RC933, RC934, RC935, RC115/RC116, and the backup/runbook gate; these do not replace GitHub Actions or full PostgreSQL 17 chronological replay.
+- **RC933–RC935:** source-only forward migrations, not applied to Production. RC934 now targets the 91 live public SECURITY DEFINER functions with search_path=public. RC935 preserves RC471/RC476 registry and ledger logic, adds confirmed-Auth guards, and has a rollback-only PostgreSQL 17 integration test.
+- **RC115/RC116:** included in the required release migration contract; RC116 now has a PostgreSQL 17 write-boundary test and workflow. Neither migration is applied to Production.
+- **Release migration contract:** 96 chronologically ordered IDs. Current live ledger has 328 rows through 20261203195847; 2 exact required IDs present, 94 absent; 2 aliases match alternate ledger versions; 92 IDs have no exact statement metadata match. Never fabricate or rewrite ledger rows.
+- **Provider-profile privacy:** live table still grants SELECT to anon/authenticated and retains the public-active base-table policy plus broad CRM policy. Curated Edge read selects nine display-safe columns. RC479/RC115/RC116 source fixes are not live; a further forward-only change is needed to remove direct public base-table reads while preserving owner/CRM workflows.
+- **Security Advisor:** 0 critical; warnings include 92 anonymous-Auth policy relations, 69 authenticated-callable SECURITY DEFINER functions, one reviewed intended public ad-read RPC, and leaked-password protection disabled. No anonymous Auth accounts exist currently, but the feature remains enabled.
+- **Supabase plan/DR:** organization is Free. No automatic daily backups on Free; manual encrypted DB export plus separate Storage object backup and isolated restore rehearsal are required. Native leaked-password protection is Pro+ only. No billing/Auth change was made.
+- **Release decision:** FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED. No Production migration, SQL, data, Auth, RLS, GRANT, Storage, Edge, payment or billing mutation occurred.
+
+## Next actions
+1. Wait for/run exact-head CI and full chronological PostgreSQL 17 forward replay; repair failures.
+2. Reconcile all 96 required source IDs with the 328-row live ledger and physical object effects.
+3. Prepare and test the remaining provider-profile direct-read boundary migration with Supabase CLI; do not alter historical RC479/RC115/RC116 files.
+4. Resolve Free-plan backup and leaked-password protection dependencies with the authorized billing owner; complete DB + Storage export, off-site retrieval, isolated restore and RPO/RTO evidence.
+5. Complete payment/finance Edge parity and Paymob sandbox E2E.
+6. Keep Production blocked until all gates pass and explicit rollout approval is recorded.
+
+---
+
 # Current verified checkpoint — 2026-11-29
 
 This dated overlay supersedes older "latest" snapshots below. Historical audit entries are retained as evidence and are not current instructions.

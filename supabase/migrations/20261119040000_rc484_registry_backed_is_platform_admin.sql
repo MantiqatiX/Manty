@@ -89,11 +89,14 @@ STABLE
 SECURITY DEFINER
 SET search_path TO ''
 AS $function$
-  SELECT EXISTS (
-    SELECT 1
-    FROM private.platform_admins pa
-    WHERE pa.user_id=(SELECT auth.uid())
-  )
+  SELECT
+    (SELECT auth.uid()) IS NOT NULL
+    AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
+    AND EXISTS (
+      SELECT 1
+      FROM private.platform_admins pa
+      WHERE pa.user_id=(SELECT auth.uid())
+    )
 $function$;
 
 REVOKE ALL ON FUNCTION public.is_platform_admin() FROM PUBLIC,anon,service_role;

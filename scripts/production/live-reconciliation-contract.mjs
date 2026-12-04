@@ -57,11 +57,18 @@ export const REQUIRED_RELEASE_MIGRATION_VERSIONS = [
   "20261124150000", // RC925 — deny catalog RPC calls unless is_anonymous is explicitly false
   "20261125110000", // RC926 — require explicitly confirmed identity for provider-profile SELECT
   "20261125120000", // RC927 — isolate public digital-page reads from anonymous Auth sessions
+  "20261125130000", // RC115 — scope CRM provider/lead reads to business and platform authority
+  "20261125140000", // RC116 — restrict provider-profile writes to owner branding columns
   "20261126010000", // RC928 — atomically persist promotional gallery and catalog-profile metadata
   "20261126020000", // RC117 forward repair — preserve existing marketing-service image URLs and provenance
   "20261126030000", // RC929 — require explicit confirmed Auth identity for orders and order history
   "20261127010000", // RC930 — serialize job applications against concurrent deactivation
   "20261127235334", // RC932 — require explicit confirmed Auth claim for MantiGO open-ride locations
+  "20261203195838", // Production-applied registry-only platform-admin boolean helper
+  "20261203195847", // Production-applied registry-only platform-admin compatibility helper
+  "20261204010000", // RC933 — forward repair: registry-only platform root and explicit Anonymous Auth denial
+  "20261204020000", // RC934 — forward repair: explicit pg_temp-last search_path for all public-only SECURITY DEFINER functions
+  "20261204030000", // RC935 — confirmed Auth boundary for MantiGO RPCs and permanent role-assignment targets
 ];
 
 export const REQUIRED_MIGRATION_ALIASES = [
@@ -78,6 +85,16 @@ export const REQUIRED_MIGRATION_ALIASES = [
   {
     source_version: "20261101150000",
     target_ledger_version: "20261101140105",
+    evidence_type: "EXACT_STATEMENT_ALIAS",
+  },
+  {
+    source_version: "20261126010000",
+    target_ledger_version: "20261130214332",
+    evidence_type: "EXACT_STATEMENT_ALIAS",
+  },
+  {
+    source_version: "20261126030000",
+    target_ledger_version: "20261130214439",
     evidence_type: "EXACT_STATEMENT_ALIAS",
   },
 ];

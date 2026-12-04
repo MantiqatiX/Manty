@@ -1,4 +1,46 @@
-# CURRENT PRODUCTION RECHECK — 2026-11-30
+# CURRENT PRODUCTION RECHECK — 2026-12-04
+
+This overlay supersedes the Dec-3 current-status overlay below. The Dec-3 evidence remains preserved as a dated snapshot.
+
+- Canonical Production project: `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`, status ACTIVE_HEALTHY, PostgreSQL 17.6.1.155.
+- Freshest available live migration inventory: **328 live migration rows** through `20261203195847_platform_admin_helper_registry_only`. The full metadata snapshot is `PRODUCTION_SCHEMA_CHECKPOINT_20261203.json`; it is metadata only, not a database backup.
+- Current source release contract: **96 chronologically ordered migration IDs (96 exact migration versions)**. The exact-ID check finds **2/96 exact required version identifiers present (2/96 exact IDs present)** and **94 exact required IDs remain missing (94/96 missing)**. The two exact live source entries are `20261203195838` and `20261203195847`. Five source aliases are documented; RC928 and RC929 have exact statement matches at alternate live versions. The other 92 missing source IDs (87 previously unmatched source IDs, the two required CRM provider-profile boundary migrations RC115/RC116, and the three new Dec-4 P0 forward migrations) have no exact source statement match in the current metadata crosswalk. This is a migration identity/effect reconciliation blocker, not permission to replay or fabricate ledger rows.
+- Current migration ledger evidence: `PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md` and `PRODUCTION_MIGRATION_PHYSICAL_EFFECT_CROSSWALK_20261203.md`. The 2026-12-03 schema checkpoint has 328 rows and latest version `20261203195847`.
+- **P0 platform root remains uncorrected in Production.** `public.is_platform_admin()` still trusts ACTIVE tenant ADMIN/SUPER_ADMIN membership; 57 live RLS policy references span 24 tables. The registry-backed helper pair is live, but RC484 is absent. Registry FORCE RLS is disabled.
+- Draft PR #1251 prepares RC933 (20261204010000), RC934 (20261204020000), and RC935 (20261204030000). RC933 adds registry-only platform-root authority, explicit Anonymous Auth denial, and FORCE RLS. RC934 changes 91 remaining public-only SECURITY DEFINER function search paths to `public, pg_temp`. RC935 requires confirmed Auth identity for 21 MantiGO RPCs and prevents anonymous Auth users from being assigned privileged business/custom roles; evidence: `RC935_CONFIRMED_AUTH_RPC_BOUNDARY_20261204.md`. None of these five migrations is applied to Production; all remain forward-only and not applied to Production. RC115 (20261125130000) and RC116 (20261125140000) are required provider-profile CRM boundaries; RC479 (20261118190000 and 20261120193000) plus RC115/RC116 are all absent from the live ledger.
+- Security Advisor review remains open: 69 authenticated-executable SECURITY DEFINER functions, one intentional public ad-read RPC, 92 Anonymous Access Policy findings, leaked-password protection disabled, and 10 RLS-enabled/no-policy tables. Do not globally revoke function execution or add blanket RLS policies; finish function/table-specific scope review.
+- Fresh 2026-12-03 read-back of the 79 named Core/Payment/Control Center contracts found **37 present / 42 absent (37/79 present, 42/79 absent or non-matching)** (Core 11/32, Payment 3/14, Control Center 23/33). This is name/signature presence only; body/search_path/ACL/scope/runtime parity remains separate. Evidence: `PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261203.md` and `.json`.
+- Payment/finance runtime parity remains unverified. RC449A/RC450 are absent from the current exact-ID ledger intersection; the `financial-journal` and `paymob-webhook` runtime contracts require a fresh current-schema/source-bundle verification before release. The `journal_entries` contract is not fully certified.
+- `HEALTH_MONITOR_TOKEN` is an owner-managed monitor secret; current Actions/Edge consistency was not reverified in the ledger-only checkpoint and remains a separate release check.
+- `directory-listings` remains intentionally fail-closed at ACTIVE v20: GET returns an empty disabled payload and POST returns 503. Consent registry tables remain absent. Do not enable the directory independently of RC472/RC473 and the full compatibility gate.
+- There is no Production database + Storage export under owner-controlled encrypted backup, off-site retrieval, Vault/Auth recovery, independent PostgreSQL 17 restore/rollback, measured RPO/RTO, or approved release packet is evidenced. The metadata checkpoint is **not a database backup**.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+- **Change boundary:** PR #1251 is source/tests/docs/CI only; no Production database, Auth/RLS/GRANT, Storage, Edge, payment, wallet, settlement, or customer/business-data mutation was performed.
+
+---
+
+# Historical Production recheck — 2026-12-03
+
+This overlay supersedes prior current-status statements below. Earlier snapshots remain archived with their original dates.
+
+- Canonical Production project: `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`, status ACTIVE_HEALTHY, PostgreSQL 17.6.1.155.
+- Fresh read-only inventory: **328 live migration rows** through `20261203195847_platform_admin_helper_registry_only`. A full metadata snapshot (version, name, statement count, character count and MD5) is stored at [PRODUCTION_SCHEMA_CHECKPOINT_20261203.json](../audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json); it is metadata only, not a DB backup, full schema export, or restore rehearsal.
+- Current source release chain: **91 exact migration versions**, chronologically ordered by immutable timestamp. Read-only exact-ID comparison found **2/91 exact required version identifiers present** and **89 exact required IDs remain missing**. The two present entries are `20261203195838_platform_admin_registry_boolean_guard` and `20261203195847_platform_admin_helper_registry_only`; their stored SQL statements were restored byte-for-byte into Draft PR [#1247](https://github.com/MantiqatiX/Manty/pull/1247) and their statement lengths/MD5 values are checked in CI. The prior 89-ID contract still has 0 exact matches. This is an identity gap, not proof that every corresponding physical effect is absent.
+- Ledger review: [PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md](../audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md). Do not synthesize ledger rows, rewrite history, blindly replay aliases, or apply individual migrations.
+- The P0 platform-root fix remains incomplete in Production: `public.is_platform_admin()` still trusts ACTIVE tenant ADMIN/SUPER_ADMIN membership; its live RLS dependency footprint is 57 policy references across 24 tables. The registry-backed helper pair is live, but RC484 is not. FORCE RLS on `private.platform_admins` is still disabled.
+- P0 MantiGO global admin/report/settlement functions and four global helper callers still require ordered RC469/RC471/RC484 release and exact post-deploy rechecks. P1 commission RC467 and provider privacy RC479/RC926/RC115/RC116 are source-only and not applied.
+- The 2026-11-30 79-object probe (37/79 present, 42/79 absent or non-matching) is historical and must be repeated against the current schema before release. Payment/finance object contracts and deployed Edge source parity also need a fresh complete read-back; do not use the older 315-row/283-row checkpoint as current-production evidence.
+- Fresh 2026-12-03 read-back of the same 79 named Core/Payment/Control Center contracts again finds **37 present / 42 absent** (Core 11/32, Payment 3/14, Control Center 23/33). This is name/signature presence only; body/search_path/ACL/scope/runtime parity remains separate. Evidence: `docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261203.md` and `.json`.
+- The prior 2026-11-30 79-object probe covered `journal_entries`; its 37/79 and 42/79 counts are historical, not a fresh Dec-3 result. RC449A/RC450 are absent from the current exact-ID ledger intersection; the `financial-journal` and `paymob-webhook` runtime contracts require a new current-schema/source-bundle verification before release.
+- `HEALTH_MONITOR_TOKEN` is an owner-managed monitor secret; its current Actions/Edge consistency was not reverified in this ledger-only checkpoint and remains a separate release check.
+- `directory-listings` remains intentionally fail-closed at ACTIVE v20: GET returns an empty disabled payload and POST returns 503. Both public/private directory contact-consent registry tables are still absent. Do not enable the directory or deploy its consent-aware Edge bundle independently of RC472/RC473 and the full compatibility gate.
+- No owner-controlled encrypted Production database + Storage export, off-site retrieval, Vault/Auth recovery, independent PostgreSQL 17 restore/rollback, measured RPO/RTO, or approved release packet is evidenced. Supabase Free plan backup/restore remains an operator-owned prerequisite.
+- **Release:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.
+- **Change boundary:** this recheck and PR #1247 are source/documentation/CI only; no Production database mutation, migration, Auth/RLS/GRANT, Storage, Edge, payment, wallet, settlement, or customer/business-data mutation was performed.
+
+---
+
+# Historical Production recheck — 2026-11-30
 
 This overlay supersedes previous current-status statements below. Historical observations remain preserved with their original dates.
 
