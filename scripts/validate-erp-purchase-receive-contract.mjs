@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 
 export function validateErpPurchaseReceiveContract(source) {
   const errors = [];
@@ -27,6 +28,27 @@ export function validateErpPurchaseReceiveContract(source) {
     /ATOMIC_RECEIVING_UNAVAILABLE/,
     "Missing atomic RPC or database failures must fail closed with an explicit unavailable response.",
   );
+
+  requireMatch(
+    /async function readBoundedBody[\s\S]*?req\.body\?\.getReader\(\)/,
+    "ERP receiving must stream the request body instead of buffering it unbounded.",
+  );
+  requireMatch(
+    /totalBytes \+= value\.byteLength[\s\S]*?totalBytes > maxBytes/,
+    "ERP receiving must enforce the byte limit while streaming, including chunked bodies.",
+  );
+  requireMatch(
+    /readBoundedBody\(req, 65536\)/,
+    "ERP receiving must apply the 64 KiB request-body limit before JSON parsing.",
+  );
+  requireMatch(
+    /TextDecoder\("utf-8", \{ fatal: true \}\)/,
+    "ERP receiving must reject invalid UTF-8 instead of silently replacing bytes.",
+  );
+  if (/await req\.text\(\)/.test(source)) {
+    errors.push("ERP receiving must not buffer an unbounded request body with req.text().");
+  }
+
 
   for (const pattern of [
     /\.from\("stock_balances"\)\s*\.insert\(/,
