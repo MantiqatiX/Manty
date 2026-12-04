@@ -16,7 +16,7 @@ alter table public.user_memberships enable row level security;
 create policy memberships_select_self on public.user_memberships for select to authenticated using(auth.uid()=user_id);
 alter table public.businesses enable row level security;
 create policy businesses_member_select on public.businesses for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.tenant_id=businesses.tenant_id and um.status='ACTIVE'));
-create table public.marketing_provider_profiles(id uuid primary key,business_id uuid,owner_user_id uuid,name_ar text not null,status text not null);
+create table public.marketing_provider_profiles(id uuid primary key,business_id uuid,owner_user_id uuid,name_ar text not null,status text not null,provider_kind text,name_en text,slug text,description text,specialties jsonb not null default '[]'::jsonb,service_areas jsonb not null default '[]'::jsonb,portfolio jsonb not null default '[]'::jsonb,is_verified boolean not null default false,is_featured boolean not null default false,ranking_weight numeric not null default 0,settings jsonb not null default '{}'::jsonb,profile_image_path text,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 alter table public.marketing_provider_profiles enable row level security;
 create policy "CRM managers view marketing providers" on public.marketing_provider_profiles for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.status='ACTIVE' and upper(coalesce(um.role,'')) in ('SUPER_ADMIN','ADMIN','OWNER','MANAGER','BUSINESS_OWNER')));
 create policy "Owners manage their marketing provider profile"
