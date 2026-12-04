@@ -102,7 +102,7 @@ function restoredOriginalMd5(name) {
   } else if (name === "mnty_business_employee_upsert") {
     source = source.replaceAll("and u.is_anonymous is false and ", "and ");
   } else {
-    source = source.replace("  perform public.mnty_require_confirmed_auth();\n", "");
+    source = stripConfirmedAuth(source);
     if (emptyPathFunctions.has(name)) source = source.replace("SET search_path TO ''", "SET search_path TO 'public'");
     else if (pathChangedFunctions.has(name)) source = source.replace("SET search_path TO 'public', 'pg_temp'", "SET search_path TO 'public'");
   }
