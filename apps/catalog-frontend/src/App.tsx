@@ -178,9 +178,6 @@ const MainContent: React.FC = () => {
         <Suspense fallback={null}><LoginModal /></Suspense>
       )}
 
-      <div className="h-16 md:hidden" aria-hidden="true" />
-      <MobileBottomNav />
-
       {/* Modern MantiqatiX Footer */}
       <footer className="bg-white border-t-2 border-[#ead5c5] mt-auto py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -221,6 +218,9 @@ const MainContent: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      <div className="h-16 md:hidden" aria-hidden="true" />
+      <MobileBottomNav />
     </div>
   );
 };
