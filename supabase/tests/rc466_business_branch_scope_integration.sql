@@ -313,6 +313,29 @@ BEGIN
     RAISE EXCEPTION 'TEST_FAILED: anonymous session received private inventory visibility';
   END IF;
 
+  -- A missing is_anonymous claim must fail closed for both ordinary members and registered platform root.
+  PERFORM set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000004',false);
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000004","role":"authenticated"}',false);
+  IF EXISTS (SELECT 1 FROM public.businesses) OR EXISTS (SELECT 1 FROM public.branches)
+     OR EXISTS (SELECT 1 FROM public.departments) OR EXISTS (SELECT 1 FROM public.warehouses)
+     OR EXISTS (SELECT 1 FROM public.stock_balances) OR EXISTS (SELECT 1 FROM public.inventory_transactions) THEN
+    RAISE EXCEPTION 'TEST_FAILED: missing anonymous claim received business/branch/inventory visibility';
+  END IF;
+  UPDATE public.departments SET name='Missing Claim Forbidden' WHERE id='dept-a1';
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 0 THEN
+    RAISE EXCEPTION 'TEST_FAILED: missing anonymous claim wrote department data';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000010',false);
+  PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000010","role":"authenticated"}',false);
+  IF public.mnty_can_platform_admin()
+     OR EXISTS (SELECT 1 FROM public.businesses) OR EXISTS (SELECT 1 FROM public.branches)
+     OR EXISTS (SELECT 1 FROM public.departments) OR EXISTS (SELECT 1 FROM public.warehouses)
+     OR EXISTS (SELECT 1 FROM public.stock_balances) OR EXISTS (SELECT 1 FROM public.inventory_transactions) THEN
+    RAISE EXCEPTION 'TEST_FAILED: missing anonymous claim granted registry platform root';
+  END IF;
+
   -- A branch manager may update only its own department and cannot insert into a sibling branch.
   PERFORM set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000004',false);
   PERFORM set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000004","role":"authenticated","is_anonymous":false}',false);
