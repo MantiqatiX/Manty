@@ -87,7 +87,22 @@ The authoritative focused recovery work is [Manty PR #1245](https://github.com/M
 | MantiGO settlement accounting | Separate issue in the parallel repository documents a static commission reconciliation mismatch; Production currently has no MantiGO ledger rows in the inspected table | **Do not change financial behavior without finance approval** |
 | SECURITY DEFINER inventory | Production advisor reports 69 authenticated-executable SECURITY DEFINER functions and one anon-executable function; review is required, not blanket revocation | **P1 audit open** |
 
-## 6. Non-negotiable release guardrails
+## 6. Production readiness evidence from the latest live reconciliation
+
+The 2026-12-03 read-only Production checkpoint recorded in [PR #1245](https://github.com/MantiQatiX/Manty/pull/1245) is **BLOCKED / NOT CERTIFIED**:
+
+- Production migration ledger: 328 rows through `20261203195847`.
+- The 89 required release source-version IDs have 0 exact matches in the live ledger. Eleven later live SQL statements have been recovered byte-for-byte into source files, and two aliases were mapped; these recoveries do not satisfy the separate 89-version release contract.
+- Eight critical Edge Function entrypoints were compared in the latest checkpoint: only one was byte-identical to current main and seven remained mismatched. Do not deploy isolated Edge functions without their matching database/ACL contracts.
+- Payment/finance end-to-end remains unverified. The inspected orders, payment intents/events, subscription intents, digital-page payment events, and MantiGO ledger tables were empty; no Paymob sandbox payment, callback replay, refund, settlement, or journal posting was performed. Empty tables are not proof of payment safety.
+- Financial journal schema prerequisites RC449A/RC450 remain absent in the checkpoint; current journal and payment processors have source/live drift.
+- A real backup/restore rehearsal is not verified: no Production DB/Storage export, off-site retrieval, Vault recovery, separate-project PostgreSQL 17 restore, measured RPO/RTO, or rollback rehearsal was completed. A schema checkpoint is metadata, not a backup.
+- Supabase Auth leaked-password protection was reported disabled in the latest advisor snapshot. The connected toolset did not expose an authorized Auth-setting mutation path; no setting was changed.
+- Production database, Auth, Storage, Edge Functions, payments, balances, and customer/business records were not mutated during these checks.
+
+These findings are release blockers even if frontend CI becomes green. Resolve them through the coordinated migration recovery, verified restore rehearsal, exact Edge/database parity, payment sandbox E2E, and Auth security settings before any Production promotion.
+
+## 7. Non-negotiable release guardrails
 
 1. Supabase Production remains the authority for identity, permissions, and business data.
 2. Never promote DEMO or an unverified Preview bundle to Production.
