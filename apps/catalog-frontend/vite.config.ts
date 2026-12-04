@@ -53,7 +53,9 @@ const vercelPreviewRuntimePlugin = {
     previewManifest.scope = './';
     previewManifest.icons = previewManifest.icons.map((icon: { src: string }) => ({
       ...icon,
-      src: String(icon.src).replace(/^\\/MantiqatiX\\//, './'),
+      src: String(icon.src).startsWith('/MantiqatiX/')
+        ? `.${String(icon.src).slice('/MantiqatiX'.length)}`
+        : String(icon.src),
     }));
     fs.writeFileSync(
       path.join(outputDirectory, 'manifest.webmanifest'),
