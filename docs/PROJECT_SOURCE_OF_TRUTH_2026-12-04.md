@@ -1,0 +1,101 @@
+# MantiqatiX — Project Source-of-Truth Map
+**Inventory date:** 2026-12-04  
+**Purpose:** prevent parallel repositories, old AI Studio exports, historical reports, and live cloud state from being treated as interchangeable.
+
+> This is a source inventory, not a release certificate. A source is authoritative only for the layer it actually controls and only after its current state has been verified.
+
+## 1. Source hierarchy by layer
+
+| Layer | Current source | What it is authoritative for | Limits |
+|---|---|---|---|
+| Production identity, permissions, and data | Supabase Production project `moyhiluyhjsujhwlyeuu` | Live PostgreSQL schema, Auth, RLS, grants, deployed Edge Functions, stored data | Do not infer the source migration chain from the current schema alone. |
+| Isolated verification | Supabase DEMO project `lkijdgqanbqjudiducjt` | Disposable fixtures and rollback-only tests | Its 17 applied migrations are not a Production replay baseline. |
+| Deployment-connected application source | GitHub `MantiQatiX/Manty` | Vercel project `mnti-demo`, Pages workflow, `apps/catalog-frontend`, current application code and migration source tree | Production release still depends on exact-head CI, migration reconciliation, and deployment verification. |
+| Parallel repository | GitHub `MantiQatiX/mantiqatiX` | Separate code/proposal history, including PRs #169 and #176 | Not the repository currently linked to the Vercel project. Its four migration files are not the full migration source for the deployed application. Do not apply its proposal SQL directly to Production. |
+| AI Studio R7 export | Uploaded `bizcatalog-manager (11).zip`, AI Studio app `e1f944a4-772e-480a-b554-0777f7e9bc47` | Historical UI, components, assets, product behavior, Android wrapper reference | Not authoritative for Production APIs, database, migrations, security policy, or release status. Use selective comparison only. |
+| R7 reports inside the export | `MANTIQATIX_MASTER_FINAL_REPORT.md`, `DATABASE_SECURITY_REPORT.md`, `RELEASE_MANIFEST_R7.json`, etc. | Historical assertions and design intent | Claims such as 23/23 gates and 99/99 tests are not independently verified by this inventory. They must not be used as current CI evidence. |
+| Operational instruction | Uploaded `الامر-التقني.txt` | Execution order, source preservation, Supabase authority, release guardrails | R6 was not included in the current upload set; only the R7 archive was directly inspected here. |
+
+## 2. R7 archive audit
+
+The uploaded ZIP is an AI Studio export dated 2026-11-11 in its archive metadata. It contains 99 files under `src/`, a React/Vite application, an Android WebView wrapper, a 158 KB root `server.ts`, and historical reports.
+
+### Verified inconsistencies
+
+1. **Wrong Supabase project reference in the R7 export.**  
+   The R7 manifest, architecture report, schema report, `.env.example`, and `server.ts` use `moyhiluyhjsujhwlyweuu`. The connected Production project is `moyhiluyhjsujhwlyeuu` (without the extra `w`). The export must not be allowed to select a Supabase project by its stale default.
+
+2. **Conflicting persistence authority.**  
+   R7 describes a “Dual-Engine” architecture with a local JSON file at `.data/production-live-db.json` as the authoritative server store, while also describing Supabase as a cloud database. The supplied `server.ts` reads/writes this local JSON file and separately contains Supabase synchronization paths. This conflicts with the current project rule that Supabase is the source of truth. The archive does not contain the referenced live `.data/production-live-db.json` or `.env.local`.
+
+3. **Historical database/security reports are not current policy.**  
+   The R7 `DATABASE_SECURITY_REPORT.md` contains broad examples such as public product reads with `USING (true)`, public order inserts with `WITH CHECK (true)`, and admin authorization based on a JWT role claim (`super_admin`). Those examples are not acceptable substitutes for the currently deployed tenant/business/branch authorization model or the private platform-admin registry.
+
+4. **Release claims are not reproducible evidence.**  
+   The R7 report claims 23/23 release gates and 99/99 tests, but the archive does not include exact CI run IDs, a verified deployed commit, a current migration replay, or a Production-equivalent restore record. The schema report describes 11 relational tables while the final report refers to 24 local JSON tables. These are historical claims, not current pass results.
+
+5. **No recognizable live secret was found in the text scan.**  
+   The included `.env.example` contains blank secret placeholders. A text scan found no recognizable Supabase service-role JWT, Paymob live secret, or webhook secret. This is not a substitute for a full secret-scanning service and does not certify binary assets.
+
+### Permitted use of the R7 archive
+
+- Compare visual structure, Arabic copy, activity/specialty taxonomy, catalog workflows, mobile behavior, and Android wrapper requirements.
+- Reuse individual UI components or assets only after checking license/provenance, current behavior, accessibility, and integration contracts.
+- Do not copy the R7 local-JSON persistence engine, old project ref, historical RLS examples, payment code, secrets/configuration, or migration claims into the live application.
+- Preserve the archive unchanged as a historical source artifact.
+
+## 3. Migration source reconciliation
+
+The deployment-connected repository is `MantiQatiX/Manty`, not the parallel `MantiQatiX/mantiqatiX` repository.
+
+Read-only comparison on 2026-12-04:
+
+| Item | Count |
+|---|---:|
+| Production applied migration rows | 328 |
+| DEMO applied migration rows | 17 |
+| `MantiQatiX/Manty` main migration SQL files | 259 |
+| Exact Production version IDs represented in Manty main | 41 |
+| Production rows with a same-name file (regardless of version) | 128 |
+| Production migration names with no same-name file in Manty main | 200 |
+| DEMO exact version matches in Manty main | 0 |
+| DEMO same-name matches in Manty main | 1 |
+| Migration SQL files in the parallel `MantiQatiX/mantiqatiX` main tree | 4 |
+
+A same-name file with a different version is not automatically the same migration. The 287 Production rows without an exact version match are a reconciliation count, not proof that all 287 SQL bodies are absent from Git history.
+
+The authoritative focused recovery work is [Manty PR #1245](https://github.com/MantiQatiX/Manty/pull/1245). Its current description records a 0/89 exact match for its required source-version subset and 11 later live Production SQL statements recovered character-for-character. Keep using that PR as the migration recovery track; do not create duplicate history rows or infer missing migration bodies from the current schema.
+
+## 4. Deployment and runtime map
+
+- Vercel project `mnti-demo` is linked to `MantiQatiX/Manty`.
+- The intended Vite app is `apps/catalog-frontend`; the repository root package is not the Vite app.
+- Vercel Preview must use only the DEMO project, must fail closed for Production/unclassified Vercel environments, and must remain SSO-protected.
+- The Vercel project build settings were updated to root `apps/catalog-frontend`, install `npm ci --no-audit --no-fund`, build `npm run build`, output `dist`. A fresh build has not verified those settings because Vercel returned HTTP 402 `api-deployments-free-per-day` with a 24-hour retry window.
+- The previous failed Vercel deployment predates that settings update. Do not treat it as a test of the repaired build.
+- The Pages workflow in Manty main last failed its V6 CORS preflight. PR #1258 normalizes the workflow's Origin host to lowercase `https://mantiqatix.github.io`, matching the exact-origin allowlists in the current Production `api` and `public-catalog-directory` Edge Function sources. Exact-head Pages CI remains pending.
+- The separate issue [mantiqatiX #142](https://github.com/MantiQatiX/mantiqatiX/issues/142) records a GitHub Pages source-setting problem for that repository. Verify the Pages source setting on the actual repository that owns the public site; no Pages setting was changed during this inventory.
+
+## 5. Current engineering work and release gates
+
+| Workstream | Current evidence | Release state |
+|---|---|---|
+| Migration reconciliation and order RPC actor security | Manty PR #1245; read-only live checks, 11 exact SQL recoveries, PostgreSQL behavioral workflows still pending | **Blocked** |
+| Vercel Preview isolation | Manty PR #1249 restores DEMO-only build/runtime guards and adds tests; fresh deployment unavailable due Vercel API quota | **Unverified** |
+| Pages CORS host normalization | Manty PR #1258, workflow-only change | **Unverified until exact-head CI passes** |
+| Catalogue RPC and business/branch RLS proposals | Parallel `MantiQatiX/mantiqatiX` PRs #169/#176 and associated proposal SQL | **Review-only; not Production migrations** |
+| MantiGO settlement accounting | Separate issue in the parallel repository documents a static commission reconciliation mismatch; Production currently has no MantiGO ledger rows in the inspected table | **Do not change financial behavior without finance approval** |
+| SECURITY DEFINER inventory | Production advisor reports 69 authenticated-executable SECURITY DEFINER functions and one anon-executable function; review is required, not blanket revocation | **P1 audit open** |
+
+## 6. Non-negotiable release guardrails
+
+1. Supabase Production remains the authority for identity, permissions, and business data.
+2. Never promote DEMO or an unverified Preview bundle to Production.
+3. Never apply a proposal SQL file directly to Production.
+4. Never run `supabase db push` until the full source migration history and clean staging replay are reconciled.
+5. Never blanket-revoke the 69 authenticated SECURITY DEFINER functions; inspect each function and its call graph.
+6. Never change real balances, settlements, payment state, or financial journal entries without explicit finance-owner approval.
+7. Do not merge or promote based on old CI runs. Every release gate must refer to the exact head SHA.
+8. Keep R7 originals and backups unchanged; record selective component reuse and its tests.
+
+**Current verdict:** source inventory improved, but MantiqatiX is not certified for Production release. The next highest-priority work is exact migration-source recovery and exact-head CI, while independent Preview and Pages fixes continue without touching Production.
