@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 
 export function validateFinancialJournalBoundary(source) {
   const errors = [];
@@ -36,7 +37,7 @@ export function validateFinancialJournalBoundary(source) {
   return errors;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const source = await readFile("supabase/functions/financial-journal/index.ts", "utf8");
   const errors = validateFinancialJournalBoundary(source);
   if (errors.length) {
