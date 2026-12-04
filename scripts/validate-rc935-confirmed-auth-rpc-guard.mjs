@@ -103,10 +103,10 @@ function restoredOriginalMd5(name) {
     source = source.replaceAll("and u.is_anonymous is false and ", "and ");
   } else {
     source = source.replace("  perform public.mnty_require_confirmed_auth();\n", "");
-    if (emptyPathFunctions.has(name)) source = source.replace("SET search_path TO ''", "SET search_path TO 'public', 'pg_temp'");
+    if (emptyPathFunctions.has(name)) source = source.replace("SET search_path TO ''", "SET search_path TO 'public'");
     else if (pathChangedFunctions.has(name)) source = source.replace("SET search_path TO 'public', 'pg_temp'", "SET search_path TO 'public'");
   }
-  return createHash("md5").update(source, "utf8").digest("hex");
+  return createHash("md5").update(source + "\n", "utf8").digest("hex");
 }
 
 const checks=[
