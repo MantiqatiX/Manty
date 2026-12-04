@@ -4,7 +4,7 @@ if (new URL(baseUrl).protocol !== "https:" || !anonKey) {
   throw new Error("SUPABASE_URL and SUPABASE_ANON_KEY are required.");
 }
 
-const allowedOrigin = "https://MantiqatiX.github.io";
+const allowedOrigin = "https://mantiqatix.github.io";
 const headers = { apikey: anonKey, accept: "application/json", origin: allowedOrigin };
 const disallowedHeaders = { apikey: anonKey, accept: "application/json", origin: "https://unauthorized.example" };
 const requestJson = async (url) => {
