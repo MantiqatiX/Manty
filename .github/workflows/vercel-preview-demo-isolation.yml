@@ -1,0 +1,42 @@
+name: Vercel Preview DEMO isolation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/catalog-frontend/**"
+      - ".github/workflows/vercel-preview-demo-isolation.yml"
+  push:
+    branches: [feat/p8-marketing-crm-confirmed-auth-guards-20261204]
+    paths:
+      - "apps/catalog-frontend/**"
+      - ".github/workflows/vercel-preview-demo-isolation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-preview-demo-isolation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview-demo-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/catalog-frontend/package-lock.json
+      - name: Install locked frontend dependencies
+        working-directory: apps/catalog-frontend
+        run: npm ci --no-audit --no-fund
+      - name: Test Vercel Preview runtime allowlist and fail-closed guards
+        working-directory: apps/catalog-frontend
+        run: node --test scripts/vercel-preview-runtime.test.mjs
+      - name: Build and verify isolated Vercel Preview output
+        working-directory: apps/catalog-frontend
+        run: node scripts/verify-vercel-preview-build.mjs
