@@ -5700,7 +5700,12 @@ Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 ## 2026-12-04 migration recovery update
 
 - Recovered 18 missing Phase 30 legal migration statements from Production `supabase_migrations.schema_migrations.statements[1]`.
-- Restored exact timestamp/name source files and verified 18/18 character-for-character; the migration-chain validator now checks their presence and recorded exact-match evidence.
+- Restored timestamp/name files containing the exact SQL text stored in the live ledger and verified 18/18 character-for-character against that stored statement (original developer-file formatting/comments are not proven); the migration-chain validator now checks their presence and recorded exact-match evidence.
 - These are historical baseline migrations and are not part of the post-RC424 96-version release list.
 - Release remains blocked: the JSON manifest lists 96 required versions while the static contract and chain validator list 89; 7 IDs are outside those lists. Two extra IDs are in the live ledger, five are not. The 96-version live ledger check still has 94 absent IDs.
 - No migration replay or Production write occurred.
+
+
+## Full migration ledger/source parity — BLOCKED
+
+The broader read-only inventory found 328 applied ledger rows and 290 tracked migration files: 67 exact version+name matches, 3 same-version alias candidates, 258 live rows with no source file for their version (247 single-statement records and 11 multi-statement records), plus 220 source files whose version IDs are absent from the live ledger. The 18 Phase 30 files are exact stored-SQL snapshots, not proof of original developer-file byte parity. Further recovery and provenance classification are required.
