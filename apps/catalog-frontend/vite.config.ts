@@ -43,6 +43,23 @@ const vercelPreviewRuntimePlugin = {
       renderVercelPreviewConfig(demoRuntime),
       'utf8',
     );
+    // Keep the canonical GitHub Pages manifest scoped to /MantiqatiX/.
+    // Only the isolated Vercel Preview artifact is rewritten to deployment-relative paths.
+    const previewManifest = JSON.parse(
+      fs.readFileSync(path.join(projectRoot, 'public/manifest.webmanifest'), 'utf8'),
+    );
+    previewManifest.id = './';
+    previewManifest.start_url = './';
+    previewManifest.scope = './';
+    previewManifest.icons = previewManifest.icons.map((icon: { src: string }) => ({
+      ...icon,
+      src: String(icon.src).replace(/^\\/MantiqatiX\\//, './'),
+    }));
+    fs.writeFileSync(
+      path.join(outputDirectory, 'manifest.webmanifest'),
+      JSON.stringify(previewManifest, null, 2) + '\n',
+      'utf8',
+    );
     console.info('VERCEL_PREVIEW_RUNTIME=DEMO_ONLY');
   },
 };
