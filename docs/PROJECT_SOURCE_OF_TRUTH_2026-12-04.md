@@ -18,7 +18,7 @@
 
 ## 2. R7 archive audit
 
-The uploaded ZIP is an AI Studio export dated 2026-11-11 in its archive metadata. It contains 99 files under `src/`, a React/Vite application, an Android WebView wrapper, a 158 KB root `server.ts`, and historical reports.
+The uploaded ZIP is an AI Studio export dated 2026-11-11 in its archive metadata. Its SHA-256 is `210da1638eb9b1f02c9db9d27ff5ef14d22bd497fec8b2fc8d9ada0f98df2d8b`; the archive contains 233 files, 37 directory entries, 99 files under `src/`, a React/Vite application, an Android WebView wrapper, a 158 KB root `server.ts`, and historical reports.
 
 ### Verified inconsistencies
 
@@ -32,10 +32,10 @@ The uploaded ZIP is an AI Studio export dated 2026-11-11 in its archive metadata
    The R7 `DATABASE_SECURITY_REPORT.md` contains broad examples such as public product reads with `USING (true)`, public order inserts with `WITH CHECK (true)`, and admin authorization based on a JWT role claim (`super_admin`). Those examples are not acceptable substitutes for the currently deployed tenant/business/branch authorization model or the private platform-admin registry.
 
 4. **Release claims are not reproducible evidence.**  
-   The R7 report claims 23/23 release gates and 99/99 tests, but the archive does not include exact CI run IDs, a verified deployed commit, a current migration replay, or a Production-equivalent restore record. The schema report describes 11 relational tables while the final report refers to 24 local JSON tables. These are historical claims, not current pass results.
+   The R7 report claims 23/23 release gates and 99/99 tests, but the archive does not include exact CI run IDs, a verified deployed commit, a current migration replay, or a Production-equivalent restore record. The ZIP has 15 TypeScript test files with 99 `test`/`it` declarations, but `package.json` has no test script and the archive contains no `node_modules`; the historical 99/99 report therefore cannot be reproduced from the supplied package as-is. The only SQL file creates 7 tables and 7 RLS policies, while the schema report describes 11 relational tables and the final report refers to 24 local JSON tables. These are historical claims, not current pass results.
 
-5. **No recognizable live secret was found in the text scan.**  
-   The included `.env.example` contains blank secret placeholders. A text scan found no recognizable Supabase service-role JWT, Paymob live secret, or webhook secret. This is not a substitute for a full secret-scanning service and does not certify binary assets.
+5. **Hardcoded fallback secrets and unauthenticated service-role routes exist in the R7 server.**  
+   `server.ts` contains fixed fallback values for `PAYMOB_HMAC_SECRET`, `SESSION_JWT_SECRET`, and `BACKUP_ENCRYPTION_SALT`; their values are intentionally not reproduced here. The `POST /api/supabase/sync` and `POST /api/supabase/pull` handlers ignore the request identity, do not call `auth.getUser` or verify a caller JWT, and select `SUPABASE_SERVICE_ROLE_KEY` when present. If this server was ever deployed with those fallbacks, treat them as compromised and rotate the affected credentials. The archive's `.env.example` has blank placeholders, but that does not neutralize hardcoded fallbacks in `server.ts`.
 
 ### Permitted use of the R7 archive
 
