@@ -42,3 +42,8 @@ The disposable PostgreSQL 17 workflow reuses the RC484 fixture and its existing 
 - Production application requires a verified current encrypted DB + Storage backup, a tested restore/rollback, exact source/live migration crosswalk and chronological forward-chain replay from the current Production checkpoint.
 - The migration changes RLS and GRANT behavior; apply only through the approved Production release gate.
 - Leaked-password protection and the remaining SECURITY DEFINER / Anonymous Auth reviews are separate P0 tasks.
+
+
+## Explicit missing-claim fail-closed correction
+
+The RC933 helper predicate was tightened before release: it now requires a non-null `auth.uid()` and the exact JWT claim `is_anonymous=false`. A missing claim no longer falls through to a false default. The RC933 disposable PostgreSQL regression now covers anonymous=true, missing `is_anonymous`, explicit false, and null UID. The source validator rejects a `COALESCE` fallback in this helper.
