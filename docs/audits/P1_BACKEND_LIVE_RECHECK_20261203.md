@@ -198,3 +198,17 @@ A new source-only forward migration, `20261203211000_require_confirmed_auth_for_
 A disposable PostgreSQL 17 fixture, integration suite and dedicated workflow cover missing claims, `is_anonymous=true`, a confirmed user reaching request validation, actor mismatch, service-role impersonation denial, empty search_path and ACL. Static source-contract checks passed during authoring. **PostgreSQL 17 behavioral execution is still pending; this migration has not been applied to Production.**
 
 **Disposition:** Keep the existing Edge user-JWT call path. Do not enable a service-role bypass. Apply the candidate only after its exact-head PostgreSQL 17 test, chronological replay, backup/restore and coordinated release gates pass.
+
+
+## 14. Historical Phase 30 legal migration source recovery — 2026-12-04
+
+A fresh read-only query confirmed that Production `supabase_migrations.schema_migrations` retains the original SQL statement in `statements[1]`. Eighteen September 2026 Phase 30 legal migrations previously missing from the tracked source were retrieved from this field and restored to their exact timestamp/name paths under `supabase/migrations/`.
+
+- Recovered statements: 18.
+- Exact source-file comparisons: 18/18.
+- Source path and immutable version/name identities are recorded in `docs/audits/RECOVERED_PHASE30_LEGAL_MIGRATIONS_20261204.md` and `docs/release/production-migration-reconciliation.json`.
+- `scripts/validate-recovered-phase30-legal-migrations.mjs` verifies all 18 paths, source lengths, exact-match attestations, and their separate historical-baseline status. The production migration chain validator now invokes this check.
+- These 18 migrations are older than the post-RC424 release contract and remain tracked separately from its 96 required versions.
+- No SQL was replayed, no ledger row was created/modified, and no Production or DEMO object/data/permission was changed.
+
+This materially improves historical source provenance but does not clear the current release gate: 94 of the 96 post-RC424 required exact source IDs remain absent, and full chronological PostgreSQL replay, object-contract validation, payment/finance E2E, and backup/restore rehearsal are still outstanding.
