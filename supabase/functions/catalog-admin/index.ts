@@ -166,7 +166,7 @@ const catalogMetadataWithImage = (
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
-  if (origin && origin !== allowedOrigin) return out(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
+  if (origin && !allowedOrigins.has(origin)) return out(origin, { error: "ORIGIN_NOT_ALLOWED" }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: cors(origin) });
   if (req.method !== "POST") return out(origin, { error: "METHOD_NOT_ALLOWED" }, 405);
 
