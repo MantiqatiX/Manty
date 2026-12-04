@@ -80,6 +80,16 @@ export const REQUIRED_MIGRATION_ALIASES = [
     target_ledger_version: "20261101140105",
     evidence_type: "EXACT_STATEMENT_ALIAS",
   },
+  {
+    source_version: "20261126010000",
+    target_ledger_version: "20261130214332",
+    evidence_type: "EXACT_STATEMENT_ALIAS",
+  },
+  {
+    source_version: "20261126030000",
+    target_ledger_version: "20261130214439",
+    evidence_type: "EXACT_STATEMENT_ALIAS",
+  },
 ];
 
 export const REQUIRED_CORE_OBJECTS = [
