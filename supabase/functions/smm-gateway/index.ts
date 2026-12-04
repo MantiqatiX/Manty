@@ -6,7 +6,7 @@ import { normalizeProviderOrderStatus } from "./order-status.ts";
 import { normalizeProviderService } from "./catalog-normalization.ts";
 import { normalizeSmmMoney, validateSmmOrderInput, validateSmmOrderPricing } from "./order-validation.ts";
 import { readBoundedJson } from "./request-validation.ts";
-const cors={"Access-Control-Allow-Origin":"https://MantiqatiX.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const cors={"Access-Control-Allow-Origin":"https://mantiqatix.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 // Hard gate for the initial launch scope: SMM stays disabled in source until a reviewed post-launch release changes this constant.
 const SMM_INITIAL_LAUNCH_DEFERRED=true;
 const json=(b:any,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
