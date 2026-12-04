@@ -4601,3 +4601,20 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - [x] Read-only deployed Edge source inspection found the live `health` function is ACTIVE v3 and returns unauthenticated runtime-only status. Main source is DB-aware and token-protected; deploy parity remains outstanding.
 - **Next owner dependency:** configure the same high-entropy token in GitHub Actions and Supabase Edge Function Secrets; deploy the reviewed health source; verify the authenticated service-role database result; rerun the monitor.
 - **Safety:** no Production DB/migration, Auth/RLS/GRANT, Storage, Edge deployment, payment, wallet, settlement, or business/customer-data mutation occurred. Full platform remains BLOCKED / NOT CERTIFIED.
+
+---
+
+## 2026-12-04 — P0 security, migration contract, CRM write-boundary continuation
+
+- Rechecked canonical source MantiQatiX/Manty, main SHA 4e9befeae315d751ea330d0f15a5ae66e9b72441, and PR #1251 exact head b8d3906b06e06df60ee43d4c87632a2b905025c6. PR remains Draft/open/unmerged.
+- Exact-head CI has 61 checks: 59 queued, 1 in progress, 0 success, 0 failure. Vercel status is rate-limited for 24 hours; no deployment success is claimed for this head.
+- Read-only Production SQL confirmed 91 public SECURITY DEFINER functions currently configured with search_path=public, all owned by postgres, no explicit temporary-table/pg_temp dependencies. RC934 migration, fixture, integration test, validator and documentation were aligned to 91.
+- RC935 was reviewed against RC471 and RC476. Four global MantiGO admin RPC bodies retain registry-only authorization and canonical ledger columns; captain earnings retains RC476 canonical ledger fields. Confirmed-Auth guard and empty search_path are verified by normalized source parity.
+- Added rc935_mantigo_admin_registry_finance_integration.sql, wired into full forward replay. It uses random disposable identities, tests unregistered denial and registry-admin financial/dashboard paths, and rolls back.
+- Live ledger has 328 rows through 20261203195847. Required release migration contract was expanded from 94 to 96 IDs to include RC115/RC116 CRM provider-profile boundaries. Static comparison confirmed contract and gate filename arrays are identical at 96; 2 exact live IDs are present, 94 absent, 2 alternate-version aliases are confirmed, and 92 have no exact statement metadata match.
+- Live marketing_provider_profiles remains exposed through anon/authenticated SELECT and a permissive public-active policy. Source RC479/RC115/RC116 migrations are not applied. The curated public catalog Edge Function uses service-role access and selects nine display-safe fields.
+- Added PostgreSQL 17 RC116 write-boundary regression: owner branding-only updates allowed; status/owner/business/verification/ranking updates and direct insert/delete denied; business-manager and anonymous-Auth updates denied. Extended fixture, validator and workflow to apply RC115 then RC116 and run the rollback-only test.
+- Current Supabase organization plan is Free. Supabase docs confirm no automatic daily backups on Free and native leaked-password protection is Pro+ only. Updated issues #93, #104, #115, #599, #924 and #928 with release evidence/dependencies.
+- Security Advisor read-only snapshot: 0 critical findings; warnings include 92 anonymous-Auth policy relations, 69 authenticated-callable SECURITY DEFINER functions, one reviewed intended public ad-read RPC, and leaked-password protection disabled. Current Auth catalog contains 0 anonymous users, but anonymous sign-ins remain enabled.
+- No Production migration, DDL/DML, ledger rewrite, Auth setting, RLS, GRANT, Storage, Edge deployment, payment, billing or customer/business-data mutation was performed.
+- Release remains FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED. Next: exact-head CI and chronological replay; 96-ID physical-effect reconciliation; provider-profile base-table read-boundary migration using Supabase CLI when available; Free-plan backup/Pro entitlement decision; independent restore/rollback and payment/finance sandbox evidence.
