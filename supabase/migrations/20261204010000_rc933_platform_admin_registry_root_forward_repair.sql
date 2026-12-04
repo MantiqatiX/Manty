@@ -83,8 +83,8 @@ SECURITY DEFINER
 SET search_path TO ''
 AS $function$
   SELECT
-    auth.uid() IS NOT NULL
-    AND COALESCE((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
+    (SELECT auth.uid()) IS NOT NULL
+    AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
     AND EXISTS (
       SELECT 1
       FROM private.platform_admins AS platform_admin
