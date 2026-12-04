@@ -202,7 +202,7 @@ A disposable PostgreSQL 17 fixture, integration suite and dedicated workflow cov
 
 ## 14. Historical Phase 30 legal migration source recovery — 2026-12-04
 
-A fresh read-only query confirmed that Production `supabase_migrations.schema_migrations` retains the original SQL statement in `statements[1]`. Eighteen September 2026 Phase 30 legal migrations previously missing from the tracked source were retrieved from this field and restored to their exact timestamp/name paths under `supabase/migrations/`.
+A fresh read-only query confirmed that Production `supabase_migrations.schema_migrations` retains the original SQL statement in `statements[1]`. Eighteen September 2026 Phase 30 legal migration statements previously missing from the tracked source were retrieved from this field and archived under their timestamp/name paths in `supabase/migrations/`.
 
 - Recovered statements: 18.
 - Exact source-file comparisons: 18/18.
@@ -212,3 +212,10 @@ A fresh read-only query confirmed that Production `supabase_migrations.schema_mi
 - No SQL was replayed, no ledger row was created/modified, and no Production or DEMO object/data/permission was changed.
 
 This materially improves historical source provenance but does not clear the current release gate: 94 of the 96 post-RC424 required exact source IDs remain absent, and full chronological PostgreSQL replay, object-contract validation, payment/finance E2E, and backup/restore rehearsal are still outstanding.
+
+
+### Provenance clarification and full ledger inventory
+
+The 18/18 result proves exact preservation of the SQL text stored in Production's `statements[1]` field. It does not prove original developer-file comments or formatting. The recovered files are applied-statement snapshots.
+
+A broader read-only comparison found 328 live ledger rows versus 290 tracked migration files: 67 exact version+name matches, 3 same-version/different-name alias candidates, 258 live rows with no source file for their version (247 with one stored statement, 11 with multiple), and 220 source files whose versions are absent from the current live ledger. This broader source-parity gap is a P0/P1 release blocker and must be reconciled before full-chain replay.
