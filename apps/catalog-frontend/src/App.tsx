@@ -58,8 +58,8 @@ const MainContent: React.FC = () => {
   useEffect(() => {
     const syncRouteSeo = () => {
       const canonicalOrigin = String(
-      import.meta.env.VITE_CANONICAL_ORIGIN || 'https://MantiqatiX.github.io',
-    ).replace(/\/$/, '');
+      import.meta.env.VITE_CANONICAL_ORIGIN || 'https://mantiqatix.github.io',
+    ).replace(/\/$/, '').toLowerCase();
     const configuredBasePath = String(import.meta.env.VITE_CANONICAL_BASE_PATH || '/MantiqatiX/').trim();
     const canonicalBasePath = configuredBasePath.startsWith('/')
       ? (configuredBasePath.endsWith('/') ? configuredBasePath : configuredBasePath + '/')
