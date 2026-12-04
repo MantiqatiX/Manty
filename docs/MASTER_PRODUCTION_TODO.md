@@ -5695,3 +5695,12 @@ Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
 - [ ] Await exact-head PostgreSQL 17 behavioral CI and chronological replay. Do not apply to Production or deploy Edge functions until backup/restore and coordinated release gates pass.
 
 Evidence: `docs/audits/P1_BACKEND_LIVE_RECHECK_20261203.md`.
+
+
+## 2026-12-04 migration recovery update
+
+- Recovered 18 missing Phase 30 legal migration statements from Production `supabase_migrations.schema_migrations.statements[1]`.
+- Restored exact timestamp/name source files and verified 18/18 character-for-character; the migration-chain validator now checks their presence and recorded exact-match evidence.
+- These are historical baseline migrations and are not part of the post-RC424 96-version release list.
+- Release remains blocked: the JSON manifest lists 96 required versions while the static contract and chain validator list 89; 7 IDs are outside those lists. Two extra IDs are in the live ledger, five are not. The 96-version live ledger check still has 94 absent IDs.
+- No migration replay or Production write occurred.
