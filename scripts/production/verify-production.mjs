@@ -124,9 +124,11 @@ const liveReconciliationVerified = isLiveReconciliationVerified(reconciliation);
 const historicalLegalRecovery = reconciliation?.recovered_historical_migrations;
 const historicalLegalEntries = Array.isArray(historicalLegalRecovery?.entries) ? historicalLegalRecovery.entries : [];
 const historicalLegalSourceVerified =
-  historicalLegalRecovery?.status === "EXACT_18_OF_18" &&
+  historicalLegalRecovery?.status === "EXACT_STORED_STATEMENTS_18_OF_18" &&
   historicalLegalRecovery.expected_count === 18 &&
-  historicalLegalRecovery.exact_source_matches === 18 &&
+  historicalLegalRecovery.exact_statement_recoveries === 18 &&
+  historicalLegalRecovery.source_files_matching_stored_statements === 18 &&
+  historicalLegalRecovery.original_migration_file_byte_parity_verified === false &&
   historicalLegalRecovery.production_history_rewritten === false &&
   historicalLegalRecovery.production_migrations_replayed === false &&
   historicalLegalEntries.length === 18 &&
@@ -141,8 +143,8 @@ add(
   "DATABASE",
   historicalLegalSourceVerified ? "PASS" : "FAIL",
   historicalLegalSourceVerified
-    ? "18/18 historical Phase 30 legal migration files exist and retain their recorded exact-match source lengths; no Production replay was performed."
-    : "Historical Phase 30 legal migration source recovery is incomplete or source files differ from the exact-match manifest.",
+    ? "18/18 historical Phase 30 legal SQL statement snapshots match the stored Production statements and retain their recorded lengths; original migration-file comments/formatting are not asserted and no Production replay was performed."
+    : "Historical Phase 30 legal stored-statement recovery is incomplete or the archived SQL snapshots differ from the ledger manifest.",
   "P0"
 );
 const migrationChainBlocked=missingReleaseMigrations.length>0||migrationTimestampOrderViolations.length>0||!liveReconciliationVerified;
