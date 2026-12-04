@@ -13,6 +13,7 @@ const admin = read('apps/catalog-frontend/src/components/admin/AdminDashboard.ts
 const types = read('apps/catalog-frontend/src/types/index.ts');
 const backend = read('supabase/functions/catalog-platform-admin/index.ts');
 const vite = read('apps/catalog-frontend/vite.config.ts');
+const previewRuntime = read('apps/catalog-frontend/scripts/vercel-preview-runtime.mjs');
 const manifest = JSON.parse(read('apps/catalog-frontend/public/manifest.webmanifest'));
 const serviceWorker = read('apps/catalog-frontend/public/sw.js');
 const platformHome = read('web/home.js');
@@ -112,7 +113,8 @@ assert.ok(profileUpdateStart >= 0 && profileUpdateEnd > profileUpdateStart && !p
 assert.ok(directorySmoke.includes('DIRECTORY_LISTINGS_DISABLED_FOR_V1') && directorySmoke.includes('assert.equal(getResponse.status, 200'), 'Pages smoke must verify the disabled GET/POST contract');
 assert.ok(directoryE2E.includes('unclaimed-directory-api-and-direct-listing-routes-disabled-for-v1'), 'Browser E2E must prove direct unclaimed listing routes remain closed');
 
-assert.ok(vite.includes("base: process.env.VITE_BASE_PATH || '/MantiqatiX/'"), 'Catalog frontend must support the retained legacy subpath without claiming the platform root');
+assert.ok(vite.includes('base: resolveCatalogBasePath(process.env)'), 'Catalog frontend must use the deployment-aware base-path resolver.');
+assert.ok(previewRuntime.includes("return String(env.VITE_BASE_PATH || '/MantiqatiX/')"), 'Non-Vercel and GitHub Pages builds must retain the canonical /MantiqatiX/ base path.');
 assert.equal(manifest.scope, '/MantiqatiX/', 'Catalog PWA scope must not claim the platform root');
 assert.equal(manifest.start_url, '/MantiqatiX/', 'Catalog PWA start URL must use its subpath');
 assert.match(serviceWorker, /const CACHE_NAME = 'mantiqatix-primary-catalog-shell-v\d+';/, 'Catalog service worker must use a versioned catalog-only cache namespace');
