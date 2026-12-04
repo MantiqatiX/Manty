@@ -4,29 +4,41 @@ import { DEFAULT_CATEGORIES, DEFAULT_FUNCTIONAL_GROUPS, DEFAULT_PAYMOB_CONFIG, I
 import { resolveDefaultImage, UNVERIFIED_DOCTOR_IMAGE_URL, UNVERIFIED_PHARMACY_IMAGE_URL } from '../utils/defaultImages';
 import { resolvePublicCatalogAvailability } from './catalogPricing';
 import { normalizePromotionalImageLines } from '../utils/promotionalImages';
-import { resolveSupabaseRuntime } from './runtimeConfig';
 
 const isViteDevelopment = import.meta.env.DEV === true;
-const isVercelPreviewHost = typeof window !== 'undefined'
-  && window.location.hostname.toLowerCase().endsWith('.vercel.app');
+const DEVELOPMENT_SUPABASE_URL = 'https://lkijdgqanbqjudiducjt.supabase.co';
 
-const runtime = resolveSupabaseRuntime({
-  isDevelopment: isViteDevelopment,
-  isVercelPreviewHost,
-  env: {
-    VITE_MANTIQATIX_RUNTIME: import.meta.env.VITE_MANTIQATIX_RUNTIME,
-    VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
-    VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-    VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY,
-  },
-  browserConfig: (window as any).MANTIQATIX_CONFIG || (window as any).MNTY_CONFIG,
-});
+const runtime = (() => {
+  if (isViteDevelopment) {
+    const configuredUrl = String(import.meta.env.VITE_SUPABASE_URL || '').trim();
+    const configuredKey = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim();
 
-if (runtime.dataSource === 'DEMO_SUPABASE') {
-  (window as any).MANTIQATIX_CONFIG = runtime;
-  (window as any).MNTY_CONFIG = runtime;
-  (window as any).MNTY_DATA_SOURCE = 'DEMO_SUPABASE';
-}
+    // Local Vite sessions are pinned to the isolated Free DEMO project.
+    // Missing or mismatched values must never fall back to Production.
+    if (configuredUrl !== DEVELOPMENT_SUPABASE_URL) {
+      throw new Error('بيئة التطوير يجب أن تستخدم مشروع MantiqatiX-DEMO فقط.');
+    }
+    if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(configuredKey)) {
+      throw new Error('أضف مفتاح Supabase Publishable الخاص بمشروع MantiqatiX-DEMO إلى .env.development.local.');
+    }
+
+    const demoRuntime = {
+      supabaseUrl: DEVELOPMENT_SUPABASE_URL,
+      supabaseKey: configuredKey,
+      referralSharingEnabled: false,
+    };
+    (window as any).MANTIQATIX_CONFIG = demoRuntime;
+    (window as any).MNTY_CONFIG = demoRuntime;
+    (window as any).MNTY_DATA_SOURCE = 'DEMO_SUPABASE';
+    return demoRuntime;
+  }
+
+  const browserRuntime = (window as any).MANTIQATIX_CONFIG || (window as any).MNTY_CONFIG;
+  if (!browserRuntime?.supabaseUrl || !browserRuntime?.supabaseKey) {
+    throw new Error('تعذر تحميل إعدادات الاتصال الإنتاجي لمنصة MantiqatiX');
+  }
+  return browserRuntime;
+})();
 
 // Referral UI stays fail-closed until the coordinated Production RPC migration is released.
 export const isReferralSharingEnabled = runtime?.referralSharingEnabled === true;
