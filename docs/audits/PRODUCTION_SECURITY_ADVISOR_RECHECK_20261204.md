@@ -45,7 +45,7 @@ Targeted policy read-back found missing-claim guards on private/order/finance fa
 
 ## Auth configuration
 
-Supabase Security Advisor confirms leaked-password protection is disabled. The connected Supabase action set available in this execution supports database, migration, Edge Function, project and branch operations, but does not expose the Auth password-security setting. No database workaround was attempted because this is an Auth project configuration, not a safe SQL substitute.
+Supabase Security Advisor confirms leaked-password protection is disabled. Supabase's current Password Security guide places this control in the project's Auth settings under Authentication → Providers (Email). It is available on Pro plans and above. The connected Supabase action set available in this execution supports database, migration, Edge Function, project and branch operations, but does not expose the Auth password-security setting. No database workaround was attempted because this is an Auth project configuration, not a safe SQL substitute. See https://supabase.com/docs/guides/auth/password-security.
 
 ## Release implications
 
