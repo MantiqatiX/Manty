@@ -5,6 +5,18 @@ import { validateErpPurchaseReceiveContract } from "./validate-erp-purchase-rece
 
 const source = await readFile("supabase/functions/erp-purchase-receive/index.ts", "utf8");
 
+test("ERP purchase receiving uses a streaming byte-limited body reader", () => {
+  assert.deepEqual(validateErpPurchaseReceiveContract(source), []);
+  assert.ok(source.includes("req.body?.getReader()"));
+  assert.ok(source.includes("totalBytes += value.byteLength"));
+  assert.ok(source.includes("readBoundedBody(req, 65536)"));
+});
+
+test("rejects unbounded request.text body buffering", () => {
+  const candidate = source.replace("readBoundedBody(req, 65536)", "req.text()");
+  assert.ok(validateErpPurchaseReceiveContract(candidate).some((error) => error.includes("unbounded request body")));
+});
+
 test("ERP purchase receiving uses the verified actor and atomic order-line RPC", () => {
   assert.deepEqual(validateErpPurchaseReceiveContract(source), []);
 });
