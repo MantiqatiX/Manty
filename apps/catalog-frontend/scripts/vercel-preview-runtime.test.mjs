@@ -61,8 +61,8 @@ test('public preview config can only be rendered for the DEMO project', () => {
   }), /Refusing to render a non-DEMO/);
 });
 
-test('publishable keys and exact DEMO anon JWTs are accepted; privileged JWTs are rejected', () => {
-  assert.equal(isSafeDemoPublicKey('sb_publishable_demo_test_key'), true);
+test('only exact DEMO anon JWTs are accepted; opaque publishable and privileged keys are rejected', () => {
+  assert.equal(isSafeDemoPublicKey('sb_publishable_demo_test_key'), false);
   assert.equal(isSafeDemoPublicKey(demoJwt), true);
   const serviceRoleJwt = `e30.${Buffer.from(JSON.stringify({ role: 'service_role', ref: DEMO_SUPABASE_REF })).toString('base64url')}.sig`;
   assert.equal(isSafeDemoPublicKey(serviceRoleJwt), false);
