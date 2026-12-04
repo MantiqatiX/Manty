@@ -39,6 +39,9 @@ jobs:
       - name: Install frontend dependencies
         working-directory: apps/catalog-frontend
         run: npm ci --no-audit --no-fund
+      - name: Verify patched WebSocket dependency
+        working-directory: apps/catalog-frontend
+        run: node -e "const v=require('./node_modules/ws/package.json').version;if(v!=='8.23.0')throw new Error('Expected patched ws 8.23.0, found '+v);console.log('WS_PATCHED_VERSION='+v)"
       - name: Report dependency advisories and block high-risk runtime dependencies
         working-directory: apps/catalog-frontend
         shell: bash
