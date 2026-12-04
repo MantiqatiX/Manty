@@ -15,8 +15,14 @@ RETURNS uuid LANGUAGE sql STABLE
 AS $function$
   SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid
 $function$;
+CREATE OR REPLACE FUNCTION auth.jwt()
+RETURNS jsonb LANGUAGE sql STABLE
+AS $function$
+  SELECT COALESCE(NULLIF(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb)
+$function$;
 GRANT USAGE ON SCHEMA auth TO authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
+GRANT EXECUTE ON FUNCTION auth.jwt() TO authenticated;
 
 CREATE TABLE private.platform_admins(
   user_id uuid PRIMARY KEY REFERENCES auth.users(id),

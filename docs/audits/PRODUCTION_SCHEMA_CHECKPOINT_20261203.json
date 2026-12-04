@@ -1,0 +1,2525 @@
+{
+  "schema_version": 1,
+  "project_id": "moyhiluyhjsujhwlyeuu",
+  "captured_at": "2026-12-03",
+  "method": "Read-only SELECT of version, name, statement count, statement character count and MD5 from supabase_migrations.schema_migrations ordered by immutable version.",
+  "row_count": 328,
+  "latest_version": "20261203195847",
+  "latest_name": "platform_admin_helper_registry_only",
+  "exact_required_source_id_recheck": {
+    "previous_source_contract_count": 89,
+    "previous_exact_ids_found": 0,
+    "previous_exact_ids_missing": [
+      "20261009120000",
+      "20261009130000",
+      "20261009140000",
+      "20261009150000",
+      "20261009160000",
+      "20261009170000",
+      "20261009180000",
+      "20261009190000",
+      "20261009200000",
+      "20261009210000",
+      "20261009220000",
+      "20261009230000",
+      "20261009240000",
+      "20261010010000",
+      "20261010020000",
+      "20261010030000",
+      "20261010060000",
+      "20261010120000",
+      "20261010140000",
+      "20261010150000",
+      "20261010161000",
+      "20261010170000",
+      "20261010175000",
+      "20261010180000",
+      "20261010200000",
+      "20261010210000",
+      "20261010220000",
+      "20261011010000",
+      "20261014230000",
+      "20261023020000",
+      "20261023030000",
+      "20261023040000",
+      "20261023050000",
+      "20261023060000",
+      "20261027030000",
+      "20261027040000",
+      "20261027050000",
+      "20261027060000",
+      "20261027070000",
+      "20261027090000",
+      "20261027093000",
+      "20261031100000",
+      "20261113214500",
+      "20261113220000",
+      "20261114010000",
+      "20261114020000",
+      "20261115010000",
+      "20261115030000",
+      "20261117010000",
+      "20261117020000",
+      "20261117190000",
+      "20261118010000",
+      "20261118020000",
+      "20261118030000",
+      "20261118040000",
+      "20261118050000",
+      "20261118060000",
+      "20261118070000",
+      "20261118190000",
+      "20261118210000",
+      "20261118220000",
+      "20261119020000",
+      "20261119030000",
+      "20261119040000",
+      "20261120193000",
+      "20261120200000",
+      "20261120210000",
+      "20261120220000",
+      "20261120230000",
+      "20261120240000",
+      "20261120250000",
+      "20261120260000",
+      "20261120270000",
+      "20261120280000",
+      "20261120290000",
+      "20261121020000",
+      "20261121030000",
+      "20261123010000",
+      "20261123221950",
+      "20261124121348",
+      "20261124140000",
+      "20261124150000",
+      "20261125110000",
+      "20261125120000",
+      "20261126010000",
+      "20261126020000",
+      "20261126030000",
+      "20261127010000",
+      "20261127235334"
+    ],
+    "restored_live_source_migrations": [
+      {
+        "version": "20261203195838",
+        "name": "platform_admin_registry_boolean_guard",
+        "statement_chars": 1017,
+        "statement_md5": "e72342d5286bf9b2ba6c8c57bc5d28c8",
+        "live": true,
+        "live_metadata": {
+          "version": "20261203195838",
+          "name": "platform_admin_registry_boolean_guard",
+          "statement_count": 1,
+          "statement_chars": 1017,
+          "statement_md5": "e72342d5286bf9b2ba6c8c57bc5d28c8"
+        }
+      },
+      {
+        "version": "20261203195847",
+        "name": "platform_admin_helper_registry_only",
+        "statement_chars": 951,
+        "statement_md5": "57329443c0983ac1e14ee1f3d2510c8c",
+        "live": true,
+        "live_metadata": {
+          "version": "20261203195847",
+          "name": "platform_admin_helper_registry_only",
+          "statement_count": 1,
+          "statement_chars": 951,
+          "statement_md5": "57329443c0983ac1e14ee1f3d2510c8f"
+        }
+      }
+    ],
+    "current_required_contract_count": 91,
+    "current_exact_ids_found": 2,
+    "current_exact_ids_missing": [
+      "20261009120000",
+      "20261009130000",
+      "20261009140000",
+      "20261009150000",
+      "20261009160000",
+      "20261009170000",
+      "20261009180000",
+      "20261009190000",
+      "20261009200000",
+      "20261009210000",
+      "20261009220000",
+      "20261009230000",
+      "20261009240000",
+      "20261010010000",
+      "20261010020000",
+      "20261010030000",
+      "20261010060000",
+      "20261010120000",
+      "20261010140000",
+      "20261010150000",
+      "20261010161000",
+      "20261010170000",
+      "20261010175000",
+      "20261010180000",
+      "20261010200000",
+      "20261010210000",
+      "20261010220000",
+      "20261011010000",
+      "20261014230000",
+      "20261023020000",
+      "20261023030000",
+      "20261023040000",
+      "20261023050000",
+      "20261023060000",
+      "20261027030000",
+      "20261027040000",
+      "20261027050000",
+      "20261027060000",
+      "20261027070000",
+      "20261027090000",
+      "20261027093000",
+      "20261031100000",
+      "20261113214500",
+      "20261113220000",
+      "20261114010000",
+      "20261114020000",
+      "20261115010000",
+      "20261115030000",
+      "20261117010000",
+      "20261117020000",
+      "20261117190000",
+      "20261118010000",
+      "20261118020000",
+      "20261118030000",
+      "20261118040000",
+      "20261118050000",
+      "20261118060000",
+      "20261118070000",
+      "20261118190000",
+      "20261118210000",
+      "20261118220000",
+      "20261119020000",
+      "20261119030000",
+      "20261119040000",
+      "20261120193000",
+      "20261120200000",
+      "20261120210000",
+      "20261120220000",
+      "20261120230000",
+      "20261120240000",
+      "20261120250000",
+      "20261120260000",
+      "20261120270000",
+      "20261120280000",
+      "20261120290000",
+      "20261121020000",
+      "20261121030000",
+      "20261123010000",
+      "20261123221950",
+      "20261124121348",
+      "20261124140000",
+      "20261124150000",
+      "20261125110000",
+      "20261125120000",
+      "20261126010000",
+      "20261126020000",
+      "20261126030000",
+      "20261127010000",
+      "20261127235334"
+    ]
+  },
+  "rows": [
+    {
+      "version": "20260808000000",
+      "name": "phase04_enterprise_schema_and_rls",
+      "statement_count": 72,
+      "statement_chars": 293,
+      "statement_md5": "e122d71cd0aff3367d5568caf7fea62f"
+    },
+    {
+      "version": "20260808000001",
+      "name": "phase05_sync_engine",
+      "statement_count": 5,
+      "statement_chars": 924,
+      "statement_md5": "2ef0a3b50051b0d957a127e98df8e3ba"
+    },
+    {
+      "version": "20260808000002",
+      "name": "phase06_financial_core_hardening",
+      "statement_count": 41,
+      "statement_chars": 285,
+      "statement_md5": "4fe40d614d57b43e7f4726771d869308"
+    },
+    {
+      "version": "20260906190900",
+      "name": "phase11_payment_intents",
+      "statement_count": 1,
+      "statement_chars": 777,
+      "statement_md5": "cd9053898143c4c07a8236c9a94c74c6"
+    },
+    {
+      "version": "20260906191100",
+      "name": "phase11b_harden_payment_intents",
+      "statement_count": 2,
+      "statement_chars": 88,
+      "statement_md5": "27ca760a9c4212e4507c9d104c47891d"
+    },
+    {
+      "version": "20260910130000",
+      "name": "phase12e_corrective_atomic_cash_confirm",
+      "statement_count": 4,
+      "statement_chars": 5329,
+      "statement_md5": "1c8fc3d9d40efe2bb1604c27e0bba8cd"
+    },
+    {
+      "version": "20260910140000",
+      "name": "phase13_tenant_payment_methods",
+      "statement_count": 8,
+      "statement_chars": 826,
+      "statement_md5": "82d40d202303fe56c43ac4bb03b6d7fc"
+    },
+    {
+      "version": "20260910150000",
+      "name": "phase14a_payment_architecture_refactor",
+      "statement_count": 12,
+      "statement_chars": 171,
+      "statement_md5": "92a951b4652a3d62fc085838ef8cc8ff"
+    },
+    {
+      "version": "20260910160000",
+      "name": "phase14a1_cash_rpc_payment_method_alignment",
+      "statement_count": 4,
+      "statement_chars": 5876,
+      "statement_md5": "1ffb4517ec09732433f74c982c11d803"
+    },
+    {
+      "version": "20260912170000",
+      "name": "phase04_reconciliation",
+      "statement_count": 24,
+      "statement_chars": 442,
+      "statement_md5": "dd4a9675413368fc1b3aed4cfc109ebd"
+    },
+    {
+      "version": "20260912180000",
+      "name": "phase14b_payment_rls_grants_hardening",
+      "statement_count": 11,
+      "statement_chars": 5,
+      "statement_md5": "19aad9f2fe3ce0023298ab83f7e75775"
+    },
+    {
+      "version": "20260912190000",
+      "name": "phase14a2_cash_rpc_type_alignment",
+      "statement_count": 5,
+      "statement_chars": 5766,
+      "statement_md5": "540a7401fbb8fc9bbf37c7084c728dd3"
+    },
+    {
+      "version": "20260919233425",
+      "name": "production_security_hardening_v1",
+      "statement_count": 1,
+      "statement_chars": 20384,
+      "statement_md5": "97f05b466166bb8761b74f3a31b73c61"
+    },
+    {
+      "version": "20260919233450",
+      "name": "production_security_hardening_v2",
+      "statement_count": 1,
+      "statement_chars": 11681,
+      "statement_md5": "baf5b5c5b28168e14c910d1af86c137b"
+    },
+    {
+      "version": "20260919233455",
+      "name": "production_block_anonymous_users_v1",
+      "statement_count": 1,
+      "statement_chars": 550,
+      "statement_md5": "59c17fd77766e930260c6d1a1795d59b"
+    },
+    {
+      "version": "20260920003116",
+      "name": "phase27_auth_platform_continuity_hardening",
+      "statement_count": 1,
+      "statement_chars": 4442,
+      "statement_md5": "80172e8fca49e3ed8b7d1e9dc7364099"
+    },
+    {
+      "version": "20260920011110",
+      "name": "phase28_mantiqatix_brand_identity",
+      "statement_count": 1,
+      "statement_chars": 3168,
+      "statement_md5": "17fd6b1808893b44e8608ffd0ad6f065"
+    },
+    {
+      "version": "20260920013928",
+      "name": "phase28b_mantiqatix_brand_identity_update",
+      "statement_count": 1,
+      "statement_chars": 770,
+      "statement_md5": "24e8bde936bf34eeb9e0a00ae4d529cc"
+    },
+    {
+      "version": "20260920071316",
+      "name": "phase28_financial_backend_authority",
+      "statement_count": 1,
+      "statement_chars": 6164,
+      "statement_md5": "797cae535449e6cbf2e206909946d1b3"
+    },
+    {
+      "version": "20260920071808",
+      "name": "20260920130000_phase3_wallet_backend_authority",
+      "statement_count": 1,
+      "statement_chars": 3432,
+      "statement_md5": "b2d3b372eb1204b3a5a64e4847d349ad"
+    },
+    {
+      "version": "20260920071851",
+      "name": "20260920133000_phase3_commission_backend_authority",
+      "statement_count": 1,
+      "statement_chars": 1870,
+      "statement_md5": "a4dcd7f3e94ab81d2c57170a4c9f45af"
+    },
+    {
+      "version": "20260920072107",
+      "name": "20260920140000_phase3_refund_backend_authority",
+      "statement_count": 1,
+      "statement_chars": 4628,
+      "statement_md5": "8619e4ca74ae1038228a9721b0e0cf97"
+    },
+    {
+      "version": "20260920072143",
+      "name": "20260920141000_phase3_refund_wallet_atomic_fix",
+      "statement_count": 1,
+      "statement_chars": 5273,
+      "statement_md5": "42a168fb9343d909c5c8b85df6333301"
+    },
+    {
+      "version": "20260920072158",
+      "name": "20260920142000_phase3_commission_rule_authority",
+      "statement_count": 1,
+      "statement_chars": 1354,
+      "statement_md5": "2c2fcb057d487fdd86d35adb153b1900"
+    },
+    {
+      "version": "20260920072213",
+      "name": "20260920143000_phase3_commission_rule_enforcement",
+      "statement_count": 1,
+      "statement_chars": 2580,
+      "statement_md5": "a22fa76bf0a03a3226bd3075efcf75e0"
+    },
+    {
+      "version": "20260920072522",
+      "name": "phase4_communications_support_feature_flags_v2",
+      "statement_count": 1,
+      "statement_chars": 11958,
+      "statement_md5": "8d4110149e239743910b9b675b72b8e5"
+    },
+    {
+      "version": "20260920073255",
+      "name": "phase4_audit_and_notification_authority",
+      "statement_count": 1,
+      "statement_chars": 3136,
+      "statement_md5": "b8385b763227b8b30bf24d5881950afc"
+    },
+    {
+      "version": "20260920074341",
+      "name": "phase4_feature_flag_and_support_status_authority",
+      "statement_count": 1,
+      "statement_chars": 2546,
+      "statement_md5": "89ae5d935c49d115dd07d863cb03ba9e"
+    },
+    {
+      "version": "20260920085437",
+      "name": "production_security_hardening_v3",
+      "statement_count": 1,
+      "statement_chars": 1050,
+      "statement_md5": "49b3a83df8a0bc94a0b148ef7a47271b"
+    },
+    {
+      "version": "20260920090217",
+      "name": "production_marketplace_real_data_v1",
+      "statement_count": 1,
+      "statement_chars": 6831,
+      "statement_md5": "143180ce82233ece989363638fa801ac"
+    },
+    {
+      "version": "20260920090828",
+      "name": "production_indrive_bidding_real_data_v1",
+      "statement_count": 1,
+      "statement_chars": 4400,
+      "statement_md5": "3e07770fc87a3680a1e97936da81bb5f"
+    },
+    {
+      "version": "20260920091119",
+      "name": "production_education_matrimony_real_data_v1",
+      "statement_count": 1,
+      "statement_chars": 7858,
+      "statement_md5": "fd5359c66bf80a6ae96e59a2069b7ecd"
+    },
+    {
+      "version": "20260920091734",
+      "name": "production_fashion_tailors_real_data_v1",
+      "statement_count": 1,
+      "statement_chars": 1778,
+      "statement_md5": "a73c4b08227d5b76238fdc0a0871d7f3"
+    },
+    {
+      "version": "20260920091922",
+      "name": "production_fashion_erp_real_data_v1",
+      "statement_count": 1,
+      "statement_chars": 3472,
+      "statement_md5": "8008953729ae36f7bb03050001b10952"
+    },
+    {
+      "version": "20260920092005",
+      "name": "production_restaurant_menu_real_data_v1",
+      "statement_count": 1,
+      "statement_chars": 1723,
+      "statement_md5": "e0ebf79a3064fcb36f3792fac15872a0"
+    },
+    {
+      "version": "20260920092245",
+      "name": "production_restaurant_orders_tables_inventory_v1",
+      "statement_count": 1,
+      "statement_chars": 4100,
+      "statement_md5": "e071fcee84204004e4ad8b75384b77fe"
+    },
+    {
+      "version": "20260920092724",
+      "name": "production_settlement_persistence_v1",
+      "statement_count": 1,
+      "statement_chars": 246,
+      "statement_md5": "4e8917a90bf3c29bc415977052841ff5"
+    },
+    {
+      "version": "20260920093101",
+      "name": "production_mantigo_real_data_v1",
+      "statement_count": 1,
+      "statement_chars": 3889,
+      "statement_md5": "da69ff76f225dd91e19770cc664e749d"
+    },
+    {
+      "version": "20260920095706",
+      "name": "production_security_definer_execute_lockdown_v4",
+      "statement_count": 1,
+      "statement_chars": 2398,
+      "statement_md5": "57327001a89e4491914641590a7da954"
+    },
+    {
+      "version": "20260920112742",
+      "name": "harden_identity_rls_against_anonymous_sessions",
+      "statement_count": 1,
+      "statement_chars": 4738,
+      "statement_md5": "e10dc1556f6ca4b8fb089b731e69638e"
+    },
+    {
+      "version": "20260920112849",
+      "name": "global_authenticated_anonymous_boundary_and_admin_function_hardening",
+      "statement_count": 1,
+      "statement_chars": 1292,
+      "statement_md5": "8d96c22fa707fed842ae5fceab21a377"
+    },
+    {
+      "version": "20260920120235",
+      "name": "real_settlement_obligations_and_payout_destinations",
+      "statement_count": 1,
+      "statement_chars": 6885,
+      "statement_md5": "7a736e9f7a03ea4711a79903f1e514fb"
+    },
+    {
+      "version": "20260920155456",
+      "name": "harden_credit_status_authorization",
+      "statement_count": 1,
+      "statement_chars": 2248,
+      "statement_md5": "82af7a802839a630d5dc4201ce3ce8a1"
+    },
+    {
+      "version": "20260920211525",
+      "name": "production_business_deactivation_and_payment_intent_hardening",
+      "statement_count": 1,
+      "statement_chars": 5105,
+      "statement_md5": "21d27dce3d827d34815eec336280f844"
+    },
+    {
+      "version": "20260920211717",
+      "name": "security_definer_surface_reduction_and_finance_rls",
+      "statement_count": 1,
+      "statement_chars": 1895,
+      "statement_md5": "f3a3d54389855edba22504aa46006384"
+    },
+    {
+      "version": "20260920211732",
+      "name": "revoke_exposed_backend_rpc_execute",
+      "statement_count": 1,
+      "statement_chars": 528,
+      "statement_md5": "fceda40613e2ab68dbc68e670f038cc5"
+    },
+    {
+      "version": "20260920223002",
+      "name": "add_personal_referral_qr_system",
+      "statement_count": 1,
+      "statement_chars": 5213,
+      "statement_md5": "d86b0d96081f06536fff035cffa44af8"
+    },
+    {
+      "version": "20260920223109",
+      "name": "extend_referral_qr_to_service_profiles",
+      "statement_count": 1,
+      "statement_chars": 6396,
+      "statement_md5": "33589dad89e37272f1187d972c798c35"
+    },
+    {
+      "version": "20260921025705",
+      "name": "phase_1_1_canonical_catalog_pricing_authority",
+      "statement_count": 1,
+      "statement_chars": 13577,
+      "statement_md5": "0d89f30c1cbee3c21e09303bcb89c606"
+    },
+    {
+      "version": "20260921025804",
+      "name": "phase_1_1_catalog_admin_functions",
+      "statement_count": 1,
+      "statement_chars": 4119,
+      "statement_md5": "b08748ce60c14a92e02ba2471cd1cf4b"
+    },
+    {
+      "version": "20260921030321",
+      "name": "phase_1_2_payment_pricing_binding",
+      "statement_count": 1,
+      "statement_chars": 3883,
+      "statement_md5": "cd4146c2d81d7db4c1b0bc8588824ec8"
+    },
+    {
+      "version": "20260921030535",
+      "name": "phase_1_3_order_payment_state_machine_hardening",
+      "statement_count": 1,
+      "statement_chars": 17468,
+      "statement_md5": "02f7fed0a18af8844f1c8822ce1af5de"
+    },
+    {
+      "version": "20260921030546",
+      "name": "phase_1_3_cash_payment_state_binding",
+      "statement_count": 1,
+      "statement_chars": 5284,
+      "statement_md5": "416b0bd9993e6783c0efd29bc595c32c"
+    },
+    {
+      "version": "20260921033101",
+      "name": "phase_1_8_targeted_fk_indexes",
+      "statement_count": 1,
+      "statement_chars": 1064,
+      "statement_md5": "f989c3b1192bd8c2b2d845523b205289"
+    },
+    {
+      "version": "20260921034303",
+      "name": "phase_1_9_complete_anonymous_boundary_financial",
+      "statement_count": 1,
+      "statement_chars": 694,
+      "statement_md5": "1495a0b174a3ee3e83e845e4696dcdea"
+    },
+    {
+      "version": "20260921035003",
+      "name": "phase_2_0_financial_anon_privilege_hardening",
+      "statement_count": 1,
+      "statement_chars": 580,
+      "statement_md5": "266d27490eb608e4da0819cde2e0f04a"
+    },
+    {
+      "version": "20260921035103",
+      "name": "phase_2_1_revoke_anon_write_privileges_public",
+      "statement_count": 1,
+      "statement_chars": 281,
+      "statement_md5": "727a76b827a310366a2a8d48079eea39"
+    },
+    {
+      "version": "20260921035155",
+      "name": "phase_2_2_restrict_sensitive_authenticated_writes",
+      "statement_count": 1,
+      "statement_chars": 838,
+      "statement_md5": "0aa4798daeef7c45bf96c90efe500b25"
+    },
+    {
+      "version": "20260921035250",
+      "name": "phase_2_3_force_rls_financial_audit_support",
+      "statement_count": 1,
+      "statement_chars": 571,
+      "statement_md5": "4d4e2415c9221663fb66214289b45fce"
+    },
+    {
+      "version": "20260921035325",
+      "name": "phase_2_4_critical_fk_indexes_v2",
+      "statement_count": 1,
+      "statement_chars": 1456,
+      "statement_md5": "b9d26b3d0d9118c3daa3b6575c5d2dd4"
+    },
+    {
+      "version": "20260921092106",
+      "name": "phase17_atomic_settlement_financial_authority",
+      "statement_count": 1,
+      "statement_chars": 6025,
+      "statement_md5": "3023717de46afaa5d2d2ca8fa3dd397f"
+    },
+    {
+      "version": "20260921092131",
+      "name": "phase17_atomic_settlement_anonymous_guard",
+      "statement_count": 1,
+      "statement_chars": 5744,
+      "statement_md5": "7627df15df20c6b1145aafd9e4a7efeb"
+    },
+    {
+      "version": "20260921092144",
+      "name": "phase18_sensitive_finance_anonymous_boundary",
+      "statement_count": 1,
+      "statement_chars": 4311,
+      "statement_md5": "588f7a2c40f93afcd5279d5b1edabf67"
+    },
+    {
+      "version": "20260921092150",
+      "name": "phase19_remove_verified_duplicate_indexes",
+      "statement_count": 1,
+      "statement_chars": 165,
+      "statement_md5": "131745b8d2e1c316ea4687a0e0a56cdd"
+    },
+    {
+      "version": "20260921110130",
+      "name": "phase_27_profile_project_visual_identity",
+      "statement_count": 1,
+      "statement_chars": 1452,
+      "statement_md5": "fcf705cc64f6ef7de51cb49f98a92d64"
+    },
+    {
+      "version": "20260921110313",
+      "name": "phase_28_secure_media_storage",
+      "statement_count": 1,
+      "statement_chars": 2647,
+      "statement_md5": "692af1db041b58e676c70c0b7717b7e2"
+    },
+    {
+      "version": "20260921111157",
+      "name": "phase_29_atomic_settlement_service_role_boundary",
+      "statement_count": 1,
+      "statement_chars": 6696,
+      "statement_md5": "f901786decd7c535828f313fd7181759"
+    },
+    {
+      "version": "20260921111310",
+      "name": "phase_30_remove_legacy_atomic_settlement_rpc_signature",
+      "statement_count": 1,
+      "statement_chars": 367,
+      "statement_md5": "dae90ad6f72da77bf6750d6ce736d388"
+    },
+    {
+      "version": "20260921114304",
+      "name": "phase30_legal_agreements_engine",
+      "statement_count": 1,
+      "statement_chars": 18643,
+      "statement_md5": "b2d7defcf82b60eeb0f31eba5976c640"
+    },
+    {
+      "version": "20260921114319",
+      "name": "phase30_legal_publish_and_gates",
+      "statement_count": 1,
+      "statement_chars": 4107,
+      "statement_md5": "14e182ce3226b9e29e7828b3496d7923"
+    },
+    {
+      "version": "20260921114713",
+      "name": "phase30_legal_business_gate",
+      "statement_count": 1,
+      "statement_chars": 919,
+      "statement_md5": "80a3c88ed5b00c44d0b4e65f36052fb6"
+    },
+    {
+      "version": "20260921114719",
+      "name": "phase30_legal_commission_referral_gates",
+      "statement_count": 1,
+      "statement_chars": 1314,
+      "statement_md5": "524c072b690b8af00d71ba3c8e6c4e91"
+    },
+    {
+      "version": "20260921114727",
+      "name": "phase30_legal_audit_bridge",
+      "statement_count": 1,
+      "statement_chars": 1585,
+      "statement_md5": "6d2983571836f164615da85150d98c59"
+    },
+    {
+      "version": "20260921114819",
+      "name": "phase30_legal_cms_grants",
+      "statement_count": 1,
+      "statement_chars": 286,
+      "statement_md5": "81f16e744555a4c14f268593bb66cc3e"
+    },
+    {
+      "version": "20260921114827",
+      "name": "phase30_legal_auto_enforcement",
+      "statement_count": 1,
+      "statement_chars": 1882,
+      "statement_md5": "c03b653f8a7eae34b91e20c564203664"
+    },
+    {
+      "version": "20260921114906",
+      "name": "phase30_legal_consent_backend",
+      "statement_count": 1,
+      "statement_chars": 2994,
+      "statement_md5": "839ea0aa08009bded436fd6081a222b9"
+    },
+    {
+      "version": "20260921114950",
+      "name": "phase30_legal_function_acl_hardening",
+      "statement_count": 1,
+      "statement_chars": 893,
+      "statement_md5": "a77c6fc4e965bd49e93e4dd6632f7f5a"
+    },
+    {
+      "version": "20260921115022",
+      "name": "phase30_legal_advisor_hardening",
+      "statement_count": 1,
+      "statement_chars": 1867,
+      "statement_md5": "e009c78e605e1f7abe6e0007109bbbc3"
+    },
+    {
+      "version": "20260921115043",
+      "name": "phase30_legal_function_search_path",
+      "statement_count": 1,
+      "statement_chars": 442,
+      "statement_md5": "f2953d1c11bc2e1d13c247e64b7bb0e2"
+    },
+    {
+      "version": "20260921141517",
+      "name": "phase30_legal_private_rbac_helper",
+      "statement_count": 1,
+      "statement_chars": 5481,
+      "statement_md5": "35a733e167a3d5b2d715da023bf209fc"
+    },
+    {
+      "version": "20260921141524",
+      "name": "phase30_legal_assert_private_admin",
+      "statement_count": 1,
+      "statement_chars": 1620,
+      "statement_md5": "bc59bb2bb8dd8511b2ffd72a4e0d4292"
+    },
+    {
+      "version": "20260921141547",
+      "name": "phase30_legal_rpc_edge_only",
+      "statement_count": 1,
+      "statement_chars": 763,
+      "statement_md5": "87bea98538ca00d81f4f5c1d1915f818"
+    },
+    {
+      "version": "20260921141641",
+      "name": "phase30_legal_edge_actor_hardening",
+      "statement_count": 1,
+      "statement_chars": 2762,
+      "statement_md5": "aa6eb1f5953215a1572934f885ff66d3"
+    },
+    {
+      "version": "20260921141809",
+      "name": "phase30_legal_assert_explicit_admin",
+      "statement_count": 1,
+      "statement_chars": 1629,
+      "statement_md5": "9a96baf3f1e99594cfaf1d1e8637456a"
+    },
+    {
+      "version": "20260921152539",
+      "name": "phase30_1_legal_cms_hardening",
+      "statement_count": 1,
+      "statement_chars": 4691,
+      "statement_md5": "874b2bfb93e66613dc8b8e90ff6490d7"
+    },
+    {
+      "version": "20260921152646",
+      "name": "phase30_2_legal_anonymous_boundary",
+      "statement_count": 1,
+      "statement_chars": 4813,
+      "statement_md5": "195160b41f17fb95ae1d7a966b32e070"
+    },
+    {
+      "version": "20260921205038",
+      "name": "phase41_lockdown_payment_client_writes",
+      "statement_count": 1,
+      "statement_chars": 1582,
+      "statement_md5": "5fbf4c4643ca0bff19285b804edcf5d8"
+    },
+    {
+      "version": "20260921205608",
+      "name": "phase36_subscription_canonical_authority",
+      "statement_count": 1,
+      "statement_chars": 2692,
+      "statement_md5": "7e391ed7f36e27c031f30435993802c1"
+    },
+    {
+      "version": "20260921211423",
+      "name": "phase_357_subscription_rls_hardening",
+      "statement_count": 1,
+      "statement_chars": 220,
+      "statement_md5": "b0d2b20ede4ff5771cba2c8831a67294"
+    },
+    {
+      "version": "20260921211617",
+      "name": "phase_358_non_anonymous_sensitive_rls",
+      "statement_count": 1,
+      "statement_chars": 659,
+      "statement_md5": "9cab5587edfefb903eacee126846256c"
+    },
+    {
+      "version": "20260921223349",
+      "name": "phase_362_subscription_payments",
+      "statement_count": 1,
+      "statement_chars": 9920,
+      "statement_md5": "0cbd5571d628d4e47307c59b42e16852"
+    },
+    {
+      "version": "20260921223417",
+      "name": "phase_362_payment_provider_order_correlation",
+      "statement_count": 1,
+      "statement_chars": 242,
+      "statement_md5": "0258ecbd017416066904b696af7930f1"
+    },
+    {
+      "version": "20260921224322",
+      "name": "phase363_payment_financial_reconciliation",
+      "statement_count": 1,
+      "statement_chars": 12629,
+      "statement_md5": "2c6508fa7266c9d7d9ee962eedd210cd"
+    },
+    {
+      "version": "20260922160100",
+      "name": "phase364_anonymous_authenticated_guard",
+      "statement_count": 1,
+      "statement_chars": 773,
+      "statement_md5": "3671e707170a6976c417f91c9e47eddd"
+    },
+    {
+      "version": "20260923162559",
+      "name": "phase327_harden_atomic_settlement_search_path",
+      "statement_count": 1,
+      "statement_chars": 262,
+      "statement_md5": "25dda875968dd646e6f32d4ed64d5d47"
+    },
+    {
+      "version": "20260923194640",
+      "name": "phase328_revoke_public_reverse_journal_execute",
+      "statement_count": 1,
+      "statement_chars": 133,
+      "statement_md5": "e18380bace2244cbd03ab25f4bdb23c8"
+    },
+    {
+      "version": "20260924130434",
+      "name": "phase_3_36_global_non_anonymous_rls_boundary",
+      "statement_count": 1,
+      "statement_chars": 974,
+      "statement_md5": "c75d8e045a9b7dbd2dc1fcc7bb14d1a9"
+    },
+    {
+      "version": "20260924132631",
+      "name": "phase_3_37_storage_public_media_path_boundary",
+      "statement_count": 1,
+      "statement_chars": 690,
+      "statement_md5": "8d5a33f0e75a1225b3e2e679526cb220"
+    },
+    {
+      "version": "20260924153852",
+      "name": "phase_3_41_legacy_module_idempotency",
+      "statement_count": 1,
+      "statement_chars": 459,
+      "statement_md5": "1c26be49d5da3129bf5a695bfb672369"
+    },
+    {
+      "version": "20260924153901",
+      "name": "phase_3_41_restaurant_mutation_rpc",
+      "statement_count": 1,
+      "statement_chars": 2356,
+      "statement_md5": "fd4fdd873750c94144302d48d0c5bb87"
+    },
+    {
+      "version": "20260924153921",
+      "name": "phase_3_41_restaurant_mutation_rpc_completion",
+      "statement_count": 1,
+      "statement_chars": 3663,
+      "statement_md5": "745b5744506fdeddddb288f9f1e1d03b"
+    },
+    {
+      "version": "20260924153935",
+      "name": "phase_3_41_fashion_mutation_rpc",
+      "statement_count": 1,
+      "statement_chars": 3636,
+      "statement_md5": "338d64b8caac6d603c30d95215a0f270"
+    },
+    {
+      "version": "20260924153948",
+      "name": "phase_3_41_revoke_legacy_sector_direct_writes",
+      "statement_count": 1,
+      "statement_chars": 409,
+      "statement_md5": "04a41dbb29ca03aa0fff64d2d5c10a3a"
+    },
+    {
+      "version": "20260924155033",
+      "name": "phase_3_42_restaurant_tables_server_authority",
+      "statement_count": 1,
+      "statement_chars": 3124,
+      "statement_md5": "97fd90c16453dd5d757f593e68df64d2"
+    },
+    {
+      "version": "20260924161001",
+      "name": "phase_3_43_legacy_tenant_branch_columns",
+      "statement_count": 1,
+      "statement_chars": 5570,
+      "statement_md5": "fc78931c6adb6fa58c19dfdeeee70805"
+    },
+    {
+      "version": "20260924161040",
+      "name": "phase_3_43_legacy_scope_enforcement",
+      "statement_count": 1,
+      "statement_chars": 13585,
+      "statement_md5": "a338fe17d94ebe554480b527f5540401"
+    },
+    {
+      "version": "20260924162612",
+      "name": "phase_3_46_auth_security_closure",
+      "statement_count": 1,
+      "statement_chars": 759,
+      "statement_md5": "4151b49cf14c3d7241fd3344a940ce95"
+    },
+    {
+      "version": "20260924163938",
+      "name": "phase_3_49_storage_policy_ownership_hardening",
+      "statement_count": 1,
+      "statement_chars": 1941,
+      "statement_md5": "41fa605bbf66ec3378296a8ae158bdb8"
+    },
+    {
+      "version": "20260924165707",
+      "name": "phase_3_54_anonymous_session_boundary_closure",
+      "statement_count": 1,
+      "statement_chars": 1174,
+      "statement_md5": "d68e21ecca2430073955803c6957722d"
+    },
+    {
+      "version": "20260924165733",
+      "name": "phase_3_54_anonymous_boundary_cleanup",
+      "statement_count": 1,
+      "statement_chars": 326,
+      "statement_md5": "236b259d5607939d4190d432b81a1877"
+    },
+    {
+      "version": "20260924210114",
+      "name": "phase_3_55_revoke_exposed_legacy_erp_rpc_execute",
+      "statement_count": 1,
+      "statement_chars": 319,
+      "statement_md5": "2e39e8257becd3eebda34f5a2a87ca39"
+    },
+    {
+      "version": "20260924211708",
+      "name": "phase_3_56_anon_privilege_lockdown",
+      "statement_count": 1,
+      "statement_chars": 637,
+      "statement_md5": "552e0543c080d5b2a5bd3f93a98b22f5"
+    },
+    {
+      "version": "20260924221741",
+      "name": "maintenance_request_simple_flow_v1",
+      "statement_count": 1,
+      "statement_chars": 1830,
+      "statement_md5": "ddd128317aff3659fef4b23d31da51b6"
+    },
+    {
+      "version": "20260924221938",
+      "name": "maintenance_provider_request_visibility_fix_v1",
+      "statement_count": 1,
+      "statement_chars": 525,
+      "statement_md5": "1ae9ae5b0c008135fbe43722d2afcff3"
+    },
+    {
+      "version": "20260924224046",
+      "name": "indrive_bid_acceptance_atomicity_v1",
+      "statement_count": 1,
+      "statement_chars": 2805,
+      "statement_md5": "b58935988d16837d00594757cf2d3e4f"
+    },
+    {
+      "version": "20260924230603",
+      "name": "harden_indrive_server_state_transitions",
+      "statement_count": 1,
+      "statement_chars": 2062,
+      "statement_md5": "a53e4f6d14e6484bc7d92a1bd2ea4c4b"
+    },
+    {
+      "version": "20260924230659",
+      "name": "fix_indrive_rls_recursion_with_private_helpers",
+      "statement_count": 1,
+      "statement_chars": 3303,
+      "statement_md5": "9aedfe69e2a7e309d35be3f7007587de"
+    },
+    {
+      "version": "20260924230730",
+      "name": "move_indrive_bid_security_definers_to_private_schema",
+      "statement_count": 1,
+      "statement_chars": 3596,
+      "statement_md5": "364b0a6766a446c4a2b306fcfc12bf0d"
+    },
+    {
+      "version": "20260925010851",
+      "name": "mantigo_server_authority_mutations_v2",
+      "statement_count": 1,
+      "statement_chars": 4819,
+      "statement_md5": "7ce0f7c8ca157743b5225ccea67b4e62"
+    },
+    {
+      "version": "20260925011128",
+      "name": "storage_remove_legacy_anon_media_read",
+      "statement_count": 1,
+      "statement_chars": 77,
+      "statement_md5": "42f850d9be9eda817fa33186c1a821fb"
+    },
+    {
+      "version": "20260925134831",
+      "name": "mantigo_server_authoritative_state_v1",
+      "statement_count": 1,
+      "statement_chars": 2564,
+      "statement_md5": "16362a14f560dd4f0f24450bc94b054a"
+    },
+    {
+      "version": "20260925135339",
+      "name": "mantigo_server_authoritative_create_v1",
+      "statement_count": 1,
+      "statement_chars": 4368,
+      "statement_md5": "2515650a162333d9aee0990bac11f5c7"
+    },
+    {
+      "version": "20260926213901",
+      "name": "erp_inventory_transfer_authority_v1",
+      "statement_count": 1,
+      "statement_chars": 5039,
+      "statement_md5": "e4e7166724f4a5ed6b6772cbc6ba25d0"
+    },
+    {
+      "version": "20260926214420",
+      "name": "erp_stock_transfer_authority_v1",
+      "statement_count": 1,
+      "statement_chars": 8629,
+      "statement_md5": "179cfc99f140e9ff431ce8f8121581f9"
+    },
+    {
+      "version": "20260926214429",
+      "name": "erp_stock_transfer_authority_cleanup_v2",
+      "statement_count": 1,
+      "statement_chars": 97,
+      "statement_md5": "a3b653f89ad1c33389681152dbde0f00"
+    },
+    {
+      "version": "20260926214633",
+      "name": "erp_warehouse_opening_stock_authority_v1",
+      "statement_count": 1,
+      "statement_chars": 5124,
+      "statement_md5": "325c556404dc0f06e80fbbeed2b1a93b"
+    },
+    {
+      "version": "20260926215401",
+      "name": "erp_purchase_receipts_table_v1",
+      "statement_count": 1,
+      "statement_chars": 1036,
+      "statement_md5": "499f37b429cb8de76cde5b0d1fc72371"
+    },
+    {
+      "version": "20260926215717",
+      "name": "erp_purchase_receipts_table_v2",
+      "statement_count": 1,
+      "statement_chars": 1049,
+      "statement_md5": "162b1f717b766c47449a7b82479814d9"
+    },
+    {
+      "version": "20260926215725",
+      "name": "erp_purchase_receiving_function_v2",
+      "statement_count": 1,
+      "statement_chars": 3465,
+      "statement_md5": "ac1e8dd9f848a34aff4ba5a9d4cdf06e"
+    },
+    {
+      "version": "20260926220351",
+      "name": "erp_purchase_order_authority_v1",
+      "statement_count": 1,
+      "statement_chars": 3539,
+      "statement_md5": "61bd6cce9c035891257528c3b373239c"
+    },
+    {
+      "version": "20260926220729",
+      "name": "erp_purchase_order_authority_v1",
+      "statement_count": 1,
+      "statement_chars": 3581,
+      "statement_md5": "7fcc3191baf8de2a05032241273efea2"
+    },
+    {
+      "version": "20260926220746",
+      "name": "erp_purchase_order_submit_approval_v2",
+      "statement_count": 1,
+      "statement_chars": 1277,
+      "statement_md5": "e732cf4c5a938a7413165188c45c1636"
+    },
+    {
+      "version": "20260927020456",
+      "name": "phase_3_57_receive_purchase_rpc_anon_lockdown",
+      "statement_count": 1,
+      "statement_chars": 322,
+      "statement_md5": "0461092346b88217ec0a62753b4fc954"
+    },
+    {
+      "version": "20260927021510",
+      "name": "phase_3_58_fix_erp_catalog_item_reference",
+      "statement_count": 1,
+      "statement_chars": 2594,
+      "statement_md5": "9e7ec78b3f7ca42a510efc89dc4a7dde"
+    },
+    {
+      "version": "20260927033925",
+      "name": "harden_smm_bootstrap_trigger_execute_privilege",
+      "statement_count": 1,
+      "statement_chars": 95,
+      "statement_md5": "760b24a97f4736de735c06b40e861cd1"
+    },
+    {
+      "version": "20260927054629",
+      "name": "support_ticket_status_workflow_constraint",
+      "statement_count": 1,
+      "statement_chars": 231,
+      "statement_md5": "c7f279a219d8c774501071f40a94b783"
+    },
+    {
+      "version": "20260927065218",
+      "name": "mnty_platform_admin_authority",
+      "statement_count": 1,
+      "statement_chars": 521,
+      "statement_md5": "738bf24e39dc5afba962d1177cbe049e"
+    },
+    {
+      "version": "20260927065247",
+      "name": "mnty_atomic_registration_review",
+      "statement_count": 1,
+      "statement_chars": 3243,
+      "statement_md5": "f88eb4d7c98d6988a12d27f8fdc674c6"
+    },
+    {
+      "version": "20260927065347",
+      "name": "mnty_platform_bootstrap_authority",
+      "statement_count": 1,
+      "statement_chars": 1871,
+      "statement_md5": "bec887534fe49db4b0588dc043101e18"
+    },
+    {
+      "version": "20260927071154",
+      "name": "harden_payment_reconciliation_read_scope",
+      "statement_count": 1,
+      "statement_chars": 516,
+      "statement_md5": "10983e80d3e4366169c674a10d21949c"
+    },
+    {
+      "version": "20260927074210",
+      "name": "harden_smm_table_api_privileges",
+      "statement_count": 1,
+      "statement_chars": 196,
+      "statement_md5": "ab6d4c1e7f87dd0ea4a523ffa26ac5b1"
+    },
+    {
+      "version": "20260927131555",
+      "name": "bootstrap_mnty_owner_islam_nagy_v2",
+      "statement_count": 1,
+      "statement_chars": 1286,
+      "statement_md5": "6eec2cb0d371be273949a444f6dc8272"
+    },
+    {
+      "version": "20260927132359",
+      "name": "lock_membership_client_mutations",
+      "statement_count": 1,
+      "statement_chars": 826,
+      "statement_md5": "50680a6f2c52f978cb230a367ad690c9"
+    },
+    {
+      "version": "20260927132406",
+      "name": "lock_registration_direct_updates",
+      "statement_count": 1,
+      "statement_chars": 399,
+      "statement_md5": "152f230879e36dedcef78e7f46951691"
+    },
+    {
+      "version": "20260927132904",
+      "name": "restore_marketing_catalog_grants_and_owner_profile_access",
+      "statement_count": 1,
+      "statement_chars": 1295,
+      "statement_md5": "8afd1d7873f89a0c9fbbc210b04d940c"
+    },
+    {
+      "version": "20260927133148",
+      "name": "restore_feature_flags_authenticated_read",
+      "statement_count": 1,
+      "statement_chars": 63,
+      "statement_md5": "0ae8392db6226bcf57e1eeb82bac05a9"
+    },
+    {
+      "version": "20260927134228",
+      "name": "add_unique_pending_membership_request",
+      "statement_count": 1,
+      "statement_chars": 169,
+      "statement_md5": "2fbb3243d3d5a6a144d5e48328b8ba1a"
+    },
+    {
+      "version": "20260927135741",
+      "name": "owner_role_switch_memberships",
+      "statement_count": 1,
+      "statement_chars": 1070,
+      "statement_md5": "777be4794495e8407ad6e2ef4aa8a595"
+    },
+    {
+      "version": "20260927140200",
+      "name": "lock_platform_admins_rls",
+      "statement_count": 1,
+      "statement_chars": 295,
+      "statement_md5": "032381b6a64f9d6d4d67f7981db307ec"
+    },
+    {
+      "version": "20260927140545",
+      "name": "remove_anonymous_sensitive_policy_access_v2",
+      "statement_count": 1,
+      "statement_chars": 5903,
+      "statement_md5": "524d2f4c943bdd918d9c0c99b2b5bcd8"
+    },
+    {
+      "version": "20260928021530",
+      "name": "rc70_harden_high_risk_authenticated_policies",
+      "statement_count": 1,
+      "statement_chars": 969,
+      "statement_md5": "9760cb0039f4e15dcdecdcaf4b74b421"
+    },
+    {
+      "version": "20260928021558",
+      "name": "rc70_remove_remaining_broad_financial_policies",
+      "statement_count": 1,
+      "statement_chars": 688,
+      "statement_md5": "6f8498810b086451e0e15751aef10524"
+    },
+    {
+      "version": "20260928021624",
+      "name": "rc71_harden_media_object_boundary",
+      "statement_count": 1,
+      "statement_chars": 72,
+      "statement_md5": "3c642ca015c0c80c2e43ef9f1aeff703"
+    },
+    {
+      "version": "20260928034100",
+      "name": "restore_registration_request_dml_grants",
+      "statement_count": 1,
+      "statement_chars": 176,
+      "statement_md5": "54949e94656bdf89f2f5e433cc27d78a"
+    },
+    {
+      "version": "20260928034457",
+      "name": "index_registration_request_reviewer",
+      "statement_count": 1,
+      "statement_chars": 127,
+      "statement_md5": "82e2277eeaafd452f6be6228c4cc361a"
+    },
+    {
+      "version": "20260928035640",
+      "name": "harden_ad_spaces_authenticated_read",
+      "statement_count": 1,
+      "statement_chars": 231,
+      "statement_md5": "07e62665c6ab78aba28d02416342e26c"
+    },
+    {
+      "version": "20260928035711",
+      "name": "harden_authenticated_read_policies",
+      "statement_count": 1,
+      "statement_chars": 2049,
+      "statement_md5": "0e4786fe952efada9bf83ca12a256081"
+    },
+    {
+      "version": "20260928035829",
+      "name": "atomic_business_approval",
+      "statement_count": 1,
+      "statement_chars": 3173,
+      "statement_md5": "5c6fbbf3a7182d4dfb780194cd382724"
+    },
+    {
+      "version": "20260928035941",
+      "name": "grant_payment_intent_authenticated_execute",
+      "statement_count": 1,
+      "statement_chars": 363,
+      "statement_md5": "2977e3a81473b79a6075d03f56092aba"
+    },
+    {
+      "version": "20260928042210",
+      "name": "mnty_push_notifications",
+      "statement_count": 1,
+      "statement_chars": 3451,
+      "statement_md5": "d0e7749cef01acc2ef735f9f68c87594"
+    },
+    {
+      "version": "20260928042226",
+      "name": "mnty_push_subscription_rpc",
+      "statement_count": 1,
+      "statement_chars": 1974,
+      "statement_md5": "38c07893e965ec2bee79785bd0dc3428"
+    },
+    {
+      "version": "20260928042352",
+      "name": "mnty_push_security_definer_boundary",
+      "statement_count": 1,
+      "statement_chars": 2649,
+      "statement_md5": "ea5f556a59c6787888966cf967f17e69"
+    },
+    {
+      "version": "20260928042412",
+      "name": "mnty_push_private_schema_grants",
+      "statement_count": 1,
+      "statement_chars": 282,
+      "statement_md5": "3e3fa5ac5dac676da569723ec7a1cb26"
+    },
+    {
+      "version": "20260928042457",
+      "name": "mnty_order_device_notifications",
+      "statement_count": 1,
+      "statement_chars": 2749,
+      "statement_md5": "c452038ea1d161610ea238b6e96cc7f9"
+    },
+    {
+      "version": "20260928042519",
+      "name": "mnty_enable_pg_net_for_push",
+      "statement_count": 1,
+      "statement_chars": 38,
+      "statement_md5": "c61770d4c5b52f3d689a25fe15aaea67"
+    },
+    {
+      "version": "20260928042554",
+      "name": "mnty_push_service_role_table_grants",
+      "statement_count": 1,
+      "statement_chars": 88,
+      "statement_md5": "9513aa470091b0ddd1cf86588a072c2e"
+    },
+    {
+      "version": "20260928051833",
+      "name": "revoke_client_non_dml_table_privileges",
+      "statement_count": 1,
+      "statement_chars": 93,
+      "statement_md5": "121c3b1c59bacc2b9c8e835afeb6ccbc"
+    },
+    {
+      "version": "20260928062438",
+      "name": "revoke_client_pg_net_execute",
+      "statement_count": 1,
+      "statement_chars": 136,
+      "statement_md5": "89b50f00f7a802dfb2931b6b18947c46"
+    },
+    {
+      "version": "20260928062456",
+      "name": "revoke_public_pg_net_execute",
+      "statement_count": 1,
+      "statement_chars": 152,
+      "statement_md5": "d2cb8868f0cbaf74af1879471809c71d"
+    },
+    {
+      "version": "20260928062523",
+      "name": "revoke_pg_net_http_client_execute",
+      "statement_count": 1,
+      "statement_chars": 334,
+      "statement_md5": "5cd44ddb6e6cf044ced9ae7512389bd7"
+    },
+    {
+      "version": "20260928064230",
+      "name": "rc91_harden_payment_intent_order_state",
+      "statement_count": 1,
+      "statement_chars": 3729,
+      "statement_md5": "e1687d255eb423424e238afb5edbcfa9"
+    },
+    {
+      "version": "20260928064412",
+      "name": "rc92_lock_pg_net_client_execute",
+      "statement_count": 1,
+      "statement_chars": 476,
+      "statement_md5": "9d40dce224fb27ce1443649fc579bbd2"
+    },
+    {
+      "version": "20260928095305",
+      "name": "rc97_g4_service_provider_order_scope",
+      "statement_count": 1,
+      "statement_chars": 3202,
+      "statement_md5": "7ded3280388ca5daf4cab1263835572a"
+    },
+    {
+      "version": "20260928095458",
+      "name": "rc99_g5_provider_services_rls_hardening",
+      "statement_count": 1,
+      "statement_chars": 1795,
+      "statement_md5": "069a03617684a29f10d4dbb7a461ee60"
+    },
+    {
+      "version": "20260928101022",
+      "name": "rc101_g6_rls_permissive_policy_hardening",
+      "statement_count": 1,
+      "statement_chars": 951,
+      "statement_md5": "948adca718ea604bbeb5b298df9a7fd1"
+    },
+    {
+      "version": "20260928104107",
+      "name": "rc102_g8_crm_notification_support_rls_hardening",
+      "statement_count": 1,
+      "statement_chars": 785,
+      "statement_md5": "28681592854e396c561a7d212e0857ed"
+    },
+    {
+      "version": "20260928104325",
+      "name": "rc103_g9_commission_rules_rls_hardening",
+      "statement_count": 1,
+      "statement_chars": 311,
+      "statement_md5": "46147abac9ce4e1b347dfe41013dd649"
+    },
+    {
+      "version": "20260928110414",
+      "name": "rc107_move_pg_net_to_extensions",
+      "statement_count": 1,
+      "statement_chars": 945,
+      "statement_md5": "9ff5ac01eae253c0b70e4585dfe98143"
+    },
+    {
+      "version": "20260928112420",
+      "name": "rc109_harden_order_support_tenant_boundaries",
+      "statement_count": 1,
+      "statement_chars": 3140,
+      "statement_md5": "576e5e65bce124da57e3d91580958916"
+    },
+    {
+      "version": "20260928112758",
+      "name": "rc111_harden_audit_admin_anonymous_boundary",
+      "statement_count": 1,
+      "statement_chars": 519,
+      "statement_md5": "0f5d0fd2bb8f62c38dc138ce7722ed56"
+    },
+    {
+      "version": "20260928123245",
+      "name": "rc159_financial_journal_backend",
+      "statement_count": 1,
+      "statement_chars": 4424,
+      "statement_md5": "f317a7198d8a380d0cb3c63d08711874"
+    },
+    {
+      "version": "20260928123822",
+      "name": "rc161_mantigo_backend_workflow",
+      "statement_count": 1,
+      "statement_chars": 3799,
+      "statement_md5": "1f00fc37405931a6e06908355b82af6c"
+    },
+    {
+      "version": "20260928124303",
+      "name": "rc162_mantigo_trip_state_machine",
+      "statement_count": 1,
+      "statement_chars": 1811,
+      "statement_md5": "5a5bdfa18595fa974a79a6779b7a16c9"
+    },
+    {
+      "version": "20260928125602",
+      "name": "rc163_mantigo_direct_update_lockdown",
+      "statement_count": 1,
+      "statement_chars": 258,
+      "statement_md5": "6bbe6def29b2f83d7b4de90378cffd91"
+    },
+    {
+      "version": "20260928125655",
+      "name": "rc164_mantigo_direct_delete_lockdown",
+      "statement_count": 1,
+      "statement_chars": 258,
+      "statement_md5": "bdd7aafcce422e6184007aedca302c6c"
+    },
+    {
+      "version": "20260928125731",
+      "name": "rc164_retire_legacy_mantigo_mutator",
+      "statement_count": 1,
+      "statement_chars": 92,
+      "statement_md5": "25e7d4e090516d4632019d507d44d0b0"
+    },
+    {
+      "version": "20260928130841",
+      "name": "rc169_nearby_provider_search_adapter",
+      "statement_count": 1,
+      "statement_chars": 1492,
+      "statement_md5": "fe133ecfd9a9e149133387846fd04ecd"
+    },
+    {
+      "version": "20260928130852",
+      "name": "rc169_nearby_provider_search_active_only",
+      "statement_count": 1,
+      "statement_chars": 1608,
+      "statement_md5": "9851becc334eb6ad40defa862b7a7cef"
+    },
+    {
+      "version": "20260928131753",
+      "name": "rc172_restore_medical_booking_contract",
+      "statement_count": 1,
+      "statement_chars": 5746,
+      "statement_md5": "ccf66b755ea58ec76801d105c1d7cf57"
+    },
+    {
+      "version": "20260928154050",
+      "name": "rc199_customer_cross_tenant_order_visibility",
+      "statement_count": 1,
+      "statement_chars": 195,
+      "statement_md5": "bbef156aa8ddc0364fe0457f394d29f9"
+    },
+    {
+      "version": "20260928154411",
+      "name": "rc199_marketplace_order_read_grants_v2",
+      "statement_count": 1,
+      "statement_chars": 443,
+      "statement_md5": "6a29da69ff931c09a88f64edfa3017cd"
+    },
+    {
+      "version": "20260928154527",
+      "name": "rc200_cross_tenant_customer_payment_authorization",
+      "statement_count": 1,
+      "statement_chars": 3987,
+      "statement_md5": "3f021efa83bf7ddcbd56db4be63af0ee"
+    },
+    {
+      "version": "20260928161513",
+      "name": "rc206_geographic_ad_targeting_and_nearest_fallback",
+      "statement_count": 1,
+      "statement_chars": 5646,
+      "statement_md5": "606a4c8a11a543ad2dad1d7203dd56d7"
+    },
+    {
+      "version": "20260928161523",
+      "name": "rc206_fix_targeted_ad_selection_tier",
+      "statement_count": 1,
+      "statement_chars": 2710,
+      "statement_md5": "9d25bcde2312a98652a90ca575433057"
+    },
+    {
+      "version": "20260928161615",
+      "name": "rc206_seed_home_ad_spaces",
+      "statement_count": 1,
+      "statement_chars": 342,
+      "statement_md5": "1be9682f52f47fb36a42da6a9b29f6a5"
+    },
+    {
+      "version": "20260928174954",
+      "name": "rc207_official_global_mnty_cover_ads",
+      "statement_count": 1,
+      "statement_chars": 7056,
+      "statement_md5": "ac7ff048119e39e37fbd92f922502bc0"
+    },
+    {
+      "version": "20260928220657",
+      "name": "rc207b_global_ads_delivery_fill",
+      "statement_count": 1,
+      "statement_chars": 3239,
+      "statement_md5": "c7603a17f8c238f5248d030214f053e5"
+    },
+    {
+      "version": "20260928232357",
+      "name": "rc208_egypt_wide_ad_booking_creative",
+      "statement_count": 1,
+      "statement_chars": 487,
+      "statement_md5": "83f5c203f3e6dc387025319c21f9ffa6"
+    },
+    {
+      "version": "20260928234000",
+      "name": "rc210_seed_egypt_governorate_master_baseline",
+      "statement_count": 1,
+      "statement_chars": 2460,
+      "statement_md5": "b3026140e4875f70abe22557d260a81b"
+    },
+    {
+      "version": "20260928234047",
+      "name": "rc211_global_cover_rotation_order",
+      "statement_count": 1,
+      "statement_chars": 3874,
+      "statement_md5": "4f5f53ef682d7cb0ff90e02682a2ca32"
+    },
+    {
+      "version": "20260928234315",
+      "name": "rc212_nearest_provider_fallback",
+      "statement_count": 1,
+      "statement_chars": 1540,
+      "statement_md5": "5cb4cd9648948e07b70ba229c44e8f5f"
+    },
+    {
+      "version": "20260929073244",
+      "name": "seed_mnty_berket_test_business",
+      "statement_count": 1,
+      "statement_chars": 335,
+      "statement_md5": "b6b39d78e1bbb670f82f3dd5509a1faa"
+    },
+    {
+      "version": "20260929073307",
+      "name": "seed_mnty_berket_provider_profile",
+      "statement_count": 1,
+      "statement_chars": 680,
+      "statement_md5": "92f56077ed7a42d8b9c0bdb434cc77e9"
+    },
+    {
+      "version": "20260929203603",
+      "name": "explicit_deny_policies_for_unexposed_sensitive_tables",
+      "statement_count": 1,
+      "statement_chars": 1031,
+      "statement_md5": "862695c07e678fdccaabc7e6f2d9bc3e"
+    },
+    {
+      "version": "20260930003005",
+      "name": "rc215_customer_membership_invariant",
+      "statement_count": 1,
+      "statement_chars": 3274,
+      "statement_md5": "fc93a7f87f7fced86b0977ef4f73018a"
+    },
+    {
+      "version": "20260930083347",
+      "name": "crm_leads_permissions",
+      "statement_count": 1,
+      "statement_chars": 1386,
+      "statement_md5": "c24ccfa914db80c12a5b4891cbfecdc2"
+    },
+    {
+      "version": "20260930090621",
+      "name": "fix_marketing_leads_service_role_grant",
+      "statement_count": 1,
+      "statement_chars": 69,
+      "statement_md5": "363f577000a32571dcfd924be41389cd"
+    },
+    {
+      "version": "20260930220315",
+      "name": "20261001000000_security_hardening_private_tables_geo_rpc",
+      "statement_count": 1,
+      "statement_chars": 1583,
+      "statement_md5": "50a61eddb6c0e8bc137f9a9e590fc447"
+    },
+    {
+      "version": "20260930220331",
+      "name": "20261001001000_security_hardening_remove_redundant_anon_policies",
+      "statement_count": 1,
+      "statement_chars": 330,
+      "statement_md5": "52d4147fddcce68122967ca691b07332"
+    },
+    {
+      "version": "20260930220358",
+      "name": "20261001002000_security_hardening_internal_geo_rpc_grants",
+      "statement_count": 1,
+      "statement_chars": 277,
+      "statement_md5": "78c1f6fa300b18bcdbd198035a7994b6"
+    },
+    {
+      "version": "20260930220426",
+      "name": "20261001003000_security_hardening_medical_status_authz",
+      "statement_count": 1,
+      "statement_chars": 1964,
+      "statement_md5": "dd07b32f7c66aace084719db30013859"
+    },
+    {
+      "version": "20260930220450",
+      "name": "20261001004000_security_medical_slot_race_guard",
+      "statement_count": 1,
+      "statement_chars": 176,
+      "statement_md5": "04f7bfd6e04303cb928aea891e1d9b53"
+    },
+    {
+      "version": "20261001113451",
+      "name": "restore_authenticated_read_grants_notifications_marketing_projects",
+      "statement_count": 1,
+      "statement_chars": 195,
+      "statement_md5": "f2e2269e36cc0b485c4acdc7fe3fde59"
+    },
+    {
+      "version": "20261001163708",
+      "name": "provider_onboarding_requests",
+      "statement_count": 1,
+      "statement_chars": 11047,
+      "statement_md5": "fdf3e721e4bf14cd3365d743d64cdcef"
+    },
+    {
+      "version": "20261001164107",
+      "name": "20261001090000_harden_provider_onboarding_authority",
+      "statement_count": 1,
+      "statement_chars": 3399,
+      "statement_md5": "0cf2e37bf2a78c3eee999a36da177b49"
+    },
+    {
+      "version": "20261001164118",
+      "name": "harden_provider_onboarding_tenant_scope",
+      "statement_count": 1,
+      "statement_chars": 3227,
+      "statement_md5": "08b12e0508f982c70fdb61395217bfc6"
+    },
+    {
+      "version": "20261001164222",
+      "name": "grant_provider_onboarding_authenticated_insert",
+      "statement_count": 1,
+      "statement_chars": 170,
+      "statement_md5": "e72beea4e2db407d7b60ef351f93dd0d"
+    },
+    {
+      "version": "20261001164327",
+      "name": "20261001100000_lock_provider_onboarding_direct_writes",
+      "statement_count": 1,
+      "statement_chars": 168,
+      "statement_md5": "69b0ad83128af2e140a1653100d64749"
+    },
+    {
+      "version": "20261001170235",
+      "name": "provider_onboarding_service_role_rpc_grants",
+      "statement_count": 1,
+      "statement_chars": 427,
+      "statement_md5": "80d9cd061bf92ee609e96fafa2bf64a0"
+    },
+    {
+      "version": "20261001173122",
+      "name": "provider_location_selector_public_read",
+      "statement_count": 1,
+      "statement_chars": 375,
+      "statement_md5": "336dff475fadd6defe504696c97fdbca"
+    },
+    {
+      "version": "20261001173313",
+      "name": "provider_location_center_baseline",
+      "statement_count": 1,
+      "statement_chars": 8325,
+      "statement_md5": "e6c9572151c1d6d08e2f823626b2ad13"
+    },
+    {
+      "version": "20261001173412",
+      "name": "provider_location_center_policy",
+      "statement_count": 1,
+      "statement_chars": 375,
+      "statement_md5": "77c6f285c3912ad28e9702245816c0dd"
+    },
+    {
+      "version": "20261002044021",
+      "name": "20261002090000_super_admin_platform_authority_reconciliation",
+      "statement_count": 1,
+      "statement_chars": 6527,
+      "statement_md5": "dc636555201bbd7d7fd633874b8fb5f6"
+    },
+    {
+      "version": "20261002073217",
+      "name": "rc228_digital_page_products_orders",
+      "statement_count": 1,
+      "statement_chars": 4265,
+      "statement_md5": "cd3f0e9b4f327099a6a29fd0218af323"
+    },
+    {
+      "version": "20261002073331",
+      "name": "rc229_digital_page_payment_columns",
+      "statement_count": 1,
+      "statement_chars": 690,
+      "statement_md5": "ea95735cd2c329a3bb5275fcee89d31b"
+    },
+    {
+      "version": "20261002073419",
+      "name": "rc230_digital_page_payment_events",
+      "statement_count": 1,
+      "statement_chars": 571,
+      "statement_md5": "47cb81ac1d03d27d7bcf29d2611571d5"
+    },
+    {
+      "version": "20261002083009",
+      "name": "fix_settlement_journal_posting_order",
+      "statement_count": 1,
+      "statement_chars": 6238,
+      "statement_md5": "ae75487fb47f9fdc19d2e0598216b5bc"
+    },
+    {
+      "version": "20261002090131",
+      "name": "rc248_digital_page_content_publishing",
+      "statement_count": 1,
+      "statement_chars": 6868,
+      "statement_md5": "33c856a5150c528860ee9f85479cad22"
+    },
+    {
+      "version": "20261002094419",
+      "name": "rc256_critical_fk_indexes",
+      "statement_count": 1,
+      "statement_chars": 1198,
+      "statement_md5": "22b0b135b382dc5928238af15f1b5fe3"
+    },
+    {
+      "version": "20261002122425",
+      "name": "rc258_centralized_server_rbac",
+      "statement_count": 1,
+      "statement_chars": 4766,
+      "statement_md5": "ba740278bbfc26c587ddf1ec824ca460"
+    },
+    {
+      "version": "20261002122515",
+      "name": "rc258_use_central_rbac_admin_ad",
+      "statement_count": 1,
+      "statement_chars": 961,
+      "statement_md5": "ca89acac1c4bbc0268deaf7e69df7e3e"
+    },
+    {
+      "version": "20261002142519",
+      "name": "rc264_registration_review_audit_notifications",
+      "statement_count": 1,
+      "statement_chars": 4965,
+      "statement_md5": "99802dea75d8fa9f679aa525ba0cb412"
+    },
+    {
+      "version": "20261004003742",
+      "name": "rc335_harden_targeted_ad_security_definer_search_path",
+      "statement_count": 1,
+      "statement_chars": 164,
+      "statement_md5": "8d21ced5d4d0bd54d2373687202c9903"
+    },
+    {
+      "version": "20261004003842",
+      "name": "rc336_harden_authenticated_security_definer_search_paths",
+      "statement_count": 1,
+      "statement_chars": 897,
+      "statement_md5": "aae59a75e6ed63deb8c448cda9d5779e"
+    },
+    {
+      "version": "20261004005819",
+      "name": "rc339_seed_mantiqati_official_showcase",
+      "statement_count": 1,
+      "statement_chars": 17933,
+      "statement_md5": "83cd8b058dc570fc236b968daca210a1"
+    },
+    {
+      "version": "20261004020758",
+      "name": "rc344_platform_brand_overrides",
+      "statement_count": 1,
+      "statement_chars": 3084,
+      "statement_md5": "dd9afb83f0977c5b29cf1d46a00a69b4"
+    },
+    {
+      "version": "20261004020805",
+      "name": "rc345_activity_logo_media_boundary",
+      "statement_count": 1,
+      "statement_chars": 1701,
+      "statement_md5": "ee95ac57fd0e6b1308a59f29c4b6a31a"
+    },
+    {
+      "version": "20261004020819",
+      "name": "rc346_brand_asset_svg_support",
+      "statement_count": 1,
+      "statement_chars": 143,
+      "statement_md5": "a54922bb8985e5132b9bf9e3facfba16"
+    },
+    {
+      "version": "20261004161942",
+      "name": "rc367_align_sector_directory_27",
+      "statement_count": 1,
+      "statement_chars": 386,
+      "statement_md5": "2ccfa65b3ea206e9c1d6aea9fd751b53"
+    },
+    {
+      "version": "20261005053703",
+      "name": "rc368_complete_sector_categories_27",
+      "statement_count": 1,
+      "statement_chars": 464,
+      "statement_md5": "1e5556f21dbcb30c61b15f804cce7940"
+    },
+    {
+      "version": "20261006101048",
+      "name": "rc_mantigo_production_completion_v1",
+      "statement_count": 1,
+      "statement_chars": 10634,
+      "statement_md5": "beec32afb079c813abb2bc2c45e240a7"
+    },
+    {
+      "version": "20261006101110",
+      "name": "rc_mantigo_captain_read_contract_v1",
+      "statement_count": 1,
+      "statement_chars": 1914,
+      "statement_md5": "cb52935e3439f7e4db0c796fcf9e1f30"
+    },
+    {
+      "version": "20261006103016",
+      "name": "mantigo_p0_security_audit_notification_hardening",
+      "statement_count": 1,
+      "statement_chars": 13991,
+      "statement_md5": "abed346b4e7b47d7d9993985a9e17acb"
+    },
+    {
+      "version": "20261006103232",
+      "name": "mantigo_matching_idempotency_v1",
+      "statement_count": 1,
+      "statement_chars": 9150,
+      "statement_md5": "333dd65308a60eed15732c95be802242"
+    },
+    {
+      "version": "20261006121734",
+      "name": "digital_page_fulfillment_publish_gate_v1",
+      "statement_count": 1,
+      "statement_chars": 5633,
+      "statement_md5": "f0a5664243f547a1b59761ef3ad7a3fb"
+    },
+    {
+      "version": "20261006121907",
+      "name": "mantigo_rating_immutability_v1",
+      "statement_count": 1,
+      "statement_chars": 1869,
+      "statement_md5": "eb3c7c1ac6da02101dc11bdae3ddba9d"
+    },
+    {
+      "version": "20261006122111",
+      "name": "mantigo_financial_config_rls_hardening_v1",
+      "statement_count": 1,
+      "statement_chars": 273,
+      "statement_md5": "30c50e7c0962add3f41dd0baf8e1d060"
+    },
+    {
+      "version": "20261006122809",
+      "name": "mantigo_financial_config_explicit_deny_policy_v1",
+      "statement_count": 1,
+      "statement_chars": 322,
+      "statement_md5": "ffac14faf891b369ef5f0297db55846a"
+    },
+    {
+      "version": "20261006122824",
+      "name": "mantigo_financial_config_policy_cleanup_v1",
+      "statement_count": 1,
+      "statement_chars": 200,
+      "statement_md5": "86892214f3e8822c40c946beff534e8a"
+    },
+    {
+      "version": "20261006131243",
+      "name": "mantigo_trip_reason_hardening_v1",
+      "statement_count": 1,
+      "statement_chars": 3200,
+      "statement_md5": "6b09eecb1f3418c2626834556246cc33"
+    },
+    {
+      "version": "20261006140601",
+      "name": "mantigo_notification_lifecycle_v1",
+      "statement_count": 1,
+      "statement_chars": 8559,
+      "statement_md5": "7687e3d0cf8ac49594e877d45f9175e3"
+    },
+    {
+      "version": "20261006140650",
+      "name": "mantigo_stale_expiration_engine_v1",
+      "statement_count": 1,
+      "statement_chars": 2644,
+      "statement_md5": "c8743b5f4b748ec3417ed9de20a1b4e4"
+    },
+    {
+      "version": "20261006141122",
+      "name": "mantigo_trip_status_notification_merge_v1",
+      "statement_count": 1,
+      "statement_chars": 4628,
+      "statement_md5": "0dac3c2de07fa91114b3fbe0512c27b0"
+    },
+    {
+      "version": "20261006141819",
+      "name": "mantigo_state_integrity_constraints_v1",
+      "statement_count": 1,
+      "statement_chars": 456,
+      "statement_md5": "f84b59f4c3907717cac994bb11f1de8e"
+    },
+    {
+      "version": "20261006142022",
+      "name": "mantigo_acceptance_integrity_trigger_v1",
+      "statement_count": 1,
+      "statement_chars": 1157,
+      "statement_md5": "e80955a3ffb731ff28aea45a4689607a"
+    },
+    {
+      "version": "20261006142337",
+      "name": "mantigo_cancellation_reason_policy_v1",
+      "statement_count": 1,
+      "statement_chars": 4589,
+      "statement_md5": "201a072af2b7690b83fdc71facad057b"
+    },
+    {
+      "version": "20261006144647",
+      "name": "mantigo_customer_tracking_and_finance_indexes_v1",
+      "statement_count": 1,
+      "statement_chars": 1756,
+      "statement_md5": "1628df96de20aff24f9396a5dda7a4b5"
+    },
+    {
+      "version": "20261006144733",
+      "name": "mantigo_admin_dashboard_kpi_rpc_v1",
+      "statement_count": 1,
+      "statement_chars": 2065,
+      "statement_md5": "b0aae58d4b209a58472d594587516211"
+    },
+    {
+      "version": "20261006145156",
+      "name": "commission_engine_idempotency_and_preview_v1",
+      "statement_count": 1,
+      "statement_chars": 1797,
+      "statement_md5": "1e69e63f171d3d2d857c6982bc2bff6c"
+    },
+    {
+      "version": "20261006154605",
+      "name": "mantigo_captain_earnings_dashboard_v2",
+      "statement_count": 1,
+      "statement_chars": 2606,
+      "statement_md5": "fe3f1dad8e1ad4102c0c807a1104ceaa"
+    },
+    {
+      "version": "20261006154704",
+      "name": "mantigo_admin_financial_report_v1",
+      "statement_count": 1,
+      "statement_chars": 2173,
+      "statement_md5": "2d8e39f4529649d8a3197b5b2e7b06aa"
+    },
+    {
+      "version": "20261006184441",
+      "name": "mantigo_financial_config_rls_v1",
+      "statement_count": 1,
+      "statement_chars": 732,
+      "statement_md5": "b58fd2a062330d8c1287e101318307fe"
+    },
+    {
+      "version": "20261006212355",
+      "name": "mantigo_abuse_rate_limits_v1",
+      "statement_count": 1,
+      "statement_chars": 3942,
+      "statement_md5": "6ee4fe2841f7a65254bf567f4956ce8e"
+    },
+    {
+      "version": "20261006212705",
+      "name": "mantigo_rate_limit_idempotency_compat_v1",
+      "statement_count": 1,
+      "statement_chars": 520,
+      "statement_md5": "9a24c0c74a7ac957b4d072ec7a2277cc"
+    },
+    {
+      "version": "20261006213657",
+      "name": "mantigo_legacy_rpc_boundary_hardening_v1",
+      "statement_count": 1,
+      "statement_chars": 1038,
+      "statement_md5": "bc405f4b650a86d018f32c81c32b7bdb"
+    },
+    {
+      "version": "20261006231828",
+      "name": "reverse_bidding_server_authority_v1",
+      "statement_count": 1,
+      "statement_chars": 4343,
+      "statement_md5": "91de78285b835ad45a0a7e6bb9d43399"
+    },
+    {
+      "version": "20261006233409",
+      "name": "job_application_idempotency_v1",
+      "statement_count": 1,
+      "statement_chars": 122,
+      "statement_md5": "5a59188f3ec0e9d036e8bcf383dd76a5"
+    },
+    {
+      "version": "20261006235123",
+      "name": "job_application_backend_submit_v1",
+      "statement_count": 1,
+      "statement_chars": 1955,
+      "statement_md5": "281f4b3fa4effb6286371c4999cc39a8"
+    },
+    {
+      "version": "20261006235323",
+      "name": "cleanup_duplicate_job_application_index_v1",
+      "statement_count": 1,
+      "statement_chars": 62,
+      "statement_md5": "5196b5b8a67d3296d20f3c3c1ff2675d"
+    },
+    {
+      "version": "20261007000102",
+      "name": "rc340_live_security_boundary_assertions",
+      "statement_count": 1,
+      "statement_chars": 3639,
+      "statement_md5": "a5b9ed071302b1c83ec9fb8442ef8385"
+    },
+    {
+      "version": "20261007000308",
+      "name": "notification_read_server_authority_v1",
+      "statement_count": 1,
+      "statement_chars": 330,
+      "statement_md5": "03dbc6fa7f265b1d93225ea61c4e8905"
+    },
+    {
+      "version": "20261007003432",
+      "name": "digital_page_payment_intent_claim_boundary_v1",
+      "statement_count": 1,
+      "statement_chars": 4252,
+      "statement_md5": "b5adf3969157b1649a6396494f3a8913"
+    },
+    {
+      "version": "20261007003440",
+      "name": "digital_page_payment_intent_claim_release_v1",
+      "statement_count": 1,
+      "statement_chars": 958,
+      "statement_md5": "9ab33d6e2e4257dbfbcbb9fb5b8df2f0"
+    },
+    {
+      "version": "20261007011733",
+      "name": "job_application_backend_submit_v1",
+      "statement_count": 1,
+      "statement_chars": 1912,
+      "statement_md5": "5536c38b48c1a9c4a495ec654e12829f"
+    },
+    {
+      "version": "20261007011736",
+      "name": "reverse_bidding_server_authority_v1",
+      "statement_count": 1,
+      "statement_chars": 1263,
+      "statement_md5": "cec3569fdc5c1481a1a59945a68bf33b"
+    },
+    {
+      "version": "20261007011740",
+      "name": "cleanup_duplicate_job_application_index_v1",
+      "statement_count": 1,
+      "statement_chars": 62,
+      "statement_md5": "5196b5b8a67d3296d20f3c3c1ff2675d"
+    },
+    {
+      "version": "20261007021723",
+      "name": "education_request_server_authority_v1",
+      "statement_count": 1,
+      "statement_chars": 1911,
+      "statement_md5": "ceebc34c41a32a63d715d7c67273b1ac"
+    },
+    {
+      "version": "20261007022318",
+      "name": "remove_duplicate_mantigo_bids_index_v1",
+      "statement_count": 1,
+      "statement_chars": 57,
+      "statement_md5": "79a37b36738dbe7deb650e81c36df8bf"
+    },
+    {
+      "version": "20261007064228",
+      "name": "mantigo_rate_limit_internal_boundary_v1",
+      "statement_count": 1,
+      "statement_chars": 103,
+      "statement_md5": "b67c4805b2f3fa2b0931645af0f33e27"
+    },
+    {
+      "version": "20261007065754",
+      "name": "harden_private_order_status_trigger_execute_v1",
+      "statement_count": 1,
+      "statement_chars": 110,
+      "statement_md5": "fbaeb51c444a0b2d69db158d5be6a21f"
+    },
+    {
+      "version": "20261007223944",
+      "name": "rc422_security_definer_caller_contract_v1",
+      "statement_count": 1,
+      "statement_chars": 996,
+      "statement_md5": "17fbc27f4a0ee507829878247a9fee04"
+    },
+    {
+      "version": "20261008125422",
+      "name": "rc423_convert_authenticated_guard_policies_to_restrictive",
+      "statement_count": 1,
+      "statement_chars": 2185,
+      "statement_md5": "01eb4269f2058ec2881bca810061fc0f"
+    },
+    {
+      "version": "20261008222845",
+      "name": "rc424_atomic_digital_page_payment_webhook",
+      "statement_count": 1,
+      "statement_chars": 7208,
+      "statement_md5": "d84100b6787fe9c2ced610e4c48d6afd"
+    },
+    {
+      "version": "20261026092940",
+      "name": "rc107_catalog_manager_business_branch_scope",
+      "statement_count": 1,
+      "statement_chars": 38156,
+      "statement_md5": "783bc3e0107398fda0531cdcdd63e02a"
+    },
+    {
+      "version": "20261026123825",
+      "name": "rc108_bizcatalog_platform_settings",
+      "statement_count": 1,
+      "statement_chars": 742,
+      "statement_md5": "34de734dd1d29d42ded67e3807c656de"
+    },
+    {
+      "version": "20261026130450",
+      "name": "rc109_bizcatalog_settings_service_policy",
+      "statement_count": 1,
+      "statement_chars": 430,
+      "statement_md5": "a1f038dc0c135aad36f32768a46a8dfd"
+    },
+    {
+      "version": "20261026133343",
+      "name": "20261026133500_rc110_marketing_provider_profiles_service_read",
+      "statement_count": 1,
+      "statement_chars": 73,
+      "statement_md5": "10927ff92a2abcb9f71ea3cd070bf41a"
+    },
+    {
+      "version": "20261026133751",
+      "name": "20261026133700_rc111_catalog_service_read_grants",
+      "statement_count": 1,
+      "statement_chars": 192,
+      "statement_md5": "d792b030e5c8d1a6af755bdba29e04a7"
+    },
+    {
+      "version": "20261026141029",
+      "name": "rc112_remove_production_test_fixtures",
+      "statement_count": 1,
+      "statement_chars": 8887,
+      "statement_md5": "8f632b69cab83e04c271f5d13b47cf6c"
+    },
+    {
+      "version": "20261027010135",
+      "name": "add_qadam_alsaad_homewares_store_and_catalog",
+      "statement_count": 1,
+      "statement_chars": 5486,
+      "statement_md5": "c207447608cbb98429980e5d6b6220e1"
+    },
+    {
+      "version": "20261027041411",
+      "name": "mantiqatix_marketing_contact_details",
+      "statement_count": 1,
+      "statement_chars": 1114,
+      "statement_md5": "d09b822bea5dfc5e3e4103dcfa02601c"
+    },
+    {
+      "version": "20261027041549",
+      "name": "qadam_alsaad_restore_contact_fields",
+      "statement_count": 1,
+      "statement_chars": 1106,
+      "statement_md5": "d28fa6042f03789e3c550f597c517351"
+    },
+    {
+      "version": "20261027205405",
+      "name": "catalog_pilot_owner_profile_repair",
+      "statement_count": 1,
+      "statement_chars": 10097,
+      "statement_md5": "aeb109fb2750a4284a3ade8326067042"
+    },
+    {
+      "version": "20261027223523",
+      "name": "rc451_targeted_ads_search_path_forward_repair",
+      "statement_count": 1,
+      "statement_chars": 2462,
+      "statement_md5": "f3eba2caa5a22a784416e4a9e8f5c649"
+    },
+    {
+      "version": "20261028004433",
+      "name": "catalog_platform_admin_delete_business",
+      "statement_count": 1,
+      "statement_chars": 4782,
+      "statement_md5": "865647c84d2fc8ebc1324670a8350dce"
+    },
+    {
+      "version": "20261028004552",
+      "name": "catalog_platform_admin_delete_business_fix",
+      "statement_count": 1,
+      "statement_chars": 4545,
+      "statement_md5": "9279c236188767cd826179b680df2a1f"
+    },
+    {
+      "version": "20261028004623",
+      "name": "catalog_platform_admin_delete_business_audit_id_fix",
+      "statement_count": 1,
+      "statement_chars": 4480,
+      "statement_md5": "0f9bed905513886a1f982873418cefe7"
+    },
+    {
+      "version": "20261028045414",
+      "name": "catalog_platform_admin_delete_security_definer",
+      "statement_count": 1,
+      "statement_chars": 414,
+      "statement_md5": "7b65797c50be7e8566de18340f6dc260"
+    },
+    {
+      "version": "20261028050134",
+      "name": "catalog_platform_admin_delete_least_privilege",
+      "statement_count": 1,
+      "statement_chars": 1024,
+      "statement_md5": "5aea786d2ebebe9fa27aa5c1402f6f9d"
+    },
+    {
+      "version": "20261028093854",
+      "name": "20261028100000_rc452_flexible_commission_rule_drafts",
+      "statement_count": 1,
+      "statement_chars": 17425,
+      "statement_md5": "fb67a0dcb61e42b46a2349e3047bf0aa"
+    },
+    {
+      "version": "20261028103744",
+      "name": "20261028102500_rc455_commission_draft_preview",
+      "statement_count": 1,
+      "statement_chars": 6374,
+      "statement_md5": "17cc91556fad5662690c3d76e370bd62"
+    },
+    {
+      "version": "20261028105500",
+      "name": "20261028110000_rc456_commission_resolution_preview",
+      "statement_count": 1,
+      "statement_chars": 7448,
+      "statement_md5": "f9e9ee378545ae9a22d6efeda54df6bd"
+    },
+    {
+      "version": "20261028112112",
+      "name": "auto_assign_unowned_businesses_to_catalog_owner",
+      "statement_count": 1,
+      "statement_chars": 1982,
+      "statement_md5": "073543efe92c9133c1bcf59345c56aa7"
+    },
+    {
+      "version": "20261029041815",
+      "name": "professional_dashboard_dependencies_forward_repair",
+      "statement_count": 1,
+      "statement_chars": 83324,
+      "statement_md5": "22e69079db2e2a7cd076da2e7be7e7a4"
+    },
+    {
+      "version": "20261029051004",
+      "name": "public_directory_listings_and_claim_requests",
+      "statement_count": 1,
+      "statement_chars": 4761,
+      "statement_md5": "bcd6400ebaf543cfb38334f79b388fc5"
+    },
+    {
+      "version": "20261029053207",
+      "name": "directory_outreach_subscription_tracking",
+      "statement_count": 1,
+      "statement_chars": 983,
+      "statement_md5": "4bbe47400c04bf407c1e64273e1f4b70"
+    },
+    {
+      "version": "20261029054256",
+      "name": "directory_listings_taxonomy_integration",
+      "statement_count": 1,
+      "statement_chars": 3596,
+      "statement_md5": "86e05afb0710cf072a524f98e75d9213"
+    },
+    {
+      "version": "20261029083845",
+      "name": "require_phone_for_published_directory_listings",
+      "statement_count": 1,
+      "statement_chars": 253,
+      "statement_md5": "665586d4b79f095d57c56683fc53900b"
+    },
+    {
+      "version": "20261101140105",
+      "name": "directory_source_permission_evidence",
+      "statement_count": 1,
+      "statement_chars": 3558,
+      "statement_md5": "fcec9835b6ad954de4ffb59abfc9f79a"
+    },
+    {
+      "version": "20261110150618",
+      "name": "revoke_public_execute_from_trigger_functions",
+      "statement_count": 1,
+      "statement_chars": 374,
+      "statement_md5": "c523ed96019c7d9f23f1bdc03c1bc363"
+    },
+    {
+      "version": "20261128070726",
+      "name": "mnty_catalog_media_library_retention",
+      "statement_count": 1,
+      "statement_chars": 5314,
+      "statement_md5": "96da65e05a21806738a55d01c434c6ed"
+    },
+    {
+      "version": "20261128070924",
+      "name": "optimize_catalog_media_reference_scan",
+      "statement_count": 1,
+      "statement_chars": 3544,
+      "statement_md5": "3d781636c79bf0429bdc013e5b399733"
+    },
+    {
+      "version": "20261128071208",
+      "name": "include_all_text_catalog_media_references",
+      "statement_count": 1,
+      "statement_chars": 3225,
+      "statement_md5": "bca8cbd39e975abbc15e533b2b63f91f"
+    },
+    {
+      "version": "20261128075601",
+      "name": "start_media_retention_on_unreferenced_date",
+      "statement_count": 1,
+      "statement_chars": 11288,
+      "statement_md5": "f788dcc89859286c2344f02ba8986782"
+    },
+    {
+      "version": "20261128075604",
+      "name": "resume_catalog_media_cleanup_after_safe_retention",
+      "statement_count": 1,
+      "statement_chars": 463,
+      "statement_md5": "04ab08cb8ae5104cc7a874663bcae2df"
+    },
+    {
+      "version": "20261130214332",
+      "name": "rc928_catalog_profile_promotional_gallery_atomic_write",
+      "statement_count": 1,
+      "statement_chars": 9099,
+      "statement_md5": "6f81892d625fee351abee9334dad9f38"
+    },
+    {
+      "version": "20261130214439",
+      "name": "rc929_orders_confirmed_auth_claim_guard",
+      "statement_count": 1,
+      "statement_chars": 4262,
+      "statement_md5": "06e82fbc0b7c89ae95924908e75f7eaa"
+    },
+    {
+      "version": "20261202232634",
+      "name": "catalog_price_scope_version_lock",
+      "statement_count": 1,
+      "statement_chars": 3801,
+      "statement_md5": "472e76e3028e103d2fc59e1fc22a21c5"
+    },
+    {
+      "version": "20261203032811",
+      "name": "grant_authenticated_order_backend_rpcs",
+      "statement_count": 1,
+      "statement_chars": 788,
+      "statement_md5": "eee36f96e87c6444f29473a8b85a4c3e"
+    },
+    {
+      "version": "20261203033659",
+      "name": "enforce_branch_scope_on_order_status_updates",
+      "statement_count": 1,
+      "statement_chars": 3248,
+      "statement_md5": "92cdc2535fdcca69b1e1b6d3e001c77b"
+    },
+    {
+      "version": "20261203033921",
+      "name": "honor_order_update_membership_permissions",
+      "statement_count": 1,
+      "statement_chars": 3663,
+      "statement_md5": "5e367c220b42d0d14737d655620becf3"
+    },
+    {
+      "version": "20261203034849",
+      "name": "honor_read_only_order_membership_permissions",
+      "statement_count": 1,
+      "statement_chars": 3746,
+      "statement_md5": "dc9d83a48941acb004399920018c43d3"
+    },
+    {
+      "version": "20261203034936",
+      "name": "enforce_array_order_module_write_permissions",
+      "statement_count": 1,
+      "statement_chars": 4062,
+      "statement_md5": "a6ade62939d1fe2dd9e7b2cf5a09ce4e"
+    },
+    {
+      "version": "20261203035112",
+      "name": "require_explicit_order_module_write_permission",
+      "statement_count": 1,
+      "statement_chars": 4682,
+      "statement_md5": "2ac1383378e780bf9c5bac90730a0cbd"
+    },
+    {
+      "version": "20261203035132",
+      "name": "restrict_customer_order_cancellation_to_pending",
+      "statement_count": 1,
+      "statement_chars": 3303,
+      "statement_md5": "b12823f4747b3f5942c1722de9379882"
+    },
+    {
+      "version": "20261203040253",
+      "name": "harden_authenticated_order_rpc_public_catalog_guards",
+      "statement_count": 1,
+      "statement_chars": 11594,
+      "statement_md5": "5340658642b83aff9d50b6aa5879653c"
+    },
+    {
+      "version": "20261203195838",
+      "name": "platform_admin_registry_boolean_guard",
+      "statement_count": 1,
+      "statement_chars": 1017,
+      "statement_md5": "e72342d5286bf9b2ba6c8c57bc5d28c8"
+    },
+    {
+      "version": "20261203195847",
+      "name": "platform_admin_helper_registry_only",
+      "statement_count": 1,
+      "statement_chars": 951,
+      "statement_md5": "57329443c0983ac1e14ee1f3d2510c8f"
+    }
+  ]
+}

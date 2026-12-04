@@ -16,6 +16,7 @@ const checks=[
   ["preflight binds helper owner to registry owner with BYPASSRLS",/v_helper_owner IS DISTINCT FROM v_registry_owner/.test(migration)&&/rolbypassrls/.test(migration)],
   ["preflight covers the audited 57 policies and 24 tables",/v_policy_count<57 OR v_policy_table_count<24/.test(migration)],
   ["helper uses only private registry and auth.uid",/FROM private\.platform_admins pa[\s\S]*?pa\.user_id=\(SELECT auth\.uid\(\)\)/.test(migration)&&!/FROM public\.user_memberships/.test(migration)],
+  ["helper requires a confirmed non-anonymous JWT",/auth\.uid\(\) IS NOT NULL/.test(migration)&&/auth\.jwt\(\) ->> 'is_anonymous'/.test(migration)&&/ = 'false'/.test(migration)&&integration.includes("RC484_ANONYMOUS_AUTH_ROOT_MUST_BE_DENIED")&&integration.includes("RC484_MISSING_ANONYMOUS_CLAIM_MUST_FAIL_CLOSED")],
   ["helper is SECURITY DEFINER with empty search_path",/SECURITY DEFINER[\s\S]*?SET search_path TO ''/.test(migration)],
   ["migration does not revoke trusted service-role registry operations",!migration.includes("REVOKE ALL ON TABLE private.platform_admins")],
   ["authenticated helper execute is retained",migration.includes("GRANT EXECUTE ON FUNCTION public.is_platform_admin() TO authenticated")],

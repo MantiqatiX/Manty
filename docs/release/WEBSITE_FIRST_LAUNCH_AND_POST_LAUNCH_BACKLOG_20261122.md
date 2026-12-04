@@ -1,4 +1,22 @@
-# CURRENT RELEASE GATE — 2026-11-28 — RC932
+# CURRENT RELEASE GATE — 2026-12-03 — 328-row Production recheck
+
+This overlay supersedes older current migration-count/status summaries below; historical entries remain unchanged.
+
+- Canonical source release contract: **91 required migration IDs**, sorted by immutable timestamp.
+- Latest read-only Production ledger: **328 rows through `20261203195847`**.
+- Exact source-ID intersection: **2/91 exact required identifiers are present, 89/91 exact required identifiers are absent**. The only exact required IDs currently present are `20261203195838_platform_admin_registry_boolean_guard` and `20261203195847_platform_admin_helper_registry_only`; both stored SQL bodies are restored byte-for-byte in Draft PR #1247. The preceding 89 source IDs still have 0 exact matches. This is an identity result, not proof all physical effects are absent.
+- Current ledger evidence: `docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json` and `docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md`.
+- No migration history was fabricated or rewritten. Do not replay aliases or individual missing migrations against Production.
+- Fresh current 79-object contract read-back (2026-12-03): **37 present / 42 absent** — Core 11/32, Payment 3/14, Control Center 23/33. This is physical name/signature presence only, not body/ACL/behavior certification. See `docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261203.md` and `.json`.
+- RC484 remains absent live; generic `is_platform_admin()` still grants global bypass based on active tenant ADMIN/SUPER_ADMIN membership. RC469/RC471/RC484 and dependent RC485+ must be rehearsed as one ordered release.
+- P0 MantiGO admin/finance, provider-profile base-table privacy and RC467 commission scope defects remain release blockers. RC115/RC116 provider access hardening is also source-only.
+- Directory contact-consent tables remain absent. The deployed `directory-listings` v20 is fail-closed and must remain disabled until the RC472/RC473 migration + Edge bundle gate passes.
+- An encrypted Production DB + Storage backup, off-site retrieval, Vault/Auth recovery, independent PostgreSQL 17 restore/rollback and measured RPO/RTO have not been demonstrated.
+- **`FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`.** No Production migration/permission/Edge/Storage/payment/financial/customer-data mutation occurred in this source/CI-only pass.
+
+---
+
+# Historical Release gate — 2026-11-28 — RC932
 
 This overlay supersedes older migration-count and Production-state summaries below; historical entries remain unchanged.
 

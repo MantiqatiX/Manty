@@ -188,7 +188,7 @@ ON public.businesses
 FOR SELECT
 TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND (
     public.mnty_can_platform_admin()
     OR EXISTS (
@@ -217,7 +217,7 @@ ON public.businesses
 FOR INSERT
 TO authenticated
 WITH CHECK (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1
     FROM public.user_memberships um
@@ -236,7 +236,7 @@ ON public.businesses
 FOR UPDATE
 TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1
     FROM public.user_memberships um
@@ -251,7 +251,7 @@ USING (
   )
 )
 WITH CHECK (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1
     FROM public.user_memberships um
@@ -272,7 +272,7 @@ ON public.businesses
 FOR DELETE
 TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1
     FROM public.user_memberships um
@@ -295,7 +295,7 @@ ON public.branches
 FOR SELECT
 TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND (
     public.mnty_can_platform_admin()
     OR EXISTS (
@@ -333,7 +333,7 @@ ON public.branches
 FOR ALL
 TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1
     FROM public.user_memberships um
@@ -351,7 +351,7 @@ USING (
   )
 )
 WITH CHECK (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1
     FROM public.user_memberships um
@@ -375,11 +375,11 @@ ON public.branches
 FOR ALL
 TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND public.mnty_can_platform_admin()
 )
 WITH CHECK (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND public.mnty_can_platform_admin()
 );
 
@@ -397,7 +397,7 @@ DROP POLICY departments_member_read ON public.departments;
 CREATE POLICY departments_member_read
 ON public.departments FOR SELECT TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND (
     public.mnty_can_platform_admin()
     OR EXISTS (
@@ -425,7 +425,7 @@ DROP POLICY departments_manager_write ON public.departments;
 CREATE POLICY departments_manager_write
 ON public.departments FOR ALL TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1 FROM public.user_memberships um
     WHERE um.user_id = auth.uid()
@@ -442,7 +442,7 @@ USING (
   )
 )
 WITH CHECK (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1 FROM public.user_memberships um
     WHERE um.user_id = auth.uid()
@@ -463,7 +463,7 @@ DROP POLICY warehouses_member_read ON public.warehouses;
 CREATE POLICY warehouses_member_read
 ON public.warehouses FOR SELECT TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND (
     public.mnty_can_platform_admin()
     OR EXISTS (
@@ -491,7 +491,7 @@ DROP POLICY warehouses_manager_insert ON public.warehouses;
 CREATE POLICY warehouses_manager_insert
 ON public.warehouses FOR INSERT TO authenticated
 WITH CHECK (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1 FROM public.user_memberships um
     WHERE um.user_id = auth.uid()
@@ -509,7 +509,7 @@ DROP POLICY warehouses_manager_update ON public.warehouses;
 CREATE POLICY warehouses_manager_update
 ON public.warehouses FOR UPDATE TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1 FROM public.user_memberships um
     WHERE um.user_id = auth.uid()
@@ -523,7 +523,7 @@ USING (
   )
 )
 WITH CHECK (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1 FROM public.user_memberships um
     WHERE um.user_id = auth.uid()
@@ -541,7 +541,7 @@ DROP POLICY warehouses_manager_delete ON public.warehouses;
 CREATE POLICY warehouses_manager_delete
 ON public.warehouses FOR DELETE TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1 FROM public.user_memberships um
     WHERE um.user_id = auth.uid()
@@ -559,7 +559,7 @@ DROP POLICY stock_balances_member_read ON public.stock_balances;
 CREATE POLICY stock_balances_member_read
 ON public.stock_balances FOR SELECT TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND EXISTS (
     SELECT 1 FROM public.warehouses w
     WHERE w.id = stock_balances.warehouse_id
@@ -573,7 +573,7 @@ DROP POLICY inventory_transactions_member_read ON public.inventory_transactions;
 CREATE POLICY inventory_transactions_member_read
 ON public.inventory_transactions FOR SELECT TO authenticated
 USING (
-  coalesce((auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+  (SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt() ->> 'is_anonymous') = 'false'
   AND (
     public.mnty_can_platform_admin()
     OR EXISTS (

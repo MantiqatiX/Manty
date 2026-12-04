@@ -62,6 +62,8 @@ export const REQUIRED_RELEASE_MIGRATION_VERSIONS = [
   "20261126030000", // RC929 — require explicit confirmed Auth identity for orders and order history
   "20261127010000", // RC930 — serialize job applications against concurrent deactivation
   "20261127235334", // RC932 — require explicit confirmed Auth claim for MantiGO open-ride locations
+  "20261203195838", // Production-applied registry-only platform-admin boolean helper
+  "20261203195847", // Production-applied registry-only platform-admin compatibility helper
 ];
 
 export const REQUIRED_MIGRATION_ALIASES = [
@@ -78,6 +80,16 @@ export const REQUIRED_MIGRATION_ALIASES = [
   {
     source_version: "20261101150000",
     target_ledger_version: "20261101140105",
+    evidence_type: "EXACT_STATEMENT_ALIAS",
+  },
+  {
+    source_version: "20261126010000",
+    target_ledger_version: "20261130214332",
+    evidence_type: "EXACT_STATEMENT_ALIAS",
+  },
+  {
+    source_version: "20261126030000",
+    target_ledger_version: "20261130214439",
     evidence_type: "EXACT_STATEMENT_ALIAS",
   },
 ];

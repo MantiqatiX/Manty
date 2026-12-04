@@ -24,7 +24,7 @@ const dependentReleaseCountValidators = [
 for (const validatorPath of dependentReleaseCountValidators) {
   const validatorSource = fs.readFileSync(validatorPath, "utf8");
   assert.ok(!validatorSource.includes("expected_migration_versions, 88"),
-    validatorPath + " must use the current 89-version migration manifest");
+    validatorPath + " must use the current 91-version migration manifest");
   assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=88"),
     validatorPath + " must not pin the superseded 88-version backup contract");
   assert.ok(!validatorSource.includes("88-version contract") && !validatorSource.includes("88 exact source migrations"),
@@ -129,9 +129,11 @@ const required = [
   "20261126020000_preserve_marketing_service_image_provenance.sql",
   "20261126030000_rc929_orders_confirmed_auth_claim_guard.sql",
   "20261127010000_rc930_serialize_job_deactivation_and_application.sql",
-  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql"
+  "20261127235334_rc932_mantigo_open_ride_explicit_confirmed_auth.sql",
+  "20261203195838_platform_admin_registry_boolean_guard.sql",
+  "20261203195847_platform_admin_helper_registry_only.sql"
 ];
-assert.equal(required.length, 89, "release gate must track all distinct required post-RC424 migration effects, including RC464B, both RC479 migrations, RC476–RC496, RC921–RC932 and the RC117 image-provenance forward repair");
+assert.equal(required.length, 91, "release gate must track all distinct required post-RC424 migration effects, including RC464B, both RC479 migrations, RC476–RC496, RC921–RC932, the RC117 image-provenance repair, and both Dec 3 registry-helper migrations");
 const requiredTimestamps = required.map(name => name.slice(0, 14));
 assert.deepEqual(requiredTimestamps, [...requiredTimestamps].sort(), "required migration list must be ordered by immutable timestamp, not RC number");
 assert.deepEqual(requiredTimestamps, REQUIRED_RELEASE_MIGRATION_VERSIONS, "live ledger contract must cover the exact migration versions enforced by the verifier");
@@ -190,7 +192,7 @@ assert.ok(REQUIRED_PAYMENT_CONTRACT_OBJECTS.includes("public.claim_subscription_
 assert.ok(REQUIRED_PAYMENT_CONTRACT_OBJECTS.includes("public.subscription_payment_intents.client_secret_ciphertext"));
 assert.ok(REQUIRED_PAYMENT_CONTRACT_OBJECTS.includes("public.subscription_payment_intents.client_secret_key_version"));
 assert.match(liveContract, /REQUIRED_PAYMENT_CONTRACT_OBJECTS/, "live release contract must require exact payment/subscription runtime objects");
-assert.equal(REQUIRED_MIGRATION_ALIASES.length, 3, "release gate must reconcile all three confirmed source-to-ledger aliases through controlled migration repair");
+assert.equal(REQUIRED_MIGRATION_ALIASES.length, 5, "release gate must reconcile all five confirmed source-to-ledger aliases through controlled migration repair");
 assert.equal(REQUIRED_CONTROL_CENTER_OBJECTS.length, 33, "release gate must require every RC113–RC117 feature object");
 assert.match(liveContract, /REQUIRED_CONTROL_CENTER_OBJECTS/, "control-center, hiring, subscriber-admin and default-image objects must be required");
 assert.match(liveContract, /required_release_migration_ledger_check/, "exact live ledger version verification must be required");

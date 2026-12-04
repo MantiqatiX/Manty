@@ -1,3 +1,63 @@
+## Latest verified checkpoint — 2026-12-03 — P0 platform-admin and directory privacy
+
+**Source branch:** `security/p0-live-admin-helper-source-parity-20261203`  
+**Draft PR:** [#1247 — restore live platform-admin migration source parity](https://github.com/MantiqatiX/Manty/pull/1247)  
+**Production project:** `MANTIQATIX FINAL` / `moyhiluyhjsujhwlyeuu`, PostgreSQL 17.6.1.155
+
+### Production facts — read-only recheck
+- Live migration ledger: **328 rows**, latest `20261203195847`.
+- `public.mnty_is_registered_platform_admin()` and `public.mnty_can_platform_admin()` are live registry-backed SECURITY DEFINER helpers with empty `search_path`; the first requires a non-null Auth identity, `is_anonymous=false`, and a row in `private.platform_admins`.
+- `private.platform_admins`: RLS enabled; FORCE RLS **disabled**; direct anon/authenticated table privileges denied; trusted `service_role` retains SELECT/INSERT/UPDATE/DELETE.
+- Generic `public.is_platform_admin()` is still the legacy SECURITY INVOKER function using active tenant `ADMIN`/ `SUPER_ADMIN` membership. It does not yet consult the private registry. Live dependency footprint: 56 public-schema policy references over 23 tables plus one storage policy reference (57 / 24 total).
+- Aggregate read-back found no active tenant ADMIN or SUPER_ADMIN outside the registry at this time. This does not fix the latent cross-tenant authorization defect.
+- Security Advisor inventory: 156 public SECURITY DEFINER functions; 69 authenticated-callable and one anon-callable. Current catalog snapshot shows explicit function-level search_path for all 156. The one anon-callable targeted-advertisement RPC was inspected and has an active/approved ad-only projection; retain a scoped public endpoint test rather than blanket revoke.
+- `directory-listings` is ACTIVE v20, `verify_jwt=false`, and deliberately fail-closed: GET returns an empty disabled payload; POST returns 503. Neither public nor private contact-consent registry table exists in Production. Do not enable the directory until RC472/RC473 and the compatible full Edge bundle pass together.
+- Supabase Advisor reports 92 anonymous-access policy findings, 10 RLS-enabled/no-policy INFO findings, and leaked-password protection disabled. Treat these as triage inventories; do not blanket-deny public catalog policies or infer exploitable exposure without per-table, per-command and JWT tests.
+
+### Source / CI work
+- Restored the exact Production-applied migration statements `20261203195838_platform_admin_registry_boolean_guard` (1,017 chars; MD5 `e72342d5286bf9b2ba6c8c57bc5d28c8`) and `20261203195847_platform_admin_helper_registry_only` (951 chars; MD5 `57329443c0983ac1e14ee1f3d2510c8f`) into version-matched GitHub source files.
+- Added disposable PostgreSQL 17 fixture/integration tests for registry-only authority, tenant ADMIN/SUPER_ADMIN denial, anonymous Auth denial, null identity denial, helper/table ACLs, FORCE RLS and service-role preservation.
+- Added a source parity validator, dedicated workflow and read-only audit. The historical SQL comment in the second live statement names a different prerequisite timestamp; it is documented without altering the byte-identical recorded statement.
+- PR #1247 remains **Draft**. The dedicated registry parity workflow, migration collision guard and chronological replay were still queued at the last exact-head read. **No CI pass is claimed.**
+- RC484 is already source-merged with PG17 adversarial coverage, but `20261119040000` is absent from the current live migration ledger. RC484 remains required to replace the old generic `is_platform_admin()` implementation and enable FORCE RLS. Do not merge/replay/apply it independently of the reconciled dependency chain.
+
+### Additional open authorization tracks confirmed in the same recheck
+
+- **P0 caller search paths:** four authenticated SECURITY DEFINER functions still call the registry-backed `mnty_can_platform_admin()` with non-empty paths: `admin_create_global_ad` and `fulfill_digital_page_publish` use `public, pg_temp`; `review_mantigo_captain_application` and `set_mantigo_financial_config_backend` use `public`. Anon EXECUTE is denied and authenticated EXECUTE is preserved. RC469 already contains the exact forward migration; its live ID `20261117010000` is absent.
+- **P0 MantiGO admin/finance callers:** live `get_mantigo_admin_dashboard_backend`, `get_mantigo_admin_financial_report_backend`, `expire_stale_mantigo_rides_backend`, and `settle_mantigo_captain_backend` remain SECURITY DEFINER, authenticated-executable, `search_path=public`, and authorize through broad active tenant roles. The financial report still references absent `amount`/`captain_amount` columns while the live ledger uses `gross_amount`/`captain_net_amount`. RC471 source replaces these; live ID `20261117190000` is absent. See the updated [P0 issue #867](https://github.com/MantiqatiX/Manty/issues/867) and `docs/audits/P0_PLATFORM_ADMIN_LIVE_RECHECK_20261203.md`.
+- **P1 provider-profile privacy/write boundary (#928):** live `marketing_provider_profiles` has RLS/FORCE RLS ON but `anon` SELECT remains granted on all 19 columns; `authenticated` still has table SELECT/INSERT/UPDATE/DELETE and INSERT/UPDATE column grants across all 19 columns. Public ACTIVE SELECT and broad live CRM-manager SELECT remain. RC479 + RC926 source guards, RC115 business-scoped CRM reads, and RC116 owner-only branding write restrictions exist on `main`, but all five IDs are absent from the 328-row Production ledger. Main's public catalog uses server-side Edge service-role clients with an explicit 9-column public projection; the legacy `/web` route redirects and does not boot its old direct-query UI. See `docs/audits/P1_PROVIDER_PROFILE_LIVE_RECHECK_20261203.md`. No Production permissions changed.
+- **P1 commission scope (#884):** four commission RPCs remain on old live authorization. Draft management, draft preview and resolution still use membership-derived platform/tenant manager authorization; operational preview still relies on tenant-only financial membership without exact business/branch binding. RC467 source, static validator and PG17 fixture already exist on main; live ID `20261115010000` is absent. The current `commission_rules` count is 0, so no disclosure was observed. See `docs/audits/P1_COMMISSION_SCOPE_LIVE_RECHECK_20261203.md`.
+- The helper/caller/commission findings were added to issues [#867](https://github.com/MantiqatiX/Manty/issues/867) and [#884](https://github.com/MantiqatiX/Manty/issues/884). They are release blockers, not permission to mutate Production.
+
+### Dec 3 release-contract rebaseline — 91 source migrations / 328 live ledger rows
+
+- [x] Refreshed the entire Production migration metadata inventory read-only: **328 rows** through `20261203195847`; snapshot: `docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json`.
+- [x] Previous 89 source IDs still have 0 exact ID matches. Two additional Dec-3 applied migrations were restored byte-for-byte into source: `20261203195838` and `20261203195847`. The current 91-ID contract therefore has **2/91 exact IDs present and 89/91 missing**.
+- [x] Updated `REQUIRED_RELEASE_MIGRATION_VERSIONS`, the Production verifier, chronological release gate, reconciliation manifest, nine dependent source validators and backup-runbook validator to the current 91-ID contract.
+- [x] Refreshed the current backup/release overlay and backlog; the 315-row / 89-version Nov-30 checkpoint remains archived as historical evidence and is no longer described as current.
+- [ ] Exact-head GitHub Actions for PR #1247 must pass the source-parity PostgreSQL 17 fixture, 91-source static/uniqueness/collision checks and full chronological replay before the branch can be considered ready. No pass is claimed while checks are queued.
+- [x] Re-read all **79** required Core/Payment/Control Center object contracts against the live PostgreSQL catalog on 2026-12-03: **37 present / 42 absent** (Core 11/32, Payment 3/14, Control Center 23/33). This is name/signature presence, not complete runtime parity. The fresh snapshot is `docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261203.json`; report: `docs/audits/PRODUCTION_REQUIRED_79_OBJECT_READBACK_20261203.md`.
+- [x] Completed a read-only physical statement crosswalk for all **89** required source files whose exact IDs were absent. All 89 source files were retrieved; 0 fetch failures.
+- [x] Confirmed two additional exact statement aliases by comparing the complete Production `statements[1]` value byte-for-byte with source: RC928 `20261126010000` → ledger `20261130214332` (9,099 chars, MD5 `6f81892d625fee351abee9334dad9f38`); RC929 `20261126030000` → ledger `20261130214439` (4,262 chars, MD5 `06e82fbc0b7c89ae95924908e75f7eaa`).
+- [x] Total source aliases now **5 confirmed**: RC424, marketing-contact, directory-source-rights, RC928 and RC929. Formal migration-history repairs remain **0/5**. Do not synthesize original version rows or replay these alias migrations.
+- [x] The remaining **87/89** absent-ID source files have no exact statement character-count + MD5 pair in the 328-row ledger metadata snapshot. This does not prove their physical effects are absent or semantically equivalent effects do not exist; each needs physical-object/forward-repair review.
+- [ ] Exact-head PostgreSQL 17 parity/RC484, migration replay, collision/history checks must complete successfully before PR #1247 can be considered ready. No pass is claimed while GitHub reports queued checks.
+- Evidence: `docs/audits/PRODUCTION_MIGRATION_PHYSICAL_EFFECT_CROSSWALK_20261203.md`, `docs/audits/PRODUCTION_MIGRATION_LEDGER_RECHECK_20261203.md`, and the five-alias `migration_alias_resolution_check` in the release manifest.
+- **Important:** exact migration IDs are an identity check, not proof that physical effects are absent/present. Do not fabricate ledger rows or replay aliases. No Production mutation occurred.
+- **Disposition:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. Encrypted Production DB + Storage backup, off-site retrieval, Auth/Vault recovery, independent PostgreSQL 17 restore/rollback, measured RPO/RTO and release approval remain mandatory.
+
+### Next ordered actions
+1. Finish exact-head tests for PR #1247; fix any fixture/validator/replay failures before marking ready.
+2. Reconcile the current 328-row live ledger against all source migrations and physical effects; previous 89-version / 315-row overlays are stale and must not be treated as the current inventory.
+3. Rehearse the complete RC464 → RC469 → RC484 and dependent RC485+ chain on a current PostgreSQL 17 Production schema checkpoint, including all 57 policies and every SECURITY DEFINER caller.
+4. Preserve tenant/business/branch-local semantics; do not replace local administration with a platform-root shortcut.
+5. Keep Production read-only until an owner-controlled encrypted DB + Storage backup, off-site retrieval, Vault recovery, independent PostgreSQL 17 restore/rollback, measured RPO/RTO and release approval are evidenced.
+6. Keep directory contact-consent migration and the complete `directory-listings` Edge bundle in the same controlled release. Its current fail-closed v20 mitigation stays active.
+
+**Disposition:** `FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED`. No Production SQL/DDL/DML, migration, Auth, RLS/GRANT, Storage, Edge, payment, wallet, settlement or customer/business-data mutation was performed during this checkpoint.
+
+---
+
 # BUSINESS IDENTITY & LAUNCH SCOPE — USER-APPROVED — 2026-11-23
 
 **Tracking issue:** [#999 — MantiqatiX Digital Solutions legal identity and deferred compliance integrations](https://github.com/islamnagy2022-eng/MantiqatiX/issues/999)
