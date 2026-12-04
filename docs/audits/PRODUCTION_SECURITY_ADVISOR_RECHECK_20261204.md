@@ -39,9 +39,15 @@ A second read-only catalog query counted **487 public-schema policies**:
 - 285 authenticated policies contain an `is_anonymous` predicate in `qual` or `with_check`.
 - 200 authenticated policies contain no direct `is_anonymous` predicate.
 
+Table-level restrictive-guard reconciliation refined this count:
+- 126 tables have authenticated-role policies.
+- 72 tables have at least one restrictive policy that explicitly checks `is_anonymous`.
+- 54 tables have authenticated-role policies but no table-level restrictive anonymous-session guard.
+- Of the 200 policies without a direct predicate, 118 are covered by another restrictive policy on the same table; **82 policies across 54 tables are not covered by such a restrictive guard**.
+
 This is a syntax census, not an exploit count. A policy may still be actor-bound through `auth.uid()`, active membership, owner identity, or a delegated registry helper. Conversely, anonymous Auth users receive an `auth.uid()`, so an owner/membership predicate alone is not a confirmed-user check. Public-read policies must remain intact where intentional.
 
-Targeted policy read-back found missing-claim guards on private/order/finance families including `fashion_orders`, `restaurant_orders`, `restaurant_inventory`, `commission_rules`, `journal_entries`, `payment_events`, and `payment_intents`. Platform root policies on `digital_pages`, `mantigo_financial_config`, and `mantigo_rate_limit_config` depend on the registry-backed `mnty_can_platform_admin()`; RC945/RC946 provide the strict wrapper source repair. Do not apply a blanket policy rewrite: preserve the separate public `digital_pages_public_read` policy and other intended public contracts.
+Targeted policy read-back found 54 tables without a restrictive confirmed-Auth guard. This includes mixed contracts: `digital_pages_public_read`, active public marketing/provider listings, and `smm_services_public_read` are intentionally public; `deny_direct_access_authenticated` policies are already deny-all; other rows are actor-bound owner/self reads or active-membership finance policies. Higher-priority review targets include `commission_rules`, `journal_entries`, `payment_events`, `payment_intents`, `medical_appointments`, `indrive_requests`, and `indrive_bids`. Platform root policies on `digital_pages`, `mantigo_financial_config`, and `mantigo_rate_limit_config` depend on the registry-backed `mnty_can_platform_admin()`; RC945/RC946 provide the strict wrapper source repair. Do not apply a blanket policy rewrite: preserve the separate public `digital_pages_public_read` policy and other intended public contracts.
 
 ## Auth configuration
 
