@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import { applyRouteSeoMetadata, resolveRouteSeoMetadata } from './utils/seoMetadata';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { DirectoryView } from './components/DirectoryView';
 import { MessageCircle } from 'lucide-react';
 import { canAccessMerchantDashboard, canAccessProfessionalDashboard } from './utils/dashboardAccess';
@@ -217,6 +218,9 @@ const MainContent: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      <div className="h-16 md:hidden" aria-hidden="true" />
+      <MobileBottomNav />
     </div>
   );
 };
