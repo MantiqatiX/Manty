@@ -18,3 +18,16 @@ assert.ok(
 );
 
 console.log('DIRECTORY_LISTINGS_HOOK_ORDER=PASS');
+
+
+const appContext = readFileSync('src/context/AppContext.tsx', 'utf8');
+const directoryView = readFileSync('src/components/DirectoryView.tsx', 'utf8');
+assert.match(appContext, /setDirectoryInitialError\('تعذر تحميل دليل الأنشطة المنشورة\.'/,
+  'Initial public directory failures must store a generic message, not raw backend details.');
+assert.match(directoryView, /directoryInitialErrorForView \? 'تعذر تحميل الأنشطة المنشورة'/,
+  'The directory must distinguish a load failure from a genuinely empty catalog.');
+assert.match(directoryView, /scopedDirectoryBusinesses === null && !scopedDirectoryLoading && !scopedDirectoryError/,
+  'The global initial-load error must not mask a scoped directory request or its own error.');
+assert.match(directoryView, /إعادة المحاولة/,
+  'The initial directory failure state must expose a retry action.');
+console.log('DIRECTORY_INITIAL_LOAD_ERROR_STATE=PASS');

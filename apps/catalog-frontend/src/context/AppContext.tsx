@@ -62,6 +62,7 @@ interface AppContextType {
   directoryBusinesses: Business[];
   directoryProducts: Product[];
   directoryLoading: boolean;
+  directoryInitialError: string;
   directoryHasMore: boolean;
   directoryLoadingMore: boolean;
   directoryLoadMoreError: string;
@@ -115,6 +116,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [directoryBusinesses, setDirectoryBusinesses] = useState<Business[]>([]);
   const [directoryProducts, setDirectoryProducts] = useState<Product[]>([]);
   const [directoryLoading, setDirectoryLoading] = useState(true);
+  const [directoryInitialError, setDirectoryInitialError] = useState('');
   const [directoryHasMore, setDirectoryHasMore] = useState(false);
   const [directoryLoadingMore, setDirectoryLoadingMore] = useState(false);
   const [directoryLoadMoreError, setDirectoryLoadMoreError] = useState('');
@@ -369,6 +371,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let active = true;
     directoryNextCursorRef.current = null;
     setDirectoryHasMore(false);
+    setDirectoryInitialError('');
     fetchPublicDirectory()
       .then((directory) => {
         if (!active) return;
@@ -380,7 +383,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setAdminSettings((current) => ({ ...current, activityModuleOverrides: directory.activityModuleOverrides }));
         }
       })
-      .catch((error) => { console.warn('[MantiqatiX public directory]', error); })
+      .catch((error) => {
+        console.warn('[MantiqatiX public directory]', error);
+        if (active) setDirectoryInitialError('تعذر تحميل دليل الأنشطة المنشورة.');
+      })
       .finally(() => { if (active) setDirectoryLoading(false); });
     return () => { active = false; };
   }, []);
@@ -1233,7 +1239,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     currentView, setCurrentView, selectedBusinessId, setSelectedBusinessId, currentBusiness,
     functionalGroups, categories, addCategory, updateCategory, deleteCategory, selectedFunctionalGroupFilter, setSelectedFunctionalGroupFilter, selectedCategoryFilter, setSelectedCategoryFilter,
     authSession, authLoading, loginWithGoogle, registerWithEmail, loginAsSubscriber, loginAsAdmin, logout, isLoginModalOpen, setIsLoginModalOpen,
-    businesses, directoryBusinesses, directoryProducts, directoryLoading, directoryHasMore, directoryLoadingMore, directoryLoadMoreError, loadMoreDirectoryBusinesses, openPublicBusiness, products, subscribers, subscribersLoading, refreshPlatformSubscribers, adminSettings, updateBusiness, addBusiness, deleteBusiness, getStorePublicLink, updateBusinessLocation,
+    businesses, directoryBusinesses, directoryProducts, directoryLoading, directoryInitialError, directoryHasMore, directoryLoadingMore, directoryLoadMoreError, loadMoreDirectoryBusinesses, openPublicBusiness, products, subscribers, subscribersLoading, refreshPlatformSubscribers, adminSettings, updateBusiness, addBusiness, deleteBusiness, getStorePublicLink, updateBusinessLocation,
     confirmAdminPayment, updateBillingSetting, toggleBusinessFreeze,
     businessProducts, addProduct, updateProduct, deleteProduct, addSubscriber, saveSubscriberMembership, updateSubscriber, deleteSubscriber, sendGmailInvite, getSubscriberCredentialsText, updateAdminSettings, addBusinessCategory,
     cartItems, addToCart, removeFromCart, updateCartQuantity, clearCart, isCartOpen, setIsCartOpen, submitOrderViaWhatsApp, requestCatalogViaAdminWhatsApp,
