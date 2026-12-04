@@ -5,6 +5,7 @@ on:
       - "**"
     paths:
       - "supabase/migrations/20261125130000_rc115_crm_business_scoped_reads.sql"
+      - "supabase/migrations/20261125140000_rc116_crm_business_scoped_writes.sql"
       - "supabase/tests/rc452_marketing_crm_scope_*.sql"
       - "scripts/validate-marketing-crm-tenant-scope.mjs"
       - ".github/workflows/marketing-crm-tenant-scope.yml"
@@ -12,6 +13,7 @@ on:
     branches: [main]
     paths:
       - "supabase/migrations/20261125130000_rc115_crm_business_scoped_reads.sql"
+      - "supabase/migrations/20261125140000_rc116_crm_business_scoped_writes.sql"
       - "supabase/tests/rc452_marketing_crm_scope_*.sql"
       - "scripts/validate-marketing-crm-tenant-scope.mjs"
       - ".github/workflows/marketing-crm-tenant-scope.yml"
@@ -58,3 +60,7 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d mantiqatix_rc452_marketing_test -v ON_ERROR_STOP=1 -f /tmp/rc452_fixture.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_rc452_marketing_test -v ON_ERROR_STOP=1 -f /tmp/rc452_migration.sql
           docker exec "$pg_container" psql -U postgres -d mantiqatix_rc452_marketing_test -v ON_ERROR_STOP=1 -f /tmp/rc452_test.sql
+          docker cp supabase/migrations/20261125140000_rc116_crm_business_scoped_writes.sql "$pg_container:/tmp/rc116_migration.sql"
+          docker cp supabase/tests/rc452_marketing_crm_scope_writes_integration.sql "$pg_container:/tmp/rc116_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc452_marketing_test -v ON_ERROR_STOP=1 -f /tmp/rc116_migration.sql
+          docker exec "$pg_container" psql -U postgres -d mantiqatix_rc452_marketing_test -v ON_ERROR_STOP=1 -f /tmp/rc116_test.sql
