@@ -1,0 +1,47 @@
+name: Vercel Preview DEMO Isolation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/catalog-frontend/scripts/vercel-preview-runtime.mjs"
+      - "apps/catalog-frontend/scripts/vercel-preview-runtime.test.mjs"
+      - "apps/catalog-frontend/scripts/verify-vercel-preview-build.mjs"
+      - "apps/catalog-frontend/src/lib/production.ts"
+      - "apps/catalog-frontend/vite.config.ts"
+      - "apps/catalog-frontend/public/manifest.webmanifest"
+      - ".github/workflows/vercel-preview-isolation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/catalog-frontend/scripts/vercel-preview-runtime.mjs"
+      - "apps/catalog-frontend/scripts/vercel-preview-runtime.test.mjs"
+      - "apps/catalog-frontend/scripts/verify-vercel-preview-build.mjs"
+      - "apps/catalog-frontend/src/lib/production.ts"
+      - "apps/catalog-frontend/vite.config.ts"
+      - "apps/catalog-frontend/public/manifest.webmanifest"
+      - ".github/workflows/vercel-preview-isolation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preview-demo-isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/catalog-frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: apps/catalog-frontend
+        run: npm ci --no-audit --no-fund
+      - name: Test Vercel preview runtime isolation
+        working-directory: apps/catalog-frontend
+        run: node --test scripts/vercel-preview-runtime.test.mjs
+      - name: Build and verify isolated DEMO preview artifact
+        working-directory: apps/catalog-frontend
+        run: node scripts/verify-vercel-preview-build.mjs
