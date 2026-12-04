@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import {
   DEMO_SUPABASE_REF,
   DEMO_SUPABASE_URL,
@@ -64,4 +65,13 @@ test('publishable keys and exact DEMO anon JWTs are accepted; privileged JWTs ar
   assert.equal(isSafeDemoPublicKey('sb_publishable_demo_test_key'), true);
   assert.equal(isSafeDemoPublicKey(demoJwt), true);
   assert.equal(isSafeDemoPublicKey('e30.' + Buffer.from(JSON.stringify({ role: 'service_role', ref: DEMO_SUPABASE_REF })).toString('base64url') + '.sig'), false);
+});
+
+test('browser client independently enforces the DEMO Preview runtime and isolated auth storage', () => {
+  const source = readFileSync(new URL('../src/lib/production.ts', import.meta.url), 'utf8');
+  assert.match(source, /VITE_MANTIQATIX_RUNTIME[\\s\\S]{0,100}demo/);
+  assert.match(source, /browserRuntime\\.supabaseUrl !== DEVELOPMENT_SUPABASE_URL/);
+  assert.match(source, /isSafeDemoBrowserKey\\(browserRuntime\\.supabaseKey\\)/);
+  assert.match(source, /MNTY_DATA_SOURCE = 'DEMO_SUPABASE'/);
+  assert.match(source, /storageKey: isDemoRuntime \\?/);
 });
