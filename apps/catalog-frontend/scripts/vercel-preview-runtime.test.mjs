@@ -20,7 +20,8 @@ const demoEnv = {
 test('Vercel Preview resolves to the deployment root while Pages keeps its subpath', () => {
   assert.equal(resolveCatalogBasePath({ VERCEL_ENV: 'preview' }), '/');
   assert.equal(resolveCatalogBasePath({ VITE_BASE_PATH: '/MantiqatiX/' }), '/MantiqatiX/');
-  assert.throws(() => resolveCatalogBasePath({ VERCEL_ENV: 'production' }), /Production deployment is disabled/);
+  assert.throws(() => resolveCatalogBasePath({ VERCEL_ENV: 'production' }), /Only isolated Vercel Preview deployments are allowed/);
+  assert.throws(() => resolveCatalogBasePath({ VERCEL: '1' }), /Only isolated Vercel Preview deployments are allowed/);
 });
 
 test('only the exact DEMO project and an anon/publishable key are accepted for Preview', () => {
@@ -42,7 +43,8 @@ test('only the exact DEMO project and an anon/publishable key are accepted for P
 });
 
 test('Vercel Production and unknown runtime do not silently fall back', () => {
-  assert.throws(() => resolveVercelPreviewRuntime({ ...demoEnv, VERCEL_ENV: 'production' }), /Production deployment is disabled/);
+  assert.throws(() => resolveVercelPreviewRuntime({ ...demoEnv, VERCEL_ENV: 'production' }), /Only isolated Vercel Preview deployments are allowed/);
+  assert.throws(() => resolveVercelPreviewRuntime({ VERCEL: '1' }), /Only isolated Vercel Preview deployments are allowed/);
   assert.equal(resolveVercelPreviewRuntime({ VERCEL_ENV: 'development', ...demoEnv }), null);
 });
 
