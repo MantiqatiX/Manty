@@ -8576,6 +8576,30 @@
       1247,
       1251
     ],
-    "note": "The two registry-helper migrations are identical across PRs. Keep this manifest identical across these branches and reconcile any remaining overlapping files before merge."
+    "note": "The two registry-helper migrations are identical across PRs. Keep this manifest identical across these branches and reconcile any remaining overlapping files before merge. Also preserve the primary-cart checkout scope decision in issue #1260; P1 RPC hardening does not itself connect the frontend cart."
+  },
+  "primary_cart_checkout_20261204": {
+    "checked_at": "2026-12-04",
+    "status": "PRODUCT_SCOPE_DECISION_REQUIRED",
+    "evidence": {
+      "cart_component": "apps/catalog-frontend/src/components/cart/CartDrawer.tsx",
+      "app_context": "apps/catalog-frontend/src/context/AppContext.tsx",
+      "submit_handler": "submitOrderViaWhatsApp",
+      "current_behavior": "Builds and opens a WhatsApp URL; no call from the primary cart to order-create Edge Function or public.create_order_backend.",
+      "paymob_enabled": false,
+      "paymob_behavior": "CartDrawer sets isPaymobAllowed=false; card/wallet simulation is not an enabled payment path."
+    },
+    "backend_candidate": {
+      "edge_function": "supabase/functions/order-create/index.ts",
+      "rpc": "public.create_order_backend",
+      "status": "P1 PR #1245 hardens the Edge caller/RPC but does not connect the primary cart."
+    },
+    "release_options": [
+      "Keep WhatsApp-only launch and label the flow as an inquiry/order request, not a persisted platform order or completed payment.",
+      "Connect the primary cart to order-create with verified user JWT, tenant/business/branch validation, server-authoritative pricing, persisted order, idempotency, customer/provider visibility, status, notifications and cancellation E2E."
+    ],
+    "hard_rule": "Do not enable Paymob or display successful payment until provider authorization, webhook settlement and refund lifecycle are verified.",
+    "issue": "https://github.com/MantiQatiX/Manty/issues/1260",
+    "safety": "Read-only source review only; no orders, payments, Edge deployment or Production database writes."
   }
 }
