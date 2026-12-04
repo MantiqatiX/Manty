@@ -135,7 +135,7 @@
     "method": "Read-only SQL intersection of the 94 immutable source migration IDs against all 328 rows in Production supabase_migrations.schema_migrations, refreshed 2026-12-04 from the 2026-12-03 live ledger snapshot. Two Dec-3 applied registry-helper migration IDs are exact matches. The prior 89 source IDs returned zero exact ID matches; two are byte-for-byte aliases at alternate ledger versions, while 87 had no exact statement metadata pair. RC933, RC934, and RC935 are new forward migrations and are not applied. This is an ID/metadata check, not proof of all physical object effects.",
     "live_ledger_count": 328,
     "latest_live_version": "20261203195847",
-    "expected_migration_versions": 94,
+    "expected_migration_versions": 96,
     "found_in_live_ledger": 2,
     "required_versions": [
       "20261009120000",
@@ -222,6 +222,8 @@
       "20261124150000",
       "20261125110000",
       "20261125120000",
+      "20261125130000",
+      "20261125140000",
       "20261126010000",
       "20261126020000",
       "20261126030000",
@@ -318,6 +320,8 @@
       "20261124150000",
       "20261125110000",
       "20261125120000",
+      "20261125130000",
+      "20261125140000",
       "20261126010000",
       "20261126020000",
       "20261126030000",
@@ -331,7 +335,7 @@
       "20261203195838",
       "20261203195847"
     ],
-    "interpretation": "The 94-version current source contract has two exact entries in the live 328-row ledger: 20261203195838 and 20261203195847 (Dec-3 registry-helper migrations). The other 92 exact source-version IDs remain absent. Of the prior 89 missing-ID source files, two effects are confirmed byte-for-byte under alternate ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The other 87 prior files had no exact statement character-count + MD5 pair in the captured 328-row metadata. RC933, RC934, and RC935 are three new forward migrations and are also not yet in Production. Do not execute aliases or fabricate history rows. Five aliases are source/effect confirmed; formal ledger repair remains 0/5 and requires the separately approved backup/restore/rehearsal gate.",
+    "interpretation": "The 96-version current source contract has two exact entries in the live 328-row ledger: 20261203195838 and 20261203195847 (Dec-3 registry-helper migrations). The other 94 exact source-version IDs remain absent. Of the missing IDs, two source effects are confirmed byte-for-byte under alternate ledger versions: RC928 20261126010000 -> 20261130214332 and RC929 20261126030000 -> 20261130214439. The remaining 92 have no exact statement character-count + MD5 pair in the captured 328-row metadata: 87 previously unmatched source IDs, the two additional CRM provider-profile boundary migrations RC115/RC116, and the three new Dec-4 P0 forward migrations RC933/RC934/RC935. Do not execute aliases or fabricate history rows. Five aliases are source/effect confirmed; formal ledger repair remains 0/5 and requires the separately approved backup/restore/rehearsal gate.",
     "evidence_ref": "docs/audits/PRODUCTION_SCHEMA_CHECKPOINT_20261203.json",
     "exact_statement_alias_matches": 2,
     "exact_statement_alias_targets": [
@@ -346,7 +350,8 @@
         "exact_statement_match": true
       }
     ],
-    "no_exact_statement_metadata_match_count": 90
+    "no_exact_statement_metadata_match_count": 92,
+    "missing_from_live_ledger": 94
   },
   "critical_edge_function_source_parity_check": {
     "status": "BLOCKED",
@@ -8245,5 +8250,25 @@
     "missing_from_live_ledger": 3,
     "status": "BLOCKED_NOT_APPLIED",
     "note": "RC933, RC934 and RC935 are source/test work in Draft PR #1251. None is applied to Production and none authorizes deployment."
+  },
+  "marketing_provider_profile_security_reconciliation_20261204": {
+    "checked_at": "2026-12-04",
+    "production_latest_ledger_version": "20261203195847",
+    "required_source_versions": [
+      "20261118190000",
+      "20261120193000",
+      "20261125130000",
+      "20261125140000"
+    ],
+    "source_migrations": [
+      "20261118190000_rc479_revoke_anon_provider_profile_base_read",
+      "20261120193000_rc479_restrict_anonymous_auth_provider_profile_select",
+      "20261125130000_rc115_crm_business_scoped_reads",
+      "20261125140000_rc116_crm_business_scoped_writes"
+    ],
+    "exact_live_ledger_matches": [],
+    "missing_from_live_ledger": 4,
+    "status": "BLOCKED_NOT_APPLIED",
+    "note": "Production still grants anon and authenticated SELECT on marketing_provider_profiles and retains the broad public-active SELECT policy. The RC479/RC115/RC116 sources are required for the provider-profile/CRM release boundary; RC115/RC116 have now been added to the 96-version required release migration contract. RC116 PostgreSQL 17 owner-write integration is wired in PR #1251 but has not passed CI yet."
   }
 }
