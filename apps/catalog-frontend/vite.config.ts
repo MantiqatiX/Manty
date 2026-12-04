@@ -5,10 +5,11 @@ import { fileURLToPath } from 'node:url';
 import {defineConfig} from 'vite';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const isVercelBuild = process.env.VERCEL === '1';
 
 export default defineConfig(() => {
   return {
-    base: process.env.VITE_BASE_PATH || '/MantiqatiX/',
+    base: isVercelBuild ? '/' : (process.env.VITE_BASE_PATH || '/MantiqatiX/'),
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
