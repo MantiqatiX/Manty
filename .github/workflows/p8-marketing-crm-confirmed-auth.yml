@@ -1,0 +1,320 @@
+name: P8 Marketing CRM Confirmed Auth
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "supabase/migrations/20261204020000_rc936_marketing_campaign_confirmed_auth_guard.sql"
+      - "supabase/migrations/20261204019500_rc942_marketing_registry_admin_helper.sql"
+      - "supabase/tests/rc942_marketing_registry_admin_helper.sql"
+      - "supabase/migrations/20261204024500_rc943_marketing_provider_public_read_retirement.sql"
+      - "supabase/tests/rc943_marketing_provider_public_read_retirement.sql"
+      - "supabase/migrations/20261204019000_rc935_marketing_campaign_workspace_forward.sql"
+      - "supabase/migrations/20261204025000_rc941_marketing_campaign_scoped_reads.sql"
+      - "supabase/tests/rc941_marketing_campaign_scoped_reads.sql"
+      - "supabase/migrations/20261204025500_rc944_marketing_invitable_provider_picker.sql"
+      - "supabase/tests/rc944_marketing_invitable_provider_picker.sql"
+      - "supabase/migrations/20261125130000_rc115_crm_business_scoped_reads.sql"
+      - "supabase/migrations/20261125140000_rc116_crm_business_scoped_writes.sql"
+      - "supabase/tests/rc452_marketing_crm_scope_fixture.sql"
+      - "supabase/tests/rc452_marketing_crm_scope_integration.sql"
+      - "supabase/tests/rc453_marketing_campaign_fixture.sql"
+      - "supabase/tests/rc453_marketing_campaign_integration.sql"
+      - "supabase/tests/rc116_crm_business_writes_fixture.sql"
+      - "supabase/tests/rc116_crm_business_writes_integration.sql"
+      - "supabase/tests/rc479_provider_profile_anon_read_fixture.sql"
+      - "scripts/validate-public-marketing-provider-exposure.mjs"
+      - "supabase/functions/public-catalog/index.ts"
+      - "supabase/functions/public-catalog-directory/index.ts"
+      - "supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql"
+      - "supabase/migrations/20261204022000_rc938_crm_business_scoped_reads_forward.sql"
+      - "supabase/migrations/20261204023000_rc939_crm_business_scoped_writes_forward.sql"
+      - "supabase/tests/rc452_marketing_crm_scope_fixture.sql"
+      - "supabase/tests/rc452_marketing_crm_scope_integration.sql"
+      - "supabase/tests/rc453_marketing_campaign_fixture.sql"
+      - "supabase/tests/rc453_marketing_campaign_integration.sql"
+      - "supabase/tests/rc116_crm_business_writes_fixture.sql"
+      - "supabase/tests/rc116_crm_business_writes_integration.sql"
+      - "supabase/tests/rc936_marketing_campaign_confirmed_auth.sql"
+      - "supabase/tests/rc937_marketing_crm_confirmed_auth.sql"
+      - "supabase/tests/rc939_marketing_crm_confirmed_auth_writes.sql"
+      - "supabase/migrations/20261204020500_rc940_revoke_live_anon_provider_profile_select.sql"
+      - "supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql"
+      - "supabase/functions/marketing-lead-create/index.ts"
+      - "web/app.js"
+      - "web/index.html"
+      - "web/sw.js"
+      - "scripts/validate-marketing-campaign-ui.mjs"
+      - "scripts/validate-marketing-confirmed-auth.mjs"
+      - ".github/workflows/p8-marketing-crm-confirmed-auth.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20261204020000_rc936_marketing_campaign_confirmed_auth_guard.sql"
+      - "supabase/migrations/20261204019500_rc942_marketing_registry_admin_helper.sql"
+      - "supabase/tests/rc942_marketing_registry_admin_helper.sql"
+      - "supabase/migrations/20261204024500_rc943_marketing_provider_public_read_retirement.sql"
+      - "supabase/tests/rc943_marketing_provider_public_read_retirement.sql"
+      - "supabase/migrations/20261204019000_rc935_marketing_campaign_workspace_forward.sql"
+      - "supabase/migrations/20261204025000_rc941_marketing_campaign_scoped_reads.sql"
+      - "supabase/tests/rc941_marketing_campaign_scoped_reads.sql"
+      - "supabase/migrations/20261204025500_rc944_marketing_invitable_provider_picker.sql"
+      - "supabase/tests/rc944_marketing_invitable_provider_picker.sql"
+      - "supabase/migrations/20261125130000_rc115_crm_business_scoped_reads.sql"
+      - "supabase/migrations/20261125140000_rc116_crm_business_scoped_writes.sql"
+      - "supabase/tests/rc452_marketing_crm_scope_fixture.sql"
+      - "supabase/tests/rc452_marketing_crm_scope_integration.sql"
+      - "supabase/tests/rc453_marketing_campaign_fixture.sql"
+      - "supabase/tests/rc453_marketing_campaign_integration.sql"
+      - "supabase/tests/rc116_crm_business_writes_fixture.sql"
+      - "supabase/tests/rc116_crm_business_writes_integration.sql"
+      - "supabase/tests/rc479_provider_profile_anon_read_fixture.sql"
+      - "scripts/validate-public-marketing-provider-exposure.mjs"
+      - "supabase/functions/public-catalog/index.ts"
+      - "supabase/functions/public-catalog-directory/index.ts"
+      - "supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql"
+      - "supabase/migrations/20261204022000_rc938_crm_business_scoped_reads_forward.sql"
+      - "supabase/migrations/20261204023000_rc939_crm_business_scoped_writes_forward.sql"
+      - "supabase/tests/rc452_marketing_crm_scope_fixture.sql"
+      - "supabase/tests/rc452_marketing_crm_scope_integration.sql"
+      - "supabase/tests/rc453_marketing_campaign_fixture.sql"
+      - "supabase/tests/rc453_marketing_campaign_integration.sql"
+      - "supabase/tests/rc116_crm_business_writes_fixture.sql"
+      - "supabase/tests/rc116_crm_business_writes_integration.sql"
+      - "supabase/tests/rc936_marketing_campaign_confirmed_auth.sql"
+      - "supabase/tests/rc937_marketing_crm_confirmed_auth.sql"
+      - "supabase/tests/rc939_marketing_crm_confirmed_auth_writes.sql"
+      - "supabase/migrations/20261204020500_rc940_revoke_live_anon_provider_profile_select.sql"
+      - "supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql"
+      - "supabase/functions/marketing-lead-create/index.ts"
+      - "web/app.js"
+      - "web/index.html"
+      - "web/sw.js"
+      - "scripts/validate-marketing-campaign-ui.mjs"
+      - "scripts/validate-marketing-confirmed-auth.mjs"
+      - ".github/workflows/p8-marketing-crm-confirmed-auth.yml"
+permissions:
+  contents: read
+
+jobs:
+  campaign-confirmed-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mnty_rc936_campaign_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mnty_rc936_campaign_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check marketing lead Edge Function
+        run: deno check --no-lock supabase/functions/marketing-lead-create/index.ts
+      - name: Verify marketing campaign UI syntax and contract
+        run: |
+          node --check web/app.js
+          node scripts/validate-marketing-campaign-ui.mjs
+      - run: node scripts/validate-marketing-confirmed-auth.mjs edge-cors
+      - run: node scripts/validate-marketing-confirmed-auth.mjs campaign
+      - name: Apply campaign fixture and source migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc453_marketing_campaign_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261204019000_rc935_marketing_campaign_workspace_forward.sql "$pg_container:/tmp/rc935.sql"
+          docker cp supabase/migrations/20261204019500_rc942_marketing_registry_admin_helper.sql "$pg_container:/tmp/rc942.sql"
+          docker cp supabase/migrations/20261204020000_rc936_marketing_campaign_confirmed_auth_guard.sql "$pg_container:/tmp/rc936.sql"
+          docker cp supabase/migrations/20261204025000_rc941_marketing_campaign_scoped_reads.sql "$pg_container:/tmp/rc941.sql"
+          docker cp supabase/migrations/20261204025500_rc944_marketing_invitable_provider_picker.sql "$pg_container:/tmp/rc944.sql"
+          docker cp supabase/tests/rc944_marketing_invitable_provider_picker.sql "$pg_container:/tmp/rc944_test.sql"
+          docker cp supabase/tests/rc453_marketing_campaign_integration.sql "$pg_container:/tmp/base_test.sql"
+          docker cp supabase/tests/rc936_marketing_campaign_confirmed_auth.sql "$pg_container:/tmp/rc936_test.sql"
+          docker cp supabase/tests/rc942_marketing_registry_admin_helper.sql "$pg_container:/tmp/rc942_test.sql"
+          docker cp supabase/tests/rc941_marketing_campaign_scoped_reads.sql "$pg_container:/tmp/rc941_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc935.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc942.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc942_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc936.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc941.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc944.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc944_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/base_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc936_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc936_campaign_test -v ON_ERROR_STOP=1 -f /tmp/rc941_test.sql
+
+  crm-read-confirmed-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mnty_rc938_crm_read_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mnty_rc938_crm_read_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/validate-marketing-confirmed-auth.mjs crm-read
+      - name: Apply CRM read fixture, original scope and forward repair
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc452_marketing_crm_scope_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261125130000_rc115_crm_business_scoped_reads.sql "$pg_container:/tmp/rc115.sql"
+          docker cp supabase/migrations/20261204019500_rc942_marketing_registry_admin_helper.sql "$pg_container:/tmp/rc942.sql"
+          docker cp supabase/tests/rc942_marketing_registry_admin_helper.sql "$pg_container:/tmp/rc942_test.sql"
+          docker cp supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql "$pg_container:/tmp/rc937.sql"
+          docker cp supabase/migrations/20261204022000_rc938_crm_business_scoped_reads_forward.sql "$pg_container:/tmp/rc938.sql"
+          docker cp supabase/tests/rc452_marketing_crm_scope_integration.sql "$pg_container:/tmp/base_test.sql"
+          docker cp supabase/tests/rc937_marketing_crm_confirmed_auth.sql "$pg_container:/tmp/strict_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mnty_rc938_crm_read_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc938_crm_read_test -v ON_ERROR_STOP=1 -f /tmp/rc115.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc938_crm_read_test -v ON_ERROR_STOP=1 -f /tmp/rc942.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc938_crm_read_test -v ON_ERROR_STOP=1 -f /tmp/rc942_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc938_crm_read_test -v ON_ERROR_STOP=1 -f /tmp/rc937.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc938_crm_read_test -v ON_ERROR_STOP=1 -f /tmp/rc938.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc938_crm_read_test -v ON_ERROR_STOP=1 -f /tmp/base_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc938_crm_read_test -v ON_ERROR_STOP=1 -f /tmp/strict_test.sql
+
+  provider-profile-anon-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mnty_rc940_provider_anon_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mnty_rc940_provider_anon_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/validate-marketing-confirmed-auth.mjs provider-anon
+      - name: Apply provider-profile fixture and forward anonymous read repair
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc479_provider_profile_anon_read_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261204020500_rc940_revoke_live_anon_provider_profile_select.sql "$pg_container:/tmp/rc940.sql"
+          docker cp supabase/tests/rc940_revoke_live_anon_provider_profile_select.sql "$pg_container:/tmp/rc940_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mnty_rc940_provider_anon_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc940_provider_anon_test -v ON_ERROR_STOP=1 -f /tmp/rc940.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc940_provider_anon_test -v ON_ERROR_STOP=1 -f /tmp/rc940_test.sql
+
+  provider-profile-global-read-retirement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mnty_rc943_provider_read_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mnty_rc943_provider_read_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/validate-marketing-confirmed-auth.mjs crm-read
+      - run: node scripts/validate-marketing-confirmed-auth.mjs crm-write
+      - run: node scripts/validate-marketing-confirmed-auth.mjs provider-anon
+      - run: node scripts/validate-public-marketing-provider-exposure.mjs
+      - name: Apply CRM and provider-profile protections in chronological order
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc452_marketing_crm_scope_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261125130000_rc115_crm_business_scoped_reads.sql "$pg_container:/tmp/rc115.sql"
+          docker cp supabase/migrations/20261125140000_rc116_crm_business_scoped_writes.sql "$pg_container:/tmp/rc116.sql"
+          docker cp supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql "$pg_container:/tmp/rc937.sql"
+          docker cp supabase/migrations/20261204022000_rc938_crm_business_scoped_reads_forward.sql "$pg_container:/tmp/rc938.sql"
+          docker cp supabase/migrations/20261204023000_rc939_crm_business_scoped_writes_forward.sql "$pg_container:/tmp/rc939.sql"
+          docker cp supabase/migrations/20261204020500_rc940_revoke_live_anon_provider_profile_select.sql "$pg_container:/tmp/rc940.sql"
+          docker cp supabase/migrations/20261204019500_rc942_marketing_registry_admin_helper.sql "$pg_container:/tmp/rc942.sql"
+          docker cp supabase/migrations/20261204024500_rc943_marketing_provider_public_read_retirement.sql "$pg_container:/tmp/rc943.sql"
+          docker cp supabase/tests/rc452_marketing_crm_scope_integration.sql "$pg_container:/tmp/base_test.sql"
+          docker cp supabase/tests/rc942_marketing_registry_admin_helper.sql "$pg_container:/tmp/rc942_test.sql"
+          docker cp supabase/tests/rc943_marketing_provider_public_read_retirement.sql "$pg_container:/tmp/rc943_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc115.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc116.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc942.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc942_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc940.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc937.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc938.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/base_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc939.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc943.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc943_provider_read_test -v ON_ERROR_STOP=1 -f /tmp/rc943_test.sql
+
+  crm-write-confirmed-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mnty_rc939_crm_write_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mnty_rc939_crm_write_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/validate-marketing-confirmed-auth.mjs crm-write
+      - name: Apply CRM write fixture, original scope and forward repair
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker cp supabase/tests/rc116_crm_business_writes_fixture.sql "$pg_container:/tmp/fixture.sql"
+          docker cp supabase/migrations/20261125140000_rc116_crm_business_scoped_writes.sql "$pg_container:/tmp/rc116.sql"
+          docker cp supabase/migrations/20261204021000_rc937_marketing_crm_confirmed_auth_guard.sql "$pg_container:/tmp/rc937.sql"
+          docker cp supabase/migrations/20261204023000_rc939_crm_business_scoped_writes_forward.sql "$pg_container:/tmp/rc939.sql"
+          docker cp supabase/tests/rc116_crm_business_writes_integration.sql "$pg_container:/tmp/base_test.sql"
+          docker cp supabase/tests/rc939_marketing_crm_confirmed_auth_writes.sql "$pg_container:/tmp/strict_test.sql"
+          docker exec "$pg_container" psql -U postgres -d mnty_rc939_crm_write_test -v ON_ERROR_STOP=1 -f /tmp/fixture.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc939_crm_write_test -v ON_ERROR_STOP=1 -f /tmp/rc116.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc939_crm_write_test -v ON_ERROR_STOP=1 -f /tmp/base_test.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc939_crm_write_test -v ON_ERROR_STOP=1 -f /tmp/rc937.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc939_crm_write_test -v ON_ERROR_STOP=1 -f /tmp/rc939.sql
+          docker exec "$pg_container" psql -U postgres -d mnty_rc939_crm_write_test -v ON_ERROR_STOP=1 -f /tmp/strict_test.sql

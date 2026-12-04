@@ -1,5 +1,12 @@
 create role anon nologin;
 create role authenticated nologin;
+create role service_role nologin bypassrls;
+create schema private;
+create table private.platform_admins(
+  user_id uuid primary key,
+  created_at timestamptz not null default now()
+);
+alter table private.platform_admins enable row level security;
 create schema auth;
 create or replace function auth.uid() returns uuid
 language sql stable
@@ -16,8 +23,29 @@ alter table public.user_memberships enable row level security;
 create policy memberships_select_self on public.user_memberships for select to authenticated using(auth.uid()=user_id);
 alter table public.businesses enable row level security;
 create policy businesses_member_select on public.businesses for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.tenant_id=businesses.tenant_id and um.status='ACTIVE'));
-create table public.marketing_provider_profiles(id uuid primary key,business_id uuid,owner_user_id uuid,name_ar text not null,status text not null);
+create table public.marketing_provider_profiles(
+  id uuid primary key,
+  provider_kind text not null default 'FREELANCER',
+  business_id uuid,
+  owner_user_id uuid,
+  name_ar text not null,
+  name_en text,
+  slug text not null default 'provider',
+  description text,
+  specialties jsonb not null default '[]'::jsonb,
+  service_areas jsonb not null default '[]'::jsonb,
+  portfolio jsonb not null default '[]'::jsonb,
+  status text not null default 'PENDING',
+  is_verified boolean not null default false,
+  is_featured boolean not null default false,
+  ranking_weight numeric not null default 0,
+  settings jsonb not null default '{}'::jsonb,
+  profile_image_path text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 alter table public.marketing_provider_profiles enable row level security;
+alter table public.marketing_provider_profiles force row level security;
 create policy "CRM managers view marketing providers" on public.marketing_provider_profiles for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.status='ACTIVE' and upper(coalesce(um.role,'')) in ('SUPER_ADMIN','ADMIN','OWNER','MANAGER','BUSINESS_OWNER')));
 create policy "Owners manage their marketing provider profile"
   on public.marketing_provider_profiles
@@ -32,7 +60,23 @@ create policy "Owners manage their marketing provider profile"
     and auth.uid() = owner_user_id
   );
 create policy "Public can view active marketing providers" on public.marketing_provider_profiles for select to anon, authenticated using(status='ACTIVE');
-create table public.marketing_leads(id uuid primary key,requester_user_id uuid,requester_business_id uuid,title text not null,status text not null default 'OPEN',source text not null default 'PLATFORM',assigned_provider_id uuid);
+create table public.marketing_leads(
+  id uuid primary key,
+  requester_user_id uuid,
+  requester_business_id uuid,
+  title text not null,
+  description text,
+  budget_min numeric,
+  budget_max numeric,
+  currency text not null default 'EGP',
+  required_services jsonb not null default '[]'::jsonb,
+  service_area text,
+  status text not null default 'OPEN',
+  source text not null default 'PLATFORM',
+  assigned_provider_id uuid,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 alter table public.marketing_leads enable row level security;
 create policy "CRM managers view marketing leads" on public.marketing_leads for select to authenticated using(exists(select 1 from public.user_memberships um where um.user_id=auth.uid() and um.status='ACTIVE' and upper(coalesce(um.role,'')) in ('SUPER_ADMIN','ADMIN','OWNER','MANAGER','BUSINESS_OWNER')));
 create policy "Users view own marketing leads" on public.marketing_leads for select to authenticated using(requester_user_id=auth.uid());
@@ -44,6 +88,7 @@ create policy "Users create marketing leads"
   with check (requester_user_id = auth.uid());
 
 grant select on public.businesses,public.user_memberships,public.marketing_provider_profiles,public.marketing_leads to authenticated;
+grant select on public.marketing_provider_profiles to service_role;
 grant insert on public.marketing_leads to authenticated;
 grant insert, update on public.marketing_provider_profiles to authenticated;
 insert into public.businesses(id,tenant_id,name) values
@@ -61,7 +106,12 @@ insert into public.user_memberships(id,user_id,tenant_id,business_id,role,status
 ('tenant-super-c','30000000-0000-4000-8000-000000000014','TENANT-C','30000000-0000-4000-8000-000000000004','SUPER_ADMIN','ACTIVE','{"scope":"PLATFORM","full_control":true}'),
 ('platform-admin','30000000-0000-4000-8000-000000000015','MNTY-PLATFORM',null,'SUPER_ADMIN','ACTIVE','{"scope":"PLATFORM","full_control":true}'),
 ('provider-a','30000000-0000-4000-8000-000000000016','TENANT-A','30000000-0000-4000-8000-000000000001','SERVICE_PROVIDER','ACTIVE','{}'),
-('lead-owner','30000000-0000-4000-8000-000000000017','TENANT-B','30000000-0000-4000-8000-000000000003','CUSTOMER','ACTIVE','{}');
+('lead-owner','30000000-0000-4000-8000-000000000017','TENANT-B','30000000-0000-4000-8000-000000000003','CUSTOMER','ACTIVE','{}'),
+('fake-platform-root','30000000-0000-4000-8000-000000000021','MNTY-PLATFORM',null,'SUPER_ADMIN','ACTIVE','{"scope":"PLATFORM","full_control":true}'),
+('registry-platform-admin','30000000-0000-4000-8000-000000000022','MNTY-PLATFORM',null,'SUPER_ADMIN','ACTIVE','{"scope":"PLATFORM","full_control":true}');
+insert into private.platform_admins(user_id) values
+('30000000-0000-4000-8000-000000000015'),
+('30000000-0000-4000-8000-000000000022');
 insert into public.marketing_provider_profiles(id,business_id,owner_user_id,name_ar,status) values
 ('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000016','Provider A','ACTIVE'),
 ('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001',null,'Pending Provider A','PENDING'),

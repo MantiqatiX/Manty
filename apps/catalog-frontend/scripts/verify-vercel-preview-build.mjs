@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const demoKey = 'sb_publishable_demo_preview_build_test_only';
+const env = {
+  ...process.env,
+  VERCEL_ENV: 'preview',
+  VITE_BASE_PATH: '/',
+  VITE_MANTIQATIX_RUNTIME: 'demo',
+  VITE_SUPABASE_URL: 'https://lkijdgqanbqjudiducjt.supabase.co',
+  VITE_SUPABASE_PUBLISHABLE_KEY: demoKey,
+};
+
+const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+const build = spawnSync(npm, ['run', 'build'], {
+  cwd: projectRoot,
+  env,
+  encoding: 'utf8',
+  stdio: 'inherit',
+});
+if (build.error) throw build.error;
+assert.equal(build.status, 0, 'Vercel Preview build must succeed with the DEMO-only environment');
+
+const dist = path.join(projectRoot, 'dist');
+const config = readFileSync(path.join(dist, 'config.js'), 'utf8');
+const html = readFileSync(path.join(dist, 'index.html'), 'utf8');
+
+assert.match(config, /https:\/\/lkijdgqanbqjudiducjt\.supabase\.co/);
+assert.match(config, /sb_publishable_demo_preview_build_test_only/);
+assert.match(config, /DEMO_SUPABASE/);
+assert.doesNotMatch(config, /moyhiluyhjsujhwlyeuu/);
+assert.match(html, /src="\/config\.js"/);
+assert.doesNotMatch(html, /src="\/MantiqatiX\/config\.js"/);
+assert.match(html, /name="robots" content="noindex,nofollow"/);
+assert.match(html, /\/assets\//);
+
+const assetsDirectory = path.join(dist, 'assets');
+const jsAssets = readdirSync(assetsDirectory).filter((name) => name.endsWith('.js'));
+assert.ok(jsAssets.length > 0, 'Vite must emit JavaScript assets');
+for (const name of jsAssets) {
+  const asset = readFileSync(path.join(assetsDirectory, name), 'utf8');
+  assert.doesNotMatch(asset, /moyhiluyhjsujhwlyeuu/, `Production Supabase ref leaked into ${name}`);
+}
+
+console.log('VERCEL_PREVIEW_DEMO_ISOLATION=PASS');

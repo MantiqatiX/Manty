@@ -14,6 +14,9 @@ declare
   provider_a uuid := '30000000-0000-4000-8000-000000000016';
   lead_owner uuid := '30000000-0000-4000-8000-000000000017';
 begin
+  -- All ordinary fixture actors represent confirmed users unless a later
+  -- assertion explicitly switches the token to an anonymous Auth session.
+  perform set_config('request.jwt.claims',jsonb_build_object('is_anonymous',false)::text,false);
   perform set_config('request.jwt.claim.sub',manager_a::text,false);
   if not exists(select 1 from public.marketing_leads where id='50000000-0000-4000-8000-000000000001') then
     raise exception 'manager A cannot read own-business lead';
