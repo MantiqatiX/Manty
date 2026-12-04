@@ -91,6 +91,7 @@ DECLARE
   v_denied boolean;
 BEGIN
   PERFORM pg_catalog.set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","is_anonymous":false}',true);
   IF public.is_platform_admin() THEN RAISE EXCEPTION 'RC484_TENANT_ADMIN_MUST_NOT_BE_PLATFORM_ADMIN'; END IF;
   SELECT count(*) INTO v_count FROM public.scope_probe;
   IF v_count<>1 THEN RAISE EXCEPTION 'RC484_TENANT_ADMIN_CROSSTENANT_SELECT_BYPASS'; END IF;
@@ -146,6 +147,7 @@ BEGIN
   IF NOT v_denied THEN RAISE EXCEPTION 'RC484_TENANT_ADMIN_PLATFORM_FLAG_WRITE_BYPASS'; END IF;
 
   PERFORM pg_catalog.set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","is_anonymous":false}',true);
   IF public.is_platform_admin() THEN RAISE EXCEPTION 'RC484_TENANT_SUPER_ADMIN_MUST_NOT_BE_PLATFORM_ADMIN'; END IF;
   SELECT count(*) INTO v_count FROM public.scope_probe;
   IF v_count<>1 THEN RAISE EXCEPTION 'RC484_TENANT_SUPER_ADMIN_CROSSTENANT_SELECT_BYPASS'; END IF;
@@ -194,6 +196,13 @@ BEGIN
   IF NOT v_denied THEN RAISE EXCEPTION 'RC484_TENANT_SUPER_ADMIN_PLATFORM_FLAG_WRITE_BYPASS'; END IF;
 
   PERFORM pg_catalog.set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000003","is_anonymous":false}',true);
+  -- A registry-listed identity must still be a confirmed Auth user.
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000003","is_anonymous":true}',true);
+  IF public.is_platform_admin() THEN RAISE EXCEPTION 'RC484_ANONYMOUS_AUTH_ROOT_MUST_BE_DENIED'; END IF;
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000003"}',true);
+  IF public.is_platform_admin() THEN RAISE EXCEPTION 'RC484_MISSING_ANONYMOUS_CLAIM_MUST_FAIL_CLOSED'; END IF;
+  PERFORM pg_catalog.set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000003","is_anonymous":false}',true);
   IF NOT public.is_platform_admin() THEN RAISE EXCEPTION 'RC484_REGISTRY_ONLY_PLATFORM_ADMIN_MUST_PASS'; END IF;
   SELECT count(*) INTO v_count FROM public.scope_probe;
   IF v_count<>3 THEN RAISE EXCEPTION 'RC484_REGISTERED_PLATFORM_ADMIN_GLOBAL_SELECT_FAILED'; END IF;
