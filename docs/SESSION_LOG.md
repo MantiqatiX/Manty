@@ -4618,3 +4618,13 @@ PR #948 exact head `5a475124cb6076f21940a64334ea94f5751f6395`: RC493 disposable 
 - Security Advisor read-only snapshot: 0 critical findings; warnings include 92 anonymous-Auth policy relations, 69 authenticated-callable SECURITY DEFINER functions, one reviewed intended public ad-read RPC, and leaked-password protection disabled. Current Auth catalog contains 0 anonymous users, but anonymous sign-ins remain enabled.
 - No Production migration, DDL/DML, ledger rewrite, Auth setting, RLS, GRANT, Storage, Edge deployment, payment, billing or customer/business-data mutation was performed.
 - Release remains FULL_PLATFORM_GATE=BLOCKED / NOT CERTIFIED. Next: exact-head CI and chronological replay; 96-ID physical-effect reconciliation; provider-profile base-table read-boundary migration using Supabase CLI when available; Free-plan backup/Pro entitlement decision; independent restore/rollback and payment/finance sandbox evidence.
+
+---
+
+## 2026-12-04 — RC935 source-parity and release-gate validation follow-up
+
+- PR #1251 latest head: 6d724441053a9fb5dc01e005d29f53ef44127528; OPEN / DRAFT / unmerged; mergeable true but state unstable while checks are pending. Exact-head checks: 19 queued, 0 success, 0 failure; Vercel remains rate-limited for 24 hours; no review approval.
+- Reconstructed RC935 upsert_catalog_price_backend from the read-only live Production function definition, added only the confirmed-Auth guard and RC934 search_path baseline, and verified the restored body matches the live definition. RC935 postflight block remains singular and outside the function body.
+- Corrected RC935 validator restoration rules: restore original live search_path values, strip confirmed-Auth guards case-insensitively while preserving original statement indentation, and normalize the PostgreSQL function-definition trailing newline before MD5 comparison. The validator then passed all 25 assertions with the 26 hash-pinned bodies and five RC471/RC476 source-parity contracts.
+- RC935 MantiGO integration now uses random UUIDs and a random nonexistent ride ID; financial report and captain earnings checks validate JSON shape/types rather than assuming an empty replay database.
+- Production remained read-only. The exact-head GitHub Actions and PostgreSQL 17 chronological replay are still pending; FULL_PLATFORM_GATE remains BLOCKED / NOT CERTIFIED.
