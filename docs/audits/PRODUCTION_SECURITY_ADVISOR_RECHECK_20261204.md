@@ -1,0 +1,44 @@
+# Production Security Advisor and SECURITY DEFINER recheck — 2026-12-04
+
+## Scope
+
+Read-only Supabase Security Advisor, function catalog, ACL, and definition checks against Production project `moyhiluyhjsujhwlyeuu`. No SQL writes, Auth setting changes, grants, policy changes, or Edge deployments.
+
+## Security Advisor result
+
+- Critical security findings returned: **0**.
+- Warning: **1 anon-executable SECURITY DEFINER RPC** — `public.get_mnty_targeted_advertisements(...)`.
+- Warning: **92 anonymous-access RLS policy findings**. This advisor group includes a mix of cron and public-schema tables; the count is not proof that all 92 policies expose sensitive data. Each policy requires role, command, predicate, grants, and anonymous-session behavioral review before changing it.
+- Warning: **69 authenticated-executable SECURITY DEFINER functions**. This is not by itself a vulnerability count; each RPC must be reviewed for actor binding, role/scope checks, ACL, and side effects.
+- Warning: leaked-password protection is disabled in Supabase Auth.
+
+## Anon-executable SECURITY DEFINER RPC review
+
+`get_mnty_targeted_advertisements(...)` is the only anon-executable SECURITY DEFINER function returned by the advisor. Its current definition:
+- Uses an empty search_path and schema-qualified tables.
+- Returns only ACTIVE, APPROVED advertisements inside their configured start/end window.
+- Applies geographic targeting and optional ad-space filtering.
+- Bounds the result limit to 1–50 (default 3).
+- Returns public creative/target fields, not owner identity or private payment data.
+
+This appears to be an intentional public ad-discovery contract. Do not revoke it without replacing the public ads experience and its documented contract.
+
+## Authenticated SECURITY DEFINER inventory
+
+- 69 functions are executable by `authenticated`.
+- 48 of the 69 have a non-empty function `search_path`; these require prioritized review for object-shadowing risk and explicit schema qualification.
+- 63 of the 69 definitions directly reference `auth.uid()` or `auth.jwt()`; six do not directly reference either and must be checked for safe delegation/actor binding.
+- Three non-empty-search_path functions without direct Auth references were identified for targeted review: `mnty_can(...)`, `preview_commission_backend(...)`, and `upsert_catalog_item_and_price_backend(...)`. Their delegated routines were inspected: `mnty_active_membership` binds membership to `auth.uid()`; `assert_financial_membership` binds to `auth.uid()` and active tenant finance roles but does not itself bind business/branch scope; catalog item and price upserts independently bind actor identity and tenant/business/branch membership.
+- `preview_commission_backend` remains a known branch-scope blocker; RC467 is the source-side candidate and is not certified deployed.
+
+## Auth configuration
+
+Supabase Security Advisor confirms leaked-password protection is disabled. The connected Supabase action set available in this execution supports database, migration, Edge Function, project and branch operations, but does not expose the Auth password-security setting. No database workaround was attempted because this is an Auth project configuration, not a safe SQL substitute.
+
+## Release implications
+
+1. Review the 48 non-empty-search_path authenticated SECURITY DEFINER routines in risk order, prioritizing global/platform, finance, payment, inventory, and identity RPCs.
+2. Reconcile and behavior-test the 92 anonymous-access findings; do not bulk revoke policies.
+3. Enable leaked-password protection through an authorized Supabase Auth configuration channel before production certification.
+4. Preserve the intentional public targeted-advertisements contract unless an equivalent public endpoint is shipped.
+5. Keep Production unchanged until the full migration chain, restore rehearsal, and coordinated security release are complete.
