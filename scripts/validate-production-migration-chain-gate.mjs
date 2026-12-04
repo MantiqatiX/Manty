@@ -11,7 +11,6 @@ const rc934Validator = fs.readFileSync("scripts/validate-rc934-security-definer-
 const rc935Validator = fs.readFileSync("scripts/validate-rc935-confirmed-auth-rpc-guard.mjs", "utf8");
 const platformAdminRegistryParityValidator = fs.readFileSync("scripts/validate-platform-admin-registry-live-parity.mjs", "utf8");
 const backupRunbookValidator = fs.readFileSync("scripts/validate-production-backup-runbook-current.mjs", "utf8");
-const rc935Validator = fs.readFileSync("scripts/validate-rc935-confirmed-auth-rpc-guard.mjs", "utf8");
 const mediaCleanupVaultFixture = fs.readFileSync("supabase/tests/baselines/production_replay_catalog_media_cleanup_vault_fixture.sql", "utf8");
 const mediaRetentionIntegration = fs.readFileSync("supabase/tests/catalog_media_unreferenced_five_day_window_integration.sql", "utf8");
 const mediaRetentionResumeMigration = fs.readFileSync("supabase/migrations/20261128081000_resume_catalog_media_cleanup_after_safe_retention.sql", "utf8");
@@ -32,11 +31,11 @@ for (const validatorPath of dependentReleaseCountValidators) {
   assert.ok(!validatorSource.includes("expected_migration_versions, 95"),
     validatorPath + " must use the current 96-version migration manifest");
   assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=93"),
-    validatorPath + " must not pin the superseded 91-version backup contract");
+    validatorPath + " must not pin the superseded 93-version backup contract");
   assert.ok(!validatorSource.includes("93-version contract") && !validatorSource.includes("93 exact source migrations"),
-    validatorPath + " must not assert the superseded 91-version release count");
+    validatorPath + " must not assert the superseded 93-version release count");
   assert.ok(!validatorSource.includes("expected_migration_versions, 88"),
-    validatorPath + " must use the current 93-version migration manifest");
+    validatorPath + " must use the current 96-version migration manifest");
   assert.ok(!validatorSource.includes("CURRENT_RELEASE_MIGRATION_COUNT=88"),
     validatorPath + " must not pin the superseded 88-version backup contract");
   assert.ok(!validatorSource.includes("88-version contract") && !validatorSource.includes("88 exact source migrations"),
