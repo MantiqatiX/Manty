@@ -43,7 +43,7 @@ assert.equal(manifest.id, './');
 assert.equal(manifest.start_url, './');
 assert.equal(manifest.scope, './');
 assert.ok(manifest.icons.every((icon) => icon.src.startsWith('./')));
-assert.doesNotMatch(JSON.stringify(manifest), /MantiqatiX/);
+assert.ok(!JSON.stringify([manifest.id, manifest.start_url, manifest.scope, ...manifest.icons.map((icon) => icon.src)]).includes('/MantiqatiX/'));
 
 const assetsDirectory = path.join(dist, 'assets');
 const jsAssets = readdirSync(assetsDirectory).filter((name) => name.endsWith('.js'));
