@@ -1693,7 +1693,7 @@ DECLARE
   v_version bigint;
   v_item_branch_id character varying;
 BEGIN
-  perform public.mnty_require_confirmed_auth();
+  PERFORM public.mnty_require_confirmed_auth();
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'AUTH_REQUIRED';
   END IF;
@@ -1754,62 +1754,7 @@ BEGIN
     RAISE EXCEPTION 'INVALID_PRICE';
   END IF;
 
-  IF p_currency IS NULL OR upper(trim(p_currency)) !~ '^[A-Z]{3}
-DECLARE
-  v_mantigo integer;
-  v_confirmed_rpc_count integer;
-BEGIN
-  SELECT count(*) INTO v_mantigo
-  FROM pg_catalog.pg_proc p
-  JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
-  WHERE n.nspname='public'
-    AND p.prosecdef
-    AND p.proname = ANY(ARRAY['accept_mantigo_bid_backend','confirm_mantigo_cash_payment_backend','create_mantigo_bid_backend','create_mantigo_ride_backend','create_mantigo_ride_backend_v2','expire_stale_mantigo_rides_backend','get_mantigo_admin_dashboard_backend','get_mantigo_admin_financial_report_backend','get_mantigo_captain_earnings_backend','list_mantigo_captain_rides_backend','list_mantigo_customer_rides_backend','list_open_mantigo_rides_backend','lock_mantigo_fare_backend','mantigo_rate_ride','match_mantigo_ride_backend','review_mantigo_captain_application','set_mantigo_financial_config_backend','settle_mantigo_captain_backend','submit_mantigo_captain_application','update_mantigo_captain_presence_backend','update_mantigo_trip_status_backend'])
-    AND pg_catalog.pg_get_functiondef(p.oid) ILIKE '%PERFORM public.mnty_require_confirmed_auth()%'
-    AND p.proconfig @> ARRAY['search_path=public, pg_temp'];
-
-  IF v_mantigo<>21 THEN
-    RAISE EXCEPTION 'RC935_MANTIGO_CONFIRMED_AUTH_GUARD_MISSING: expected 21, found %',v_mantigo;
-  END IF;
-
-  SELECT count(*) INTO v_confirmed_rpc_count
-  FROM pg_catalog.pg_proc p
-  JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
-  WHERE n.nspname='public'
-    AND p.prosecdef
-    AND p.proname = ANY(ARRAY['accept_mantigo_bid_backend','confirm_mantigo_cash_payment_backend','create_mantigo_bid_backend','create_mantigo_ride_backend','create_mantigo_ride_backend_v2','expire_stale_mantigo_rides_backend','get_mantigo_admin_dashboard_backend','get_mantigo_admin_financial_report_backend','get_mantigo_captain_earnings_backend','list_mantigo_captain_rides_backend','list_mantigo_customer_rides_backend','list_open_mantigo_rides_backend','lock_mantigo_fare_backend','mantigo_rate_ride','match_mantigo_ride_backend','review_mantigo_captain_application','set_mantigo_financial_config_backend','settle_mantigo_captain_backend','submit_mantigo_captain_application','update_mantigo_captain_presence_backend','update_mantigo_trip_status_backend','claim_digital_page_payment_intent_backend','finalize_digital_page_payment_intent_backend','release_digital_page_payment_intent_claim_backend','submit_job_application_backend','assert_financial_membership','upsert_catalog_item_backend','upsert_catalog_price_backend'])
-    AND pg_catalog.pg_get_functiondef(p.oid) ILIKE '%PERFORM public.mnty_require_confirmed_auth()%'
-    AND p.proconfig @> ARRAY['search_path=public, pg_temp'];
-
-  IF v_confirmed_rpc_count<>28 THEN
-    RAISE EXCEPTION 'RC935_CONFIRMED_AUTH_RPC_GUARD_MISSING: expected 28, found %',v_confirmed_rpc_count;
-  END IF;
-
-  IF pg_catalog.pg_get_functiondef('public.mnty_platform_admin_assign_custom_role(uuid,uuid,character varying,uuid,character varying,boolean,uuid)'::pg_catalog.regprocedure)
-       NOT ILIKE '%TARGET_CONFIRMED_AUTH_USER_REQUIRED%' THEN
-    RAISE EXCEPTION 'RC935_PLATFORM_ROLE_TARGET_MUST_BE_PERMANENT_AUTH_USER';
-  END IF;
-
-  IF pg_catalog.pg_get_functiondef('public.mnty_platform_admin_manage_membership(uuid,text,text)'::pg_catalog.regprocedure)
-       NOT ILIKE '%TARGET_CONFIRMED_AUTH_USER_REQUIRED%' THEN
-    RAISE EXCEPTION 'RC935_PLATFORM_MEMBERSHIP_TARGET_MUST_BE_PERMANENT_AUTH_USER';
-  END IF;
-
-  IF (SELECT count(*) FROM pg_catalog.pg_proc p
-      WHERE p.oid='public.mnty_business_employee_upsert(character varying,uuid,uuid,text,text,text,uuid,text,jsonb,character varying,uuid)'::pg_catalog.regprocedure
-        AND (length(pg_catalog.pg_get_functiondef(p.oid))-length(replace(pg_catalog.pg_get_functiondef(p.oid),'u.is_anonymous is false','')))/length('u.is_anonymous is false')>=2)<>1 THEN
-    RAISE EXCEPTION 'RC935_EMPLOYEE_TARGET_MUST_BE_PERMANENT_AUTH_USER';
-  END IF;
-
-  IF pg_catalog.has_function_privilege('anon','public.mnty_require_confirmed_auth()','EXECUTE')
-     OR NOT pg_catalog.has_function_privilege('authenticated','public.mnty_require_confirmed_auth()','EXECUTE') THEN
-    RAISE EXCEPTION 'RC935_CONFIRMED_AUTH_HELPER_ACL_INVALID';
-  END IF;
-END;
-$postflight$;
-
-COMMIT;
- THEN
+  IF p_currency IS NULL OR upper(trim(p_currency)) !~ '^[A-Z]{3}$' THEN
     RAISE EXCEPTION 'INVALID_CURRENCY';
   END IF;
 
@@ -1837,6 +1782,9 @@ COMMIT;
   RETURN jsonb_build_object('id', v_id, 'version', v_version);
 END
 $function$;
+
+
+
 DO $postflight$
 DECLARE
   v_mantigo integer;
