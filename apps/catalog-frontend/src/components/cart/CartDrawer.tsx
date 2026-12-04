@@ -267,8 +267,8 @@ export const CartDrawer: React.FC = () => {
                 </div>
                 <h3 className="font-black text-lg text-emerald-950">
                   {completedOrderDetails.method === 'paymob'
-                    ? 'تم سداد الطلب بنجاح عبر Paymob وإرسال التفاصيل!'
-                    : 'تم تأكيد طلبك وإرساله عبر الواتساب!'}
+                    ? 'تمت معالجة الدفع عبر بوابة Paymob.'
+                    : 'تم فتح واتساب برسالة الطلب.'}
                 </h3>
 
                 {completedOrderDetails.method === 'paymob' && (
@@ -299,9 +299,9 @@ export const CartDrawer: React.FC = () => {
                 )}
 
                 <p className="text-xs text-emerald-800 leading-relaxed">
-                  تم إرسال كافة تفاصيل الفاتورة وحالة السداد إلى واتساب صاحب النشاط (
+                  لم يتم تسجيل طلب أو تحصيل مبلغ داخل منصة MantiqatiX. أرسل الرسالة المفتوحة في واتساب إلى صاحب النشاط (
                   <span dir="ltr" className="font-bold">{currentBusiness?.ownerWhatsApp}</span>
-                  ).
+                  ) لإتمام الطلب والاتفاق على الدفع.
                 </p>
 
                 {completedOrderDetails.whatsappUrl && (
@@ -722,8 +722,8 @@ export const CartDrawer: React.FC = () => {
                 <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                 <span>
                   {paymentMethod === 'paymob'
-                    ? 'سيتم دفع المبلغ بأمان عبر Paymob ثم إرسال الفاتورة والرقم المرجعي لواتساب النشاط.'
-                    : `سيتم تحويل هذا الطلب مباشرة إلى واتساب النشاط (${currentBusiness?.ownerWhatsApp}).`}
+                    ? 'الدفع الإلكتروني غير متاح حاليًا.'
+                    : `سيتم فتح واتساب برسالة تحتوي على تفاصيل السلة إلى النشاط (${currentBusiness?.ownerWhatsApp}). لا يُسجل هذا طلبًا داخل المنصة ولا يتم تحصيل أي مبلغ هنا.`}
                 </span>
               </div>
 
