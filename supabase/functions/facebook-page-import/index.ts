@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const GRAPH_VERSION = "v26.0";
 const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`;
 const ALLOWED_ORIGINS = new Set([
-  "https://MantiqatiX.github.io",
+  "https://mantiqatix.github.io",
   "http://localhost:3000",
   "http://localhost:8080",
   "http://127.0.0.1:3000",
@@ -14,7 +14,7 @@ const corsHeaders = (origin: string | null) => ({
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin)
     ? origin
-    : "https://MantiqatiX.github.io",
+    : "https://mantiqatix.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Cache-Control": "no-store",
