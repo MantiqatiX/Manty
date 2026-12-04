@@ -1009,7 +1009,6 @@ CREATE OR REPLACE FUNCTION public.review_mantigo_captain_application(p_admin_use
 AS $function$
 declare v_status text; v_verification text;
 begin
-  PERFORM public.mnty_require_confirmed_auth();
   perform public.mnty_require_confirmed_auth();
   if p_admin_user_id is null or p_admin_user_id <> auth.uid() then raise exception 'USER_CONTEXT_MISMATCH'; end if;
   if not public.mnty_can_platform_admin() then raise exception 'PLATFORM_ADMIN_REQUIRED'; end if;
@@ -1059,7 +1058,6 @@ CREATE OR REPLACE FUNCTION public.set_mantigo_financial_config_backend(p_admin_u
  SET search_path TO ''
 AS $function$
 begin
-  PERFORM public.mnty_require_confirmed_auth();
   perform public.mnty_require_confirmed_auth();
   if p_admin_user_id is null or p_admin_user_id<>auth.uid() then raise exception 'USER_CONTEXT_MISMATCH'; end if;
   if not public.mnty_can_platform_admin() then raise exception 'PLATFORM_ADMIN_REQUIRED'; end if;
