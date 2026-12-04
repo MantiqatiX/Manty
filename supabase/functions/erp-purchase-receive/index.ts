@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigin = "https://MantiqatiX.github.io";
+const allowedOrigin = "https://mantiqatix.github.io";
 const corsHeaders = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": allowedOrigin,
@@ -28,6 +28,57 @@ const safeErrorMap: Record<string, { status: number; code: string }> = {
   PURCHASE_ORDER_UNIT_COST_MISMATCH: { status: 409, code: "PURCHASE_ORDER_UNIT_COST_MISMATCH" },
 };
 
+async function readBoundedBody(
+  req: Request,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false; status: number; code: string }> {
+  const declaredLength = req.headers.get("content-length");
+  if (declaredLength !== null) {
+    if (!/^\d+$/.test(declaredLength)) {
+      return { ok: false, status: 400, code: "INVALID_CONTENT_LENGTH" };
+    }
+    const declaredBytes = Number(declaredLength);
+    if (!Number.isSafeInteger(declaredBytes)) {
+      return { ok: false, status: 400, code: "INVALID_CONTENT_LENGTH" };
+    }
+    if (declaredBytes > maxBytes) {
+      return { ok: false, status: 413, code: "PAYLOAD_TOO_LARGE" };
+    }
+  }
+
+  const reader = req.body?.getReader();
+  if (!reader) return { ok: true, text: "" };
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { ok: false, status: 413, code: "PAYLOAD_TOO_LARGE" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, status: 400, code: "INVALID_REQUEST_BODY" };
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { ok: true, text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+  } catch {
+    return { ok: false, status: 400, code: "INVALID_UTF8" };
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
   if (origin && origin !== allowedOrigin) return json({ success: false, error: "ORIGIN_NOT_ALLOWED" }, 403);
@@ -49,11 +100,13 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error: userError } = await userClient.auth.getUser();
     if (userError || !user || user.is_anonymous) return json({ success: false, error: "UNAUTHENTICATED" }, 401);
 
-    const raw = await req.text();
-    if (new TextEncoder().encode(raw).byteLength > 65536) return json({ success: false, error: "PAYLOAD_TOO_LARGE" }, 413);
+    const boundedBody = await readBoundedBody(req, 65536);
+    if (!boundedBody.ok) {
+      return json({ success: false, error: boundedBody.code }, boundedBody.status);
+    }
     let body: Record<string, unknown> | null;
     try {
-      const parsed: unknown = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(boundedBody.text);
       body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : null;
     } catch {
       body = null;
