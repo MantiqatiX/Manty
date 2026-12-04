@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import { applyRouteSeoMetadata, resolveRouteSeoMetadata } from './utils/seoMetadata';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { DirectoryView } from './components/DirectoryView';
 import { MessageCircle } from 'lucide-react';
 import { canAccessMerchantDashboard, canAccessProfessionalDashboard } from './utils/dashboardAccess';
@@ -176,6 +177,9 @@ const MainContent: React.FC = () => {
       {isLoginModalOpen && (
         <Suspense fallback={null}><LoginModal /></Suspense>
       )}
+
+      <div className="h-16 md:hidden" aria-hidden="true" />
+      <MobileBottomNav />
 
       {/* Modern MantiqatiX Footer */}
       <footer className="bg-white border-t-2 border-[#ead5c5] mt-auto py-8">
